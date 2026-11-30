@@ -152,6 +152,9 @@ def reserve(db, consumer="c8"):
                 if consumer == "c8":
                     put(db, "last_sent", now)
                     put(db, "requests", int(get(db, "requests", "0")) + 1)
+                elif consumer == "c8-full":
+                    put(db, "full_requests", int(get(db, "full_requests", "0")) + 1)
+                    put(db, "last_full_sent", now)
                 return now
         # Recheck the shared cursor after waking. Another worker may have acquired
         # the slot or extended a cooldown since this worker went to sleep.
@@ -179,15 +182,15 @@ def refusal(db, code, headers):
             put(db, "total_429", int(get(db, "total_429", "0")) + 1)
 
 
-def request(db, cid, cursor):
-    reserve(db)
+def request(db, cid, cursor, consumer="c8"):
+    reserve(db, consumer)
     params = {"condition": cid, "limit": 1000}
     if cursor:
         params["cursor"] = cursor
     req = urllib.request.Request(
         BASE + "?" + urllib.parse.urlencode(params),
         headers={
-            "User-Agent": "market-research/1.0",
+            "User-Agent": "research-probe/1.0",
             "Accept": "application/json",
             "Accept-Encoding": "gzip",
         },

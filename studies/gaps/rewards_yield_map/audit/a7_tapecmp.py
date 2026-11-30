@@ -38,3 +38,30 @@ for ci in CIS:
 out = dict(markets=res, api=tot_api, archive=tot_arc, matched=tot_match, hours_api_no_archive=hours_gap, log=json.load(open(A + "/audit/tape/log.json")))
 json.dump(out, open("/home/user/polymarket-lab/studies/gaps/rewards_yield_map/audit/tapecmp.json", "w"), indent=1)
 print(json.dumps(out, indent=1))
+# strict rule of NOTES_IMPL 18 (price within 0.0005, any size, [t-60, t+5]) per market-day, my 10 markets
+flag = 0; mdays = 0; offgrid_unmatched = 0; unmatched = 0
+for ci in CIS:
+    api = []
+    for f in sorted(glob.glob(f"{A}/audit/tape/{ci}/p*.json")):
+        api += json.load(open(f)).get("data") or []
+    yes_tok = cands[C[ci]]["tokens"][0]
+    arc = []
+    for d in ("2026-11-28", "2026-11-29"):
+        for h in range(24):
+            t = pq.read_table(f"{A}/ext/{d}T{h:02d}.ev.s{ci % 3}.parquet", filters=[("ci", "=", ci), ("et", "=", 1)]).to_pandas()
+            arc += [(r.ts / 1000.0, (1 - r.price) if r.isno else r.price) for r in t.itertuples(index=False)]
+    arc.sort(); at = np.array([a[0] for a in arc]) if arc else np.zeros(0)
+    for di, d0 in enumerate((T0, T0 + 86400)):
+        AA = [(int(r["timestamp"]), float(r["price"]) if str(r["token_id"]) == yes_tok else 1 - float(r["price"])) for r in api if d0 <= int(r["timestamp"]) < d0 + 86400]
+        if not AA:
+            continue
+        mdays += 1; miss = 0
+        for tt, p in AA:
+            lo = np.searchsorted(at, tt - 60); hi = np.searchsorted(at, tt + 5, side="right")
+            if not any(abs(arc[j][1] - p) <= 0.0005 for j in range(lo, hi)):
+                miss += 1; unmatched += 1
+                if abs(p * 100 - round(p * 100)) > 1e-6:
+                    offgrid_unmatched += 1
+        if miss > 0.05 * len(AA):
+            flag += 1
+print("strict rule: market-days", mdays, "flagged", flag, "unmatched trades", unmatched, "of which off the 1-cent grid", offgrid_unmatched)

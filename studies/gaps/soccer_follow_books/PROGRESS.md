@@ -17,3 +17,5 @@ python3 -I $S/merge_gamma.py $D
 cd $D && nohup python3 -I $S/driver.py $D $S 2 ev > $D/driver.log 2>&1 &          # resumable (hours_done.jsonl); stop: touch $D/STOP
 python3 -I $S/analyze.py $D $S
 ```
+
+- 21:47 UTC: 146 hours done, no failed hour except the first (OOM, redone), no HTTP 429. Interim analysis (79 hours): soccer-other-ml decision cell negative with interval below zero; soccer-top-ml negative, fewer than 150 fills.

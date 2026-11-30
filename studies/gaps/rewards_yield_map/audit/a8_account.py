@@ -23,6 +23,22 @@ M0 = int(dt.datetime.strptime(DAYS[0], "%Y-%m-%d").replace(tzinfo=dt.timezone.ut
 T["date"] = [DAYS[(m - M0) // 1440] for m in T.minute.values]
 if "no_thin" in MODE:
     T = T[[float(U[(c, d)]["comp_med"]) >= 10 for c, d in zip(T.ci.values, T.date.values)]]
+if "stop_end" in MODE or "in_new" in MODE:
+    def _load(f):
+        o = {}
+        for x in json.load(open(f)):
+            o.setdefault(x["condition_id"], x)
+        return o
+    _old = _load("/home/user/polymarket-lab/data/r3/reward_markets_all.json"); _new = _load(A + "/reward_markets_2026-11-30T204919Z.json")
+    if "in_new" in MODE:
+        T = T[[C[c] in _new for c in T.ci.values]]
+    if "stop_end" in MODE:
+        END = {}
+        for ci in T.ci.unique():
+            x = _new.get(C[ci]) or _old.get(C[ci])
+            e = x.get("end_date") if x else None
+            END[ci] = pd.Timestamp(e).timestamp() / 60 if e else 1e18
+        T = T[[m < END[c] for c, m in zip(T.ci.values, T.minute.values)]]
 T = T.sort_values(["minute", "ci"]).reset_index(drop=True)
 
 
@@ -51,6 +67,24 @@ def final_values():
 
 
 FV = final_values()
+MID = {}
+if "adv120" in MODE:
+    for j in range(3):
+        cis = np.load(f"{A}/build/cis.s{j}.npy")
+        arr = np.concatenate([np.load(f"{A}/build/mid_{d}.s{j}.npy") for d in ["2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"]], axis=1)
+        for li, ci in enumerate(cis):
+            MID[int(ci)] = arr[li]
+    MB = int(dt.datetime(2026, 11, 26, tzinfo=dt.timezone.utc).timestamp() // 60)
+
+
+def mark120(ci, m):
+    a = MID.get(ci)
+    if a is None:
+        return None
+    k = min(m - MB + 120, len(a) - 1)
+    seg = a[max(0, k - 10):k + 1]
+    ok = np.flatnonzero(~np.isnan(seg))
+    return float(seg[ok[-1]]) if len(ok) else None
 closed = {}
 for ci, cid in enumerate(C):
     g = gam.get(cid) or {}
@@ -123,8 +157,10 @@ for m, g in T.groupby("minute", sort=True):
         qb, qa = float(r.qbh), float(r.qah)
         pb, pn = qb / 1000, (1000 - qa) / 1000
         quoted.add((ci, d))
-        if "adverse" in MODE and net == 0 and (ci, d) not in adv_used and ci in FV:
-            fyes = FV[ci][0]
+        if ("adverse" in MODE or "adv120" in MODE) and net == 0 and (ci, d) not in adv_used and ci in FV:
+            fyes = FV[ci][0] if "adverse" in MODE else mark120(ci, m)
+            if fyes is None:
+                fyes = FV[ci][0]
             lb_loss = pb - fyes; la_loss = pn - (1 - fyes)
             side = 0 if lb_loss >= la_loss else 1
             do_fill(st, side, pb if side == 0 else pn, float(r.msz), ci, m)

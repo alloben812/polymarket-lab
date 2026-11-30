@@ -14,7 +14,6 @@ from pathlib import Path
 import plistlib
 from queue import Queue, Full
 import signal
-import statistics
 import subprocess
 import sys
 import threading
@@ -25,7 +24,11 @@ from urllib.request import Request, HTTPRedirectHandler, build_opener
 from websockets.sync.client import connect
 from latency.market_capture import ReceiptConnection, WS, safe_events
 from latency.sources.watcher import PROTECTED
-from latency.sources.source_clock import sample as clock_sample
+from latency.forward_paper.binance_clock import (
+    Calibration,
+    TRANSPORT,
+    sample as clock_sample,
+)
 from latency.forward_paper.books import Books
 from latency.forward_paper.btc import BtcEngine, decision_delay
 from latency.forward_paper.engine import Engine
@@ -185,7 +188,7 @@ class Run:
         self.coverage = {}
         self.count = Counter()
         self.minima = {}
-        self.offset = None
+        self.calibration = Calibration(DATA / "binance-clock-history.json", ms())
         self.rtt = deque()
         self.compute = deque()
         self.books = Books()
@@ -524,12 +527,8 @@ class Run:
                                 self.emit("binance_" + state, ts, trade_id=data["t"])
                 if self.q.empty():
                     n = ms()
-                    self.btc.timer(
-                        n,
-                        self.offset[1]
-                        if self.offset and self.offset[0] >= n - 14400000
-                        else None,
-                    )
+                    offset = self.calibration.at(n)
+                    self.btc.timer(n, offset[1] if offset is not None else None)
                     while self.candidates and (
                         self.candidates[0]["t_d"] < self.books.confirmed
                         or self.candidates[0]["t_d"] <= n - 1500
@@ -626,6 +625,8 @@ class Run:
             )
 
     async def clocks(self):
+        if self.calibration.restore_error:
+            self.emit("clock_history_unreadable", reason=self.calibration.restore_error)
         while True:
             measurements = []
             try:
@@ -637,22 +638,16 @@ class Run:
                         if s:
                             measurements.append(s)
                         await asyncio.sleep(2)
-                if len(measurements) == 5:
-                    q = min(measurements, key=lambda s: s["until_ms"] - s["from_ms"])
-                    now = ms()
-                    self.clocks_history = [
-                        (t, o)
-                        for t, o in getattr(self, "clocks_history", [])
-                        if now - t <= 14400000
-                    ]
-                    self.clocks_history.append(
-                        (now, (q["until_ms"] + q["from_ms"]) / 2 - q["server_ms"])
-                    )
-                    self.offset = (
-                        now,
-                        statistics.median(o for _, o in self.clocks_history),
-                    )
-                self.emit("clock", measurements=measurements, offset=self.offset)
+                q = self.calibration.record(measurements, ms())
+                half_width = (q["until_ms"] - q["from_ms"]) / 2 if q else None
+                self.emit(
+                    "clock",
+                    measurements=measurements,
+                    offset=self.calibration.offset,
+                    transport=TRANSPORT,
+                    fastest_half_width_ms=half_width,
+                    uncertainty_over_timer_grace=(half_width > 250) if q else None,
+                )
             except HTTPError as ex:
                 if ex.code in (403, 429, 451):
                     save(marker, {"status": ex.code, "ts_ms": ms()})

@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from latency import panel_feed
+from latency.panel_plan import REF as PLAN_REF
 from latency.run import DATA, JOURNAL, ROOT, write_json
 
 BRANCH = "codex/release-race"
@@ -35,6 +36,23 @@ def remote_head(root):
     if len(value) != 2 or value[1] != REF:
         raise RuntimeError("remote branch unavailable")
     return value[0]
+
+
+def refresh_input(repo, tracking_ref):
+    branch = tracking_ref.removeprefix("refs/remotes/origin/")
+    try:
+        git(
+            repo,
+            "fetch",
+            "--quiet",
+            "--no-tags",
+            "--no-write-fetch-head",
+            "origin",
+            f"refs/heads/{branch}:{tracking_ref}",
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        pass  # The panel can still serve the last fetched revision.
 
 
 def publish(root=ROOT, data=DATA, journal=JOURNAL):
@@ -84,7 +102,9 @@ def publish(root=ROOT, data=DATA, journal=JOURNAL):
         ):
             raise RuntimeError("feed has unpublished manual edits")
         if not already_dirty:
-            payload = panel_feed.build(data=data, journal=journal)
+            refresh_input(root, PLAN_REF)
+            refresh_input(journal, panel_feed.REMOTE)
+            payload = panel_feed.build(data=data, journal=journal, repo=root)
             if not payload["tasks"] and not payload["journal"]["last_read_utc"]:
                 raise RuntimeError("panel inputs unavailable")
             body = (

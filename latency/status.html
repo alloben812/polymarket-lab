@@ -9,6 +9,8 @@
   <style>
     :root { color-scheme:light; --bg:#f3f5f1; --panel:#fff; --ink:#17241c; --muted:#536158; --border:#d5dcd5; --ok:#17663f; --ok-bg:#e4f3e9; --idle:#445465; --idle-bg:#edf1f5; --warn:#855400; --warn-bg:#fff0ce; }
     @media(prefers-color-scheme: dark){ :root{color-scheme:dark;--bg:#151c17;--panel:#1c251f;--ink:#eff5ee;--muted:#afbcaf;--border:#39483e;--ok:#92e4b0;--ok-bg:#193729;--idle:#c0cfde;--idle-bg:#2a353e;--warn:#ffcd76;--warn-bg:#45351d;} }
+    :root{--active:#245dab;--active-bg:#e7f0fd;--done-row:#eef8f0;--active-row:#f2f6fd;--waiting-row:#fff9ed}
+    @media(prefers-color-scheme:dark){:root{--active:#a3caff;--active-bg:#223a59;--done-row:#1a2e22;--active-row:#1d2837;--waiting-row:#302a1e}}
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     main{max-width:1180px;margin:auto;padding:clamp(20px,5vw,72px) clamp(14px,3vw,42px)}
@@ -48,7 +50,26 @@
     .journal-line{margin:6px 0 0;gap:1px 14px;font-variant-numeric:tabular-nums}
     .task-list{list-style:none;margin:0;padding:0}
     .task-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr) minmax(0,1fr);gap:8px 18px;padding:12px 18px;border-top:1px solid var(--border);overflow-wrap:anywhere}
-    .task-row.fresh{box-shadow:inset 3px 0 var(--ok);background:color-mix(in srgb,var(--ok-bg) 30%,var(--panel))}
+    .work-done{--status-color:var(--ok);--status-fill:var(--ok-bg);--row-fill:var(--done-row)}
+    .work-active{--status-color:var(--active);--status-fill:var(--active-bg);--row-fill:var(--active-row)}
+    .work-waiting{--status-color:var(--warn);--status-fill:var(--warn-bg);--row-fill:var(--waiting-row)}
+    .work-withdrawn{--status-color:var(--muted);--status-fill:var(--idle-bg);--row-fill:var(--panel)}
+    .task-row,tr.service-row{background:var(--row-fill);box-shadow:inset 4px 0 var(--status-color)}
+    .badge.state{color:var(--status-color);background:var(--status-fill)}
+    .badge.fresh{color:var(--muted);background:transparent;border:1px solid var(--border)}
+    .badge.state::before,.task-tags .badge.state::before{content:"";width:.45rem;height:.45rem;align-self:center;background:currentColor;border-radius:50%}
+    .work-done .badge.state::before,.work-done .task-tags .badge.state::before{content:"✓";width:auto;height:auto;background:none;font-weight:800}
+    #work-filter{border:none;margin:0 0 16px;padding:0;min-width:0}
+    .filter-options{display:inline-flex;max-width:100%;flex-wrap:wrap;gap:3px;padding:3px;background:var(--panel);border:1px solid var(--border);border-radius:9px}
+    .filter-options label{position:relative;cursor:pointer}
+    .filter-options span{display:block;padding:7px clamp(9px,2vw,17px);border-radius:6px;color:var(--muted);font-size:.9rem;font-weight:650}
+    .sr-only,.filter-options input{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+    .filter-options input:checked+span{background:var(--ink);color:var(--panel)}
+    .filter-options input:focus-visible+span{outline:2px solid var(--active);outline-offset:2px}
+    #filter-hint{margin:6px 0 0;color:var(--muted);font-size:.84rem}
+    @media(max-width:390px){.filter-options span{padding:7px 6px;font-size:.85rem}}
+    .service-heading{margin:0 0 10px;font-size:1.07rem}
+    .section-count{font-size:.82rem;font-weight:500;color:var(--muted);white-space:nowrap;margin-inline-start:6px}
     .task-title{gap:3px 7px;line-height:1.3}.task-title h3{margin:0;font-size:.98rem}
     .task-tags{gap:4px}.task-tags .badge{margin:0}.task-tags .badge::before{content:none}
     .task-meta{display:block;margin-top:4px;line-height:1.4}
@@ -79,14 +100,24 @@
     </header>
     <p id="error" role="status" hidden></p>
     <p id="file-link" hidden>Данные поступают с сервера на этом Mac. <a href="http://localhost:8769/">Открыть живую панель</a></p>
+    <fieldset id="work-filter"><legend class="sr-only">Фильтр задач и процессов по состоянию</legend>
+      <div class="filter-options">
+        <label><input type="radio" name="work-filter" id="filter-all" value="all" checked><span>Все</span></label>
+        <label><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось</span></label>
+        <label><input type="radio" name="work-filter" id="filter-active" value="active"><span>В процессе</span></label>
+        <label><input type="radio" name="work-filter" id="filter-done" value="done"><span>Готово</span></label>
+      </div>
+      <p id="filter-hint" hidden>Здесь видны следующие пункты плана и работы, которые ждут запуска, данных или решения.</p>
+    </fieldset>
     <section class="coord" aria-labelledby="coord-title">
       <div class="coord-head">
-        <div class="coord-heading"><h2 id="coord-title">Новое от координатора</h2><span class="coord-window">За 24 часа · время по Белграду</span></div>
+        <div class="coord-heading"><h2 id="coord-title">Новое от координатора <span class="section-count" id="task-count"></span></h2><span class="coord-window">За 24 часа и все открытые задачи · время по Белграду</span></div>
         <p class="journal-line" id="coord-journal">Время проверки журнала неизвестно</p>
       </div>
       <ul class="task-list" id="coord-list"><li class="coord-empty">Загружаю задачи…</li></ul>
     </section>
-    <div class="frame" id="services">
+    <h2 class="service-heading" id="services">Процессы и замеры <span class="section-count" id="service-count"></span></h2>
+    <div class="frame">
       <table aria-label="Пункты плана и последние данные">
         <thead><tr><th scope="col">План</th><th scope="col">Работа</th><th scope="col">Результат</th><th scope="col">Последние данные</th><th scope="col">Процесс</th></tr></thead>
         <tbody id="rows"><tr><td colspan="5" class="empty">Загружаю данные…</td></tr></tbody>
@@ -98,6 +129,19 @@
   <script>
     'use strict';
     const byId = id => document.getElementById(id);
+    const views = new Set(['all','remaining','active','done']);
+    function currentView() {
+      const view = new URL(window.location.href).searchParams.get('view');
+      return views.has(view) ? view : 'all';
+    }
+    let view = currentView(), snapshot;
+    function matches(group) { return view === 'all' || group === view; }
+    function countText(visible,total) { return visible === total ? String(total) : visible+' из '+total; }
+    function noMatches(noun) {
+      if (view === 'done') return 'Готовых '+noun+' пока нет.';
+      if (view === 'remaining') return 'В очереди и в ожидании '+noun+' сейчас нет.';
+      return 'В процессе пока нет '+noun+'.';
+    }
     function node(tag, className, value) {
       const n = document.createElement(tag);
       if (className) n.className = className;
@@ -105,10 +149,10 @@
       return n;
     }
     function card(item) {
-      const row = node('tr');
+      const color = item.work_state === 'remaining' ? 'waiting' : item.work_state;
+      const row = node('tr','service-row work-'+color);
       const work = node('td');
-      const tone = ['ok','warn','idle'].includes(item.tone) ? item.tone : 'idle';
-      work.append(node('span','name',item.name),node('span','badge '+tone,item.state));
+      work.append(node('span','name',item.name),node('span','badge state',item.state));
       const values = node('td');
       values.append(node('span','numbers',item.numbers));
       if (typeof item.progress === 'number' && Number.isFinite(item.progress)) {
@@ -124,7 +168,12 @@
       timeZone:'Europe/Belgrade', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
     });
     const unknown = 'неизвестно';
-    const taskStates = new Set(['взята','идёт','ждёт данных','сдана']);
+    const taskStates = new Set(['по плану','в очереди','взята','идёт','ждёт данных','сдана']);
+    function taskGroup(state) {
+      if (state === 'сдана') return 'done';
+      if (state === 'идёт') return 'active';
+      return 'remaining';
+    }
     function shown(value) {
       if (typeof value === 'string' && value.trim()) return value.trim();
       if (typeof value === 'number' && Number.isFinite(value)) return String(value);
@@ -147,51 +196,94 @@
       return line;
     }
     function taskRow(task,fresh) {
-      const li = node('li','task-row'+(fresh?' fresh':''));
+      const done = task.state === 'сдана';
+      const group = taskGroup(task.state);
+      const color = group === 'remaining' ? 'waiting' : group;
+      const planned = task.state === 'по плану';
+      const li = node('li','task-row work-'+color);
+      li.dataset.taskId = task.id;
       const main = node('div','task-main'), title = node('div','task-title'), tags = node('span','task-tags');
       title.append(node('h3','',shown(task.title)));
-      if (fresh) tags.append(node('span','badge ok','новое'));
-      if (task.state === 'сдана') tags.append(node('span','badge ok','сдано'));
-      else tags.append(node('span','badge '+(task.state === 'ждёт данных'?'warn':'idle'),taskStates.has(task.state)?task.state:'Состояние неизвестно'));
+      tags.append(node('span','badge state',done?'Готово':taskStates.has(task.state)?task.state:'Состояние неизвестно'));
+      if (fresh) tags.append(node('span','badge fresh','новое'));
       title.append(tags);
-      const source = dated('Из журнала',task.source_utc);
-      const safe = typeof task.source_url === 'string' && task.source_url.startsWith('https://github.com/alloben812/polymarket-lab/blob/journal/journal/');
+      const source = dated(planned?'Из общего плана':'Из журнала',task.source_utc);
+      const safe = typeof task.source_url === 'string' && (task.source_url.startsWith('https://github.com/alloben812/polymarket-lab/blob/journal/journal/') || (planned && /^https:\/\/github\.com\/alloben812\/polymarket-lab\/blob\/[0-9a-f]{40}\/HANDOFF\.md(?:#[\w-]+)?$/.test(task.source_url)));
       const link = node(safe?'a':'span','',shown(task.source_file));
       if (safe) { link.href=task.source_url; link.target='_blank'; link.rel='noopener noreferrer'; }
       source.append(' · ',link);
-      const dates = dated(task.accepted_by?'Взята не позднее':'Взята',task.accepted_utc);
-      if (typeof task.accepted_evidence === 'string') dates.title=task.accepted_evidence;
-      if (task.state === 'сдана' || task.submitted_utc) dates.append(' · Сдана · ',localTime(task.submitted_utc));
-      main.append(title,source,dates);
+      main.append(title,source);
+      if (task.accepted_utc) {
+        const dates = dated(task.accepted_by?'Взята не позднее':'Взята',task.accepted_utc);
+        if (typeof task.accepted_evidence === 'string') dates.title=task.accepted_evidence;
+        if (task.submitted_utc) dates.append(' · Сдана · ',localTime(task.submitted_utc));
+        main.append(dates);
+      } else if (task.owner) main.append(node('span','task-meta','Ответственные · '+task.owner));
       const progress = node('div');
-      progress.append(node('div','task-field','Счётчик'),node('div','task-result',shown(task.counter)),dated('Последние данные',task.last_data_utc));
+      if (task.accepted_utc || task.counter) progress.append(node('div','task-field','Счётчик'),node('div','task-result',shown(task.counter)));
+      if (task.accepted_utc || task.last_data_utc) progress.append(dated('Последние данные',task.last_data_utc));
       const expected = node('div');
-      expected.append(node('div','task-field','Когда ждать результат'),node('div','task-result',shown(task.expected)));
-      if (task.expected_utc || task.state !== 'сдана') expected.append(dated('Срок',task.expected_utc));
+      if (task.expected) expected.append(node('div','task-field',done?'Результат':planned?'Условие старта':'Когда ждать результат'),node('div','task-result',shown(task.expected)));
+      if (done && typeof task.submission_file === 'string' && /^[\w.-]+\.md$/.test(task.submission_file)) {
+        const receipt = node('a','task-meta','Открыть результат в журнале');
+        receipt.href = 'https://github.com/alloben812/polymarket-lab/blob/journal/journal/'+encodeURIComponent(task.submission_file);
+        receipt.target='_blank'; receipt.rel='noopener noreferrer'; expected.append(receipt);
+      }
+      if (task.expected_utc) expected.append(dated('Срок',task.expected_utc));
       li.append(main,progress,expected);
       return li;
     }
     let taskSignature;
     function showCoordinator(data) {
       const now = Date.now();
-      const tasks = Array.isArray(data?.tasks) ? data.tasks.filter(task => task && typeof task === 'object') : null;
+      const tasks = Array.isArray(data?.tasks) ? [...data.tasks,...(data.backlog || []),...(data.plan_backlog || [])].filter(task => task && typeof task === 'object') : null;
       const fresh = (tasks || []).map(task => {
-        const age = now - utcMillis(task.accepted_utc);
+        const age = now - utcMillis(task.accepted_utc || (task.state === 'в очереди' && task.source_utc));
         return age >= 0 && age < 2*60*60*1000;
       });
-      const signature = JSON.stringify([data ?? null,fresh]);
+      const signature = JSON.stringify([view,tasks,data?.journal,fresh]);
       if (taskSignature === signature) return;
       const journal = data?.journal;
       const count = journal?.unaccepted_messages;
       const unread = Number.isInteger(count) && count >= 0 ? String(count) : unknown;
       byId('coord-journal').replaceChildren(dated('Журнал прочитан',journal?.last_read_utc),dated('Следующее чтение',journal?.next_read_utc),node('span','task-meta','Непринятых сообщений · '+unread));
       const list = byId('coord-list');
-      const focused = list.contains(document.activeElement) ? document.activeElement.href : null;
-      if (tasks && tasks.length) list.replaceChildren(...tasks.map((task,i) => taskRow(task,fresh[i])));
-      else list.replaceChildren(node('li','coord-empty',tasks?'За последние 24 часа принятых задач нет.':'Какие задачи приняты, пока неизвестно.'));
-      if (focused) Array.from(list.querySelectorAll('a')).find(link => link.href === focused)?.focus({preventScroll:true});
+      const focused = list.contains(document.activeElement) ? document.activeElement : null;
+      const focusedId = focused?.closest('li')?.dataset.taskId;
+      const selected = (tasks || []).flatMap((task,i) => matches(taskGroup(task.state)) ? [taskRow(task,fresh[i])] : []);
+      byId('task-count').textContent = tasks ? countText(selected.length,tasks.length) : '';
+      if (selected.length) list.replaceChildren(...selected);
+      else if (tasks?.length) list.replaceChildren(node('li','coord-empty',noMatches('задач')));
+      else list.replaceChildren(node('li','coord-empty',tasks?'Открытых задач и новых поручений за последние 24 часа нет.':'Список задач пока не получен.'));
+      if (focused) Array.from(list.querySelectorAll('a')).find(link => link.href === focused.href && link.closest('li').dataset.taskId === focusedId)?.focus({preventScroll:true});
       taskSignature = signature;
     }
+    function renderLists() {
+      if (!snapshot) return;
+      showCoordinator(snapshot.coordinator);
+      const items = snapshot.items.filter(item => matches(item.work_state));
+      byId('service-count').textContent = countText(items.length,snapshot.items.length);
+      if (items.length) byId('rows').replaceChildren(...items.map(card));
+      else {
+        const row = node('tr'), cell = node('td','empty',noMatches('процессов и замеров'));
+        cell.colSpan=5; row.append(cell); byId('rows').replaceChildren(row);
+      }
+    }
+    function syncView() {
+      view = currentView(); byId('filter-'+view).checked = true;
+      byId('filter-hint').hidden = view !== 'remaining';
+      renderLists();
+    }
+    byId('work-filter').addEventListener('change', event => {
+      if (!views.has(event.target.value)) return;
+      const url = new URL(window.location.href);
+      if (event.target.value === 'all') url.searchParams.delete('view');
+      else url.searchParams.set('view',event.target.value);
+      window.history.replaceState(null,'',url);
+      syncView();
+    });
+    window.addEventListener('popstate',syncView);
+    syncView();
     let received = false;
     async function update() {
       const controller = new AbortController();
@@ -201,8 +293,8 @@
         if (!response.ok) throw Error('network');
         const data = await response.json();
         if (!Array.isArray(data.items) || !Number.isInteger(data.running) || !Number.isInteger(data.total) || !data.checked) throw Error('format');
-        showCoordinator(data.coordinator);
-        byId('rows').replaceChildren(...data.items.map(card));
+        snapshot = data;
+        renderLists();
         byId('count').textContent = 'Фоновых служб с PID · '+data.running+' из '+data.total;
         byId('stamp').textContent = data.checked;
         if (typeof data.journal === 'string' && data.journal.startsWith('https://github.com/alloben812/polymarket-lab/')) byId('journal').href = data.journal;
@@ -214,7 +306,7 @@
         byId('notes').replaceChildren(...notes);
         byId('error').hidden = true; received = true;
       } catch {
-        showCoordinator(null);
+        if (!snapshot) showCoordinator(null);
         byId('error').textContent = received ? 'Связь с Mac прервана. На экране последнее полученное состояние.' : 'Страница пока не получила данные с Mac. Повторная проверка запустится автоматически.';
         byId('error').hidden = false;
         if (!received) byId('count').textContent = 'Состояние служб неизвестно';

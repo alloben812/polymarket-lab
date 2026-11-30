@@ -127,6 +127,8 @@ def snapshot():
         phase=None,
         tone="ok",
         progress=None,
+        withdrawn=False,
+        working_between_samples=False,
     ):
         pid = processes.get(job)
         if phase is None:
@@ -140,12 +142,22 @@ def snapshot():
                 phase = "работает"
         elif not pid and tone not in {"finished", "warn", "scheduled"}:
             phase, tone = "остановлена", "warn"
+        work_state = (
+            "active"
+            if tone == "ok" or (pid and working_between_samples)
+            else "remaining"
+        )
+        if withdrawn:
+            work_state = "withdrawn"
+        elif tone == "finished":
+            work_state = "done"
         items.append(
             dict(
                 plan=plan,
                 name=name,
                 state=phase,
                 tone={"finished": "ok", "scheduled": "idle"}.get(tone, tone),
+                work_state=work_state,
                 numbers=numbers,
                 detail=detail,
                 last=local(stamp),
@@ -313,6 +325,7 @@ def snapshot():
         freshness_seconds,
         phase,
         tone,
+        working_between_samples=phase == "ждёт следующей записи стакана",
     )
 
     intervals = list((sources / "reduced").glob("*.json"))
@@ -450,14 +463,15 @@ def snapshot():
         "fomc": "ФРС",
         "cpi": "Инфляция США",
     }
-    upcoming = []
-    for event in read(HERE / "calendar.json").get("events", []):
-        if event["id"] in release_names and event["sides"] == ["market"]:
-            event_time = datetime.fromisoformat(
-                event["at"].replace("Z", "+00:00")
-            ).timestamp()
-            if event_time + 300 > now:
-                upcoming.append((event_time, event["id"]))
+    market_windows = [
+        (
+            datetime.fromisoformat(event["at"].replace("Z", "+00:00")).timestamp(),
+            event["id"],
+        )
+        for event in read(HERE / "calendar.json").get("events", [])
+        if event["id"] in release_names and event["sides"] == ["market"]
+    ]
+    upcoming = [(start, key) for start, key in market_windows if start + 300 > now]
     if upcoming:
         t, key = min(upcoming)
         active_window = t - 120 <= now < t + 300
@@ -468,17 +482,22 @@ def snapshot():
             release_names[key] + " · " + local(t)[:16],
             f"Окно записи {local(t - 120)[11:16]}–{local(t + 300)[11:16]} по Белграду.",
             phase="по расписанию сейчас окно" if active_window else "ждёт окна",
-            tone="idle",
+            tone="ok" if active_window else "idle",
         )
     else:
         add(
             "4.2 / 4.3",
             "Рыночная сторона макрорелизов",
             "release-market",
-            "Окна в календаре закончились",
-            "Результаты — в журнале проекта.",
-            phase="вне окна",
-            tone="idle",
+            "Окна в календаре закончились"
+            if market_windows
+            else "Нет подтверждённых окон",
+            "Результаты — в журнале проекта."
+            if market_windows
+            else "Расписание ещё не получено.",
+            phase="вне окна" if market_windows else "ожидает расписания",
+            tone="scheduled",
+            withdrawn=bool(market_windows),
         )
 
     hockey = read(DATA / "nhl/status.json")
@@ -506,6 +525,7 @@ def snapshot():
             stamp,
             phase="лишний процесс" if active_hockey else "снято по протоколу",
             tone="warn" if active_hockey else "finished",
+            withdrawn=not active_hockey,
         )
     else:
         add(
@@ -682,8 +702,16 @@ def snapshot():
             "Охват последней обработанной минуты. Первая сводка после двух часов записи.",
             (sample.get("finished_ms") or 0) / 1000,
             180,
-            phase=None if active else rewards.get("state"),
-            tone="ok" if active else "scheduled",
+            phase=None
+            if active
+            else "запись завершена"
+            if rewards.get("state") == "completed"
+            else rewards.get("state"),
+            tone="ok"
+            if active
+            else "finished"
+            if rewards.get("state") == "completed"
+            else "scheduled",
         )
     quoter = read(DATA / "rewards/quoter/status.json")
     if quoter:

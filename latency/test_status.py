@@ -38,6 +38,7 @@ def test_interval_rotation(source_dir):
     def assert_waiting():
         row = source_row()
         assert row["state"] == "ждёт следующей записи стакана"
+        assert row["work_state"] == "active"
         assert row["tone"] == "idle"
         assert row["last"] == status.local(1781)
         assert "конец последнего завершённого интервала" in row["detail"]
@@ -94,6 +95,7 @@ def test_sealed_assessment_survives_older_recorder_phase_and_new_collection(
         return next(r for r in status.snapshot()["items"] if r["plan"] == "5.2")
 
     assert row()["state"] == "ждёт следующего запуска"
+    assert row()["work_state"] == "remaining"
     assert (
         "полных окон по отчёту 12" in row()["detail"] and "намерение" in row()["detail"]
     )
@@ -103,6 +105,7 @@ def test_sealed_assessment_survives_older_recorder_phase_and_new_collection(
         json.dumps(dict(assessment, phase="reported", b6_accepted=True))
     )
     assert row()["state"] == "проверка завершена"
+    assert row()["work_state"] == "done"
     info.write_text(json.dumps(dict(phase="reported", runtime="r1", run="second")))
     assert row()["state"] == "ожидает проверки критериев"
 
@@ -126,7 +129,30 @@ def test_retired_nhl_jobs_are_visible_without_counting_them_as_expected(
         view = status.snapshot()
         rows = {row["plan"]: row for row in view["items"]}
         assert rows["3.5"]["tone"] == rows["5.5"]["tone"] == expected
+        assert rows["3.5"]["work_state"] == ("remaining" if processes else "done")
+        assert rows["5.5"]["work_state"] == ("remaining" if processes else "withdrawn")
         assert view["total"] == len(status.NAMES) - 1
+
+
+def test_macro_waiting_then_recording_in_scheduled_window(source_dir, monkeypatch):
+    base = source_dir.parent
+    (base / "calendar.json").write_text(
+        '{"events":[{"id":"jolts","sides":["market"],"at":"1970-01-01T01:00:00Z"}]}'
+    )
+    monkeypatch.setattr(status, "jobs", lambda: {"release-market": 12})
+
+    def macro_state():
+        return next(
+            r["work_state"]
+            for r in status.snapshot()["items"]
+            if r["plan"] == "4.2 / 4.3"
+        )
+
+    assert macro_state() == "remaining"
+    monkeypatch.setattr(status.time, "time", lambda: 3600)
+    assert macro_state() == "active"
+    monkeypatch.setattr(status.time, "time", lambda: 3900)
+    assert macro_state() == "withdrawn"
 
 
 def test_durable_131_clock_assessment_overrides_running_old_supervisor(

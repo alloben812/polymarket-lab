@@ -119,3 +119,155 @@ def test_periodic_export_isolates_staged_changes_and_respects_manual_edits(
     (repo / panel_publish.ARTIFACT).write_text("human edit\n")
     with pytest.raises(RuntimeError, match="manual edits"):
         panel_publish.publish(repo, repo / "latency/data", tmp_path)
+
+
+def test_backlog_keeps_old_open_work_once_with_real_states(tmp_path):
+    now = panel_feed.moment("2026-11-30T22:00:00Z")
+    rows = [
+        assignment("running", "2026-11-29T22:00:00Z"),
+        assignment("waiting", "2026-11-28T22:00:00Z"),
+        assignment(
+            "done", "2026-11-28T20:00:00Z", submitted_utc="2026-11-28T22:00:00Z"
+        ),
+        assignment("latest", "2026-11-29T22:00:01Z"),
+        assignment(
+            "later_done", "2026-11-28T21:00:00Z", submitted_utc="2026-12-01T00:00:00Z"
+        ),
+    ]
+    observed = {
+        "running": {"state": "идёт", "counter": "3 из 10"},
+        "waiting": {"state": "ждёт данных"},
+    }
+    result = panel_feed.build(tmp_path, tmp_path, now, rows, observed)
+    assert [row["id"] for row in result["tasks"]] == ["latest"]
+    older = {row["id"]: row for row in result["backlog"]}
+    assert {key: row["state"] for key, row in older.items()} == {
+        "running": "идёт",
+        "waiting": "ждёт данных",
+        "later_done": "взята",
+    }
+    assert older["running"]["counter"] == "3 из 10"
+    assert older["running"]["accepted_utc"] == "2026-11-29T22:00:00Z"
+
+
+def test_queue_uses_published_content_and_survives_read_until_acceptance(
+    tmp_path, monkeypatch
+):
+    repo = tmp_path / "journal-clone"
+    init(repo)
+    notes = repo / "journal"
+    notes.mkdir()
+    initial = "20261130-1900Z-claude-codex-reviewed.md"
+    action = "20261130-1930Z-claude-codex-record.md"
+    message = "от: Claude · кому: Codex · нужно: выполнить (Снять новые стаканы)\n\nОтвет на прошлую сводку."
+    (notes / initial).write_text(message)
+    run(repo, "add", "journal")
+    run(repo, "commit", "-m", "reviewed old requests")
+    base = run(repo, "rev-parse", "HEAD")
+    monkeypatch.setattr(panel_feed, "QUEUE_BASE", base)
+    new = {
+        action: message,
+        "20261130-1931Z-claude-all-news.md": "от: Claude · кому: все · нужно: к сведению\n\n**Результаты готовы**",
+        "20261130-1932Z-claude-codex-ack.md": "от: Claude · кому: Codex · нужно: ответ\n\nПодтверди получение",
+        "20261130-1933Z-claude-codex-misaddressed.md": message.replace(
+            "кому: Codex", "кому: Claude-local"
+        ),
+        "20261130-1934Z-claude-astra-external.md": message,
+        "20261130-1935Z-codex-claude-out.md": message,
+        "20261130-1936Z-claude-all-astra.md": (
+            "от: Claude · кому: все · нужно: выполнить\n\n**Задание для Astra:** записать потоки."
+        ),
+    }
+    for name, text in new.items():
+        (notes / name).write_text(text)
+    run(repo, "add", "journal")
+    run(repo, "commit", "-m", "new messages")
+    current = run(repo, "rev-parse", "HEAD")
+    run(repo, "update-ref", "refs/remotes/origin/journal", current)
+    (notes / action).write_text("unpublished change")
+    (tmp_path / "journal-last-read").write_text(base)
+    now = panel_feed.moment("2026-11-30T22:00:00Z")
+
+    def read(rows):
+        return panel_feed.build(tmp_path, repo, now, rows, {})
+
+    d = read([])
+    assert d["journal"]["unaccepted_messages"] == 5
+    (queued,) = d["backlog"]
+    assert queued["source_file"] == action and queued["source_url"].endswith(
+        "/" + action
+    )
+    assert (
+        queued["title"] == "Снять новые стаканы"
+        and queued["source_utc"] == "2026-11-30T19:30:00Z"
+    )
+    assert (
+        queued["state"] == "в очереди"
+        and queued["accepted_utc"] is None
+        and queued["accepted_evidence"] is None
+    )
+    (tmp_path / "journal-last-read").write_text(current)
+    assert (
+        read([])["backlog"] == [queued]
+        and read([])["journal"]["unaccepted_messages"] == 0
+    )
+    taken = assignment("active", "2026-11-30T20:00:00Z")
+    taken["source_file"] = action
+    d = read([taken])
+    assert d["backlog"] == [] and [row["id"] for row in d["tasks"]] == ["active"]
+    assert set(d["tasks"][0]) == set(queued)
+
+
+@pytest.mark.parametrize(
+    ("need", "body", "expected"),
+    [
+        ("к сведению и к C-12", "**Правила опубликованы:** выпуск готов.", None),
+        (
+            "к сведению и к C-12",
+            "**Что нужно от C-12 в первом отчёте**: указать снимки.",
+            "Что нужно от C-12 в первом отчёте",
+        ),
+        ("выполнить (подтвердить получение)", "Служебная проверка", None),
+        ("выполнить (Claude-local — п. 2)", "Расписание для другого исполнителя", None),
+        ("выполнить", "## Сверить источники", "Сверить источники"),
+    ],
+)
+def test_action_headings_follow_journal_convention(need, body, expected):
+    assert (
+        panel_feed.action_title(
+            f"от: Claude · кому: Codex, Claude-local · нужно: {need}\n{body}"
+        )
+        == expected
+    )
+
+
+@pytest.mark.parametrize(
+    ("recipient", "need", "body", "ours"),
+    [
+        ("Astra", "выполнить", "Снять новые стаканы", False),
+        ("все", "выполнить (только Astra)", "Записать источники", False),
+        ("Codex, Astra", "выполнить", "**Astra:** проверь число окон.", False),
+        ("все", "выполнить", "Astra: сверить число.\nCodex: сверить время.", True),
+        (
+            "Codex, Claude-local",
+            "выполнить (Codex — п. 4)",
+            "Claude-local: снять источники.",
+            True,
+        ),
+        ("все", "выполнить", "", False),
+    ],
+)
+def test_broadcast_only_enters_queue_for_codex(recipient, need, body, ours):
+    assert (
+        bool(
+            panel_feed.action_title(
+                f"от: Claude · кому: {recipient} · нужно: {need}\n{body}"
+            )
+        )
+        == ours
+    )
+
+
+def test_joint_assignment_shows_our_clause():
+    note = "от: Claude · кому: все · нужно: выполнить\nAstra: сверить число.\nCodex: сверить время."
+    assert panel_feed.action_title(note) == "Codex: сверить время."

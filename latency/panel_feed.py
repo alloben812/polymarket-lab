@@ -35,7 +35,8 @@ def read_json(path, default):
 def note_read(data, revision, when, scheduled):
     if not re.fullmatch(r"[a-f0-9]{40}", revision):
         raise ValueError("journal commit required")
-    next_time = scheduled + timedelta(minutes=15)
+    interval = timedelta(minutes=15)
+    next_time = scheduled + max(1, (when - scheduled) // interval + 1) * interval
     dest = data / "status" / "journal-read.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     write_json(

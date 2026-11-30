@@ -82,6 +82,15 @@ def test_journal_reads_and_only_addressed_new_unaccepted(tmp_path):
     )
 
 
+def test_read_during_a_long_run_points_to_the_next_scheduled_slot(tmp_path):
+    scheduled = panel_feed.moment("2026-11-30T22:02:31Z")
+    observed = panel_feed.moment("2026-11-30T22:19:00Z")
+    panel_feed.note_read(tmp_path, "a" * 40, observed, scheduled)
+    receipt = json.loads((tmp_path / "status/journal-read.json").read_text())
+    assert receipt["next_read_utc"] == "2026-11-30T22:32:31Z"
+    assert receipt["last_read_utc"] == "2026-11-30T22:19:00Z"
+
+
 def test_periodic_export_isolates_staged_changes_and_respects_manual_edits(
     tmp_path, monkeypatch
 ):

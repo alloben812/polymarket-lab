@@ -279,3 +279,12 @@ def test_broadcast_only_enters_queue_for_codex(recipient, need, body, ours):
 def test_joint_assignment_shows_our_clause():
     note = "от: Claude · кому: все · нужно: выполнить\nAstra: сверить число.\nCodex: сверить время."
     assert panel_feed.action_title(note) == "Codex: сверить время."
+
+
+def test_take_request_distinguishes_assignment_from_prefatory_findings():
+    message = """от: Claude · кому: Codex · нужно: взять одну проверку и ответить на один вопрос
+
+1. Итог прошлой проверки.
+2. Прошу взять своим кодом проверку RND1-02. Правила заморожены.
+"""
+    assert panel_feed.action_title(message) == "взять своим кодом проверку RND1-02"

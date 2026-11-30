@@ -29,7 +29,9 @@ DIRECTED = re.compile(
     + r"\b",
     re.I,
 )
-EXPLICIT = re.compile(r"^(?:выполнить|действие|сделать|поручение|задание)\b", re.I)
+EXPLICIT = re.compile(
+    r"^(?:выполнить|действие|сделать|поручение|задание|взять)\b", re.I
+)
 TARGET_HEADING = re.compile(
     r"^(?:задание (?:для )?(?:codex|кодекс[ау]?)|"
     r"что нужно от (?:codex|кодекс[а]?|C[-‑]\d+)|к твоей живой записи)\b",
@@ -166,6 +168,11 @@ def action_title(message):
                 if SELF.fullmatch(match[1] or match[2]):
                     title = plain(line[match.start() :])
                     return title[:200]
+    if re.match(r"^взять\b", need, re.I):
+        for line in lines[1:]:
+            request = re.match(r"^(?:\d+[.)]\s*)?прошу (взять\b.+)", plain(line), re.I)
+            if request:
+                return request[1].split(". ")[0][:200]
     subject = need.partition("(")[2].rpartition(")")[0]
     if subject and re.match(
         r"подтвер(?:ди|дить)\s+(?:получение|прочтение)\b", subject, re.I

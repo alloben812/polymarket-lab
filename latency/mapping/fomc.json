@@ -3858,5 +3858,185 @@
         }
       ]
     }
+  ],
+  "outside_release_window_snapshot_utc": "2026-11-30T11:39:01+00:00",
+  "outside_release_window_events": [
+    {
+      "slug": "fed-rate-cut-by-629",
+      "event_id": "106884",
+      "title": "Fed rate cut by...?",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=fed-rate-cut-by-629",
+      "gamma_series_slug": null,
+      "series": "fomc_unrounded_change_bps",
+      "unit": "bp",
+      "classification": "outside_primary_release_window",
+      "scope": "Other open expiries of the same multi-expiry event. January, March, April, June and July 2027 deadlines.",
+      "statistic": "Any decrease in the upper bound of the target range from December 16, 2025 through the named meeting, including unscheduled cuts. A negative December change determines Yes; a nonnegative change leaves the market pending assuming no earlier qualifying cut.",
+      "rounding": "Any decrease counts; no rounding specified.",
+      "bounds_domain": "The interval marks a sufficient trigger for early Yes at the December statement. Its complement does not determine No.",
+      "publication": "Fed target rate information primary; credible reporting consensus also allowed.",
+      "revision_policy": "No explicit revision lockout in the market text.",
+      "markets": [
+        {
+          "slug": "fed-rate-cut-by-january-2027-meeting",
+          "market_id": "4617380",
+          "condition_id": "0xe67323c3396c4732f6d811877cf6e4c1bb8fabe5e2386d4459cd0a6f8c162576",
+          "label": "January 2027 Meeting",
+          "question": "Fed rate cut by January 2027 meeting?",
+          "description": "This market will resolve to “Yes” if the upper bound of the target federal funds rate is decreased at any point between December 16, 2025 and the completion of the Federal Open Market Committee (FOMC) meeting for January 2027, currently scheduled for January 26 to 27. Otherwise, this market will resolve to “No”.\n\nIf no January meeting takes place by February 7, 2027, 11:59 PM ET, and no qualifying rate cut has been announced, this market will resolve to \"No\".\n\nEmergency rate cuts will qualify.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "20882952001141190985444129909954556515852282417019672850316979275117126535717",
+            "11776365667245694631600571454633131282000397013104586263983977566853172795592"
+          ],
+          "yes_token": "20882952001141190985444129909954556515852282417019672850316979275117126535717",
+          "no_token": "11776365667245694631600571454633131282000397013104586263983977566853172795592",
+          "lower": null,
+          "upper": 0,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "scheduled_meeting_end": "2027-01-27",
+          "no_meeting_deadline_utc": "2027-02-08T04:59:00Z",
+          "early_decision": {
+            "if": "any qualifying cut up to and including this December meeting",
+            "then": "Yes",
+            "otherwise": "pending"
+          },
+          "fallback": "At the named meeting, no qualifying cut since December 16, 2025 implies No. If the named meeting does not take place by the specified fallback deadline and no qualifying cut has been announced, resolve No."
+        },
+        {
+          "slug": "fed-rate-cut-by-march-2027-meeting",
+          "market_id": "4617381",
+          "condition_id": "0x1007def1d4c6a24fed07e3149d7794c9bf8971eb344691259992a21968d434c8",
+          "label": "March 2027 Meeting",
+          "question": "Fed rate cut by March 2027 meeting?",
+          "description": "This market will resolve to “Yes” if the upper bound of the target federal funds rate is decreased at any point between December 16, 2025 and the completion of the Federal Open Market Committee (FOMC) meeting for March 2027, currently scheduled for March 16 to 17. Otherwise, this market will resolve to “No”.\n\nIf no March meeting takes place by April 7, 2027, 11:59 PM ET, and no qualifying rate cut has been announced, this market will resolve to \"No\".\n\nEmergency rate cuts will qualify.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "105086220019563976888814119223010913369923772841265240290807144672086985118840",
+            "8982766018693942947624593740913449851207541179952216902631469765960542026782"
+          ],
+          "yes_token": "105086220019563976888814119223010913369923772841265240290807144672086985118840",
+          "no_token": "8982766018693942947624593740913449851207541179952216902631469765960542026782",
+          "lower": null,
+          "upper": 0,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "scheduled_meeting_end": "2027-03-17",
+          "no_meeting_deadline_utc": "2027-04-08T03:59:00Z",
+          "early_decision": {
+            "if": "any qualifying cut up to and including this December meeting",
+            "then": "Yes",
+            "otherwise": "pending"
+          },
+          "fallback": "At the named meeting, no qualifying cut since December 16, 2025 implies No. If the named meeting does not take place by the specified fallback deadline and no qualifying cut has been announced, resolve No."
+        },
+        {
+          "slug": "fed-rate-cut-by-april-2027-meeting",
+          "market_id": "4617384",
+          "condition_id": "0xee626bbe5e0c1e5d29e5f0b0155d09b5c980774bfe7fcaed6ff0e11976f3ef4c",
+          "label": "April 2027 Meeting",
+          "question": "Fed rate cut by April 2027 meeting?",
+          "description": "This market will resolve to “Yes” if the upper bound of the target federal funds rate is decreased at any point between December 16, 2025 and the completion of the Federal Open Market Committee (FOMC) meeting for April 2027, currently scheduled for April 27 to 28. Otherwise, this market will resolve to “No”.\n\nIf no April meeting takes place by May 7, 2027, 11:59 PM ET, and no qualifying rate cut has been announced, this market will resolve to \"No\".\n\nEmergency rate cuts will qualify.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "8407215392408186103998843909327345157565822322677419537211457512060640088036",
+            "96290689992698125415509161582925542343631542391856292330283340266773120720317"
+          ],
+          "yes_token": "8407215392408186103998843909327345157565822322677419537211457512060640088036",
+          "no_token": "96290689992698125415509161582925542343631542391856292330283340266773120720317",
+          "lower": null,
+          "upper": 0,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "scheduled_meeting_end": "2027-04-28",
+          "no_meeting_deadline_utc": "2027-05-08T03:59:00Z",
+          "early_decision": {
+            "if": "any qualifying cut up to and including this December meeting",
+            "then": "Yes",
+            "otherwise": "pending"
+          },
+          "fallback": "At the named meeting, no qualifying cut since December 16, 2025 implies No. If the named meeting does not take place by the specified fallback deadline and no qualifying cut has been announced, resolve No."
+        },
+        {
+          "slug": "fed-rate-cut-by-june-2027-meeting",
+          "market_id": "4617383",
+          "condition_id": "0xc55bf1244918dc9063cba31d4845e4ac5e9afbf6c748c48056aac986be592f80",
+          "label": "June 2027 Meeting",
+          "question": "Fed rate cut by June 2027 meeting?",
+          "description": "This market will resolve to “Yes” if the upper bound of the target federal funds rate is decreased at any point between December 16, 2025 and the completion of the Federal Open Market Committee (FOMC) meeting for June 2027, currently scheduled for June 8 to 9. Otherwise, this market will resolve to “No”.\n\nIf no June meeting takes place by July 7, 2027, 11:59 PM ET, and no qualifying rate cut has been announced, this market will resolve to \"No\".\n\nEmergency rate cuts will qualify.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "93329514670000129982186951165501779587466432743889289894958551420031499555011",
+            "28715810138525976127684517231348704321863447072212683162952063437120331251085"
+          ],
+          "yes_token": "93329514670000129982186951165501779587466432743889289894958551420031499555011",
+          "no_token": "28715810138525976127684517231348704321863447072212683162952063437120331251085",
+          "lower": null,
+          "upper": 0,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "scheduled_meeting_end": "2027-06-09",
+          "no_meeting_deadline_utc": "2027-07-08T03:59:00Z",
+          "early_decision": {
+            "if": "any qualifying cut up to and including this December meeting",
+            "then": "Yes",
+            "otherwise": "pending"
+          },
+          "fallback": "At the named meeting, no qualifying cut since December 16, 2025 implies No. If the named meeting does not take place by the specified fallback deadline and no qualifying cut has been announced, resolve No."
+        },
+        {
+          "slug": "fed-rate-cut-by-july-2027-meeting",
+          "market_id": "4617382",
+          "condition_id": "0x8f6e229b232e78abeb98531958b046fe8edd1404642d194f04101bcd8f89a8a3",
+          "label": "July 2027 Meeting",
+          "question": "Fed rate cut by July 2027 meeting?",
+          "description": "This market will resolve to “Yes” if the upper bound of the target federal funds rate is decreased at any point between December 16, 2025 and the completion of the Federal Open Market Committee (FOMC) meeting for July 2027, currently scheduled for July 27 to 28. Otherwise, this market will resolve to “No”.\n\nIf no July meeting takes place by August 7, 2027, 11:59 PM ET, and no qualifying rate cut has been announced, this market will resolve to \"No\".\n\nEmergency rate cuts will qualify.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "86594898194111587057417375894194531645985019866106596265811412518823957972444",
+            "85789361747529949674441140049084016945511991434810815795577247142788355476247"
+          ],
+          "yes_token": "86594898194111587057417375894194531645985019866106596265811412518823957972444",
+          "no_token": "85789361747529949674441140049084016945511991434810815795577247142788355476247",
+          "lower": null,
+          "upper": 0,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "scheduled_meeting_end": "2027-07-28",
+          "no_meeting_deadline_utc": "2027-08-08T03:59:00Z",
+          "early_decision": {
+            "if": "any qualifying cut up to and including this December meeting",
+            "then": "Yes",
+            "otherwise": "pending"
+          },
+          "fallback": "At the named meeting, no qualifying cut since December 16, 2025 implies No. If the named meeting does not take place by the specified fallback deadline and no qualifying cut has been announced, resolve No."
+        }
+      ],
+      "already_closed_slugs": [
+        "fed-rate-cut-by-january-2026-meeting-412",
+        "fed-rate-cut-by-march-2026-meeting",
+        "fed-rate-cut-by-april-2026-meeting",
+        "fed-rate-cut-by-june-2026-meeting",
+        "fed-rate-cut-by-july-2026-meeting-577",
+        "fed-rate-cut-by-september-2026-meeting-264-382",
+        "fed-rate-cut-by-october-2026-meeting-199-747"
+      ]
+    }
   ]
 }

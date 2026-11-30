@@ -25,6 +25,33 @@ def hour_label(ms):
     return datetime.fromtimestamp(ms / 1000, UTC).strftime("%Y-%m-%dT%H")
 
 
+def valid_bounds(bounds):
+    if not isinstance(bounds, dict):
+        return False
+    edges = bounds.get("listings")
+    if not isinstance(edges, list) or len(edges) != 2:
+        return False
+    for edge, day in zip(edges, (FIRST, LAST), strict=True):
+        if (
+            not isinstance(edge, dict)
+            or edge.get("day") != str(day)
+            or not HASH.fullmatch(edge.get("listing_sha256") or "")
+        ):
+            return False
+        hours = edge.get("hours")
+        if (
+            not isinstance(hours, list)
+            or not hours
+            or any(type(h) is not int or not 0 <= h < 24 for h in hours)
+            or sorted(set(hours)) != hours
+        ):
+            return False
+    return (
+        bounds.get("start_ms") == day_ms(FIRST) + edges[0]["hours"][0] * HOUR
+        and bounds.get("end_ms") == day_ms(LAST) + (edges[1]["hours"][-1] + 1) * HOUR
+    )
+
+
 def day_ms(day):
     return int(
         datetime.combine(day, datetime.min.time(), tzinfo=UTC).timestamp() * 1000
@@ -295,6 +322,8 @@ def certify(
     by_day = {r["day"]: r for r in receipts}
     required = [by_day[str(d)] for d in dates if str(d) in by_day]
     source = checkpoint_source(required, bounds)
+    if not valid_bounds(bounds):
+        check.fail("unverified_archive_boundary_listings", "prefix")
     if source is None:
         check.fail("missing_or_mixed_checkpoint_sources", "prefix")
     if not bounds or not (
@@ -328,6 +357,10 @@ def certify(
             if check.relevant(m):
                 current[m["condition_id"]] = m
         manifest = {r["hour"]: r for r in doc["sealed_hours"]}
+        if len(manifest) != len(doc["sealed_hours"]):
+            check.fail("duplicate_hour_receipt", label)
+        for problem in doc.get("unavailable_hours", []):
+            manifest.pop(problem["hour"], None)
         seen = set()
         for item in read_items(doc):
             m = item["market"]

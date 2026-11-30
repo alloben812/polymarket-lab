@@ -20,7 +20,14 @@ SOURCE = dict(
     fair=S,
     stats=S,
 )
-BOUNDS = {"start_ms": START + 6 * H, "end_ms": END - 18 * H}
+BOUNDS = {
+    "start_ms": START + 6 * H,
+    "end_ms": END - 18 * H,
+    "listings": [
+        dict(day="2026-08-18", hours=list(range(6, 24)), listing_sha256=S),
+        dict(day="2026-11-30", hours=list(range(6)), listing_sha256=S),
+    ],
+}
 BASE = START + 12 * H
 
 

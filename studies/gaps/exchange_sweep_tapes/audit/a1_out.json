@@ -1,0 +1,196 @@
+{
+ "esports-cs2-ml": {
+  "markets": 71,
+  "distinct_events": 62,
+  "rows": 101935,
+  "row_count_mismatch_vs_author": 0,
+  "protocol": {
+   "events": 6,
+   "confirmed": 2,
+   "stale_0_5": 744,
+   "stale_5plus": 3534,
+   "stale_5plus_per_week": 274.9,
+   "left_behind_5plus_per_week": 274.9,
+   "top3_event_share_5plus": [
+    [
+     "cs2-gosh-cw-2026-11-25",
+     0.927
+    ],
+    [
+     "cs2-all-envy-2026-11-21",
+     0.073
+    ]
+   ],
+   "UB5_50_per_week": 0.64,
+   "R1_5_50_per_week": 0.68,
+   "R1_5_early_late": [
+    0,
+    8.7
+   ],
+   "R1_5_realtime_trigger_per_week": 0.68,
+   "share_events_10c_after_5s": 0.167
+  },
+  "thin_book_variant": {
+   "events": 153,
+   "confirmed": 93,
+   "stale_0_5": 21082,
+   "stale_5plus": 213189,
+   "stale_5plus_per_week": 16581.4,
+   "left_behind_5plus_per_week": 6987.9,
+   "top3_event_share_5plus": [
+    [
+     "cs2-imp11-fly-2026-11-25",
+     0.135
+    ],
+    [
+     "cs2-ts7-furia-2026-11-15",
+     0.133
+    ],
+    [
+     "cs2-9z-lvg-2026-11-24",
+     0.115
+    ]
+   ],
+   "UB5_50_per_week": 52.89,
+   "R1_5_50_per_week": 9.05,
+   "R1_5_early_late": [
+    0,
+    116.4
+   ],
+   "R1_5_realtime_trigger_per_week": 6.2,
+   "share_events_10c_after_5s": 0.294
+  }
+ },
+ "soccer-top-ml": {
+  "markets": 150,
+  "distinct_events": 124,
+  "rows": 380605,
+  "row_count_mismatch_vs_author": 0,
+  "protocol": {
+   "events": 150,
+   "confirmed": 107,
+   "stale_0_5": 147974,
+   "stale_5plus": 193356,
+   "stale_5plus_per_week": 15038.8,
+   "left_behind_5plus_per_week": 6818.6,
+   "top3_event_share_5plus": [
+    [
+     "lal-bar-vil-2026-11-22",
+     0.237
+    ],
+    [
+     "epl-mun-ast-2026-11-08",
+     0.111
+    ],
+    [
+     "epl-mun-mac-2026-09-13",
+     0.081
+    ]
+   ],
+   "UB5_50_per_week": 23.05,
+   "R1_5_50_per_week": 2.33,
+   "R1_5_early_late": [
+    -50.7,
+    80.7
+   ],
+   "R1_5_realtime_trigger_per_week": 2.2,
+   "share_events_10c_after_5s": 0.06
+  },
+  "thin_book_variant": {
+   "events": 315,
+   "confirmed": 209,
+   "stale_0_5": 190036,
+   "stale_5plus": 521996,
+   "stale_5plus_per_week": 40599.7,
+   "left_behind_5plus_per_week": 21114.6,
+   "top3_event_share_5plus": [
+    [
+     "lal-bar-vil-2026-11-22",
+     0.107
+    ],
+    [
+     "lal-mad-rea-2026-09-20",
+     0.104
+    ],
+    [
+     "lal-elc-rso-2026-09-07",
+     0.071
+    ]
+   ],
+   "UB5_50_per_week": 76.98,
+   "R1_5_50_per_week": -7.5,
+   "R1_5_early_late": [
+    78.5,
+    -174.9
+   ],
+   "R1_5_realtime_trigger_per_week": -3.68,
+   "share_events_10c_after_5s": 0.067
+  }
+ },
+ "weather-temperature": {
+  "markets": 150,
+  "distinct_events": 117,
+  "rows": 78876,
+  "row_count_mismatch_vs_author": 0,
+  "protocol": {
+   "events": 67,
+   "confirmed": 35,
+   "stale_0_5": 792,
+   "stale_5plus": 540,
+   "stale_5plus_per_week": 42.0,
+   "left_behind_5plus_per_week": 26.6,
+   "top3_event_share_5plus": [
+    [
+     "highest-temperature-in-chicago-on-september-22-2026",
+     0.267
+    ],
+    [
+     "highest-temperature-in-nyc-on-september-23-2026",
+     0.258
+    ],
+    [
+     "highest-temperature-in-los-angeles-on-october-10-2026",
+     0.097
+    ]
+   ],
+   "UB5_50_per_week": 1.64,
+   "R1_5_50_per_week": 0.83,
+   "R1_5_early_late": [
+    9.2,
+    1.4
+   ],
+   "R1_5_realtime_trigger_per_week": 0.85,
+   "share_events_10c_after_5s": 0.075
+  },
+  "thin_book_variant": {
+   "events": 615,
+   "confirmed": 305,
+   "stale_0_5": 6051,
+   "stale_5plus": 4665,
+   "stale_5plus_per_week": 362.8,
+   "left_behind_5plus_per_week": 218.3,
+   "top3_event_share_5plus": [
+    [
+     "highest-temperature-in-dallas-on-november-19-2026",
+     0.114
+    ],
+    [
+     "highest-temperature-in-chicago-on-october-16-2026",
+     0.101
+    ],
+    [
+     "highest-temperature-in-miami-on-september-22-2026",
+     0.077
+    ]
+   ],
+   "UB5_50_per_week": 11.6,
+   "R1_5_50_per_week": 4.62,
+   "R1_5_early_late": [
+    31.8,
+    27.5
+   ],
+   "R1_5_realtime_trigger_per_week": 3.76,
+   "share_events_10c_after_5s": 0.06
+  }
+ }
+}

@@ -223,7 +223,51 @@ What this says about the race:
 
 ## Part 2b — live: Canada GDP September, StatCan, 2026-11-30 13:30:00 UTC
 
-(see the section at the end of this file, written after the release)
+Written by the coordinator session after the release: the author's run was interrupted at about 13:00 UTC, before
+the release. The poller was the author's `live_statcan.py`; the coordinator changed it BEFORE the first request
+(12:55 UTC): a neutral User-Agent instead of a browser string; the two pages polled in turn, each every 4 s (one page
+request per 2 s, as robots.txt of www150.statcan.gc.ca asks with "Crawl-delay: 2"); the WDS API once a second (its
+documented limit is 25 requests a second per IP); the Polymarket books of the six Yes tokens once a second (top six
+levels per side). Window T - 20 s to T + 70 s, from the lab sandbox (egress in the US), read-only. Report script
+`live_report.py` (written at 13:12 UTC, before the release); outputs `out/live_statcan.json`,
+`data/gaps_macro_nonus/live_statcan.jsonl`, `canada_event.json`, `canada_trades_live.json`. T = 13:30:00.000 UTC.
+"Exchange time" is the timestamp the CLOB puts on a book (the time of its last change).
+
+| when | what was observed |
+|---|---|
+| T - 0.98 s, T + 0.02 s (requests sent) | all six books unchanged since T - 11 s or earlier. Favourite "-0.2 to -0.1%" 0.56 / 0.64; the eventual winner "<-0.2%" 0.09 / 0.23 |
+| T + 0.79 s (exchange time) | the books of the five losing buckets are rewritten: no bids left |
+| T + 0.94 s (exchange time) | the winner's book has no offers left; best bid 0.99, then 0.86 |
+| block T + 1 s (tape) | all informed prints: 0x8cb3ed8b buys 1,006 Yes of the winner at 0.863 ($868) and 135 No of the favourite at 0.976 ($132), exactly $1,000; 0x0594680e buys 553 No of the favourite at 0.904 ($500) and 20 Yes of the winner at 0.81 |
+| T + 0.12 s sent, T + 1.80 s received | The Daily article page at its predictable address answers 200 for the first time (404 at T - 14 s; the requests at T - 10 s and T - 5 s timed out) |
+| between T + 4.0 s and T + 8.9 s | the indicators page named in the market rules changes (29,985 -> 29,987 bytes) |
+| T - 20 s .. T + 34 s | WDS API: 409 "not released" on all 34 answers |
+| T + 25 s .. T + 66 s | WDS API: 8 read timeouts and one status 430 at T + 65 s; polling ended at T + 66 s |
+| T + 221 s (one later request, answered after 19 s) | WDS API returns the number: 2,390,036 -> 2,383,264 (-0.28%), the "<-0.2%" bucket |
+
+What the takers got. Right-side takers made $208 after fees, all of it in the block at T + 1 s; the two known
+incumbents (0x8cb3ed8b and 0x0594680e, the same wallets as in Part 1) took $196 of it (94%) with $1,516. They paid
+0.86 and 0.90-0.98: the cheap orders that stood before the release (offers of the winner at 0.23-0.50, 122 shares;
+bids on the favourite at 0.44-0.56, 62 shares; about $174 of profit in the top six levels) did NOT print at all.
+Their makers pulled them inside the first second. What the incumbents hit were deep resting orders far from the old
+price.
+
+Reading.
+1. The market was repriced completely within 0.94 s of the scheduled second, and the first changes are earlier than
+   0.79 s (the timestamp is that of the last change before the snapshot).
+2. No public route measured here had the number that early for a client that keeps the site's rules. The article page
+   was served to a request sent at T + 0.12 s, but the answer took 1.7 s; at one page request per 2 s the expected
+   detection is 1-3 s after T. The page named in the rules lags 4-9 s. The official API lags more than a minute and
+   was unresponsive exactly then.
+3. A few-seconds program arrives after everything is gone, and even a program matched at T + 0.5 s would have found
+   the cheap orders already pulled: the stale book that is visible before a release overstates what can be taken.
+4. This agrees with Part 1 (first informed block at about T + 1-2 s) and sharpens it. One release, one observation.
+
+Limits: one release; book snapshots once a second (sub-second times come from the exchange timestamps); top six
+levels only; the article polled was the quarterly GDP page published at the same second, so it shows the publication
+moment and not the monthly figure; the sandbox is in the US, a European client may see other response times; the
+local clock agrees with the HTTP Date headers and with the CLOB server second in every check, at one-second
+resolution.
 
 ## Part 3 — December 2026 (markets open now; times are the publishers' standing times, dates from the rules)
 

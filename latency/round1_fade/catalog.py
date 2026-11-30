@@ -62,6 +62,12 @@ TOP_TAGS = {
 FULL_BASE_COUNTS = (24494, 23732, 9247)  # Frozen soccer_follow_books/NOTES_IMPL.md.
 
 
+TOP_CATALOG_SHA = "c7b31b165c09339c268ceab37c622a5ffa5f8ff1029251e6c264cb7c3424594b"
+TOP_COUNTS = (2064, 688, 1692, 564, 372, 124)
+FULL_SCOPES = ("full_base", "full_top_oos", "full_top")
+SCOPES = ("partial", *FULL_SCOPES)
+
+
 def timestamp(v, *, utc_column=False):
     if type(v) is int:
         if not 0 < v < 10**14:
@@ -155,7 +161,7 @@ def read_rows(path):
         table = pq.ParquetFile(path)
         # Do not ingest results, P&L or trade columns from an unredacted source.
         fields = set(
-            "cid condition_id event match_id slug fam family start_ms start_utc start tokens token0 token1 fee_rate in_sample".split()
+            "cid condition_id event match_id slug fam family start_ms start_utc start tokens token0 token1 fee_rate in_sample in_sample_market oos start_mkt".split()
         )
         for batch in table.iter_batches(
             columns=[n for n in table.schema_arrow.names if n in fields], batch_size=512
@@ -165,7 +171,7 @@ def read_rows(path):
         raise ValueError("catalog must be CSV or Parquet")
 
 
-def blind_markets(path, scope):
+def blind_markets(path, scope, *, include_in_sample=False):
     in_ids, in_events, _ = sample()
     counts = Counter()
     rows = {}
@@ -173,6 +179,8 @@ def blind_markets(path, scope):
     starts = {}
     in_events = set(in_events)
     flags = {}
+    official_oos = {}
+    market_starts = {}
     for original in read_rows(path):
         if (
             scope != "partial"
@@ -196,6 +204,14 @@ def blind_markets(path, scope):
         if raw_flag is not None and raw_flag != "":
             flags[cid] = bool_field(raw_flag)
         key = r["match_id"]
+        if scope == "full_top":
+            if bool_field(original.get("in_sample_market")) != (cid in in_ids):
+                raise ValueError("market sample flag disagrees with pinned tape sample")
+            if raw_flag in (None, "") or r["fam"] != FAM:
+                raise ValueError("missing sample flag or wrong family")
+            official_oos[cid] = bool_field(original.get("oos"))
+            kickoff = timestamp(original["start_mkt"])
+            market_starts[key] = min(market_starts.get(key, kickoff), kickoff)
         if cid in in_ids:
             in_events.add(key)
         if key in starts and r["start_ms"] != starts[key]:
@@ -205,12 +221,19 @@ def blind_markets(path, scope):
         starts[key] = r["start_ms"]
         rows[cid] = r
     out = {}
+    reference = {}
     oos_events = set()
     for cid, r in rows.items():
         ins = r["match_id"] in in_events
         if cid in flags and flags[cid] != ins:
             raise ValueError("frozen event-wide sample disagrees with official flag")
-        if not ins and DATE_START <= r["start_ms"] < DATE_END:
+        r["in_sample"] = ins
+        in_window = DATE_START <= r["start_ms"] < DATE_END
+        if cid in official_oos and official_oos[cid] != (not ins and in_window):
+            raise ValueError("OOS flag disagrees with independent eligibility")
+        if ins and in_window and r["fam"] == FAM:
+            reference[cid] = r
+        if not ins and in_window:
             counts["oos"] += 1
             oos_events.add(r["match_id"])
             if r["fam"] == FAM:
@@ -222,6 +245,23 @@ def blind_markets(path, scope):
         raise ValueError("published full-base market and event counts differ")
     if scope == "full_top_oos" and (not out or len(out) != len(rows)):
         raise ValueError("top OOS receipt contains other markets")
+    if scope == "full_top":
+        top_counts = (
+            len(rows),
+            len(starts),
+            len(out),
+            len(oos_events),
+            len(reference),
+            len({r["match_id"] for r in reference.values()}),
+        )
+        if (
+            top_counts != TOP_COUNTS
+            or market_starts != starts
+            or file_sha(path) != TOP_CATALOG_SHA
+        ):
+            raise ValueError("canonical top catalog counts, match starts or SHA differ")
+    if include_in_sample:
+        out.update(reference)
     return out, len(rows)
 
 
@@ -247,12 +287,12 @@ def attest(spec):
     )
     n = spec.get("rows_expected")
     if spec["sha256"] not in msg or (
-        spec["scope"] == "full_top_oos"
+        spec["scope"] in ("full_top_oos", "full_top")
         and (
             type(n) is not int
             or n < 1
             or not re.search(
-                rf"(?<!\d){n}(?!\d)", msg.replace(",", "").replace(" ", "")
+                rf"(?<!\d){n}(?!\d)", re.sub(r"(?<=\d)[,\s]+(?=\d)", "", msg)
             )
         )
     ):
@@ -267,7 +307,7 @@ def install(
     """Register a full roster only after reading the coordinator's explicit scope and checksum."""
     root, path = Path(root), Path(path)
     if (
-        scope not in ("partial", "full_top_oos", "full_base")
+        scope not in SCOPES
         or not SHA.fullmatch(sha256)
         or path.stat().st_size > 250_000_000
     ):
@@ -313,14 +353,14 @@ def revision(root):
     v = json.loads(path.read_bytes())
     return (
         v.get("sha256")
-        if v.get("scope") in ("full_base", "full_top_oos")
+        if v.get("scope") in FULL_SCOPES
         and v.get("journal_ref")
         and SHA.fullmatch(str(v.get("sha256")))
         else None
     )
 
 
-def read_manifest(folder):
+def read_manifest(folder, *, include_in_sample=False):
     receipt = folder / "input.json"
     if not receipt.exists():
         return {}, dict(
@@ -338,11 +378,13 @@ def read_manifest(folder):
         or file_sha(folder / name) != sha
     ):
         raise ValueError("stored blind catalog integrity failure")
-    if spec["scope"] not in ("partial", "full_base", "full_top_oos"):
+    if spec["scope"] not in SCOPES:
         raise ValueError("unknown catalog scope")
     if spec["scope"] != "partial":
         attest(spec)
-    rows, n = blind_markets(folder / name, spec["scope"])
+    rows, n = blind_markets(
+        folder / name, spec["scope"], include_in_sample=include_in_sample
+    )
     if (
         n != spec["rows"]
         or spec.get("rows_expected") is not None
@@ -350,11 +392,11 @@ def read_manifest(folder):
     ):
         raise ValueError("stored blind catalog count mismatch")
     return rows, dict(
-        catalog_complete=spec["scope"] in ("full_top_oos", "full_base")
-        and bool(spec.get("journal_ref")),
+        catalog_complete=spec["scope"] in FULL_SCOPES and bool(spec.get("journal_ref")),
         catalog_sha256=sha,
         source="frozen_" + spec["scope"],
         manifest_rows=n,
+        in_sample_coverage=spec["scope"] in ("full_base", "full_top"),
         journal_file=spec.get("journal_file"),
     )
 
@@ -430,6 +472,7 @@ def gamma_base(r):
         return None, "in_sample_match"
     if not DATE_START <= row["start_ms"] < DATE_END:
         return None, "outside_kickoff_window"
+    row["in_sample"] = False
     return row, "partial_market"
 
 
@@ -536,10 +579,10 @@ def inventory(folder, wire, requested, update):
     return result
 
 
-def load(root, wire, update, *, condition_ids=None):
+def load(root, wire, update, *, condition_ids=None, include_in_sample=False):
     folder = Path(root) / "catalog"
     folder.mkdir(parents=True, exist_ok=True)
-    markets, proof = read_manifest(folder)
+    markets, proof = read_manifest(folder, include_in_sample=include_in_sample)
     ids = set() if condition_ids is None else {str(s).lower() for s in condition_ids}
     if not all(CID.fullmatch(s) for s in ids):
         raise ValueError("invalid requested archive CID")
@@ -596,6 +639,15 @@ def load(root, wire, update, *, condition_ids=None):
         roster_complete=known,
         catalog_complete=known and not unknown_ids,
         unknown_identity_or_outcome_ids=sorted(unknown_ids),
+        unknown_by_sample={
+            group: sorted(
+                cid
+                for cid in unknown_ids
+                if cid in markets and markets[cid]["in_sample"] == flag
+            )
+            for group, flag in (("oos", False), ("in_sample", True))
+        },
+        unclassified_unknown_ids=sorted(unknown_ids - markets.keys()),
         sample_sha256=sample()[2],
         requested_cids_sha256=digest("\n".join(sorted(ids)).encode()),
         gamma_inputs_sha256=digest(
@@ -603,7 +655,8 @@ def load(root, wire, update, *, condition_ids=None):
         ),
         requested_ids=len(ids),
         queried_ids=len(targets),
-        top_oos_markets=len(markets),
+        top_oos_markets=sum(not r["in_sample"] for r in markets.values()),
+        included_in_sample_markets=sum(r["in_sample"] for r in markets.values()),
         qualification_counts=dict(diagnostics),
         resolution_counts=dict(reasons),
     )
@@ -624,9 +677,7 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("file", type=Path)
     cli.add_argument("--sha256", required=True)
-    cli.add_argument(
-        "--scope", choices=("partial", "full_base", "full_top_oos"), default="partial"
-    )
+    cli.add_argument("--scope", choices=SCOPES, default="partial")
     cli.add_argument("--journal-file")
     cli.add_argument("--expected-rows", type=int)
     args = cli.parse_args()

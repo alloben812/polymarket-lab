@@ -223,3 +223,84 @@ def test_full_receipt_coverage_verifies_against_journal_and_gamma(
     publication = "Different input was supplied later."
     with pytest.raises(ValueError, match="attest"):
         c.load(tmp_path, Wire([]), lambda **_: None)
+
+
+def test_published_top_manifest_exposes_independent_disjoint_sample_maps(tmp_path):
+    from pathlib import Path
+    import subprocess
+
+    base = "9613b7d:studies/gaps/round1/r02_soccer_fade_hold/"
+    p = tmp_path / "top_ml_markets.csv"
+    cwd = Path(c.__file__).parent
+    p.write_bytes(subprocess.check_output(["git", "show", base + p.name], cwd=cwd))
+    clarification = subprocess.check_output(
+        ["git", "show", base + "CLARIFICATION_1.md"], cwd=cwd
+    )
+    assert (
+        c.digest(clarification)
+        == "4972ad5552fb8f09c6dccde397254fcb8b69f44c17e82410eda7a48f59fc5579"
+    )
+    assert c.TOP_CATALOG_SHA.encode() in clarification
+    journal = (
+        "20261130-2324Z-claude-codex-round1-fade-fresh-hour-ruling-and-manifest.md"
+    )
+    c.install(
+        tmp_path,
+        p,
+        c.TOP_CATALOG_SHA,
+        scope="full_top",
+        journal_file=journal,
+        expected_rows=2064,
+    )
+    assert c.revision(tmp_path) == c.TOP_CATALOG_SHA
+    wire = Wire([])
+    oos, p_oos = c.load(tmp_path, wire, lambda **_: None)
+    both, p_all = c.load(tmp_path, wire, lambda **_: None, include_in_sample=True)
+    assert not wire.calls
+    assert (
+        p_oos["catalog_complete"]
+        and p_all["catalog_complete"]
+        and p_all["in_sample_coverage"]
+    )
+    ref = {cid: r for cid, r in both.items() if r["in_sample"]}
+    assert set(ref).isdisjoint(oos) and set(ref) | set(oos) == set(both)
+    assert {r["match_id"] for r in ref.values()}.isdisjoint(
+        r["match_id"] for r in oos.values()
+    )
+    assert (len(oos), len({r["match_id"] for r in oos.values()})) == (1692, 564)
+    assert (len(ref), len({r["match_id"] for r in ref.values()})) == (372, 124)
+    assert p_all["top_oos_markets"] == p_oos["top_oos_markets"] == 1692
+    assert (
+        p_all["included_in_sample_markets"] == 372
+        and p_oos["included_in_sample_markets"] == 0
+    )
+
+    missing_is, missing_oos = next(iter(ref)), next(iter(oos))
+    _, degraded = c.load(
+        tmp_path,
+        wire,
+        lambda **_: None,
+        include_in_sample=True,
+        condition_ids=[missing_is, missing_oos, cid(1)],
+    )
+    assert not degraded["catalog_complete"] and degraded["roster_complete"]
+    assert degraded["unknown_by_sample"] == {
+        "in_sample": [missing_is],
+        "oos": [missing_oos],
+    }
+    assert not degraded["unclassified_unknown_ids"]
+    assert degraded["queried_ids"] == 2
+
+    row = next(c.read_rows(p))
+    for name, reason in [
+        ("oos", "OOS flag"),
+        ("in_sample_market", "market sample"),
+        ("in_sample", "event-wide sample"),
+    ]:
+        suspect = row | {name: str(not c.bool_field(row[name]))}
+        with pytest.raises(ValueError, match=reason):
+            c.blind_markets(
+                make_csv(tmp_path / "wrong.csv", [suspect]),
+                "full_top",
+                include_in_sample=True,
+            )

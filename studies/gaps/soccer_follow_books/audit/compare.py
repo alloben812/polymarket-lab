@@ -1,10 +1,11 @@
 # usage: python3 -I compare.py <events.csv> <audit_dir> <out.csv>
 import sys, glob, json, os, pandas as pd, numpy as np
 EV, AD, OUT = sys.argv[1:4]
-hrs = json.load(open(os.path.join(AD, 'repro_hours.json')))
+hrs = sorted(os.path.basename(f)[3:-4] for f in glob.glob(os.path.join(AD, 'ev_*.csv')) if os.path.getsize(f) > 5)
+print('hours compared', len(hrs))
 a = pd.read_csv(EV); a = a[a.tag.isin(hrs)].copy()
 a['t0'] = (pd.to_datetime(a.t0_utc, utc=True).astype('datetime64[ms, UTC]').astype('int64'))
-m = pd.concat([pd.read_csv(f) for f in glob.glob(os.path.join(AD, 'ev_*.csv')) if os.path.getsize(f) > 5], ignore_index=True)
+m = pd.concat([pd.read_csv(os.path.join(AD, f'ev_{h}.csv')) for h in hrs], ignore_index=True)
 m = m[m.D == 5].copy()
 m['dirn'] = np.where(m.dir == 'up', 1, -1)
 j = a.merge(m, on=['slug', 't0'], how='outer', suffixes=('_a', '_m'), indicator=True)

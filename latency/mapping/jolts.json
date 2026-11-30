@@ -2,7 +2,7 @@
   "release": "jolts",
   "release_at_utc": "2026-12-01T15:00:00Z",
   "reference_period": "2026-10",
-  "inspected_utc": "2026-11-30T11:32:48+00:00",
+  "inspected_utc": "2026-11-30T11:37:12+00:00",
   "events": [
     {
       "slug": "jolts-job-openings-october-2026",
@@ -635,5 +635,31 @@
       "job vacancies"
     ],
     "unique_applicable_open_events": 1
-  }
+  },
+  "related_events": [
+    {
+      "slug": "tech-layoffs-up-or-down-in-2026",
+      "event_id": "290152",
+      "series": "JTU5100LDL",
+      "url": "https://gamma-api.polymarket.com/events/slug/tech-layoffs-up-or-down-in-2026",
+      "mapping_policy": "reference_only",
+      "reason": "Annual sum of monthly NSA information-sector layoffs. A single October JOLTS openings print cannot select an outcome.",
+      "markets": [
+        {
+          "slug": "tech-layoffs-up-or-down-in-2026",
+          "market_id": "1663141",
+          "condition_id": "0x74f19011005f2f2b1f12aa4ffc9efbec07f07d076045201b3912abcfbe9898bd",
+          "question": "Tech Layoffs Up or Down in 20​26?",
+          "description": "This market will resolve to \"Up\" if, according to Federal Reserve Economic Data (FRED), there are more layoffs in the information sector in 2026 than in 2025 (447,000 layoffs).\n\nThis market will resolve to \"Down\" if there are more layoffs in the information sector in 2025 than in 2026.\n\nThis market will resolve to 50-50 if the totals are the same in 2025 and 2026.\n\nIf not all relevant data points are published by June 30, 2027, ET, data published up until this point will be used to determine the 2026 total.\n\nRevisions to previous data points after all relevant data points have been released will not be considered.\n\nThis market's resolution source will be the Federal Reserve Economic Data (FRED), specifically the monthly 'Layoffs and Discharges: Information' within the Job Openings and Labor Turnover (Not Seasonally Adjusted) (https://fred.stlouisfed.org/series/JTU5100LDL).\n\nChanges in the methodology by which the Bureau of Labor Statistics reports data will have no bearing on the resolution of this market.\n\nThe resolution source reports the values as whole numbers (thousands of persons). Thus, this is the level of precision that will be used when resolving the market.",
+          "tokens": {
+            "Up": "15699866962298243375251726885229366865100179372606130416856207898223888111141",
+            "Down": "88904980180945021132064725503078567164899767774967151310125042499926019764513"
+          },
+          "unit": "thousands_of_people",
+          "threshold": 447,
+          "equal": "50-50"
+        }
+      ]
+    }
+  ]
 }

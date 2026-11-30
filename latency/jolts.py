@@ -75,6 +75,20 @@ def main():
                 fallback="If delayed, wait until the scheduled time of the next JOLTS release; only then use the most recent earlier month available.",
                 rounding="Use the published integer thousands in Table 1, Total, latest reference month. Never round the headline in millions.",
                 discovery=dict(search=["JOLTS","job openings","job vacancies"], unique_applicable_open_events=1))
+    related_slug = "tech-layoffs-up-or-down-in-2026"
+    req = urllib.request.Request(BASE + related_slug, headers={"User-Agent": "polymarket-lab/1.0"})
+    with urllib.request.urlopen(req, timeout=10) as response:
+        annual = json.load(response)
+    raw, = annual["markets"]
+    tokens = dict(zip(json.loads(raw["outcomes"]), json.loads(raw["clobTokenIds"]), strict=True))
+    if set(tokens) != {"Up", "Down"}:
+        raise ValueError("Changed annual layoffs contract")
+    data["related_events"] = [dict(slug=related_slug, event_id=annual["id"],
+        series="JTU5100LDL", url=BASE+related_slug, mapping_policy="reference_only",
+        reason="Annual sum of monthly NSA information-sector layoffs. A single October JOLTS openings print cannot select an outcome.",
+        markets=[dict(slug=raw["slug"], market_id=raw["id"], condition_id=raw["conditionId"],
+                      question=raw["question"], description=raw["description"], tokens=tokens,
+                      unit="thousands_of_people", threshold=447, equal="50-50")])]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT/"jolts.json").write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n")
     md = ["# Вакансии США, 1 декабря 2026, 15:00 UTC", "",
@@ -90,6 +104,9 @@ def main():
         md.append(f"| {h['reference_month']} | {h['value']} | {h['winner_label']} · {h['match']} · ID {h['winner_market_id']} | [BLS]({h['archive']}) · [расчёт]({h['event']['url']}) |")
     md += ["","Проверка использует собственные границы каждого исторического месяца и окончательные цены обеих сторон. Исходные тексты, condition ID и токены каждой корзины есть в [jolts.json](jolts.json).",
            "", "Воспроизведение из корня проекта: `python3 -I latency/jolts.py`. Команда обновляет снимок открытых рынков. После закрытия рынка она останавливается до записи.", ""]
+    md += ["## Связанный годовой рынок", "",
+           "Октябрьский отчёт также содержит компоненту годовой суммы увольнений в отрасли Information без сезонной поправки. Правила задают FRED JTU5100LDL: сумма 2026 года выше 447 тыс. даёт Up, ниже — Down, при равенстве выплата 50:50. Срок ожидания данных — 30 июня 2027 года по ET. По одному числу вакансий исход определить нельзя. Оба токена хранятся отдельно в JSON. "
+           + f"[Правила рынка {raw['id']}]({BASE + related_slug})", ""]
     (OUT/"jolts.md").write_text("\n".join(md))
     matched = sum(item["match"] for item in history)
     print(f"{len(current['markets'])} current buckets; {matched}/{len(history)} historical matches")

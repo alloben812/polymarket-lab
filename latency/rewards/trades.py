@@ -63,7 +63,7 @@ def market_tokens(root, tick):
     path = root / "minutes" / f"{tick}.jsonl.zst"
     ids = {}
     if path.exists():
-        with capture.records(path) as rows:
+        with capture.records(path, skip_books=True) as rows:
             for row in rows:
                 if row["type"] == "multi":
                     ids.update(
@@ -77,8 +77,6 @@ def market_tokens(root, tick):
                         for m in row["markets"]
                         for t in m["tokens"]
                     )
-                elif row["type"] == "books":
-                    break
     return ids
 
 

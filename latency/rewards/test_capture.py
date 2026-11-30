@@ -13,7 +13,14 @@ A = TICK * 60 * 1000
 def config(cid=CID):
     return dict(
         condition_id=cid,
-        rewards_config=[dict(rate_per_day=20, asset_address="public-reward-token")],
+        rewards_config=[
+            dict(
+                rate_per_day=20,
+                asset_address="public-reward-token",
+                start_date="1970-01-01",
+                end_date="2500-01-01",
+            )
+        ],
         total_daily_rate=20,
         rewards_min_size=10,
         rewards_max_spread=3,
@@ -102,13 +109,13 @@ def test_full_seal_and_whitelists(tmp_path):
         "start",
         "current",
         "multi",
-        "gamma",
         "books",
+        "gamma",
         "end",
     ]
     assert "secret" not in str(all_rows) and "do not save" not in str(all_rows)
-    assert all_rows[3]["markets"][0]["tags"] == ["weather"]
-    assert all_rows[4]["books"][0]["bids"] == [["0.4", "100"]]
+    assert all_rows[4]["markets"][0]["tags"] == ["weather"]
+    assert all_rows[3]["books"][0]["bids"] == [["0.4", "100"]]
     with pytest.raises(ValueError):
         capture.capture(Fake(), TICK, tmp_path)
 
@@ -129,7 +136,7 @@ def test_absent_side_keeps_full_denominator(tmp_path):
 def test_terminal_refusal_and_saved_rate(tmp_path, monkeypatch):
     fake = Fake(refuse="gamma")
     info = capture.capture(fake, TICK, tmp_path)
-    assert fake.requests == 3 and info["errors"][0]["reason"] == "http_403"
+    assert fake.requests == 4 and info["errors"][0]["reason"] == "http_403"
     monkeypatch.setattr(service.time, "time", lambda: 1000)
     service.respect_refusal(tmp_path, capture.Failure("gamma", "http_429", 20))
     limited = service.load(tmp_path / "rate.json", {})
@@ -258,3 +265,63 @@ def test_due_offline_report_runs_while_public_tape_is_blocked(tmp_path, monkeypa
             "missing_trade_minutes"
         ]
     )
+
+
+def test_gamma_deadline_preserves_current_only_and_multi_books_for_report(tmp_path):
+    from latency.rewards.protocol_report import snapshot
+
+    class Deadline(Fake):
+        def request(self, stage, deadline, query=None, body=None, market_id=None):
+            if stage == "current":
+                self.requests += 1
+                return (
+                    {"data": [config(), config(CID2)], "next_cursor": "LTE="},
+                    A,
+                    A + 1,
+                )
+            if stage == "gamma" and query["condition_ids"] == [CID2]:
+                self.requests += 1
+                return (
+                    [
+                        dict(
+                            conditionId=CID2,
+                            clobTokenIds='["21","22"]',
+                            outcomes='["Yes","No"]',
+                            tags=[],
+                        )
+                    ],
+                    A + 2,
+                    A + 3,
+                )
+            if stage == "gamma":
+                assert query["condition_ids"] == [CID]
+                self.requests += 1
+                return [], A + 59_990, A + 60_002
+            return super().request(stage, deadline, query, body, market_id)
+
+    info = capture.capture(Deadline(), TICK, tmp_path)
+    assert (
+        info["books_complete"] and info["book_tokens"] == 4 and info["both_books"] == 2
+    )
+    assert (
+        info["gamma_markets"] == 1
+        and info["gamma_not_observed"] == 1
+        and not info["complete"]
+    )
+    assert info["errors"] == [
+        dict(stage="gamma", reason="late_response", retry_after_s=0)
+    ]
+    path = next((tmp_path / "minutes").glob("*.zst"))
+    conf, meta, books, _, _ = snapshot(path, TICK)
+    assert (
+        len(conf) == 2
+        and set(meta[CID]["tokens"]) == {"11", "12"}
+        and set(meta[CID2]["tokens"]) == {"21", "22"}
+    )
+    assert all(len(pair) == 2 for pair in books.values())
+    assert trades.market_tokens(tmp_path, TICK) == {
+        "11": CID,
+        "12": CID,
+        "21": CID2,
+        "22": CID2,
+    }

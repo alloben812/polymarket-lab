@@ -224,10 +224,14 @@ def market_fallback(row, cid):
 
 
 @contextmanager
-def records(path):
+def records(path, *, skip_books=False):
     with path.open("rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as reader:
         with io.TextIOWrapper(reader, encoding="utf-8") as text:
-            yield (json.loads(line) for line in text)
+            yield (
+                json.loads(line)
+                for line in text
+                if not (skip_books and line.startswith('{"type":"books",'))
+            )
 
 
 def eligible(rows):
@@ -247,11 +251,12 @@ def capture(client, tick, root=ROOT):
         )
     seen, metadata, collected = {}, {}, set()
     multi = {}
-    multi_times = {}
     multi_closed = False
     repeated_multi = 0
     gamma_ids = set()
     missing_from_gamma = set()
+    gamma_requested = set()
+    conflicts = set()
     counts = Counter()
     errors = []
     start = ms()
@@ -351,7 +356,6 @@ def capture(client, tick, root=ROOT):
                         ):
                             repeated_multi += int(cid in multi)
                             multi[cid] = row
-                            multi_times[cid] = (a, b)
                             clean.append(row)
                     put(
                         "multi",
@@ -372,104 +376,129 @@ def capture(client, tick, root=ROOT):
                     raise
                 issue(exc)
             wanted = sorted(eligible(seen) | set(multi))
-            # Distribute the last batch across the universe in deadline-truncated minutes.
             if wanted:
                 offset = (tick * 347) % len(wanted)
                 wanted = wanted[offset:] + wanted[:offset]
-            for i in range(0, len(wanted), 80):
-                batch = wanted[i : i + 80]
+
+            # All observed funded markets remain in the denominator. When a deadline
+            # truncates a sweep, protect the frozen R>=20 reporting cohort first.
+            def priority(cid):
+                current = seen.get(cid, {}).get("total_daily_rate", 0)
+                rates = multi.get(cid, {}).get("rewards_config", [])
+                return (
+                    max(float(current), sum(float(r["rate_per_day"]) for r in rates))
+                    >= 20
+                )
+
+            wanted.sort(key=priority, reverse=True)
+
+            def get_gamma(batch, *, closed=False):
                 try:
-                    rows, a, b = get(
-                        "gamma",
-                        query={
-                            "condition_ids": batch,
-                            "limit": len(batch),
-                            "include_tag": "true",
-                        },
-                    )
-                    cleaned = [gamma(row) for row in rows]
-                    ids = {row["conditionId"] for row in cleaned}
-                    if len(ids) != len(cleaned) or not ids.issubset(batch):
+                    query = {
+                        "condition_ids": batch,
+                        "limit": len(batch),
+                        "include_tag": "true",
+                    }
+                    if closed:
+                        query["closed"] = "true"
+                    rows, a, b = get("gamma", query=query)
+                    clean = [gamma(row) for row in rows]
+                    ids = {row["conditionId"] for row in clean}
+                    if len(ids) != len(clean) or not ids.issubset(batch):
                         raise Failure("gamma", "identity_mismatch")
-                    put("gamma", sent_ms=a, received_ms=b, markets=cleaned)
-                    metadata.update((row["conditionId"], row) for row in cleaned)
+                    for row in clean:
+                        cid = row["conditionId"]
+                        if cid in metadata and set(row["tokens"]) != set(
+                            metadata[cid]["tokens"]
+                        ):
+                            conflicts.add(cid)
+                        metadata[cid] = row
+                    put("gamma", sent_ms=a, received_ms=b, markets=clean)
                     gamma_ids.update(ids)
+                    gamma_requested.update(batch)
                     missing_from_gamma.update(set(batch) - ids)
                 except Failure as exc:
                     if not recoverable(exc):
                         raise
                     issue(exc)
-            # Explicitly request closed markets for recent/stale entries that disappeared
-            # from Gamma's default listing. Keep CLOB-native tokens when Gamma omits them.
-            missing = sorted(missing_from_gamma)
-            for i in range(0, len(missing), 80):
-                batch = missing[i : i + 80]
+
+            def get_individual(cid):
                 try:
-                    rows, a, b = get(
-                        "gamma",
-                        query={
-                            "condition_ids": batch,
-                            "limit": len(batch),
-                            "include_tag": "true",
-                            "closed": "true",
-                        },
-                    )
-                    cleaned = [gamma(row) for row in rows]
-                    ids = {row["conditionId"] for row in cleaned}
-                    if len(ids) != len(cleaned) or not ids.issubset(batch):
-                        raise Failure("gamma", "identity_mismatch")
-                    put("gamma", sent_ms=a, received_ms=b, markets=cleaned)
-                    metadata.update((row["conditionId"], row) for row in cleaned)
-                    gamma_ids.update(ids)
-                except Failure as exc:
-                    if not recoverable(exc):
-                        raise
-                    issue(exc)
-            missing_from_gamma = (missing_from_gamma | set(multi)) - gamma_ids
-            for cid in sorted(missing_from_gamma):
-                try:
-                    if cid in multi:
-                        raw = multi[cid]
-                        a, b = multi_times[cid]
-                    else:
-                        doc, a, b = get("market", market_id=cid)
-                        if len(doc["data"]) != 1:
-                            raise Failure("market", "missing_market")
-                        raw = doc["data"][0]
-                    row = market_fallback(raw, cid)
+                    doc, a, b = get("market", market_id=cid)
+                    if len(doc["data"]) != 1:
+                        raise Failure("market", "missing_market")
+                    row = market_fallback(doc["data"][0], cid)
                     put("fallback", sent_ms=a, received_ms=b, markets=[row])
                     metadata[cid] = row
                 except Failure as exc:
                     if not recoverable(exc):
                         raise
                     issue(exc)
-            by_token = {t: cid for cid, row in metadata.items() for t in row["tokens"]}
-            if len(by_token) != 2 * len(metadata):
-                raise Failure("meta", "duplicate_token")
-            order = list(by_token)
-            for i in range(0, len(order), 480):
-                batch = order[i : i + 480]
+
+            def get_books(markets):
+                by_token = {
+                    token: cid for cid in markets for token in metadata[cid]["tokens"]
+                }
+                if len(by_token) != 2 * len(markets):
+                    raise Failure("books", "duplicate_token")
+                tokens = list(by_token)
+                for i in range(0, len(tokens), 480):
+                    batch = tokens[i : i + 480]
+                    try:
+                        rows, a, b = get("books", body=[{"token_id": t} for t in batch])
+                        expected = set(batch)
+                        clean = []
+                        for raw in rows:
+                            token = raw["asset_id"]
+                            if (
+                                token not in expected
+                                or raw.get("market") != by_token[token]
+                            ):
+                                raise Failure("books", "identity_mismatch")
+                            expected.remove(token)
+                            clean.append(book(raw))
+                        put("books", sent_ms=a, received_ms=b, books=clean)
+                        for row in clean:
+                            collected.add(row["asset_id"])
+                            counts[row["market"]] += 1
+                    except Failure as exc:
+                        if not recoverable(exc):
+                            raise
+                        issue(exc)
+
+            # /multi already identifies both outcomes. Resolve the small current-only
+            # difference first. Do not wait for the full Gamma crawl to start measuring books.
+            for cid, row in multi.items():
                 try:
-                    rows, a, b = get("books", body=[{"token_id": t} for t in batch])
-                    batch_set = set(batch)
-                    clean = []
-                    for raw in rows:
-                        token = raw["asset_id"]
-                        if (
-                            token not in batch_set
-                            or raw.get("market") != by_token[token]
-                        ):
-                            raise Failure("books", "identity_mismatch")
-                        batch_set.remove(token)
-                        clean.append(book(raw))
-                    put("books", sent_ms=a, received_ms=b, books=clean)
-                    for row in clean:
-                        collected.add(row["asset_id"])
-                        counts[row["market"]] += 1
-                except Failure as exc:
-                    if not recoverable(exc):
-                        raise
-                    issue(exc)
+                    metadata[cid] = market_fallback(row, cid)
+                except (KeyError, TypeError, ValueError):
+                    issue(Failure("multi", "invalid_token_pair"))
+            unrouted = [cid for cid in wanted if cid not in metadata]
+            first = unrouted[:80]
+            if first:
+                get_gamma(first)
+            for cid in [c for c in first if c not in metadata][:12]:
+                get_individual(cid)
+            first_books = [cid for cid in wanted if cid in metadata]
+            get_books(first_books)
+
+            # Each Gamma packet is from this UTC minute. /multi remains an explicitly
+            # separate source if the Gamma sweep reaches the minute cutoff.
+            remaining = [cid for cid in wanted if cid not in gamma_requested]
+            for i in range(0, len(remaining), 80):
+                get_gamma(remaining[i : i + 80])
+            missing = [
+                cid
+                for cid in wanted
+                if cid in missing_from_gamma and cid not in gamma_ids
+            ]
+            for i in range(0, len(missing), 80):
+                get_gamma(missing[i : i + 80], closed=True)
+            for cid in wanted:
+                if cid not in metadata:
+                    get_individual(cid)
+            earlier = set(first_books)
+            get_books([cid for cid in wanted if cid not in earlier and cid in metadata])
         except Failure as exc:
             issue(exc)
         except (ValueError, KeyError, TypeError, OverflowError) as exc:
@@ -494,6 +523,9 @@ def capture(client, tick, root=ROOT):
             multi_only=len(set(multi) - current_active),
             current_only=len(current_active - set(multi)),
             gamma_markets=len(gamma_ids),
+            gamma_missing_after_reply=len(gamma_requested - gamma_ids),
+            gamma_not_observed=len(active - gamma_requested),
+            routing_conflict_cids=sorted(conflicts),
             fallback_markets=len(metadata) - len(gamma_ids),
             metadata_missing=len(active) - len(metadata),
             book_tokens=len(collected),
@@ -503,7 +535,8 @@ def capture(client, tick, root=ROOT):
             and len(gamma_ids) == len(active)
             and not errors
             and not duplicates
-            and not repeated_multi,
+            and not repeated_multi
+            and not conflicts,
             errors=errors,
             requests=client.requests - requests_before,
         )

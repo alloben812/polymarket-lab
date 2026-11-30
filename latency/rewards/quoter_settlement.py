@@ -22,6 +22,7 @@ from latency.run import write_json
 from latency.tape_sweep import fetch
 from . import capture, service
 from .quoter_store import get, put
+from .quoter_variants import STRATEGIES, account_home
 
 MINUTE = 60_000
 INTERVAL = 900
@@ -30,8 +31,8 @@ SOURCE = "https://data-api.polymarket.com/v2/tokens"
 KEY = "settlement_interest"
 
 
-def needed(state):
-    cids = set()
+def needed(state, *, track_fills=False):
+    cids = set(state.get("filled_print_ids", {})) if track_fills else set()
     for account in state["accounts"].values():
         cids.update(
             cid
@@ -42,12 +43,12 @@ def needed(state):
     return cids.difference(state["settlements"])
 
 
-def record_interest(db, tick, current, quoted, state, tokens):
+def record_interest(db, tick, current, quoted, state, tokens, *, track_fills=False):
     """Inside the ledger transaction; derive evidence from a sealed snapshot, never its future."""
     old = get(db, KEY, {})
     rows = {r["cid"]: r for r in quoted}
     next_rows = {}
-    for cid in sorted(needed(state)):
+    for cid in sorted(needed(state, track_fills=track_fills)):
         if not capture.ID.fullmatch(cid):
             continue
         pair = tokens.get(cid)
@@ -150,11 +151,11 @@ def seal(path, data):
             temp.unlink(missing_ok=True)
 
 
-def sealed_events(home, state, tick, tokens):
+def sealed_events(home, state, tick, tokens, *, track_fills=False):
     """Apply only in or after the first locally observed minute; late discovery is never backdated."""
     begin = tick * MINUTE
     out = []
-    for cid in sorted(needed(state)):
+    for cid in sorted(needed(state, track_fills=track_fills)):
         r = service.load(receipt_path(home, cid), None)
         if r is None or r["observed_ms"] >= begin + MINUTE:
             continue
@@ -257,12 +258,21 @@ def poll(root=capture.ROOT):
         database = home / "paper.sqlite"
         if not database.exists():
             return finish("no_account")
-        with closing(
-            sqlite3.connect(
-                database.resolve().as_uri() + "?mode=ro", uri=True, timeout=2
-            )
-        ) as db:
-            markets = get(db, KEY, {})
+        markets = {}
+        for strategy in ("A", *STRATEGIES):
+            path = account_home(home, strategy) / "paper.sqlite"
+            if not path.exists():
+                continue
+            with closing(
+                sqlite3.connect(
+                    path.resolve().as_uri() + "?mode=ro", uri=True, timeout=2
+                )
+            ) as db:
+                for cid, observation in get(db, KEY, {}).items():
+                    prior = markets.get(cid, {})
+                    if prior and prior["tokens"] != observation["tokens"]:
+                        raise ValueError("variant settlement identities disagree")
+                    markets[cid] = {**prior, **observation}
         last = service.load(store / "attempts.json", {})
         due = {
             cid: m

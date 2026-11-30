@@ -17,6 +17,7 @@ from latency.run import write_json
 from .capture import ROOT
 from .quoter_selection import read_snapshot, select_portfolio
 from .quoter_store import database, get, pack, put, unpack
+from .quoter_variants import STRATEGIES, account_home, campaigns, qualifies
 
 HOME = ROOT / "quoter"
 LABEL = "lab.polymarket.rewards-quoter"
@@ -35,9 +36,8 @@ def read(path, default=None):
     return json.loads(path.read_bytes()) if path.exists() else default
 
 
-def decision(db, tick, root, *, clock=now_ms):
+def decision_input(root, tick, cutoff, *, families=False):
     boundary = tick * MINUTE
-    cutoff = clock()
     empty = dict(markets={}, breadth={}, list_complete=False)
     snapshot = empty
     source = None
@@ -49,16 +49,44 @@ def decision(db, tick, root, *, clock=now_ms):
             if not path.exists() or not (0 < slot.get("finished_ms", 0) <= cutoff):
                 continue
             # Rates crossing UTC midnight must be dated for the decision day.
-            snapshot = read_snapshot(path, prior, boundary)
+            snapshot = read_snapshot(
+                path, prior, boundary, **({"families": True} if families else {})
+            )
             source = prior
             reason = "sealed"
             break
+    return snapshot, source, reason
+
+
+def decision(db, tick, root, *, clock=now_ms, shared=None, strategy="A"):
+    boundary = tick * MINUTE
+    snapshot, source, reason = (
+        shared
+        if shared is not None
+        else decision_input(root, tick, clock(), families=strategy == "B")
+    )
     roster = get(db, "roster", None)
     if roster is None or roster["hour"] != tick // 60:
-        chosen = select_portfolio(snapshot) if snapshot["list_complete"] else []
+        choices = snapshot
+        if strategy != "A":
+            choices = {
+                "markets": {
+                    cid: m
+                    for cid, m in snapshot["markets"].items()
+                    if qualifies(m, strategy)
+                }
+            }
+        chosen = select_portfolio(choices) if snapshot["list_complete"] else []
         roster = dict(
             hour=tick // 60, ranked_minute=tick, cids=[r["cid"] for r in chosen]
         )
+        if strategy != "A":
+            roster["selection_inputs"] = {
+                r["cid"]: dict(
+                    mid=r.get("mid"), family=r.get("family"), book_ms=r.get("book_ms")
+                )
+                for r in chosen
+            }
     rows = [snapshot["markets"][c] for c in roster["cids"] if c in snapshot["markets"]]
     # The run never places a quote retrospectively or on an observation over two minutes old.
     rows = [r for r in rows if r["book_ms"] and 0 <= boundary - r["book_ms"] <= 120_000]
@@ -69,6 +97,8 @@ def decision(db, tick, root, *, clock=now_ms):
         rows = []
         if roster["ranked_minute"] == tick:
             roster["cids"] = []
+            if strategy != "A":
+                roster["selection_inputs"] = {}
     payload = dict(
         source_minute=source,
         source_finished_ms=snapshot.get("completed_ms"),
@@ -78,6 +108,8 @@ def decision(db, tick, root, *, clock=now_ms):
         evaluated_ms=prepared,
         list_complete=snapshot["list_complete"],
     )
+    if strategy != "A":
+        payload.update(strategy=strategy, selection_inputs=roster["selection_inputs"])
     with db:
         put(db, "roster", roster)
         db.execute(
@@ -108,57 +140,83 @@ def public_status(db, home, plan):
         accounted=accounted[0],
         latest_accounted=accounted[1],
     )
+    if "strategy" in plan:
+        status["strategy"] = plan["strategy"]
     write_json(home / "status.json", status)
 
 
-def planner(root, home, plan):
-    db = database(home / "paper.sqlite")
-    while not (home / "STOP").exists():
-        tick = db.execute("SELECT max(minute) FROM decisions").fetchone()[0]
-        tick = plan["start_minute"] if tick is None else tick + 1
-        # Prefer the most recent completed book while reserving time to persist the decision.
-        remaining = tick * MINUTE - now_ms()
-        if remaining <= 4000:
-            decision(db, tick, root)
-            public_status(db, home, plan)
-        else:
-            time.sleep(min(2, (remaining - 4000) / 1000))
-    db.close()
-
-
-def account_loop(root, home, plan):
-    from .quoter_account import advance, write_reports
-
-    db = database(home / "paper.sqlite")
-    while not (home / "STOP").exists():
-        try:
-            changed = advance(db, root, plan)
-            write_reports(db, home, plan)
-            if changed:
-                (home / "accounting-error.json").unlink(missing_ok=True)
-            if not changed:
-                time.sleep(2)
-        except (OSError, ValueError, KeyError, sqlite3.Error) as exc:
-            write_json(
-                home / "accounting-error.json",
-                dict(
-                    at=stamp(now_ms()), error=type(exc).__name__, detail=str(exc)[:300]
-                ),
+def planner(root, home, accounts):
+    conns = {
+        name: database(dest / "paper.sqlite") for name, (dest, _) in accounts.items()
+    }
+    try:
+        while not (home / "STOP").exists():
+            next_ticks = {}
+            for name, db in conns.items():
+                last = db.execute("SELECT max(minute) FROM decisions").fetchone()[0]
+                next_ticks[name] = (
+                    accounts[name][1]["start_minute"] if last is None else last + 1
+                )
+            tick = min(next_ticks.values())
+            remaining = tick * MINUTE - now_ms()
+            if remaining > 4000:
+                time.sleep(min(2, (remaining - 4000) / 1000))
+                continue
+            due = [name for name, t in next_ticks.items() if t == tick]
+            observation = decision_input(
+                root, tick, now_ms(), families="B" in due and tick % 60 == 0
             )
-            time.sleep(7)
-    db.close()
+            for name in due:
+                db = conns[name]
+                decision(db, tick, root, shared=observation, strategy=name)
+                public_status(db, *accounts[name])
+    finally:
+        for db in conns.values():
+            db.close()
+
+
+def account_loop(root, home, accounts):
+    from .quoter_account import advance_accounts, write_reports
+
+    conns = {
+        name: database(dest / "paper.sqlite") for name, (dest, _) in accounts.items()
+    }
+    try:
+        while not (home / "STOP").exists():
+            try:
+                changed = advance_accounts(root, conns, accounts)
+                for name, db in conns.items():
+                    write_reports(db, *accounts[name])
+                if changed:
+                    (home / "accounting-error.json").unlink(missing_ok=True)
+                else:
+                    time.sleep(2)
+            except (OSError, ValueError, KeyError, sqlite3.Error) as exc:
+                write_json(
+                    home / "accounting-error.json",
+                    dict(
+                        at=stamp(now_ms()),
+                        error=type(exc).__name__,
+                        detail=str(exc)[:300],
+                    ),
+                )
+                time.sleep(7)
+    finally:
+        for db in conns.values():
+            db.close()
 
 
 def run(root=ROOT, home=HOME):
     with (home / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        plan = read(home / "campaign.json")
-        db = database(home / "paper.sqlite")
-        public_status(db, home, plan)
-        db.close()
-        worker = Thread(target=account_loop, args=(root, home, plan), daemon=True)
+        accounts = campaigns(home)
+        for dest, plan in accounts.values():
+            db = database(dest / "paper.sqlite")
+            public_status(db, dest, plan)
+            db.close()
+        worker = Thread(target=account_loop, args=(root, home, accounts), daemon=True)
         worker.start()
-        planner(root, home, plan)
+        planner(root, home, accounts)
 
 
 def arm():
@@ -205,17 +263,33 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=["arm", "run", "status", "report", "verify"])
     cli.add_argument("--hours", type=int, default=6)
+    cli.add_argument("--strategy", choices=["A", *STRATEGIES], default="A")
     args = cli.parse_args()
+    selected_home = account_home(HOME, args.strategy)
+    if args.strategy != "A" and args.command in ("run", "arm"):
+        cli.error("all strategies share one planner")
+    if (
+        args.command in ("verify", "report")
+        and not (selected_home / "paper.sqlite").exists()
+    ):
+        cli.error("campaign has no ledger yet")
     if args.command == "arm":
         arm()
     elif args.command == "run":
         run()
     elif args.command == "status":
-        print(json.dumps(read(HOME / "status.json", {}), ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                read(selected_home / "status.json", {}), ensure_ascii=False, indent=2
+            )
+        )
     elif args.command == "verify":
         from .quoter_account import verify
 
-        db = database(HOME / "paper.sqlite")
+        db = sqlite3.connect(
+            (selected_home / "paper.sqlite").resolve().as_uri() + "?mode=ro", uri=True
+        )
+        db.execute("PRAGMA query_only=ON")
         with db:
             db.execute("BEGIN")
             print(json.dumps(verify(db)))
@@ -225,11 +299,16 @@ if __name__ == "__main__":
 
         if args.hours < 1:
             cli.error("--hours must be positive")
-        start = read(HOME / "campaign.json")["start_minute"]
+        start = read(selected_home / "campaign.json")["start_minute"]
         end = start + args.hours * 60
-        db = database(HOME / "paper.sqlite")
+        db = sqlite3.connect(
+            (selected_home / "paper.sqlite").resolve().as_uri() + "?mode=ro", uri=True
+        )
+        db.execute("PRAGMA query_only=ON")
         with db:
             db.execute("BEGIN")
             doc = report(db, start, end)
-            doc["period_detail"] = build_report(db, start, end, campaign_start=start)
+            doc["period_detail"] = build_report(
+                db, start, end, campaign_start=start, variant=args.strategy
+            )
         print(json.dumps(doc, ensure_ascii=False, indent=2))

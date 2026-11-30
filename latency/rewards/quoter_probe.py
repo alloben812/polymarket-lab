@@ -20,6 +20,7 @@ from latency.run import write_json
 from . import capture, service
 from .formula import levels, SCALE
 from .quoter_store import unpack
+from .quoter_variants import STRATEGIES, account_home
 
 ROOT = capture.ROOT
 LABEL = "lab.polymarket.rewards-quoter-sample"
@@ -63,7 +64,7 @@ def read_sample(home, tick):
     }
 
 
-def decision(home, tick):
+def account_decision(home, tick):
     path = home / "paper.sqlite"
     if not path.exists():
         return None
@@ -85,6 +86,25 @@ def decision(home, tick):
         for r in selected["rows"]
         if r.get("selected", True) and r.get("eligible", False)
     ]
+
+
+def decision(home, tick):
+    # Use the existing one-request claim for the union; keep account-level caps.
+    union = {}
+    available = False
+    for name in ("A", *STRATEGIES):
+        rows = account_decision(account_home(home, name), tick)
+        if rows is None:
+            continue
+        available = True
+        if len(rows) > 10:
+            raise ValueError("more than ten decided markets in one strategy")
+        for row in rows:
+            cid = row["cid"]
+            if cid in union and union[cid]["tokens"] != row["tokens"]:
+                raise ValueError("variant token identities disagree")
+            union[cid] = row
+    return list(union.values()) if available else None
 
 
 def disk_ok(root):
@@ -124,8 +144,8 @@ def guard(root, tick, t):
 
 
 def tokens(rows):
-    if len(rows) > 10:
-        raise ValueError("more than ten decided markets")
+    if len(rows) > 30:
+        raise ValueError("more than thirty distinct markets in one probe")
     mapping = {}
     for row in rows:
         cid = row["cid"]

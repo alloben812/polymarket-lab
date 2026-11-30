@@ -139,46 +139,99 @@ def events_for(tick, decision, token_map, watch, snapshots, prints, targeted=Non
     )
 
 
-def advance(db, root, plan):
+def pending(db, plan):
     done = db.execute("SELECT max(minute) FROM accounted").fetchone()[0]
     tick = plan["start_minute"] if done is None else done + 1
-    end = (tick + 1) * MINUTE
-    if now_ms() < end:
-        return False
+    if now_ms() < (tick + 1) * MINUTE:
+        return None
     raw = db.execute("SELECT payload FROM decisions WHERE minute=?", (tick,)).fetchone()
     if not raw:
-        return False
-    prints = print_receipt(root, tick)
-    book_slot = (root / "slots" / f"{tick}.json").exists()
-    if (prints is None or not book_slot) and now_ms() < end + GRACE:
-        return False
+        return None
     plan_row = unpack(raw[0])
     state = get(db, "account", None) or initial_state(200)
     tokens = get(db, "tokens", {})
     tokens.update({r["cid"]: r["tokens"] for r in plan_row["rows"]})
     watch = watched(state) | {r["cid"] for r in plan_row["rows"]}
-    prev = source(root, tick - 1, watch)
-    current = source(root, tick, watch)
-    home = root / "quoter"
-    targeted = read_sample(home, tick)
+    return tick, (plan_row, state, tokens, watch)
+
+
+def advance_accounts(root, conns, accounts):
+    groups = {}
+    for name, db in conns.items():
+        ready = pending(db, accounts[name][1])
+        if ready:
+            tick, work = ready
+            groups.setdefault(tick, {})[name] = work
+    for tick, group in sorted(groups.items()):
+        end = (tick + 1) * MINUTE
+        prints = print_receipt(root, tick)
+        if (
+            prints is None or not (root / "slots" / f"{tick}.json").exists()
+        ) and now_ms() < end + GRACE:
+            continue
+        watch = set().union(*(work[3] for work in group.values()))
+        prev = source(root, tick - 1, watch)
+        current = source(root, tick, watch)
+        home = root / "quoter"
+        targeted = read_sample(home, tick)
+        for name, work in group.items():
+            commit_minute(
+                conns[name], home, name, tick, work, prev, current, prints, targeted
+            )
+        return True
+    return False
+
+
+def advance(db, root, plan):
+    return advance_accounts(root, {"A": db}, {"A": (root / "quoter", plan)})
+
+
+def commit_minute(db, home, strategy, tick, work, prev, current, prints, targeted):
+    plan_row, state, tokens, watch = work
+    end = (tick + 1) * MINUTE
     events, audit = events_for(
         tick, plan_row, tokens, watch, [prev, current], prints, targeted
     )
-    events.extend(sealed_events(home, state, tick, tokens))
+    if strategy != "A":
+        for event in events:
+            if event["kind"] == "sample":
+                event["report_band_sides"] = True
+    events.extend(sealed_events(home, state, tick, tokens, track_fills=strategy != "A"))
     events.sort(key=lambda e: (e["ts_ms"], e["kind"] != "settle"))
-    audit["targeted_pairs_before_cutoff"] = len(targeted)
+    audit["targeted_pairs_before_cutoff"] = sum(
+        r["cid"] in targeted for r in plan_row["rows"]
+    )
     logs = []
     for event in events:
         logs.extend(step(state, event))
     audit.update(inputs=events, summary=summary(state, end - 1))
     with db:
-        coverage(db, tick, current)
+        if strategy == "A":
+            coverage(db, tick, current)
+        else:
+            # Universe churn is recorded once by A. B/V keep the same observed breadth.
+            db.execute(
+                "INSERT INTO breadth VALUES (?,?,?)",
+                (
+                    tick,
+                    bool(current.get("list_complete")),
+                    pack(current.get("breadth", {})),
+                ),
+            )
         db.execute(
             "INSERT INTO accounted VALUES (?,?,?)", (tick, pack(logs), pack(audit))
         )
         put(db, "account", state)
         put(db, "tokens", tokens)
-        record_interest(db, tick, current, plan_row["rows"], state, tokens)
+        record_interest(
+            db,
+            tick,
+            current,
+            plan_row["rows"],
+            state,
+            tokens,
+            track_fills=strategy != "A",
+        )
     return True
 
 
@@ -287,6 +340,8 @@ def write_reports(db, home, plan):
 
         path.parent.mkdir(exist_ok=True)
         doc = report(db, first, last)
-        doc["period_detail"] = build_report(db, first, last, campaign_start=start)
+        doc["period_detail"] = build_report(
+            db, first, last, campaign_start=start, variant=plan.get("strategy", "A")
+        )
         write_text(path.with_suffix(".md"), render_markdown(doc["period_detail"]))
         write_json(path, doc)

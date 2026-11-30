@@ -121,6 +121,12 @@ def sample_order(model, acc, cid, m, ts, e=None):
         and at is not None
         and o["placed"] <= at <= ts
     )
+    report_band = e is not None and e.get("report_band_sides", False)
+    if report_band:
+        for side, field in enumerate(("yes_in_band", "no_in_band")):
+            fields[field] = (
+                False if not m["uncertain"] and not o["live"][side] else None
+            )
     if valid and not m["uncertain"]:
         from latency.rewards.quoter_selection import score_resting
 
@@ -135,6 +141,13 @@ def sample_order(model, acc, cid, m, ts, e=None):
                     *o["live"],
                     quoted_size=o["size"],
                 )
+                if report_band:
+                    for side, field, inside in (
+                        (0, "yes_in_band", "yes_inside"),
+                        (1, "no_in_band", "no_inside"),
+                    ):
+                        if o["live"][side] and isinstance(value.get(inside), bool):
+                            fields[field] = value[inside]
                 own, comp, share = (
                     value.get(x) for x in ("own", "competitor", "share")
                 )

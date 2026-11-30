@@ -327,7 +327,9 @@ def snapshot():
     seen = active.get("ws_events", {})
     since = active.get("start_ns", 0) / 1e9
     phase = operation.get("phase")
-    assessment = read(legacy / "assessments" / (run_dir.name + ".json"))
+    assessment = read(legacy / "assessments-131" / (run_dir.name + ".json"))
+    if not assessment:
+        assessment = read(legacy / "assessments" / (run_dir.name + ".json"))
     if assessment.get("runtime") != run_dir.name:
         assessment = {}
     evidence = assessment or operation
@@ -364,6 +366,8 @@ def snapshot():
         "recording_or_replay_failed_validation": "Нужна проверка записи и независимого повтора.",
         "missing_window_depth_evidence": "Не хватает данных о глубине по сторонам окна.",
     }.get(evidence.get("reason"), "")
+    if "windows_without_binance_calibration" in evidence:
+        outcome += f" Без подтверждения часов Binance — {n(evidence.get('windows_without_binance_calibration'))} окон."
     scheduled_wait = (
         phase == "collecting_more"
         and "c4-legacy" in processes
@@ -508,6 +512,73 @@ def snapshot():
     tracked = [job for job in NAMES if job != "nhl-forward" or not hockey_failed]
     if not closed_archive and full.get("state") == "running":
         tracked.append("c6-nhl-archive")
+    lead_dir = DATA / "lead3-archive"
+    if (lead_dir / "catalog.sqlite").is_file():
+        try:
+            with closing(db_read(lead_dir / "catalog.sqlite")) as db:
+                from latency.lead3_archive.catalog import status as catalog_status
+
+                counts = catalog_status(db)
+        except sqlite3.Error:
+            counts = {}
+        days = counts.get("days")
+        full_catalog = days == 105
+        if not full_catalog:
+            tracked.append("c10-catalog")
+        add(
+            "5.6",
+            "Каталог крипторынков для архивного теста",
+            "c10-catalog",
+            f"Обработано суток — {n(days)} из 105 · рынков — {n(counts.get('markets'))}",
+            f"Страниц Gamma — {n(counts.get('pages'))}.",
+            modified(lead_dir / "catalog.sqlite-wal")
+            or modified(lead_dir / "catalog.sqlite"),
+            phase="каталог готов" if full_catalog else None,
+            tone="finished" if full_catalog else "ok",
+        )
+        replay = read(lead_dir / "status.json")
+        stage = replay.get("stage")
+        done = len(list((lead_dir / "days").glob("????-??-??.json")))
+        if stage != "complete":
+            tracked.append("c10-replay")
+        transfer = replay.get("file") or replay.get("archive_hour") or replay.get("day")
+        if replay.get("bytes") is not None:
+            transfer = f"{transfer} · получено за запуск {n(replay['bytes'])} байт."
+        add(
+            "5.6",
+            "Зацепка 3 на архивных стаканах",
+            "c10-replay",
+            f"Суточных отчётов — {n(done)} из 105",
+            str(replay.get("reason") or transfer or "Ожидается первый архивный час."),
+            (replay.get("checked_ms") or 0) / 1000,
+            30 * 60,
+            phase={"complete": "расчёт завершён", "halted": "расчёт остановлен"}.get(
+                stage
+            ),
+            tone={"complete": "finished", "halted": "warn"}.get(stage, "ok"),
+        )
+    comparison = DATA / "archive_compare"
+    available = read(comparison / "availability.json")
+    if available:
+        needed = available.get("required_hours", [])
+        missing = available.get("missing_hours", [])
+        completed = len(list(comparison.glob("2026-11-30T??.json")))
+        add(
+            "3.7",
+            "Сверка архива с записью Mac",
+            None,
+            f"Доступно целевых часов — {len(needed) - len(missing)} из {len(needed)}",
+            "Часы в ожидании (UTC) — " + ", ".join(missing)
+            if missing
+            else f"Рассчитано часовых отчётов — {completed}.",
+            modified(comparison / "availability.json"),
+            phase="ждёт публикации архива"
+            if missing
+            else "сверка завершена"
+            if completed == len(needed)
+            else "часы опубликованы",
+            tone="scheduled" if missing or completed != len(needed) else "finished",
+        )
     return dict(
         checked=local(now),
         running=sum(bool(processes.get(k)) for k in tracked),

@@ -127,3 +127,34 @@ def test_retired_nhl_jobs_are_visible_without_counting_them_as_expected(
         rows = {row["plan"]: row for row in view["items"]}
         assert rows["3.5"]["tone"] == rows["5.5"]["tone"] == expected
         assert view["total"] == len(status.NAMES) - 1
+
+
+def test_durable_131_clock_assessment_overrides_running_old_supervisor(
+    source_dir, monkeypatch
+):
+    import json
+
+    root = source_dir.parent / "c4-legacy"
+    (root / "assessments").mkdir(parents=True)
+    (root / "assessments-131").mkdir()
+
+    def write(where, value):
+        where.write_text(json.dumps(value))
+
+    write(root / "status.json", {"phase": "recording", "runtime": "abc"})
+    write(root / "assessments" / "abc.json", {"runtime": "abc", "resolved_windows": 0})
+    write(
+        root / "assessments-131" / "abc.json",
+        {
+            "runtime": "abc",
+            "resolved_windows": 8,
+            "windows_without_binance_calibration": 10,
+            "reason": "fewer_than_12_resolved_windows",
+        },
+    )
+    monkeypatch.setattr(status, "jobs", lambda: {"c4-legacy": 44})
+    item = next(r for r in status.snapshot()["items"] if r["plan"] == "5.2")
+    assert (
+        "полных окон по отчёту 8" in item["detail"]
+        and "Binance — 10 окон" in item["detail"]
+    )

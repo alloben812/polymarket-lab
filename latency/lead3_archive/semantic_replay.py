@@ -96,7 +96,10 @@ class View:
                     "market": pa.array([], type=pa.binary(32)),
                     "event_type": pa.array([], type=pa.string()),
                 }
-                return pa.table({col: fields[col] for col in columns})
+                # PyArrow 20's indices_nonzero segfaults on a zero-chunk ChunkedArray.
+                # Preselection only accesses columns by name. Flat empty Arrow arrays
+                # keep both kernels well-defined without inventing a source row.
+                return {col: fields[col] for col in columns}
         return self.remote.group(i, columns)
 
 

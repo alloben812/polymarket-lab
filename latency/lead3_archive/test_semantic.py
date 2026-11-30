@@ -138,3 +138,31 @@ def test_fourth_observed_loss_and_bbo_gate_are_separate(tmp_path, monkeypatch):
     assert r["observed_fourth_loss"]["t_d"] == 13 and r["observed_loss_count"] == 5
     assert r["prefix_bbo"] == {"matched": 2, "mismatch": 2} and not r["bbo_meets_97pct"]
     assert r["independent_data_gate"] == "not_established"
+
+
+def test_proven_empty_row_group_can_flow_through_arrow_20_indices():
+    pa = pytest.importorskip("pyarrow")
+    from latency.lead3_archive import semantic_replay as replay
+    from pyarrow import compute as pc
+    from types import SimpleNamespace
+
+    class Remote:
+        meta = SimpleNamespace(num_row_groups=1)
+
+        def limits(self, i):
+            return {
+                "market": SimpleNamespace(
+                    has_min_max=True, min=bytes(32), max=bytes(32)
+                )
+            }
+
+        def group(self, *args):
+            pytest.fail("should not download an irrelevant group")
+
+    v = replay.View(Remote(), {b"x" * 32})
+    cols = v.read_row_group(0, ["market", "event_type"])
+    mask = pc.and_(
+        pc.is_in(cols["market"], value_set=pa.array([b"x" * 32])),
+        pc.is_in(cols["event_type"], value_set=pa.array(["book"])),
+    )
+    assert isinstance(mask, pa.Array) and not len(pc.indices_nonzero(mask))

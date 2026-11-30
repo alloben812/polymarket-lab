@@ -325,3 +325,65 @@ def test_gamma_deadline_preserves_current_only_and_multi_books_for_report(tmp_pa
         "21": CID2,
         "22": CID2,
     }
+
+
+def test_hourly_roster_moves_only_fresh_gamma_before_books(tmp_path):
+    from contextlib import closing
+    from .quoter_store import database, put
+
+    hour = TICK // 60
+    home = tmp_path / "quoter"
+    home.mkdir()
+    with closing(database(home / "paper.sqlite")) as db:
+        for t, h, expected in [
+            (TICK + 1, hour, []),
+            (TICK - 60, hour - 1, []),
+            (TICK, hour, [CID]),
+        ]:
+            put(db, "roster", {"hour": h, "ranked_minute": t, "cids": [CID]})
+            db.commit()
+            assert capture.hourly_paper_roster(tmp_path, TICK) == expected
+
+    class WithCutoff(Fake):
+        def request(self, stage, deadline, query=None, body=None, market_id=None):
+            if stage == "books":
+                self.requests += 1
+                raise capture.Failure("books", "minute_deadline")
+            return super().request(stage, deadline, query, body, market_id)
+
+    info = capture.capture(WithCutoff(), TICK, tmp_path)
+    assert (
+        info["requests"] == 4 and info["gamma_markets"] == 1 and info["both_books"] == 0
+    )
+    with capture.records(next((tmp_path / "minutes").glob("*.zst"))) as records:
+        raw = list(records)
+    assert [r["type"] for r in raw] == ["start", "current", "multi", "gamma", "end"]
+    assert [m["conditionId"] for m in raw[3]["markets"]] == [CID]
+
+    # A fresh empty or closed response cannot manufacture the active flag.
+    other = tmp_path / "absent"
+    (other / "quoter").mkdir(parents=True)
+    with closing(database(other / "quoter" / "paper.sqlite")) as db:
+        put(db, "roster", {"hour": hour, "ranked_minute": TICK, "cids": [CID]})
+        db.commit()
+    assert capture.capture(WithCutoff(gamma=False), TICK, other)["gamma_markets"] == 0
+
+
+def test_early_gamma_preserves_routing_and_total_request_budget():
+    from math import ceil
+
+    markets = list(range(231))
+    for n in range(100):
+        unrouted = markets[:n]
+        roster = [1, 224, 230, 303]
+        early = capture.early_gamma_batch(markets, unrouted, roster)
+        assert len(early) <= 80 and len(early) == len(set(early))
+        assert early[: min(n, 80)] == unrouted[:80]
+        assert set(early).issubset(markets)
+        if 0 < n < 77:
+            assert 224 in early and 230 in early
+        before = bool(n) + ceil((len(markets) - min(n, 80)) / 80)
+        after = bool(early) + ceil((len(markets) - len(early)) / 80)
+        assert after <= before
+    assert capture.early_gamma_batch(markets, [], [303]) == []
+    assert capture.early_gamma_batch(markets, [], []) == []

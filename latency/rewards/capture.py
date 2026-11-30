@@ -5,14 +5,17 @@ import io
 import json
 import os
 import re
+import sqlite3
 import time
+import zlib
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from http.client import HTTPSConnection
 from urllib.parse import urlencode
 
 import zstandard
 
+from latency.rewards.quoter_store import get as checkpoint
 from latency.run import DATA
 from latency.tape_sweep.fetch import exclusion_until, retry_after
 
@@ -236,6 +239,49 @@ def records(path, *, skip_books=False):
 
 def eligible(rows):
     return {cid for cid, row in rows.items() if float(row["total_daily_rate"]) > 0}
+
+
+def hourly_paper_roster(root, tick):
+    path = root / "quoter" / "paper.sqlite"
+    if not path.is_file():
+        return []
+    try:
+        with closing(
+            sqlite3.connect(
+                path.resolve().as_uri() + "?mode=ro", uri=True, timeout=0.05
+            )
+        ) as db:
+            doc = checkpoint(db, "roster", {})
+        if (
+            doc.get("hour") != tick // 60
+            or not tick // 60 * 60 <= doc["ranked_minute"] <= tick
+        ):
+            return []
+        ids = doc["cids"]
+        if (
+            not isinstance(ids, list)
+            or len(ids) > 10
+            or not all(isinstance(cid, str) and ID.fullmatch(cid) for cid in ids)
+        ):
+            return []
+        return list(dict.fromkeys(ids))
+    except (sqlite3.Error, zlib.error, ValueError, TypeError, KeyError, AttributeError):
+        return []
+
+
+def early_gamma_batch(wanted, unrouted, roster):
+    # Current-only markets keep all their original routing slots. Paper IDs only
+    # choose the order of fresh, already scheduled Gamma observations.
+    first = unrouted[:80]
+    if not roster:
+        return first
+    funded = set(wanted)
+    selected = [cid for cid in roster if cid in funded]
+    if not selected:
+        return first
+    if first:
+        return list(dict.fromkeys([*first, *selected]))[:80]
+    return list(dict.fromkeys([*selected, *wanted[:80]]))[:80]
 
 
 def capture(client, tick, root=ROOT):
@@ -474,7 +520,7 @@ def capture(client, tick, root=ROOT):
                 except (KeyError, TypeError, ValueError):
                     issue(Failure("multi", "invalid_token_pair"))
             unrouted = [cid for cid in wanted if cid not in metadata]
-            first = unrouted[:80]
+            first = early_gamma_batch(wanted, unrouted, hourly_paper_roster(root, tick))
             if first:
                 get_gamma(first)
             for cid in [c for c in first if c not in metadata][:12]:

@@ -234,7 +234,12 @@ def research_progress(data, result):
             count += f" · текущий час UTC {fade['current_hour']}"
         if state == "archive_download" and fade.get("object_size"):
             count += f" · файл — {num(fade.get('object_bytes'))} из {num(fade['object_size'])} байт"
-        result["round1-fade"] = item(count, stamp, running(state, stamp, 15))
+        phase = (
+            WAITING
+            if state in {"waiting_for_catalog", "local_stop", "complete"}
+            else running(state, stamp, 15)
+        )
+        result["round1-fade"] = item(count, stamp, phase)
     r = data / "rewards"
     plan = read(r / "campaign.json")
     worker = read(r / "status.json")

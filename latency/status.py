@@ -688,6 +688,35 @@ def snapshot():
             else None,
             tone="finished" if done else "warn" if blocked else "ok",
         )
+    fade_path = DATA / "round1_fade/status.json"
+    fade = read(fade_path)
+    fade_job = "round1-soccer-fade"
+    if fade and (fade_job in processes or fade.get("stage") == "complete"):
+        stage = fade.get("stage")
+        waits = {
+            "waiting_for_catalog": "ждёт каталог матчей",
+            "protected_macro_window": "пауза на время макрорелиза",
+            "disk_guard": "пауза по диску",
+            "local_stop": "остановлена",
+            "refused": "источник отказал",
+        }
+        if stage != "complete":
+            tracked.append(fade_job)
+        add(
+            "9.3",
+            "Футбол топ-лиг: покупка против первого скачка",
+            fade_job,
+            f"Полных часов — {n(fade.get('processed_hours'))}/1 048 · частичных — {n(fade.get('partial_hours', 0))} · пропущено — {n(fade.get('skipped_hours'))}",
+            f"Текущий час UTC — {fade.get('current_hour') or '—'}. Для вывода нужны минимум 300 проверенных часов.",
+            modified(fade_path),
+            900,
+            phase="расчёт завершён" if stage == "complete" else waits.get(stage),
+            tone="finished"
+            if stage == "complete"
+            else "scheduled"
+            if stage in waits
+            else "ok",
+        )
     rewards = read(DATA / "rewards/status.json")
     if rewards:
         sample = rewards.get("last", {})

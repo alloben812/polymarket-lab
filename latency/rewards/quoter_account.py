@@ -1,0 +1,281 @@
+"""Score previously committed intentions on sealed public prints, in event-time order."""
+
+import json
+from collections import Counter
+import time
+
+import zstandard
+
+from latency.run import write_json
+from .quoter import MINUTE, now_ms, read, stamp
+from .quoter_engine import initial_state, step, summary, watched
+from .quoter_selection import read_snapshot
+from .quoter_store import coverage, get, pack, put, unpack, period_coverage
+
+GRACE = 20 * MINUTE
+
+
+def source(root, tick, watch, *, next_slot=False):
+    path = root / "minutes" / f"{tick}.jsonl.zst"
+    receipt = read(root / "slots" / f"{tick}.json", {})
+    if not path.exists() or not receipt.get("finished_ms"):
+        return dict(markets={}, breadth={}, list_complete=False)
+    return read_snapshot(
+        path,
+        tick,
+        max(
+            receipt["finished_ms"], (tick + 1) * MINUTE if next_slot else tick * MINUTE
+        ),
+        watch=watch,
+    )
+
+
+def print_receipt(root, tick):
+    path = root / "trades" / f"{tick}.json.zst"
+    if not path.exists():
+        return None
+    with path.open("rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as r:
+        d = json.load(r)
+    if int(d["minute"]) != tick or not d.get("complete"):
+        raise ValueError("invalid public print receipt")
+    return d
+
+
+def market_at(snapshots, cid, asof, max_age):
+    rows = [s["markets"].get(cid) for s in snapshots]
+    candidates = [
+        r
+        for r in rows
+        if r
+        and r.get("mid") is not None
+        and r.get("yes_book")
+        and 0 <= asof - r["book_ms"] <= max_age
+    ]
+    return max(candidates, key=lambda r: r["book_ms"], default={})
+
+
+def events_for(tick, decision, token_map, watch, snapshots, prints, targeted=None):
+    t = tick * MINUTE
+    events = []
+    for cid in sorted(watch):
+        r = market_at(snapshots, cid, t, MINUTE)
+        events.append(
+            dict(
+                kind="mark",
+                ts_ms=t,
+                cid=cid,
+                mid=r.get("mid"),
+                book_ms=r.get("book_ms"),
+            )
+        )
+    events.append(dict(kind="refresh", ts_ms=t, markets=decision["rows"]))
+    samples = {}
+    for row in decision["rows"]:
+        cid = row["cid"]
+        r = market_at(snapshots, cid, t + 30_000, 90_000)
+        probe = (targeted or {}).get(cid)
+        if probe and (r.get("book_ms") or 0) < probe["book_ms"] <= t + 30_000:
+            r = {**r, **probe}
+        samples[cid] = dict(
+            kind="sample",
+            ts_ms=t + 30_000,
+            cid=cid,
+            yes_book=r.get("yes_book"),
+            book_ms=r.get("book_ms"),
+            valid=bool(r),
+            minimum=r.get("size") or row["size"],
+            band_cents=r.get("band_cents") or row["band_cents"],
+        )
+    counts = Counter()
+    marginal = []
+    if prints is not None:
+        for i, p in enumerate(reversed(prints["rewarded_prints"])):
+            ts, cid, token, side, price, size = p
+            if cid not in watch or token not in token_map.get(cid, []):
+                continue
+            counts[cid] += 1
+            when = int(ts) * 1000
+            if not t <= when < t + MINUTE:
+                raise ValueError("print outside sealed minute")
+            if when == t:
+                marginal.append(cid)
+                continue
+            events.append(
+                dict(
+                    kind="trade",
+                    ts_ms=when,
+                    venue_ms=when,
+                    cid=cid,
+                    outcome=token_map[cid].index(token),
+                    side=side.upper(),
+                    price=float(price),
+                    size=float(size),
+                    trade_id=f"{tick}-{i}",
+                )
+            )
+    incomplete = sorted(
+        cid
+        for cid in watch
+        if prints is None or counts[cid] != prints["counts"].get(cid, 0)
+    )
+    for cid in incomplete:
+        events.append(
+            dict(
+                kind="gap",
+                ts_ms=t + 1,
+                start_ms=t,
+                cid=cid,
+                reason="unverified_print_coverage",
+            )
+        )
+    events.extend(samples.values())
+    # At a tied publication second a qualifying print removes a side before the sample.
+    events.sort(key=lambda e: e["ts_ms"])
+    return events, dict(
+        unmatched_markets=incomplete,
+        boundary_prints_ignored=len(marginal),
+        public_prints_available=prints is not None,
+        print_sealed_ms=prints.get("sealed_at_ms") if prints else None,
+    )
+
+
+def advance(db, root, plan):
+    done = db.execute("SELECT max(minute) FROM accounted").fetchone()[0]
+    tick = plan["start_minute"] if done is None else done + 1
+    end = (tick + 1) * MINUTE
+    if now_ms() < end:
+        return False
+    raw = db.execute("SELECT payload FROM decisions WHERE minute=?", (tick,)).fetchone()
+    if not raw:
+        return False
+    prints = print_receipt(root, tick)
+    book_slot = (root / "slots" / f"{tick}.json").exists()
+    if (prints is None or not book_slot) and now_ms() < end + GRACE:
+        return False
+    plan_row = unpack(raw[0])
+    state = get(db, "account", None) or initial_state(200)
+    tokens = get(db, "tokens", {})
+    tokens.update({r["cid"]: r["tokens"] for r in plan_row["rows"]})
+    watch = watched(state) | {r["cid"] for r in plan_row["rows"]}
+    prev = source(root, tick - 1, watch)
+    current = source(root, tick, watch)
+    events, audit = events_for(tick, plan_row, tokens, watch, [prev, current], prints)
+    logs = []
+    for event in events:
+        logs.extend(step(state, event))
+    audit.update(inputs=events, summary=summary(state, end - 1))
+    with db:
+        coverage(db, tick, current)
+        db.execute(
+            "INSERT INTO accounted VALUES (?,?,?)", (tick, pack(logs), pack(audit))
+        )
+        put(db, "account", state)
+        put(db, "tokens", tokens)
+    return True
+
+
+def verify(db):
+    state = initial_state(200)
+    n = 0
+    for tick, raw, audit in db.execute(
+        "SELECT minute,records,audit FROM accounted ORDER BY minute"
+    ):
+        info = unpack(audit)
+        records = [r for event in info["inputs"] for r in step(state, event)]
+        if (
+            records != unpack(raw)
+            or summary(state, (tick + 1) * MINUTE - 1) != info["summary"]
+        ):
+            raise ValueError(f"paper replay differs in minute {tick}")
+        n += 1
+    return dict(
+        verified_minutes=n,
+        state_matches=state == (get(db, "account", None) or initial_state(200)),
+    )
+
+
+def report(db, start, end):
+    if end * MINUTE > now_ms():
+        raise ValueError("reporting window still open")
+    totals = Counter()
+    market_rows = {}
+    for tick, raw, audit in db.execute(
+        "SELECT minute,records,audit FROM accounted WHERE minute>=? AND minute<? ORDER BY minute",
+        (start, end),
+    ):
+        totals["accounted_minutes"] += 1
+        a = unpack(audit)
+        totals["minutes_with_prints"] += a["public_prints_available"]
+        totals["boundary_prints_ignored"] += a["boundary_prints_ignored"]
+        for r in unpack(raw):
+            key = (r["model"], r["cid"])
+            s = market_rows.setdefault(key, Counter())
+            s[r["kind"]] += 1
+            if r["kind"] == "sample":
+                if r["reward_usd"] is not None:
+                    s["gross_model_reward_usd"] += r["reward_usd"]
+                age = r["ts_ms"] - r["book_ms"] if r.get("book_ms") else None
+                if age is not None:
+                    s["book_age_sum_ms"] += age
+                    s["observed_reward_books"] += 1
+    last = db.execute(
+        "SELECT minute,audit FROM accounted WHERE minute<? ORDER BY minute DESC LIMIT 1",
+        (end,),
+    ).fetchone()
+    decisions = dict(
+        db.execute(
+            "SELECT reason,count(*) FROM decisions WHERE minute>=? AND minute<? GROUP BY reason",
+            (start, end),
+        )
+    )
+    return dict(
+        start_utc=stamp(start * MINUTE),
+        end_exclusive_utc=stamp(end * MINUTE),
+        last_accounted_utc=stamp((last[0] + 1) * MINUTE) if last else None,
+        minutes_expected=end - start,
+        decisions=decisions,
+        coverage=dict(totals),
+        universe=period_coverage(db, start, end),
+        account_at_end=unpack(last[1])["summary"] if last else None,
+        selected_markets_in_period=[
+            dict(model=k[0], cid=k[1], **v) for k, v in sorted(market_rows.items())
+        ],
+        payout_observed=False,
+    )
+
+
+def write_reports(db, home, plan):
+    start = plan["start_minute"]
+    elapsed = int(time.time() // 60) - start
+    spans = ([(start, start + 360, "6h")] if elapsed >= 360 else []) + [
+        (start + (d - 1) * 1440, start + d * 1440, f"day-{d}")
+        for d in range(1, elapsed // 1440 + 1)
+    ]
+    for first, last, name in spans:
+        path = home / "reports" / (name + ".json")
+        prior = read(path, {})
+        if (
+            path.with_suffix(".md").is_file()
+            and prior.get("coverage", {}).get("accounted_minutes") == last - first
+        ):
+            continue
+        latest = db.execute("SELECT max(minute) FROM accounted").fetchone()[0]
+        if (
+            prior
+            and path.with_suffix(".md").is_file()
+            and prior.get("last_accounted_utc")
+            == (
+                stamp((min(latest, last - 1) + 1) * MINUTE)
+                if latest is not None
+                else None
+            )
+        ):
+            continue
+        from .quoter_report import build_report, render_markdown
+        from latency.run import write_text
+
+        path.parent.mkdir(exist_ok=True)
+        doc = report(db, first, last)
+        doc["period_detail"] = build_report(db, first, last, campaign_start=start)
+        write_text(path.with_suffix(".md"), render_markdown(doc["period_detail"]))
+        write_json(path, doc)

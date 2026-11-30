@@ -110,12 +110,20 @@ def test_periodic_export_isolates_staged_changes_and_respects_manual_edits(
     monkeypatch.setattr(
         panel_feed, "build", lambda **kw: {"tasks": [{"id": "test"}], "journal": {}}
     )
+
+    def candidates(root):
+        assert root == repo / "latency/data/rewards"
+        return {"basket": [], "top20": [], "as_of_utc": None}
+
+    monkeypatch.setattr("latency.rewards.panel_candidates.build_candidates", candidates)
     assert panel_publish.publish(repo, repo / "latency/data", tmp_path) == "published"
     assert run(repo, "diff", "--cached", "--name-only") == "elsewhere"
     assert run(remote, "show", "codex/release-race:elsewhere") == "base"
-    assert json.loads(
+    exported = json.loads(
         run(remote, "show", "codex/release-race:" + panel_publish.ARTIFACT)
-    )["tasks"] == [{"id": "test"}]
+    )
+    assert exported["tasks"] == [{"id": "test"}]
+    assert exported["reward_candidates"] == candidates(repo / "latency/data/rewards")
     (repo / panel_publish.ARTIFACT).write_text("human edit\n")
     with pytest.raises(RuntimeError, match="manual edits"):
         panel_publish.publish(repo, repo / "latency/data", tmp_path)

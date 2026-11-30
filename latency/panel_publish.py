@@ -107,6 +107,9 @@ def publish(root=ROOT, data=DATA, journal=JOURNAL):
             payload = panel_feed.build(data=data, journal=journal, repo=root)
             if not payload["tasks"] and not payload["journal"]["last_read_utc"]:
                 raise RuntimeError("panel inputs unavailable")
+            from latency.rewards.panel_candidates import build_candidates
+
+            payload["reward_candidates"] = build_candidates(data / "rewards")
             body = (
                 json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False)
                 + "\n"

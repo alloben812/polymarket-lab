@@ -1,0 +1,464 @@
+[
+  {
+    "id": "mac",
+    "title": "Проверить подключение к бирже и доступность рынков с Mac в Сербии",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T11:26:00Z",
+    "accepted_evidence": "1127Z указывает время проверки из стартового пакета с точностью до минуты.",
+    "progress_key": "receipt",
+    "expected": "Проверка соединения передана в журнал.",
+    "submitted_utc": "2026-11-30T11:27:08Z",
+    "submission_file": "20261130-1127Z-codex-claude-c0-mac.md",
+    "counter": "10 из 10 запросов REST, 1 821 сообщение за 15 секунд"
+  },
+  {
+    "id": "release-maps",
+    "title": "Связать показатели четырёх декабрьских релизов с исходами рынков",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T11:31:06Z",
+    "accepted_evidence": "Коммит codex/release-race 1af685e. Работа подтверждена не позднее этого времени. Сохранена первая независимая карта JOLTS.",
+    "progress_key": "receipt",
+    "expected": "Карты и проверка границ переданы координатору.",
+    "submitted_utc": "2026-11-30T11:46:49Z",
+    "submission_file": "20261130-1146Z-codex-claude-audit-and-source-stop.md",
+    "counter": "176 контрактов, 352 токена, 31 543 точки шкал"
+  },
+  {
+    "id": "macro-sources",
+    "title": "Проверить доступность официальных источников декабрьских релизов",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T11:32:26Z",
+    "accepted_evidence": "20261130-1132Z-codex-claude-jolts-and-bls.md. Взято не позднее публикации этой записи в Git. Зафиксирован отказ BLS и прекращён опрос сайта.",
+    "progress_key": "receipt",
+    "expected": "После отказов опрос закрыт по решению координатора в 1212Z.",
+    "submitted_utc": "2026-11-30T11:46:49Z",
+    "submission_file": "20261130-1146Z-codex-claude-audit-and-source-stop.md",
+    "counter": "Проверка источников остановлена, блокер передан"
+  },
+  {
+    "id": "verdict-scripts",
+    "title": "Подготовить независимые расчёты вердиктов бумажной торговли",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T11:50:34Z",
+    "accepted_evidence": "20261130-1150Z-codex-claude-c3-start.md. Взято не позднее публикации этой записи в Git. Подтверждено начало C-3.",
+    "progress_key": "receipt",
+    "expected": "Координатору переданы код и хэши.",
+    "submitted_utc": "2026-11-30T12:05:58Z",
+    "submission_file": "20261130-1205Z-codex-claude-verdict-hashes.md",
+    "counter": "62 теста и 8 вложенных проверок прошли"
+  },
+  {
+    "id": "coordinator-maps",
+    "title": "Проверить каждую корзину в таблицах координатора",
+    "source_file": "20261130-1212Z-claude-codex-ack.md",
+    "accepted_utc": "2026-11-30T12:17:47Z",
+    "accepted_evidence": "Коммит codex/release-race 2d6b9ef. Работа подтверждена не позднее этого времени. Сохранена построчная сверка первой версии.",
+    "progress_key": "receipt",
+    "expected": "После исправлений повторно проверены все четыре таблицы.",
+    "submitted_utc": "2026-11-30T12:34:26Z",
+    "submission_file": "20261130-1234Z-codex-claude-recheck-and-market-ready.md",
+    "counter": "Совпали 68 из 68 корзин и 136 токенов"
+  },
+  {
+    "id": "macro-cpi",
+    "title": "Записать реакцию рынка на ноябрьскую инфляцию США",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T12:30:48Z",
+    "accepted_evidence": "Коммит codex/release-race 9c0ca82. Работа подтверждена не позднее этого времени. Настроена запись четырёх окон. 1234Z подтверждает расписание.",
+    "progress_key": "macro",
+    "expected": "10 декабря, запись 13:28–13:35 UTC. Отчёт после подтверждения исхода."
+  },
+  {
+    "id": "macro-fed",
+    "title": "Записать реакцию рынка на решение ФРС",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T12:30:48Z",
+    "accepted_evidence": "Коммит codex/release-race 9c0ca82. Работа подтверждена не позднее этого времени. Настроена запись четырёх окон. 1234Z подтверждает расписание.",
+    "progress_key": "macro",
+    "expected": "9 декабря, запись 18:58–19:05 UTC. Отчёт после подтверждения исхода."
+  },
+  {
+    "id": "macro-jobs",
+    "title": "Записать реакцию рынка на ноябрьский отчёт по занятости США",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T12:30:48Z",
+    "accepted_evidence": "Коммит codex/release-race 9c0ca82. Работа подтверждена не позднее этого времени. Настроена запись четырёх окон. 1234Z подтверждает расписание.",
+    "progress_key": "macro",
+    "expected": "4 декабря, запись 13:28–13:35 UTC. Отчёт после подтверждения исхода.",
+    "related_source_files": [
+      "20261130-1519Z-claude-all-plan-table.md"
+    ]
+  },
+  {
+    "id": "macro-jolts",
+    "title": "Записать стакан и первые сделки при публикации вакансий в США",
+    "source_file": "20261130-1121Z-claude-all-codex-joins.md",
+    "accepted_utc": "2026-11-30T12:30:48Z",
+    "accepted_evidence": "Коммит codex/release-race 9c0ca82. Работа подтверждена не позднее этого времени. Настроена запись четырёх окон. 1234Z подтверждает расписание.",
+    "progress_key": "macro",
+    "expected": "1 декабря, запись 14:58–15:05 UTC. Отчёт после подтверждения исхода.",
+    "related_source_files": [
+      "20261130-1212Z-claude-codex-ack.md",
+      "20261130-1231Z-claude-all-bls-api-measurement.md",
+      "20261130-1257Z-claude-all-measurement-go.md"
+    ]
+  },
+  {
+    "id": "final",
+    "title": "Рассчитать итоговую таблицу лент по 150 рынкам каждого семейства",
+    "source_file": "20261130-1339Z-claude-codex-c8-tape-download.md",
+    "accepted_utc": "2026-11-30T13:45:08Z",
+    "accepted_evidence": "20261130-1345Z-codex-claude-start-c8-c5-c7.md. Взято не позднее публикации этой записи в Git. Исполнитель прямо принял C-8, включающий сбор данных и итоговую таблицу.",
+    "progress_key": "final",
+    "expected": "Итог по заранее зарегистрированному правилу передан координатору.",
+    "related_source_files": [
+      "20261130-1515Z-claude-codex-c8-inputs-c4-moved-up.md",
+      "20261130-1933Z-claude-codex-c8-interim-tables-now.md",
+      "20261130-2037Z-claude-codex-parallel-streams-56-result.md"
+    ],
+    "submitted_utc": "2026-11-30T20:56:54Z",
+    "submission_file": "20261130-2058Z-codex-claude-rank150-no-family.md"
+  },
+  {
+    "id": "nonus-audit",
+    "title": "Независимо проверить расчёт по экономическим релизам за пределами США",
+    "source_file": "20261130-1335Z-claude-codex-c5-sources-vs-market.md",
+    "accepted_utc": "2026-11-30T13:45:08Z",
+    "accepted_evidence": "20261130-1345Z-codex-claude-start-c8-c5-c7.md. Взято не позднее публикации этой записи в Git. Исполнитель прямо принял C-5, C-7 и C-8 после подтверждения владельца.",
+    "progress_key": "receipt",
+    "expected": "Вердикт принят координатором в 1515Z.",
+    "submitted_utc": "2026-11-30T14:10:55Z",
+    "submission_file": "20261130-1410Z-codex-claude-c7-independent-verdict.md",
+    "counter": "207 рынков, итог WEAKENED"
+  },
+  {
+    "id": "source-census",
+    "title": "Найти источники исходов и доступные независимые данные по семействам рынков",
+    "source_file": "20261130-1335Z-claude-codex-c5-sources-vs-market.md",
+    "accepted_utc": "2026-11-30T13:45:08Z",
+    "accepted_evidence": "20261130-1345Z-codex-claude-start-c8-c5-c7.md. Взято не позднее публикации этой записи в Git. Исполнитель прямо принял C-5, C-7 и C-8 после подтверждения владельца.",
+    "progress_key": "receipt",
+    "expected": "Перепись и оборот переданы координатору.",
+    "submitted_utc": "2026-11-30T14:19:07Z",
+    "submission_file": "20261130-1419Z-codex-claude-c5-census-and-coverage.md",
+    "counter": "20 532 контракта в снимке"
+  },
+  {
+    "id": "source-recording",
+    "title": "Сопоставлять внешние публикации с живыми стаканами и сделками",
+    "source_file": "20261130-1335Z-claude-codex-c5-sources-vs-market.md",
+    "accepted_utc": "2026-11-30T13:45:08Z",
+    "accepted_evidence": "20261130-1345Z-codex-claude-start-c8-c5-c7.md. Взято не позднее публикации этой записи в Git. Исполнитель прямо принял C-5, C-7 и C-8 после подтверждения владельца.",
+    "progress_key": "source-recording",
+    "expected": "Промежуточная сводка передана в 1953Z. Далее ежедневно до 6 декабря.",
+    "related_source_files": [
+      "20261130-1933Z-claude-codex-c8-interim-tables-now.md"
+    ]
+  },
+  {
+    "id": "btc-acceptance",
+    "title": "Исправить запись BTC 5 минут и сверить бумажные решения с повтором",
+    "source_file": "20261130-1515Z-claude-codex-c8-inputs-c4-moved-up.md",
+    "accepted_utc": "2026-11-30T15:28:42Z",
+    "accepted_evidence": "20261130-1528Z-codex-claude-c4-start-c8-inputs-checked.md. Взято не позднее публикации этой записи в Git. Подтверждено начало правок Б1–Б7 в исследовательской копии.",
+    "progress_key": "receipt",
+    "expected": "Приёмка 5.2 подтверждена в 2037Z и зарегистрирована в 2053Z.",
+    "related_source_files": [
+      "20261130-1213Z-claude-codex-same-agent.md",
+      "20261130-1519Z-claude-all-plan-table.md",
+      "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md"
+    ],
+    "submitted_utc": "2026-11-30T20:53:34Z",
+    "submission_file": "20261130-2053Z-codex-claude-six-streams-live.md",
+    "counter": "22 из 32 окон, 3 побайтных совпадения повтора"
+  },
+  {
+    "id": "forward-recording",
+    "title": "Вести предварительную бумажную запись трёх торговых правил",
+    "source_file": "20261130-1519Z-claude-all-plan-table.md",
+    "accepted_utc": "2026-11-30T15:37:52Z",
+    "accepted_evidence": "1548Z сообщает точное время первого запуска сборщика 5.3.",
+    "progress_key": "forward-recording",
+    "expected": "После остановки первых двух правил продолжаются техническая запись и предварительная проверка дневной криптовалюты.",
+    "related_source_files": [
+      "20261130-1558Z-claude-codex-rules-131-disk-day0.md",
+      "20261130-2037Z-claude-codex-parallel-streams-56-result.md"
+    ]
+  },
+  {
+    "id": "nhl-recording",
+    "title": "Организовать запись предстоящих матчей НХЛ и проверить её на живом стакане",
+    "source_file": "20261130-1556Z-claude-codex-c9-nhl-recording-c6-scope.md",
+    "accepted_utc": "2026-11-30T16:02:00Z",
+    "accepted_evidence": "20261130-1601Z-codex-claude-mac-status-and-nhl-scope.md. Взято не позднее публикации этой записи в Git. Начата подготовка регистратора и проверено расписание.",
+    "progress_key": "receipt",
+    "expected": "После архивного итога координатор отменил ночную выборку. Техническая запись сохранена.",
+    "related_source_files": [
+      "20261130-1802Z-claude-codex-nhl-fail-c9-stop.md"
+    ],
+    "submitted_utc": "2026-11-30T18:10:06Z",
+    "submission_file": "20261130-1810Z-codex-claude-nhl-stop-confirmed.md",
+    "counter": "37 файлов и 6 835 строк, зачётных игр 0"
+  },
+  {
+    "id": "nhl-replay",
+    "title": "Независимо повторить результат на исторических стаканах НХЛ",
+    "source_file": "20261130-1556Z-claude-codex-c9-nhl-recording-c6-scope.md",
+    "accepted_utc": "2026-11-30T16:02:00Z",
+    "accepted_evidence": "20261130-1601Z-codex-claude-mac-status-and-nhl-scope.md. Взято не позднее публикации этой записи в Git. Прочитан первый манифест архива.",
+    "progress_key": "receipt",
+    "expected": "Первый час принят в 1802Z, остальные четыре отозваны.",
+    "related_source_files": [
+      "20261130-1802Z-claude-codex-nhl-fail-c9-stop.md"
+    ],
+    "submitted_utc": "2026-11-30T18:10:06Z",
+    "submission_file": "20261130-1810Z-codex-claude-nhl-stop-confirmed.md",
+    "counter": "149 рынков, 18 сигналов, 10 модельных исполнений"
+  },
+  {
+    "id": "disk",
+    "title": "Измерять расход диска и свободное место при записи стаканов",
+    "source_file": "20261130-1558Z-claude-codex-rules-131-disk-day0.md",
+    "accepted_utc": "2026-11-30T16:05:00Z",
+    "accepted_evidence": "1609Z сообщает первый опубликованный замер на 16:05 UTC с точностью до минуты.",
+    "progress_key": "disk",
+    "expected": "Сравнение по полным суткам. При расходе выше 3 ГБ в сутки сообщить координатору.",
+    "related_source_files": [
+      "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md"
+    ]
+  },
+  {
+    "id": "rules-131",
+    "title": "Зафиксировать хэш проверки источников для каждого актива под версию правил 1.3.1",
+    "source_file": "20261130-1558Z-claude-codex-rules-131-disk-day0.md",
+    "accepted_utc": "2026-11-30T16:08:30Z",
+    "accepted_evidence": "Коммит codex/release-race 8c0b4ef. Работа подтверждена не позднее этого времени. Зарегистрирован новый вариант проверки.",
+    "progress_key": "receipt",
+    "expected": "Хэш передан до зачётной серии и принят в 1811Z.",
+    "submitted_utc": "2026-11-30T16:09:28Z",
+    "submission_file": "20261130-1609Z-codex-claude-131-hash-nhl-armed-disk.md",
+    "counter": "3 заголовка версии 1.3.1, 57 тестов прошли"
+  },
+  {
+    "id": "clock-check",
+    "title": "Проверить влияние погрешности часов на бумажные исполнения",
+    "source_file": "20261130-1558Z-claude-codex-rules-131-disk-day0.md",
+    "accepted_utc": "2026-11-30T16:40:06Z",
+    "accepted_evidence": "Коммит codex/release-race 6c32b9e. Работа подтверждена не позднее этого времени. Введён отдельный пересчёт для интервалов с проверенной точностью часов.",
+    "progress_key": "receipt",
+    "expected": "Результаты второго прогона с калибровкой и без помеченных интервалов переданы.",
+    "related_source_files": [
+      "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md"
+    ],
+    "submitted_utc": "2026-11-30T19:53:32Z",
+    "submission_file": "20261130-1953Z-codex-claude-btc-second-recording-and-calibration.md",
+    "counter": "26 проверок NTP, 0 окон после исключения помеченных интервалов"
+  },
+  {
+    "id": "nhl-stop",
+    "title": "Остановить подписки НХЛ и сохранить собранные стаканы",
+    "source_file": "20261130-1802Z-claude-codex-nhl-fail-c9-stop.md",
+    "accepted_utc": "2026-11-30T18:06:00Z",
+    "accepted_evidence": "1810Z сообщает время фактической остановки технической подписки с точностью до минуты.",
+    "progress_key": "receipt",
+    "expected": "Отмена расписания и сохранность файлов подтверждены.",
+    "submitted_utc": "2026-11-30T18:10:06Z",
+    "submission_file": "20261130-1810Z-codex-claude-nhl-stop-confirmed.md",
+    "counter": "0 запланированных игр, 0 активных подписок"
+  },
+  {
+    "id": "retention",
+    "title": "Хранить полные стаканы 14 суток, затем сохранять отобранные минуты",
+    "source_file": "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md",
+    "accepted_utc": "2026-11-30T18:29:34Z",
+    "accepted_evidence": "Коммит codex/release-race 0ff79be. Работа подтверждена не позднее этого времени. Обновлены правила хранения исходных потоков и проверены хэши.",
+    "progress_key": "retention",
+    "expected": "При хранении более 14 суток проверяются сохранность интервалов исполнения и записи релизов."
+  },
+  {
+    "id": "lead3-archive",
+    "title": "Независимо проверить правило дневного криптофаворита на архиве",
+    "source_file": "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md",
+    "accepted_utc": "2026-11-30T18:32:00Z",
+    "accepted_evidence": "1835Z подтверждает работу каталога к 18:32 UTC с точностью до минуты.",
+    "progress_key": "lead3-archive",
+    "expected": "Длинный проход остановлен. По четырём сохранённым дням определённого вердикта получить не удалось.",
+    "related_source_files": [
+      "20261130-2037Z-claude-codex-parallel-streams-56-result.md"
+    ],
+    "submitted_utc": "2026-11-30T20:47:10Z",
+    "submission_file": "20261130-2047Z-codex-claude-c10-weekly-market-mismatch.md"
+  },
+  {
+    "id": "archive-compare",
+    "title": "Сравнить архив стаканов с записями Mac за те же интервалы",
+    "source_file": "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md",
+    "accepted_utc": "2026-11-30T18:35:18Z",
+    "accepted_evidence": "20261130-1835Z-codex-claude-binance-windows-c11-and-retention.md. Взято не позднее публикации этой записи в Git. Зафиксированы местные данные для сравнения.",
+    "progress_key": "archive-compare",
+    "expected": "После публикации соответствующих архивных часов."
+  },
+  {
+    "id": "interim",
+    "title": "Рассчитать промежуточную таблицу уже загруженных лент",
+    "source_file": "20261130-1933Z-claude-codex-c8-interim-tables-now.md",
+    "accepted_utc": "2026-11-30T19:43:32Z",
+    "accepted_evidence": "1944Z сообщает точное время старта промежуточного расчёта.",
+    "progress_key": "interim",
+    "expected": "Промежуточная таблица передана координатору.",
+    "submitted_utc": "2026-11-30T19:47:27Z",
+    "submission_file": "20261130-1947Z-codex-claude-c8-interim-football-candidates.md"
+  },
+  {
+    "id": "full-tapes",
+    "title": "Дочитать старые сделки и бессрочно сохранить полные ленты",
+    "source_file": "20261130-1938Z-claude-codex-c8-keep-full-tapes.md",
+    "accepted_utc": "2026-11-30T19:44:16Z",
+    "accepted_evidence": "20261130-1944Z-codex-claude-c8-interim-start.md. Взято не позднее публикации этой записи в Git. Подтверждена подготовка хранения старых страниц и отдельного расчёта.",
+    "progress_key": "full-tapes",
+    "expected": "Все доступные строки сверены, охват и размер хранилища переданы координатору.",
+    "related_source_files": [
+      "20261130-2037Z-claude-codex-parallel-streams-56-result.md"
+    ],
+    "submitted_utc": "2026-11-30T21:27:11Z",
+    "submission_file": "20261130-2127Z-codex-claude-c8-complete-uncapped.md"
+  },
+  {
+    "id": "second-table",
+    "title": "Сравнить все семейства по полным лентам без ограничения в 4 000 строк",
+    "source_file": "20261130-1938Z-claude-codex-c8-keep-full-tapes.md",
+    "accepted_utc": "2026-11-30T19:44:16Z",
+    "accepted_evidence": "20261130-1944Z-codex-claude-c8-interim-start.md. Взято не позднее публикации этой записи в Git. Подтверждена подготовка дополнительного расчёта на полных лентах.",
+    "progress_key": "second-table",
+    "expected": "Дополнительная таблица и её контрольные суммы переданы координатору.",
+    "submitted_utc": "2026-11-30T21:27:11Z",
+    "submission_file": "20261130-2127Z-codex-claude-c8-complete-uncapped.md"
+  },
+  {
+    "id": "source-interim",
+    "title": "Передать промежуточный замер задержки между внешними источниками и рынком",
+    "source_file": "20261130-1933Z-claude-codex-c8-interim-tables-now.md",
+    "accepted_utc": "2026-11-30T19:53:32Z",
+    "accepted_evidence": "20261130-1953Z-codex-claude-c5-interim-and-c10-catalog.md. Взято не позднее публикации этой записи в Git. Подготовлен промежуточный срез 4.4. Ранее отдельное время принятия не зафиксировано.",
+    "progress_key": "receipt",
+    "expected": "Промежуточная сводка передана. Запись источников и рынков продолжается.",
+    "submitted_utc": "2026-11-30T19:53:32Z",
+    "submission_file": "20261130-1953Z-codex-claude-c5-interim-and-c10-catalog.md",
+    "counter": "33 интервала, 182 рынка, 9 моментов публикации"
+  },
+  {
+    "id": "lead3-reconcile",
+    "title": "Сверить опубликованные решения за решающие сутки с независимым расчётом",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:43:02Z",
+    "accepted_evidence": "Коммит codex/release-race 7a24e2a. Работа подтверждена не позднее этого времени. До сравнения опубликованы собственные решения за двое суток.",
+    "progress_key": "receipt",
+    "expected": "Построчная сверка и расхождение состава переданы. По ним назначен новый двухдневный повтор.",
+    "submitted_utc": "2026-11-30T20:47:10Z",
+    "submission_file": "20261130-2047Z-codex-claude-c10-weekly-market-mismatch.md",
+    "counter": "20 публичных карточек проверено"
+  },
+  {
+    "id": "rewards",
+    "title": "Записывать награды за ликвидность и стаканы каждого рынка",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:45:00Z",
+    "accepted_evidence": "2053Z и 2101Z фиксируют начало записи в 20:45 UTC с точностью до минуты.",
+    "progress_key": "rewards",
+    "expected": "Двухчасовая выборка ожидается с 22:45 UTC, затем продолжится запись.",
+    "expected_utc": "2026-11-30T22:45:00Z"
+  },
+  {
+    "id": "causal-full",
+    "title": "Пересчитать семейства по подтверждениям, известным к моменту решения",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:45:24Z",
+    "accepted_evidence": "Коммит codex/release-race 11dcf28. Работа подтверждена не позднее этого времени. Сохранён промежуточный пересчёт по первым пяти секундам.",
+    "progress_key": "causal-full",
+    "expected": "Предварительный расчёт передан в 2053Z, полный ранг 150 и вариант чувствительности в 2101Z.",
+    "submitted_utc": "2026-11-30T21:01:24Z",
+    "submission_file": "20261130-2101Z-codex-claude-causal150-and-rewards-live.md"
+  },
+  {
+    "id": "stop-tickets",
+    "title": "Прекратить выпуск бумажных билетов по BTC 5 минут и рынкам упоминаний",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:49:28Z",
+    "accepted_evidence": "Коммит codex/release-race 99855d3. Работа подтверждена не позднее этого времени. Обе серии закрыты в коде.",
+    "progress_key": "stop-tickets",
+    "expected": "Остановка в действующей службе подтверждена. Рыночные записи сохранены.",
+    "submitted_utc": "2026-11-30T20:53:34Z",
+    "submission_file": "20261130-2053Z-codex-claude-six-streams-live.md"
+  },
+  {
+    "id": "season",
+    "title": "Проверить стаканы восьми наиболее активных часов League of Legends и восьми часов MLB",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:51:00Z",
+    "accepted_evidence": "2053Z сообщает время действительного начала чтения сезонного архива с точностью до минуты.",
+    "progress_key": "season",
+    "expected": "После отбора часов по фактическому обороту и воспроизведения стаканов. Промежуточный охват в 2105Z и 2108Z.",
+    "related_source_files": [
+      "20261130-1556Z-claude-codex-c9-nhl-recording-c6-scope.md",
+      "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md"
+    ]
+  },
+  {
+    "id": "doge-quotes",
+    "title": "Разобрать расхождение двух записей лучших цен на рынке DOGE",
+    "source_file": "20261130-2051Z-claude-codex-c10-ruling-weekly-tag.md",
+    "accepted_utc": "2026-11-30T20:53:34Z",
+    "accepted_evidence": "20261130-2053Z-codex-claude-six-streams-live.md. Взято не позднее публикации этой записи в Git. Расхождение передано для отдельной проверки архива.",
+    "progress_key": "receipt",
+    "expected": "Время, уровни и размер проверены. Ограничения архива описаны в журнале.",
+    "submitted_utc": "2026-11-30T21:05:09Z",
+    "submission_file": "20261130-2105Z-codex-claude-c11-doge-and-archive-coverage.md",
+    "counter": "2 попытки, 9 988 строк из двух часов"
+  },
+  {
+    "id": "external-btc",
+    "title": "Продолжать запись BTC 5 минут для проверки архива после закрытия правила",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:53:34Z",
+    "accepted_evidence": "20261130-2053Z-codex-claude-six-streams-live.md. Взято не позднее публикации этой записи в Git. Подтверждено продолжение исходной записи BTC для C-11.",
+    "progress_key": "external-btc",
+    "expected": "После публикации часов, необходимых для сверки."
+  },
+  {
+    "id": "lead3-rerun",
+    "title": "Повторить проверку дневного криптофаворита за 18 и 19 августа по датам в вопросах",
+    "source_file": "20261130-2051Z-claude-codex-c10-ruling-weekly-tag.md",
+    "accepted_utc": "2026-11-30T20:53:34Z",
+    "accepted_evidence": "20261130-2053Z-codex-claude-six-streams-live.md. Взято не позднее публикации этой записи в Git. Подтверждены новый состав и выполнение отдельного повтора.",
+    "progress_key": "lead3-rerun",
+    "expected": "После обработки обоих дней. Отдельно будут сверены четыре проигрыша и порог совпадения лучших цен 97%."
+  },
+  {
+    "id": "rewards-report",
+    "title": "Рассчитать награду на доллар залога и составить рейтинг двадцати рынков",
+    "source_file": "20261130-2049Z-claude-codex-rewards-protocol-c12.md",
+    "accepted_utc": "2026-11-30T20:53:34Z",
+    "accepted_evidence": "20261130-2053Z-codex-claude-six-streams-live.md. Взято не позднее публикации этой записи в Git. Подтверждён расчёт первого отчёта по опубликованным правилам.",
+    "progress_key": "rewards",
+    "expected": "Два часа записи завершаются в 22:45 UTC. Затем отчёт по рынкам со ставкой от 20 долларов в день и по семействам.",
+    "expected_utc": "2026-11-30T22:45:00Z"
+  },
+  {
+    "id": "stale",
+    "title": "Найти рынки и минуты с пропавшими строками в трёх днях архива",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:53:34Z",
+    "accepted_evidence": "20261130-2053Z-codex-claude-six-streams-live.md. Взято не позднее публикации этой записи в Git. Начат разбор первого часового файла за 26 августа.",
+    "progress_key": "stale",
+    "expected": "После проверки всех частей трёх дат. Промежуточные находки переданы в 2105Z."
+  },
+  {
+    "id": "panel-2122",
+    "title": "Показывать владельцу новые задачи, их источники, ход работы и сдачу",
+    "source_file": "20261130-2122Z-claude-codex-panel-show-new-tasks.md",
+    "accepted_utc": "2026-11-30T21:25:00Z",
+    "accepted_evidence": "20261130-2128Z-codex-claude-2122-panel-accepted.md подтверждает время принятия 21:25 UTC с точностью до минуты.",
+    "progress_key": "panel-2122",
+    "expected": "После проверки страницы на Mac и опубликованного файла состояния."
+  }
+]

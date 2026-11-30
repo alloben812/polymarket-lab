@@ -187,7 +187,12 @@ def snapshot():
     if full:
         state = full.get("state")
         count = len(list(hours_dir.glob("????-??-??T??.json")))
-        detail = f"Целевой час {full.get('target_hour', '—')} UTC. Читается {full.get('archive_hour', '—')} UTC. Получено за этот расчёт — {n(full.get('network_bytes'))} байт."
+        detail = (
+            f"Целевой час {full.get('target_hour', '—')} UTC. "
+            f"Читается {full.get('archive_hour', '—')} UTC. "
+            f"Получено за этот расчёт — {n(full.get('network_bytes'))} байт. "
+            "Счётчик обновляется перед чтением очередного архивного файла."
+        )
         if state == "failed":
             detail = full.get("reason") or "Расчёт остановился с ошибкой."
         elif state == "finished":
@@ -255,26 +260,37 @@ def snapshot():
         key=lambda p: int(p.name),
         reverse=True,
     )[:2]
-    last = max((modified(folder / "book.jsonl.gz") for folder in folders), default=0)
     state = src.get("state")
+    phase = {
+        "disk_guard": "пауза по диску",
+        "error": "ошибка источника",
+        "no_targets": "ожидает рынков",
+    }.get(state)
+    tone = "warn" if state in {"disk_guard", "error"} else "idle" if phase else "ok"
+    detail = "Время показывает последнюю запись стакана."
+    freshness_seconds = 90
+    last = 0
+    if folders:
+        latest = folders[0]
+        last = modified(latest / "book.jsonl.gz")
+        ended = read(latest / "done.json").get("end")
+        if not ended and not last and len(folders) > 1:
+            ended = read(folders[1] / "done.json").get("end")
+        if ended:
+            last = ended / 1000
+            detail = "Время показывает конец последнего завершённого интервала."
+            if not phase and -5 <= now - last <= freshness_seconds:
+                phase, tone = "ждёт следующей записи стакана", "idle"
     add(
         "4.4",
         "Источники и стаканы",
         "c5-sources",
         f"{n(src.get('markets'))} рынков",
-        f"Семейств в подписке — {n(len(src['families']) if 'families' in src else None)}. Время показывает последнюю запись стакана.",
+        f"Семейств в подписке — {n(len(src['families']) if 'families' in src else None)}. {detail}",
         last,
-        90,
-        {
-            "disk_guard": "пауза по диску",
-            "error": "ошибка источника",
-            "no_targets": "ожидает рынков",
-        }.get(state),
-        "warn"
-        if state in {"disk_guard", "error"}
-        else "idle"
-        if state == "no_targets"
-        else "ok",
+        freshness_seconds,
+        phase,
+        tone,
     )
 
     intervals = list((sources / "reduced").glob("*.json"))

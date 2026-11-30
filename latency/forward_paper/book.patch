@@ -1,0 +1,834 @@
+diff --git a/live/book.py b/live/book.py
+index f6b43cd..53b7874 100644
+--- a/live/book.py
++++ b/live/book.py
+@@ -13,13 +13,14 @@ import gzip
+ import json
+ import sys
+ from collections import Counter, defaultdict
+-from dataclasses import asdict, dataclass, field
++from dataclasses import asdict, dataclass, field, replace
+ from decimal import Decimal, InvalidOperation
+ from pathlib import Path
+ from typing import Iterable, Iterator
+ 
+ Level = tuple[Decimal, Decimal]
+ Record = dict
++LEGACY_BBO_GRACE_NS = 50_000_000
+ 
+ 
+ @dataclass(frozen=True)
+@@ -73,6 +74,13 @@ class _TokenBook:
+     snapshot_source: str | None = None
+     reason: str | None = None
+ 
++    # Keep the projected levels private while a leading BBO is unresolved.
++    pending_bbo_ns: int | None = None
++    pending_frame: int | None = None
++    tentative_start: int | None = None
++    # Only consumed on the matching snapshot row in historical replay.
++    confirmation: tuple[int, int] | None = None
++
+     @property
+     def snapshot_floor(self) -> int | None:
+         if self.best_quote is None:
+@@ -84,6 +92,8 @@ class _TokenBook:
+     def invalidate(self, status: str, reason: str | None = None) -> None:
+         self.status = status
+         self.reason = reason
++        self.pending_bbo_ns = self.pending_frame = self.tentative_start = None
++        self.confirmation = None
+         self.bids.clear()
+         self.asks.clear()
+         self.snapshot_recv_ns = None
+@@ -159,6 +169,7 @@ class BookReplay:
+         self._session_tokens: dict[str, set[str]] = defaultdict(set)
+         self._closed_sessions: set[str] = set()
+         self._observed: dict[str, int] = {}
++        self._pending: set[str] = set()
+         self._recv_ns: int | None = None
+ 
+     def _bind(self, token: str, session: str) -> _TokenBook:
+@@ -179,9 +190,34 @@ class BookReplay:
+ 
+     def apply(self, record: Record) -> set[str]:
+         """Update levels and return IDs whose book, trade or availability changed."""
+-        kind, recv_ns, session = record["kind"], record["recv_ns"], record["session"]
+-        if self._recv_ns is not None and recv_ns < self._recv_ns:
++        if self._recv_ns is not None and record["recv_ns"] < self._recv_ns:
+             raise ValueError("recorder recv_ns regressed")
++        expired = set()
++        for token in self._pending:
++            state = self._books[token]
++            # A missing depth update makes the book unusable from the BBO row;
++            # the pending quote already withholds depth during this wait.
++            if state.pending_frame is None:
++                overdue = record["recv_ns"] - state.pending_bbo_ns > LEGACY_BBO_GRACE_NS
++            else:
++                overdue = (record["session"] == state.session
++                           and record["kind"] in {"ws", "heartbeat"}
++                           and "frame_id" in record and record["frame_id"] != state.pending_frame)
++            if overdue:
++                state.status = "book_mismatch"
++                state.reason = "depth did not catch up to best_bid_ask"
++                state.pending_frame = state.pending_bbo_ns = None
++                expired.add(token)
++        changed = self._apply_record(record) | expired
++        for token in changed:
++            if self._books[token].pending_bbo_ns is None:
++                self._pending.discard(token)
++            else:
++                self._pending.add(token)
++        return changed
++
++    def _apply_record(self, record: Record) -> set[str]:
++        kind, recv_ns, session = record["kind"], record["recv_ns"], record["session"]
+         self._recv_ns = recv_ns
+         if kind == "market":
+             market = record["market"]
+@@ -201,7 +237,7 @@ class BookReplay:
+             source = record.get("source", "ws")
+             if source != "rest_checkpoint":
+                 self._observed[session] = recv_ns
+-            return self._apply_ws(session, recv_ns, record["payload"], source)
++            return self._apply_ws(session, recv_ns, record["payload"], source, record.get("frame_id"))
+         return set()
+ 
+     def _boundary(self, kind: str, record: Record) -> set[str]:
+@@ -232,7 +268,7 @@ class BookReplay:
+                 changed.add(token)
+         return changed
+ 
+-    def _apply_ws(self, session: str, recv_ns: int, payload: Record, source: str) -> set[str]:
++    def _apply_ws(self, session: str, recv_ns: int, payload: Record, source: str, frame: int | None) -> set[str]:
+         event_type = payload.get("event_type")
+         if source == "rest_checkpoint":
+             event_type = "book"
+@@ -255,7 +291,7 @@ class BookReplay:
+             for token, changes in grouped.items():
+                 state = self._state(token, session)
+                 if state is not None:
+-                    self._update(state, payload, changes, recv_ns)
++                    self._update(state, payload, changes, recv_ns, frame=frame)
+                     changed.add(token)
+             return changed
+         if event_type not in {"book", "last_trade_price", "best_bid_ask"}:
+@@ -269,10 +305,10 @@ class BookReplay:
+         if state is None:
+             return set()
+         if event_type == "book":
+-            self._update(state, payload, None, recv_ns, source)
++            self._update(state, payload, None, recv_ns, source, frame=frame)
+         elif event_type == "last_trade_price":
+             self._trade(state, payload, recv_ns)
+-        elif not self._check_best(state, payload):
++        elif not self._check_best(state, payload, recv_ns, frame):
+             return set()
+         return {token}
+ 
+@@ -315,21 +351,43 @@ class BookReplay:
+         changes: list[Record] | None,
+         recv_ns: int,
+         source: str = "ws",
++        *, frame: int | None = None,
+     ) -> None:
+         try:
+             exchange_ms = _exchange_ms(payload)
+             floor = state.snapshot_floor if changes is None else state.exchange_ms
+-            if floor is not None and exchange_ms < floor:
+-                if changes is None or state.status == "ok":
+-                    state.invalidate("out_of_order", "exchange timestamp regressed")
+-                return
+-            state.exchange_ms = exchange_ms
+-            if changes is not None and state.status != "ok":
+-                return
++            anchored = state.snapshot_recv_ns is not None
++            stale = floor is not None and exchange_ms < floor
++            identical = False
++            if not stale:
++                state.exchange_ms = exchange_ms
+             if changes is None:
+-                state.bids = _levels(payload["bids"])
+-                state.asks = _levels(payload["asks"])
++                bids = _levels(payload["bids"])
++                asks = _levels(payload["asks"])
++                identical = anchored and bids == state.bids and asks == state.asks
++                if stale and (source == "rest_checkpoint" or not identical):
++                    if anchored and source != "rest_checkpoint":
++                        # A stale, differing WS image cannot replace current levels.
++                        # Keep the projection for a later exact confirmation.
++                        state.status = "out_of_order"
++                        state.reason = "stale snapshot differs from projected levels"
++                        state.pending_bbo_ns = None
++                        state.pending_frame = None
++                        state.tentative_start = recv_ns if not state.best_quote or state.best_quote.matches(
++                            max(state.bids, default=None), min(state.asks, default=None)
++                        ) else None
++                        state.last_trade = None
++                    else:
++                        state.invalidate("out_of_order", "exchange timestamp regressed")
++                    return
++                state.bids, state.asks = bids, asks
+             else:
++                if stale:
++                    if anchored:
++                        state.invalidate("out_of_order", "exchange timestamp regressed")
++                    return
++                if not anchored:
++                    return
+                 for change in changes:
+                     side = {"BUY": state.bids, "SELL": state.asks}[change["side"]]
+                     price, size = _price(change["price"]), _size(change["size"])
+@@ -342,8 +400,12 @@ class BookReplay:
+                 state.invalidate("book_mismatch", "crossed book")
+                 return
+             best = state.best_quote
+-            if best is not None and exchange_ms <= best.exchange_ms and not best.matches(bid, ask):
+-                state.invalidate("book_mismatch", "depth disagrees with an equally new or newer best_bid_ask")
++            agrees = best is None or best.matches(bid, ask)
++            if changes is None and best is not None and exchange_ms <= best.exchange_ms and not agrees:
++                state.invalidate("book_mismatch", "snapshot conflicts with newer best_bid_ask")
++                return
++            if changes is not None and state.pending_bbo_ns is None and best is not None and exchange_ms <= best.exchange_ms and not agrees:
++                state.invalidate("book_mismatch", "depth conflicts with newer best_bid_ask")
+                 return
+             if changes is not None:
+                 # Hints can describe the final batch state, even on its first row.
+@@ -357,15 +419,34 @@ class BookReplay:
+         except (KeyError, TypeError, ValueError, InvalidOperation) as error:
+             state.invalidate("invalid_book", str(error))
+             return
++        state.book_recv_ns = recv_ns
+         if changes is None:
++            if identical and state.tentative_start is not None:
++                state.confirmation = (state.tentative_start, recv_ns)
+             state.snapshot_recv_ns = recv_ns
+             state.snapshot_source = source
++        elif state.status != "ok":
++            within_grace = state.pending_bbo_ns is not None and (
++                (frame is not None and frame == state.pending_frame)
++                or (frame is None and state.pending_frame is None
++                    and recv_ns - state.pending_bbo_ns <= LEGACY_BBO_GRACE_NS)
++            )
++            if not (within_grace and agrees):
++                # A delayed repair may seed a retrospective projection. Never
++                # certify the interval where visible depth disagreed with BBO.
++                if not agrees:
++                    state.tentative_start = None
++                elif state.tentative_start is None:
++                    state.tentative_start = recv_ns
++                if not within_grace:
++                    state.pending_bbo_ns = state.pending_frame = None
++                return
+         state.status = "ok"
+         state.reason = None
+-        state.book_recv_ns = recv_ns
++        state.pending_bbo_ns = state.pending_frame = state.tentative_start = None
+ 
+     @staticmethod
+-    def _check_best(state: _TokenBook, payload: Record) -> bool:
++    def _check_best(state: _TokenBook, payload: Record, recv_ns: int, frame: int | None) -> bool:
+         try:
+             exchange_ms = _exchange_ms(payload)
+             floor = state.snapshot_floor
+@@ -385,11 +466,16 @@ class BookReplay:
+         # BBO has no depth, but it can rule out a snapshot after a gap or
+         # mismatch. Keep it even while there is no book to compare against.
+         state.best_quote = best
+-        if state.status != "ok":
++        if state.snapshot_recv_ns is None:
+             return False
+         if best.matches(max(state.bids, default=None), min(state.asks, default=None)):
+             return False
+-        state.invalidate("book_mismatch", "best_bid_ask disagrees with the book")
++        if state.status == "ok":
++            state.pending_bbo_ns, state.pending_frame = recv_ns, frame
++        state.tentative_start = None
++        state.status = "bbo_pending" if state.pending_bbo_ns is not None else "book_mismatch"
++        state.reason = "awaiting depth matching best_bid_ask"
++        state.last_trade = None
+         return True
+ 
+     @staticmethod
+@@ -420,6 +506,9 @@ class BookReplay:
+         return "missing_snapshot" if token in self._announced else "unknown_token"
+ 
+     def quote(self, token: str, *, depth: int | None = None) -> BookQuote:
++        return self._quote(token, depth=depth, projected=False)
++
++    def _quote(self, token: str, *, depth: int | None, projected: bool) -> BookQuote:
+         """Copy best-first levels. In an unavailable quote, exchange time is a watermark."""
+         if depth is not None and depth < 1:
+             raise ValueError("depth must be positive")
+@@ -427,7 +516,7 @@ class BookReplay:
+         if state is None:
+             return BookQuote(token, self.status_for(token))
+         bbo_exchange_ms = state.best_quote.exchange_ms if state.best_quote is not None else None
+-        if state.status != "ok":
++        if state.status != "ok" and not (projected and state.tentative_start is not None):
+             return BookQuote(
+                 token, state.status, state.session,
+                 book_exchange_ms=state.snapshot_floor, reason=state.reason,
+@@ -435,7 +524,7 @@ class BookReplay:
+             )
+         observed = max(self._observed.get(state.session, 0), state.book_recv_ns)
+         return BookQuote(
+-            token, "ok", state.session,
++            token, state.status, state.session,
+             tuple(sorted(state.bids.items(), reverse=True)[:depth]),
+             tuple(sorted(state.asks.items())[:depth]),
+             state.snapshot_recv_ns, state.book_recv_ns, state.exchange_ms,
+@@ -448,6 +537,7 @@ def iter_records(paths: Iterable[Path | str]) -> Iterator[Record]:
+     """Read gzip JSONL segments in the supplied order (plain JSONL for fixtures)."""
+     previous_ns = -1
+     run_ordinals: dict[Path, int | None] = {}
++    market_frames: dict[tuple[Path, str], tuple[int, int]] = {}
+     for path in map(Path, paths):
+         run = path.resolve().parent
+         opener = gzip.open if path.name.endswith((".gz", ".gz.open")) else open
+@@ -466,6 +556,14 @@ def iter_records(paths: Iterable[Path | str]) -> Iterator[Record]:
+                         raise ValueError("missing market session")
+                     if kind == "ws" and not isinstance(record.get("payload"), dict):
+                         raise ValueError("expected a WebSocket payload object")
++                    if kind in {"ws", "heartbeat"} and ("frame_id" in record or "frame_recv_ns" in record):
++                        frame, stamp = record.get("frame_id"), record.get("frame_recv_ns")
++                        if type(frame) is not int or frame < 1 or type(stamp) is not int or stamp < 0:
++                            raise ValueError("invalid WebSocket frame markers")
++                        prior = market_frames.get((run, session))
++                        if prior and (frame < prior[0] or (frame == prior[0] and stamp != prior[1])):
++                            raise ValueError("WebSocket frame regressed or receipt time changed")
++                        market_frames[run, session] = (frame, stamp)
+                     if kind == "gap":
+                         _gap_start(record)
+                     ordinal = record.get("ordinal")
+@@ -505,13 +603,15 @@ def _evidence(record: Record) -> bool:
+ 
+ 
+ def replay_as_of(
+-    paths: Iterable[Path | str], token: str, recv_ns: int, *, depth: int | None = None
++    paths: Iterable[Path | str], token: str, recv_ns: int, *, depth: int | None = None,
++    research: bool = False,
+ ) -> BookQuote:
+     """Reconstruct a historically covered book using no levels after recv_ns."""
+     if recv_ns < 0:
+         raise ValueError("recv_ns must be nonnegative")
+     replay = BookReplay()
+     quote = None
++    projected = None
+     through = -1
+     stopped = False
+     for record in iter_records(paths):
+@@ -521,8 +621,19 @@ def replay_as_of(
+         if quote is None:
+             quote = replay.quote(token, depth=depth)
+             if quote.status != "ok":
+-                return quote
+-            through = quote.observed_recv_ns
++                if not research:
++                    return quote
++                projected = replay._quote(token, depth=depth, projected=True)
++                if projected.book_recv_ns is None:
++                    return quote
++            through = quote.observed_recv_ns or -1
++        if projected is not None and quote.status != "verified_after":
++            replay.apply(record)
++            state = replay._books.get(token)
++            if state is not None and state.session == quote.session and state.confirmation is not None:
++                start, end = state.confirmation
++                if start <= recv_ns < end and end == record["recv_ns"]:
++                    quote = replace(projected, status="verified_after")
+         if record["session"] != quote.session:
+             continue
+         if record["kind"] == "gap":
+@@ -537,7 +648,7 @@ def replay_as_of(
+     if quote is None:
+         quote = replay.quote(token, depth=depth)
+         through = quote.observed_recv_ns
+-    if quote.status == "ok" and through < recv_ns:
++    if quote.status in {"ok", "verified_after"} and through < recv_ns:
+         return BookQuote(token, "unobserved_tail", quote.session)
+     return quote
+ 
+@@ -556,6 +667,7 @@ class TokenCoverage:
+     intervals: tuple[tuple[int, int], ...]
+     explicit_gaps: tuple[Gap, ...]
+     status_changes: dict[str, int]
++    verified_after_intervals: tuple[tuple[int, int], ...]
+ 
+ 
+ @dataclass(frozen=True)
+@@ -602,6 +714,7 @@ def coverage(
+     active: dict[str, tuple[int, str, int]] = {}
+     periods: dict[str, list[tuple[int, int, str, int]]] = defaultdict(list)
+     gaps: dict[str, list[tuple[Gap, set[str]]]] = defaultdict(list)
++    confirmed: dict[str, list[tuple[int, int, str]]] = defaultdict(list)
+     token_sessions: dict[str, set[str]] = defaultdict(set)
+     statuses: dict[str, Counter] = defaultdict(Counter)
+     last_status: dict[str, str] = {}
+@@ -623,6 +736,12 @@ def coverage(
+                 continue
+             state = replay._books[token]
+             token_sessions[token].add(state.session)
++            if state.confirmation is not None and state.confirmation[1] == recv_ns:
++                start, end = state.confirmation
++                interval = (start, end - 1, state.session)
++                if start < end and (not confirmed[token] or confirmed[token][-1] != interval):
++                    confirmed[token].append(interval)
++
+             if state.status != last_status.get(token):
+                 if (from_ns is None or from_ns <= recv_ns) and (to_ns is None or recv_ns <= to_ns):
+                     statuses[token][state.status] += 1
+@@ -666,6 +785,12 @@ def coverage(
+                             covered[-1] = covered[-1][0], max(covered[-1][1], hi)
+                         else:
+                             covered.append((lo, hi))
++        verified_after = []
++        if window_ns:
++            for start, end, session in confirmed[token]:
++                left, right = max(start_ns, start), min(end_ns, end)
++                if left <= right:
++                    verified_after.extend(_subtract_gaps(left, right, by_session[session]))
+         reports[token] = TokenCoverage(
+             sum(end - start + 1 for start, end in covered),
+             tuple(covered),
+@@ -673,7 +798,7 @@ def coverage(
+                 gap for gap in token_gaps
+                 if window_ns and gap.start_ns <= end_ns and gap.detected_ns >= start_ns
+             ),
+-            dict(statuses[token]),
++            dict(statuses[token]), tuple(verified_after),
+         )
+     return Coverage(start_ns, end_ns, window_ns, count, reports)
+ 
+@@ -686,6 +811,7 @@ def main() -> int:
+     as_of.add_argument("--token", required=True)
+     as_of.add_argument("--recv-ns", type=int, required=True)
+     as_of.add_argument("--depth", type=int)
++    as_of.add_argument("--research", action="store_true", help="allow subsequent exact full-depth confirmation")
+     check = commands.add_parser("coverage", help="measure covered receipt intervals and gaps")
+     check.add_argument("files", nargs="+", type=Path, help="JSONL segments, oldest first")
+     check.add_argument("--token", action="append", help="repeat for each token to report")
+@@ -694,7 +820,7 @@ def main() -> int:
+     args = parser.parse_args()
+     try:
+         if args.command == "as-of":
+-            result = replay_as_of(args.files, args.token, args.recv_ns, depth=args.depth)
++            result = replay_as_of(args.files, args.token, args.recv_ns, depth=args.depth, research=args.research)
+         else:
+             result = coverage(
+                 iter_records(args.files), tokens=args.token,
+@@ -704,7 +830,7 @@ def main() -> int:
+         print(f"book replay: {error}", file=sys.stderr)
+         return 2
+     print(json.dumps(asdict(result), default=str, indent=2))
+-    return int(isinstance(result, BookQuote) and result.status != "ok")
++    return int(isinstance(result, BookQuote) and result.status not in {"ok", "verified_after"})
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/live/capture_clock.py b/live/capture_clock.py
+new file mode 100644
+index 0000000..7682ef9
+--- /dev/null
++++ b/live/capture_clock.py
+@@ -0,0 +1,39 @@
++"""Wall-clock observations independent of exchange timestamps."""
++
++import asyncio
++import math
++
++from .doctor import ntp
++
++SERVERS = ("time.apple.com", "time.cloudflare.com")
++THRESHOLD_MS = 20
++
++
++async def measure(journal, phase):
++    replies = await asyncio.gather(
++        *(asyncio.to_thread(ntp, host) for host in SERVERS), return_exceptions=True
++    )
++    journal.put("clock", phase=phase, threshold_ms=THRESHOLD_MS, servers={
++        host: {"error": type(reply).__name__} if isinstance(reply, Exception) else reply
++        for host, reply in zip(SERVERS, replies)
++    })
++
++
++async def periodic(journal):
++    while True:
++        await asyncio.sleep(600)
++        await measure(journal, "periodic")
++
++
++def classify(row):
++    bounds = []
++    for host in SERVERS:
++        try:
++            value = row["servers"][host]
++            offset, uncertainty = value["offset_ms"], value["uncertainty_ms"]
++            if not (math.isfinite(offset) and math.isfinite(uncertainty)) or uncertainty < 0:
++                return "unavailable"
++            bounds.append(abs(offset) + uncertainty)
++        except (KeyError, TypeError, ValueError):
++            return "unavailable"
++    return "over_20ms" if max(bounds) > THRESHOLD_MS else "within_20ms"
+diff --git a/live/record.py b/live/record.py
+index 81b228c..f5049d6 100644
+--- a/live/record.py
++++ b/live/record.py
+@@ -13,6 +13,7 @@ from uuid import uuid4
+ 
+ from websockets.asyncio.client import connect
+ 
++from . import capture_clock
+ from .book import BookReplay
+ from .doctor import WS
+ from .journal import Journal, atomic_json
+@@ -140,8 +141,11 @@ class Recorder:
+                     self.last_pong = 0
+                     last_ping = time.monotonic()
+                     waiting_pong = False
++                    frame_id = 0
+                     next_rotation = time.monotonic() + 3
+                     while True:
++                        # A socket with a buffered backlog can otherwise starve other feeds.
++                        await asyncio.sleep(0)
+                         tick = time.monotonic()
+                         if tick - last_ping >= 8:
+                             if waiting_pong:
+@@ -174,10 +178,12 @@ class Recorder:
+                                     self.active.difference_update(tokens)
+                         try:
+                             raw = await asyncio.wait_for(socket.recv(), timeout=1)
++                            frame_recv_ns = time.time_ns()
++                            frame_id += 1
+                         except TimeoutError:
+                             continue
+                         if raw == "PONG":
+-                            self.last_seen = self.emit("heartbeat", status="pong")
++                            self.last_seen = self.emit("heartbeat", status="pong", frame_id=frame_id, frame_recv_ns=frame_recv_ns)
+                             self.last_pong = self.last_seen
+                             waiting_pong, retry = False, 1
+                             continue
+@@ -217,7 +223,8 @@ class Recorder:
+                             else:
+                                 continue
+                             self.last_seen = self.emit(
+-                                "ws", source="websocket", payload=e
++                                "ws", source="websocket", payload=e,
++                                frame_id=frame_id, frame_recv_ns=frame_recv_ns,
+                             )
+                             if typ == "book":
+                                 self.last_change[e["asset_id"]] = self.last_seen
+@@ -362,9 +369,11 @@ class Recorder:
+ 
+     async def run(self, duration):
+         self.status("starting")
++        await capture_clock.measure(self.log, "start")
+         work = [
+             asyncio.create_task(fn)
+             for fn in [
++                capture_clock.periodic(self.log),
+                 self.discovery(),
+                 self.market_socket(),
+                 self.audit(),
+@@ -391,6 +400,7 @@ class Recorder:
+             for task in [*work, waiter]:
+                 task.cancel()
+             await asyncio.gather(*work, waiter, return_exceptions=True)
++            await capture_clock.measure(self.log, "stop")
+             self.emit(
+                 "stop",
+                 tokens=sorted(self.active),
+diff --git a/live/test_book.py b/live/test_book.py
+index a159cb5..c54af54 100644
+--- a/live/test_book.py
++++ b/live/test_book.py
+@@ -286,7 +286,7 @@ def best_bid_ask(ns, exchange, *, token="up", session="s1", bid, ask):
+     })
+ 
+ 
+-def test_conflicting_bbo_invalidates_mirrored_books_until_fresh_snapshot(tmp_path):
++def test_leading_bbo_blocks_live_depth_only_until_matching_delta(tmp_path):
+     # Public smoke recording ordinals 212-215. BBO for Down (213) and Up
+     # (214) arrived ahead of the corresponding two-token L2 delta (215).
+     up_before = [{"price": "0.48", "size": "18"}]
+@@ -318,19 +318,19 @@ def test_conflicting_bbo_invalidates_mirrored_books_until_fresh_snapshot(tmp_pat
+     path = recording(tmp_path / "log.jsonl.gz", records)
+     assert replay_as_of([path], "down", 12).asks[0][0] == D("0.52")
+     down = replay_as_of([path], "down", 13)
+-    assert down.status == "book_mismatch"
++    assert down.status == "bbo_pending"
+     assert down.bids == down.asks == ()
+     assert replay_as_of([path], "up", 13).bids[0][0] == D("0.48")
+     up = replay_as_of([path], "up", 14)
+-    assert up.status == "book_mismatch"
++    assert up.status == "bbo_pending"
+     assert up.bids == up.asks == ()
+     assert up.book_exchange_ms == 1795801698626
+-    assert replay_as_of([path], "up", 15).status == "book_mismatch"
++    assert replay_as_of([path], "up", 15).status == "ok"
+     assert replay_as_of([path], "up", 16).status == "out_of_order"
+     assert replay_as_of([path], "up", 17).bids[0] == (D("0.49"), D("30"))
+     report = coverage(iter_records([path]))
+-    assert report.tokens["up"].intervals == ((10, 13), (17, 17))
+-    assert report.tokens["down"].intervals == ((11, 12),)
++    assert report.tokens["up"].intervals == ((10, 13), (15, 15), (17, 17))
++    assert report.tokens["down"].intervals == ((11, 12), (15, 17))
+ 
+ 
+ def test_older_bbo_and_matching_bbo_leave_book_clock_and_depth_intact():
+@@ -350,7 +350,7 @@ def test_older_bbo_and_matching_bbo_leave_book_clock_and_depth_intact():
+     assert replay.apply(best_bid_ask(4, 20, bid="0.45", ask="0.60")) == set()
+     assert replay.status_for("up") == "ok"
+     replay.apply(best_bid_ask(5, 21, bid="0.45", ask="0.60"))
+-    assert replay.status_for("up") == "book_mismatch"
++    assert replay.status_for("up") == "bbo_pending"
+ 
+ 
+ @pytest.mark.parametrize("resolved_payload", [{"market": "0x123"}, {"assets_ids": ["up"]}])
+@@ -437,7 +437,7 @@ def test_empty_book_bbo_and_missing_snapshot():
+     replay.apply(best_bid_ask(4, 111, bid=None, ask=None))
+     assert replay.quote("up").bbo_exchange_ms == 110
+     replay.apply(best_bid_ask(5, 112, bid=None, ask="0.70"))
+-    assert replay.status_for("up") == "book_mismatch"
++    assert replay.status_for("up") == "bbo_pending"
+     replay.apply(snapshot(6, exchange=112, bids=[], asks=[{"price": "0.70", "size": "3"}]))
+     assert replay.status_for("up") == "ok"
+ 
+@@ -451,3 +451,68 @@ def test_late_depth_updates_cannot_contradict_newer_bbo():
+     assert replay.quote("up").asks[-1] == (D("0.70"), D("20"))
+     replay.apply(change(4, row("SELL", "0.50", "3"), exchange=106))
+     assert replay.status_for("up") == "book_mismatch"
++
++
++@pytest.mark.parametrize(("delta_frame", "delta_ns", "ok"), [
++    (1, 90_000_000, True),    # one decoded frame can take longer than the legacy grace
++    (2, 4, False),            # separate frame is ambiguous despite short wall time
++    (None, 50_000_003, True),
++    (None, 50_000_004, False),
++])
++def test_bbo_pair_only_becomes_strict_after_same_frame_or_legacy_grace(delta_frame, delta_ns, ok):
++    replay = BookReplay()
++    replay.apply(snapshot(1, exchange=10))
++    ahead = best_bid_ask(3, 11, bid="0.5", ask="0.6")
++    delta = change(delta_ns, row("BUY", "0.5", "12"), exchange=11)
++    if delta_frame is not None:
++        ahead["frame_id"], delta["frame_id"] = 1, delta_frame
++    replay.apply(ahead)
++    assert replay.quote("up").bids == ()
++    replay.apply(delta)
++    assert (replay.quote("up").status == "ok") is ok
++
++
++def test_identical_old_ws_snapshot_confirms_without_rewinding_watermark():
++    replay = BookReplay()
++    replay.apply(snapshot(1, exchange=1000))
++    replay.apply(snapshot(2, exchange=50))
++    q = replay.quote("up")
++    assert q.status == "ok" and q.book_exchange_ms == 1000
++    assert q.snapshot_recv_ns == 2 and q.book_recv_ns == 2
++    replay.apply(snapshot(3, exchange=50, asks=[]))
++    assert replay.quote("up").status == "out_of_order"
++
++
++def test_later_full_snapshot_verifies_only_retrospective_projection(tmp_path):
++    original = snapshot(1, exchange=1000)
++    rejected = snapshot(3, exchange=500, bids=[])
++    update = change(5, row("BUY", "0.4", "4"), exchange=1001)
++    confirmation = snapshot(8, exchange=900, bids=[{"price":"0.4","size":"4"}])
++    rows = [original, rejected, update, confirmation]
++    path = recording(tmp_path / "capture.gz", rows)
++    assert replay_as_of([path], "up", 4).bids == ()
++    assert replay_as_of([path], "up", 6).bids == ()
++    before = replay_as_of([path], "up", 4, research=True)
++    after = replay_as_of([path], "up", 6, research=True)
++    assert before.status == after.status == "verified_after"
++    assert before.bids == ((D("0.4"), D("10")),)
++    assert after.bids == ((D("0.4"), D("4")),)
++    r = coverage(rows).tokens["up"]
++    assert r.intervals == ((1, 2), (8, 8))
++    assert r.verified_after_intervals == ((3, 7),)
++    broken = recording(tmp_path / "broken.gz", [
++        *rows[:3], event("gap", 7, tokens=[], reason="disconnect"), confirmation
++    ])
++    assert replay_as_of([broken], "up", 6, research=True).status != "verified_after"
++    retro = recording(tmp_path / "retro.gz", [
++        *rows, event("gap", 9, since_ns=3, reason="late_audit", tokens=[])
++    ])
++    assert replay_as_of([retro], "up", 6, research=True).status == "gap"
++    assert coverage(iter_records([retro])).tokens["up"].verified_after_intervals == ((3, 3),)
++
++
++def test_corrupted_frame_identity_fails_replay(tmp_path):
++    rows = [snapshot(10, frame_id=1, frame_recv_ns=9),
++            snapshot(11, frame_id=1, frame_recv_ns=10)]
++    with pytest.raises(ValueError, match="receipt time changed"):
++        list(iter_records([recording(tmp_path / "test.gz", rows)]))
+diff --git a/live/test_capture_clock.py b/live/test_capture_clock.py
+new file mode 100644
+index 0000000..832fbf9
+--- /dev/null
++++ b/live/test_capture_clock.py
+@@ -0,0 +1,33 @@
++import asyncio
++
++import pytest
++
++from live import capture_clock
++from live.validate import inspect
++
++
++def test_probe_records_per_server_and_classifies_failures(monkeypatch):
++    received = []
++    class Log:
++        def put(self, kind, **fields):
++            received.append({"kind": kind, **fields})
++
++    def ntp(host):
++        if host == capture_clock.SERVERS[0]:
++            raise TimeoutError("sensitive endpoint detail")
++        return {"offset_ms": 1.5, "uncertainty_ms": 2}
++
++    monkeypatch.setattr(capture_clock, "ntp", ntp)
++    asyncio.run(capture_clock.measure(Log(), "start"))
++    r = received[0]
++    assert r["phase"] == "start"
++    assert r["servers"][capture_clock.SERVERS[0]] == {"error": "TimeoutError"}
++    assert capture_clock.classify(r) == "unavailable"
++
++
++@pytest.mark.parametrize(("offset","uncertainty","bad"), [(19,1,False), (-19,2,True)])
++def test_validate_marks_combined_clock_offset_and_error(offset, uncertainty, bad):
++    sample = {host: {"offset_ms":offset,"uncertainty_ms":uncertainty} for host in capture_clock.SERVERS}
++    r = inspect([{"kind":"clock","session":"","ordinal":1,"recv_ns":1,"phase":"start","servers":sample}])
++    assert bool(r["errors"].get("clock_over_20ms")) == bad
++    assert sum(r["clock_checks"].values()) == 1
+diff --git a/live/test_record.py b/live/test_record.py
+index c9aad1e..cef9f6b 100644
+--- a/live/test_record.py
++++ b/live/test_record.py
+@@ -31,7 +31,8 @@ def test_reconnect_records_unknown_interval(tmp_path):
+             async def recv(self):
+                 self.calls += 1
+                 if self.calls == 1:
+-                    return json.dumps(
++                    return json.dumps([
++                        {"event_type": "tick_size_change", "asset_id": "1"},
+                         {
+                             "event_type": "book",
+                             "asset_id": "1",
+@@ -39,7 +40,7 @@ def test_reconnect_records_unknown_interval(tmp_path):
+                             "bids": [{"price": "0.4", "size": "10"}],
+                             "asks": [{"price": "0.6", "size": str(10 * self.n)}],
+                         }
+-                    )
++                    ])
+                 if self.n == 1:
+                     raise ConnectionResetError()
+                 second.set()
+@@ -59,11 +60,16 @@ def test_reconnect_records_unknown_interval(tmp_path):
+         assert [r["kind"] for r in rows] == [
+             "connected",
+             "ws",
++            "ws",
+             "gap",
+             "connected",
+             "ws",
++            "ws",
+         ]
+-        assert rows[1]["recv_ns"] == rows[2]["since_ns"]
++        for one, two in [(rows[1], rows[2]), (rows[5], rows[6])]:
++            assert one["frame_id"] == two["frame_id"] == 1
++            assert one["frame_recv_ns"] == two["frame_recv_ns"] <= one["recv_ns"] < two["recv_ns"]
++        assert rows[2]["recv_ns"] == rows[3]["since_ns"]
+         assert rows[1]["session"] != rows[-1]["session"]
+         assert tokens == [["1"], ["1"]]
+         assert rec.replay.quote("1").asks[0][1] == 20
+@@ -224,7 +230,8 @@ def test_preloaded_token_must_still_have_depth_during_its_window():
+         for n, (t, k, attrs) in enumerate(rows, 1)
+     )
+     assert report["complete_btc_windows"] == [
+-        {"slug": market["slug"], "known_depth_pct": {"Up": 0.0, "Down": 100.0}}
++        {"slug": market["slug"], "known_depth_pct": {"Up": 0.0, "Down": 100.0},
++         "verified_after_depth_pct": {"Up": 0.0, "Down": 0.0}}
+     ]
+     assert report["errors"]["no_in_window_depth_btc5m"] == 1
+ 
+diff --git a/live/validate.py b/live/validate.py
+index c6812b4..26bacad 100644
+--- a/live/validate.py
++++ b/live/validate.py
+@@ -5,6 +5,7 @@ from collections import Counter
+ import json
+ from pathlib import Path
+ 
++from . import capture_clock
+ from .book import coverage, iter_records
+ 
+ BILLION = 1_000_000_000
+@@ -16,6 +17,8 @@ def _scan(rows, markets, report):
+     last_reference = None
+     announced_reference_gap = None
+     missing_reference_seconds = 0
++    clock_counts = Counter()
++    clock_samples = []
+     anchored = set()
+     subscribed = set()
+     market_events = Counter()
+@@ -39,7 +42,13 @@ def _scan(rows, markets, report):
+         previous = ordinal
+         counts[kind] += 1
+         last_recv = now
+-        if kind == "market":
++        if kind == "clock":
++            quality = capture_clock.classify(r)
++            clock_counts[quality] += 1
++            clock_samples.append((now, r.get("phase")))
++            if quality != "within_20ms":
++                bad["clock_" + quality] += 1
++        elif kind == "market":
+             m = r["market"]
+             markets[m["slug"]] = m
+             categories[m["kind"]] += 1
+@@ -174,6 +183,13 @@ def _scan(rows, markets, report):
+                         bad["no_books_" + tf + "_window"] += 1
+                 else:
+                     bad["missing_complete_" + tf + "_window"] += 1
++    if first_ws is not None:
++        if not clock_samples:
++            bad["clock_unmeasured"] += 1
++        elif (clock_samples[0][1] != "start" or clock_samples[-1][1] != "stop"
++              or clock_samples[0][0] > first_ws or clock_samples[-1][0] < last_ws
++              or any(b[0] - a[0] > 620 * BILLION for a, b in zip(clock_samples, clock_samples[1:]))):
++            bad["clock_incomplete"] += 1
+     report.update(
+         {
+             "records": sum(counts.values()),
+@@ -188,6 +204,7 @@ def _scan(rows, markets, report):
+             "observed_seconds": round((last_ws - first_ws) / BILLION, 3)
+             if last_ws and first_ws
+             else 0,
++            "clock_checks": dict(clock_counts),
+             "max_pong_spacing_s": round(largest_gap / BILLION, 3),
+             "max_ws_message_age_ms": max_feed_lag_ms,
+             "full_book_anchors": dict(reanchors),
+@@ -215,13 +232,18 @@ def inspect(rows):
+         if first is None or first > start or last < end:
+             continue
+         per_side = {}
++        verified_side = {}
+         for side, token in m["tokens"].items():
+             times = books.tokens[token].intervals
+             known = sum(max(0, min(b + 1, end) - max(a, start)) for a, b in times)
+             per_side[side] = round(100 * known / (end - start), 3)
++            later = sum(max(0, min(b + 1, end) - max(a, start))
++                        for a, b in books.tokens[token].verified_after_intervals)
++            verified_side[side] = round(100 * later / (end - start), 3)
+             if not known:
+                 errors["no_in_window_depth_" + m["kind"]] += 1
+-        complete.append({"slug": m["slug"], "known_depth_pct": per_side})
++        complete.append({"slug": m["slug"], "known_depth_pct": per_side,
++                         "verified_after_depth_pct": verified_side})
+     report["complete_btc_windows"] = complete
+     report["errors"] = dict(errors)
+     return report

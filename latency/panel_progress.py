@@ -1,0 +1,471 @@
+"""Local evidence for coordinator assignments. Never reads raw tapes or contacts a service."""
+
+from contextlib import closing
+from functools import lru_cache
+from datetime import UTC, datetime
+import json
+from pathlib import Path
+import sqlite3
+import time
+from zoneinfo import ZoneInfo
+
+TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных", "сдана"
+KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
+panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
+nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt""".split()
+LIMIT = 256 * 1024
+BELGRADE = ZoneInfo("Europe/Belgrade")
+
+
+def read(path, default=None):
+    try:
+        with path.open("rb") as f:
+            raw = f.read(LIMIT + 1)
+        if len(raw) <= LIMIT:
+            return json.loads(raw)
+    except (OSError, ValueError):
+        pass
+    return {} if default is None else default
+
+
+def utc(value, unit=1):
+    if not value:
+        return None
+    try:
+        if isinstance(value, str) and not value.replace(".", "", 1).isdigit():
+            t = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if t.tzinfo is None:
+                return None
+        else:
+            t = datetime.fromtimestamp(float(value) / unit, UTC)
+        return t.astimezone(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+    except (ValueError, TypeError, OverflowError, OSError):
+        return None
+
+
+def modified(path):
+    try:
+        return utc(path.stat().st_mtime)
+    except (AttributeError, OSError):
+        return None
+
+
+def select(db, sql, args=()):
+    try:
+        with closing(
+            sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=0.025)
+        ) as con:
+            return con.execute(sql, args).fetchall()
+    except sqlite3.Error:
+        return []
+
+
+def num(v):
+    return f"{int(v):,}".replace(",", " ") if isinstance(v, (int, float)) else "—"
+
+
+def item(counter="Наблюдений пока нет", at=None, state=TAKEN, expected=None):
+    result = {"counter": counter, "last_data_utc": at, "state": state}
+    if expected:
+        result["expected"] = expected
+    return result
+
+
+def running(stage, stamp, minutes=45):
+    if stage in (
+        "refused",
+        "protected",
+        "halted",
+        "failed",
+        "needs_review",
+        "disk_guard",
+        "rate_limited",
+        "protected_macro_window",
+        "disk",
+        "stopped",
+        "waiting",
+        "error",
+        "incomplete",
+        "completed",
+        "finished",
+    ):
+        return WAITING
+    if not stage or not stamp:
+        return TAKEN
+    age = time.time() - datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+    return ACTIVE if -30 <= age <= minutes * 60 else WAITING
+
+
+def mtime_or_none(file):
+    return modified(file) if file.is_file() else None
+
+
+def apply_registry(result, data):
+    registry = read(data.parent / "panel_assignments.json", [])
+    if not isinstance(registry, list):
+        return
+    journal = data.parent.parent.with_name("polymarket-lab-journal-codex") / "journal"
+    open_keys = {r.get("progress_key") for r in registry if not r.get("submitted_utc")}
+    for row in registry:
+        key = row.get("progress_key")
+        if key == "receipt" or key not in result or key in open_keys:
+            continue
+        name = row.get("submission_file")
+        stamp = utc(row.get("submitted_utc"))
+        if (
+            stamp
+            and isinstance(name, str)
+            and Path(name).name == name
+            and (journal / name).is_file()
+        ):
+            status = result[key]
+            status["state"] = DONE
+            status["expected"] = "Сдача опубликована в журнале"
+            if not status["last_data_utc"]:
+                status["last_data_utc"] = stamp
+
+
+@lru_cache(maxsize=4)
+def uncapped_families(path, size, mtime_ns):
+    # Read the final counts once per immutable output. No large JSON is parsed per browser poll.
+    if size > 3_000_000:
+        return None
+    try:
+        with path.open("rb") as file:
+            doc = json.load(file)
+        return (len(doc["families_passing"]), len(doc["families"]))
+    except (OSError, KeyError, ValueError, TypeError):
+        return None
+
+
+def tape_progress(data, result):
+    tape = data / "tape_sweep"
+    manifest = read(data.parent / "tape_sweep/interim_manifest.json").get(
+        "metadata", {}
+    )
+    if manifest:
+        result["interim"] = item(
+            f"{num(manifest.get('markets'))} рынков · {num(manifest.get('rows_retained'))} строк",
+            utc(manifest.get("calculated_utc")),
+            WAITING,
+        )
+    frozen = read(tape / "analysis/out/summary.json")
+    if frozen:
+        passes = frozen.get("families_passing", [])
+        result["final"] = item(
+            f"{len(passes)} из {num(frozen.get('families'))} семейств прошли · {num(frozen.get('markets_used'))} рынков",
+            mtime_or_none(tape / "analysis/out/summary.json"),
+            WAITING,
+        )
+    f = tape / "full-store-summary.json"
+    full = read(f)
+    meta = dict(
+        select(
+            tape / "full.sqlite",
+            "SELECT key,value FROM meta WHERE key IN ('phase','posthoc','completed_at')",
+        )
+    )
+    if full:
+        receipt = utc(meta.get("completed_at") or full.get("completed_at")) or modified(
+            f
+        )
+        result["full-tapes"] = item(
+            f"{num(full.get('verified_markets'))}/{num(full.get('markets'))} рынков · {num(full.get('verified_rows'))} строк",
+            receipt,
+            WAITING
+            if meta.get("phase", full.get("phase")) == "complete"
+            or full.get("shared_stop")
+            else running(full.get("phase"), receipt),
+        )
+    phase = meta.get("posthoc") or full.get("posthoc")
+    stage = tape / "analysis_uncapped"
+    seal = read(stage / "complete.json")
+    if seal.get("finished_utc"):
+        artifact = data.parent / "tape_sweep/families_uncapped.json"
+        summary = "таблица готова"
+        if artifact.is_file():
+            st = artifact.stat()
+            verdict = uncapped_families(artifact, st.st_size, st.st_mtime_ns)
+            if verdict:
+                summary = f"{verdict[0]}/{verdict[1]} семейств прошли"
+        result["second-table"] = item(
+            f"{num(full.get('verified_rows'))} строк в повторном расчёте · {summary}",
+            utc(seal["finished_utc"]),
+            WAITING,
+        )
+    elif phase == "running":
+        when = max(
+            filter(
+                None,
+                (
+                    mtime_or_none(stage / x)
+                    for x in ("s3_events.log", "s4_report.log", "s5_tables.log")
+                ),
+            ),
+            default=None,
+        )
+        result["second-table"] = item(
+            f"Расчёт по {num(full.get('verified_rows'))} строкам", when, ACTIVE
+        )
+    elif full:
+        result["second-table"] = item(
+            f"Полные ленты {num(full.get('verified_markets'))}/{num(full.get('markets'))} рынков",
+            result["full-tapes"]["last_data_utc"],
+            WAITING,
+        )
+    causal = read(tape / "causal-r150/status.json")
+    if causal:
+        t = utc(causal.get("at"))
+        result["causal-full"] = item(
+            f"{num(causal.get('markets'))} рынков · {num(causal.get('events'))} событий",
+            t,
+            WAITING
+            if causal.get("phase") == "published"
+            else running(causal.get("phase"), t),
+        )
+
+
+def research_progress(data, result):
+    r = data / "rewards"
+    plan = read(r / "campaign.json")
+    worker = read(r / "status.json")
+    if plan and worker:
+        last = worker.get("last", {})
+        tick = worker.get("last_processed_minute")
+        slots = (
+            0
+            if tick is None
+            else max(0, min(tick + 1, plan["end_minute"]) - plan["start_minute"])
+        )
+        t = utc(last.get("last_response_ms") or last.get("finished_ms"), 1000)
+        if t is None and tick is not None:
+            # The last slot can be a documented release pause. Never advance the data clock for a skipped slot.
+            trade = read(r / "trades/status.json")
+            end = trade.get("end_minute_exclusive")
+            if end and trade.get("state") == "caught_up":
+                t = utc(end * 60)
+        end2 = plan["start_minute"] + 120
+        end24 = plan["end_minute"]
+        fmt = lambda minute: datetime.fromtimestamp(minute * 60, BELGRADE).strftime(
+            "%d.%m %H:%M"
+        )
+        result["rewards"] = item(
+            f"{slots}/1440 завершённых интервалов · два стакана у {num(last.get('both_books'))}/{num(last.get('eligible'))} рынков",
+            t,
+            running(worker.get("state"), t, 4),
+            f"Отчёты за 2 и 24 часа после {fmt(end2)} и {fmt(end24)} по Белграду",
+        )
+    lead = data / "lead3-archive"
+    revised = lead / "semantic-2051"
+    w = read(revised / "status.json")
+    if w:
+        days = sum(
+            (revised / "days" / f"{d}.json").exists()
+            for d in w.get("utc_dates", [])[:2]
+        )
+        t = utc(w.get("checked_utc"))
+        result["lead3-rerun"] = item(
+            f"{days}/2 суточных результатов · {num(w.get('markets'))} рынков · получено {num(w.get('bytes'))} байт",
+            t,
+            running(w.get("stage"), t),
+            "После независимого повтора 18 и 19 августа",
+        )
+    stopped = read(lead / "reconciled-stop.json")
+    w = read(lead / "status.json")
+    if stopped or w:
+        result["lead3-archive"] = item(
+            f"{len(list((lead / 'days').glob('????-??-??.json')))} суточных результатов",
+            utc(w.get("checked_ms"), 1000),
+            WAITING
+            if stopped
+            else running(w.get("stage"), utc(w.get("checked_ms"), 1000)),
+        )
+    b = data / "book_gate/part-b"
+    w = read(b / "status.json")
+    if w:
+        selection = (
+            read(b / "all-trades/selection.json")
+            if w.get("scope") == "all_archive_trades"
+            else read(b / "selection.json")
+        )
+        fam = selection.get("families", {})
+        count = " · ".join(
+            f"{name} {num(fam.get(key, {}).get('hours_read'))}/{num(fam.get(key, {}).get('hours_expected'))} ч"
+            for key, name in [("lol", "LoL"), ("mlb", "MLB")]
+        )
+        t = utc(w.get("updated_utc"))
+        result["season"] = item(
+            f"{count} · {num(w.get('bytes'))} байт",
+            t,
+            running(w.get("stage"), t),
+            "После отбора восьми часов каждого вида и повтора стаканов",
+        )
+    a = data / "archive_compare"
+    w = read(a / "stale/scan-status.json")
+    if w:
+        h = w.get("hour", "—")
+        t = utc(w.get("updated"))
+        result["stale"] = item(
+            f"Архив {h} UTC · групп {num(w.get('row_group'))}/{num(w.get('groups'))} · {num(w.get('fetched_bytes'))} байт",
+            t,
+            running(w.get("state"), t),
+            "После проверки трёх дат архива",
+        )
+    av = read(a / "availability.json")
+    if av:
+        needed = set(av.get("required_hours", []))
+        present = set(av.get("published_hours", []))
+        result["archive-compare"] = item(
+            f"Опубликовано {len(needed & present)} из {len(needed)} нужных часов архива",
+            utc(av.get("checked_utc")),
+            WAITING,
+            "После публикации нужных архивных часов",
+        )
+    paper = read(data / "forward-paper/status.json")
+    if paper:
+        feeds = paper.get("feeds", {})
+        t = utc(feeds.get("market"), 1000)
+        result["forward-recording"] = item(
+            f"{num(paper.get('subscribed'))} токенов · {num(paper.get('counters', {}).get('market'))} кадров рынка",
+            t,
+            running(paper.get("state"), t, 3),
+        )
+        closed = paper.get("closed_ticket_leads", [])
+        if closed:
+            change = read(data / "forward-paper/2037z-handover-before.json")
+            result["stop-tickets"] = item(
+                "Билеты закрыты для правил " + ", ".join(map(str, closed)),
+                utc(paper.get("started") or change.get("checked_ms"), 1000),
+                WAITING,
+            )
+    disk = select(
+        data / "disk-observations.sqlite",
+        "SELECT ns,allocated,free FROM observations ORDER BY ns DESC LIMIT 1",
+    )
+    if disk:
+        ns, allocated, free = disk[0]
+        t = utc(ns, 10**9)
+        result["disk"] = item(
+            f"Данные {allocated / 1e9:.2f} ГБ из 50 ГБ · свободно на томе {free / 1e9:.1f} ГБ",
+            t,
+            running("recording", t, 35),
+        )
+
+
+def earlier_progress(data, result):
+    repo = data.parent
+    calendar = read(repo / "calendar.json")
+    now = utc(time.time())
+    upcoming = sorted(
+        (utc(e.get("at")), e.get("id"))
+        for e in calendar.get("events", [])
+        if e.get("sides") == ["market"] and utc(e.get("at")) and utc(e["at"]) > now
+    )
+    if upcoming:
+        due, key = upcoming[0]
+        result["macro"] = item(
+            f"Предстоит окон по календарю {len(upcoming)}",
+            None,
+            WAITING,
+            "Ближайшее окно "
+            + str(key).upper()
+            + " "
+            + due[:16].replace("T", " ")
+            + " UTC",
+        )
+    maps = [p for p in (repo / "mapping").glob("*.json")]
+    if maps:
+        inspected = [read(p).get("inspected_utc") for p in maps]
+        result["release-maps"] = item(
+            f"{len(maps)} карт релизов",
+            max(filter(None, (utc(d) for d in inspected)), default=None),
+            WAITING,
+        )
+    for key, relative, measure in [
+        ("source-census", "sources/census.md", "Перепись источников сохранена"),
+        ("independent-audit", "mapping/audit.md", "Сверка корзин по четырём картам"),
+        (
+            "nonus-audit",
+            "audits/macro_nonus_race.md",
+            "Проверка релизов за пределами США сохранена",
+        ),
+    ]:
+        p = repo / relative
+        if p.is_file():
+            result[key] = item(measure, None, WAITING)
+    sources = data / "sources"
+    worker = read(sources / "worker-status.json")
+    if worker:
+        since = worker.get("at")
+        folder = sources / str(since)
+        latest = mtime_or_none(folder / "book.jsonl.gz")
+        if not latest:
+            # The source worker writes its timestamp immediately before creating a segment.
+            # One directory level, without reading any live or historical tape.
+            last = max(
+                (p for p in sources.iterdir() if p.name.isdigit()),
+                key=lambda x: x.name,
+                default=None,
+            )
+            latest = mtime_or_none(last / "book.jsonl.gz") if last else None
+        result["source-recording"] = item(
+            f"{num(worker.get('markets'))} рынков · {num(len(worker.get('families', {})))} семейств",
+            latest,
+            running(worker.get("state"), latest, 15),
+        )
+    legacy = data / "c4-legacy"
+    w = read(legacy / "status.json")
+    runtime = w.get("runtime")
+    if (
+        isinstance(runtime, str)
+        and len(runtime) == 64
+        and all(ch in "0123456789abcdef" for ch in runtime)
+    ):
+        folder = legacy / "runs" / runtime
+        p = max(folder.glob("*/status.json"), key=lambda f: f.parent.name, default=None)
+        active = read(p) if p else {}
+        if active:
+            t = utc(active.get("updated_ns"), 10**9)
+            result["external-btc"] = item(
+                f"{num(w.get('resolved_windows'))} проверенных окон BTC · {num(active.get('ws_events', {}).get('last_trade_price'))} сделок текущей записи",
+                t,
+                running(w.get("phase"), t, 5),
+            )
+    nhl = read(data / "nhl/status.json")
+    if nhl:
+        result["nhl-recording"] = item(
+            f"{num(nhl.get('frames'))} сообщений · {num(nhl.get('qualifying_scheduled'))} зачётных игр",
+            utc(nhl.get("last_score_ms") or nhl.get("checked_ms"), 1000),
+            WAITING if nhl.get("no_new_entries") else ACTIVE,
+        )
+    nhl = read(data / "book_gate/hours/closed.json")
+    if nhl:
+        result["nhl-replay"] = item(
+            f"{num(nhl.get('events'))} сигналов · {num(nhl.get('filled'))} бумажных исполнений",
+            utc(nhl.get("closed_at")),
+            WAITING,
+        )
+    ret = read(data / "forward-paper/retention-1811z-hour.json")
+    if ret:
+        dates = ret.get("raw_utc_half_open") or []
+        result["retention"] = item(
+            f"{num(ret.get('minutes_present'))}/{num(ret.get('minutes_expected'))} минут проверены · {num(ret.get('compressed_bytes'))} байт",
+            utc(dates[-1]) if dates else None,
+            WAITING,
+        )
+    panel = read(data / "status/journal-read.json")
+    if panel:
+        result["panel-2122"] = item(
+            "Чтение журнала зафиксировано", utc(panel.get("last_read_utc")), TAKEN
+        )
+
+
+def progress(data: Path) -> dict[str, dict]:
+    """Read only bounded summaries, filenames and small indexed SQLite lookups."""
+    data = Path(data)
+    result = {key: item() for key in KEYS}
+    tape_progress(data, result)
+    research_progress(data, result)
+    earlier_progress(data, result)
+    apply_registry(result, data)
+    return result

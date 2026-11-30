@@ -1,0 +1,100 @@
+import json
+import sqlite3
+from datetime import UTC, datetime
+from latency.panel_progress import ACTIVE, DONE, WAITING, progress
+
+
+def write(path, **data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_empty_directory_has_no_side_effects(tmp_path):
+    path = tmp_path / "absent"
+    rows = progress(path)
+    assert "receipt" in rows and "rewards" in rows
+    assert all(r["last_data_utc"] is None for r in rows.values())
+    assert not path.exists()
+
+
+def test_full_table_running_before_publication(tmp_path):
+    data = tmp_path / "project/latency/data"
+    full = data / "tape_sweep"
+    write(
+        full / "full-store-summary.json",
+        phase="complete",
+        verified_rows=450,
+        verified_markets=40,
+        markets=40,
+    )
+    with sqlite3.connect(full / "full.sqlite") as con:
+        con.execute("create table meta(key text primary key,value text)")
+        con.execute("insert into meta values ('posthoc','running')")
+    assert progress(data)["second-table"]["state"] == ACTIVE
+    write(
+        full / "analysis_uncapped/complete.json",
+        finished_utc="2026-11-30T21:26:05+00:00",
+    )
+    write(
+        data.parent / "tape_sweep/families_uncapped.json",
+        families=[1, 2],
+        families_passing=[1],
+    )
+    observed = progress(data)["second-table"]
+    assert observed["state"] == WAITING and "1/2" in observed["counter"]
+    note = "20261130-2127Z-codex-claude-c8-complete-uncapped.md"
+    row = dict(
+        progress_key="second-table",
+        submission_file=note,
+        submitted_utc="2026-11-30T21:27:00Z",
+    )
+    (data.parent / "panel_assignments.json").write_text(json.dumps([row]))
+    assert progress(data)["second-table"]["state"] != DONE
+    journal = tmp_path / "polymarket-lab-journal-codex/journal"
+    journal.mkdir(parents=True)
+    (journal / note).touch()
+    finished = progress(data)["second-table"]
+    assert (
+        finished["state"] == DONE
+        and finished["last_data_utc"] == "2026-11-30T21:26:05Z"
+    )
+
+
+def test_partial_rewards_and_full_season_scope(tmp_path):
+    d = tmp_path / "data"
+    t = int(datetime.now(UTC).timestamp() * 1000)
+    write(d / "rewards/campaign.json", start_minute=100, end_minute=1540)
+    write(
+        d / "rewards/status.json",
+        state="capturing",
+        last_processed_minute=102,
+        last=dict(last_response_ms=t, eligible=100, both_books=30),
+    )
+    write(
+        d / "book_gate/part-b/status.json",
+        stage="ranking",
+        scope="all_archive_trades",
+        updated_utc=datetime.now(UTC).isoformat(),
+        bytes=900,
+    )
+    write(
+        d / "book_gate/part-b/selection.json",
+        families={"lol": {"hours_read": 48, "hours_expected": 984}},
+    )
+    write(
+        d / "book_gate/part-b/all-trades/selection.json",
+        families={
+            "lol": {"hours_read": 1, "hours_expected": 984},
+            "mlb": {"hours_read": 1, "hours_expected": 744},
+        },
+    )
+    rows = progress(d)
+    assert (
+        rows["rewards"]["state"] == ACTIVE
+        and "30/100" in rows["rewards"]["counter"]
+        and "3/1440" in rows["rewards"]["counter"]
+    )
+    assert (
+        "1/984" in rows["season"]["counter"]
+        and "48/984" not in rows["season"]["counter"]
+    )

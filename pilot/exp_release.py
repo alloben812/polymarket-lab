@@ -20,7 +20,11 @@ Wrong-bucket protection (the core requirement): the table is frozen in the confi
 start; the parsed value must match the expected format exactly (units, decimals, the headline figure of the
 reference month and not a revision of an earlier month) or nothing is sent; a value within rounding distance of a
 bucket boundary is skipped; a document that looks like the previous release (other release date in the embargo
-line / statement header, other reference month, same body as before T) is not a detection.
+line / statement header, other reference month, same body as before T) is not a detection. A detection is a changed
+document with the configured release date (or the configured release and month); sending needs an exact parse. BLS
+table values are trusted only after the table's column header is verified. The config hash (config_sha256) covers
+the tables, the reference, the sources, the cross-check switch, the rate cap and T. Polling backs off on 403 / 429 /
+503 (Retry-After honoured) and stops after five 403.
 
 Subcommands
   run       --config pilot/releases/<id>.json [--live] [--ticket USD] [--no-wait]
@@ -42,7 +46,11 @@ than T + 1.5 s, if the clock offset is uncertain by more than 0.5 s, or if the p
 permanent stop (halt file) at 30 USD of realised losses or on any fill in a bucket that does not resolve Yes; the
 STOP file; the balance floor file ~/.polymarket-pilot/FLOOR; a single-instance lock (own lock, plus the live lock
 exp_bids.live.lock that exp_fav.py and exp_bids.py hold when live); the geoblock check; a final guard on the signed
-order (BUY, FAK, no expiry, the mapped token, limit at most 0.95, spend at most the ticket).
+order (BUY, FAK, no expiry, the mapped token, limit at most 0.95, spend at most the ticket). Since 1.1 (review
+pilot/REVIEW-exp_release.md): a durable 'intent' row before every post; accepted / unknown / intent orders count as
+the full ticket in the loss ledger unless a zero match is proven; no post after T + 2.0 s; nothing sent after a wall
+clock step > 0.05 s; one detection per session; --record refused in live mode; live needs config_sha256, a table
+frozen >= 10 min before T and, for BLS sources, require_cross_check plus the real BLS pages verified.
 
 Records: pilot/out/exp-release-<id>.paper.jsonl or .live.jsonl (one JSON line per event); no key, no API secret,
 no wallet address, no trader address (tape rows keep side, outcome, price, size, block time only).
@@ -2005,6 +2013,8 @@ class Session:
                 raise Refusal(f"STOP file present ({STOP_FILE})")
             if self.geo_ok_at is None or self.env.wall() - self.geo_ok_at > 900:
                 raise Refusal("no geoblock check in the last 15 minutes")
+            if od["token"] not in self.fresh:
+                raise Refusal("no signed order for this token")
             sg, spend, implied, sign_ms = self.fresh[od["token"]]
             if sg is None:
                 raise Refusal(f"signing at detection failed: {sign_ms}")
@@ -2035,8 +2045,6 @@ class Session:
                 rec.update({"outcome": "rejected", "code": resp.get("code"), "message": str(resp.get("message"))[:200]})
         except Refusal as e:
             rec.update({"outcome": "refused", "why": str(e)})
-        except KeyError:
-            rec.update({"outcome": "refused", "why": "no signed order for this token"})
         except Exception as e:  # noqa: BLE001
             rec.update({"outcome": "unknown", "why": f"{type(e).__name__}: {e}"[:200]})   # never retried
         self.rec("post", sync=True, **rec)
@@ -3582,7 +3590,8 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--live", action="store_true", help="post real orders (guarded); default is paper")
     r.add_argument("--ticket", default=str(TICKET_DEFAULT))
     r.add_argument("--no-wait", action="store_true", help="skip the wait until T - 60 s (start the preflight now)")
-    r.add_argument("--record", default=None, help="record file (default out/exp-release-<id>.<mode>.jsonl)")
+    r.add_argument("--record", default=None, help="record file, paper/rehearsal only (default "
+                                                  "out/exp-release-<id>.<mode>.jsonl; live always uses out/)")
     rp = sub.add_parser("report")
     rp.add_argument("--config", required=True)
     rp.add_argument("--record", default=None)

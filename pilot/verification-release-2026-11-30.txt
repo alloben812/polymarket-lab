@@ -765,3 +765,436 @@ first stale print: {'ts': 1794317406, 'outcome': 'Yes', 'side': 'BUY', 'price': 
 
 code: pilot/exp_release.py sha256 (recompute with sha256sum):
 09cbeb5a6eae32a5505a09f75c356c7eab6498e1e7531c6fc51eace88008a355  exp_release.py
+
+==================================================================================== 7. fixes after the independent review (exp_release 1.1, 2026-11-30 12:20-12:45 UTC)
+Review: pilot/REVIEW-exp_release.md (GO WITH FIXES for paper, NO-GO for live until L1-L7). Same sandbox, same rules:
+nothing authenticated sent, no order posted, only the pinned SDK in pilot/.venv; public endpoints only (gamma for the
+re-freeze, CLOB /time and /books, data API trades); the polled "agency" sources in the rehearsals were local servers.
+Files changed: pilot/exp_release.py, pilot/releases/*.json (re-frozen), pilot/releases/rehearsal/SYNTHETIC-jolts-*.htm
+(column header added), pilot/EXP-RELEASE.md; new rehearsal configs releases/rehearsal/rehearsal-jolts-20261130b.json and
+rehearsal-jolts-403-20261130.json. No git commit or push.
+
+What changed, item by item (selftest names in quotes are in the output below):
+  M1  poll_loop backs off on 403/429/503: wait max(Retry-After, min(30, 2^n)) s, stop the source after five 403 in a row
+      (record rows 'backoff', 'source_refused'); SourcePoller keeps Retry-After.  "M1: ..." (3 checks) + rehearsal 7c.
+  M2  a changed document is a detection when the parser says it is this release OR its release date (embargo line /
+      Fed header) is the configured one (Session.looks_new; preflight baseline too). decide() still refuses unless
+      is_new and exact. ref_month is taken from the reference-month hit, not the first hit (3 BLS parsers); JOLTS falls
+      back to the title month; FLAT gained 'were little changed' / 'little changed'.  "M2: ..." (6 checks): JOLTS
+      'were little changed' now parses exactly (S3), an unrecognised JOLTS headline / 'The CPI-U increased' give a
+      detection with exact=False and nothing sent, the October-first Employment text gives month November and
+      payrolls 64, the previous release is still not a detection.
+  M3  JOLTS column 3 of Table A is taken only if the header reads [month Y-1, previous month, month Y(p)] (months and
+      years checked, so a current-first order with the same month names is refused). The reviewer's case
+      (7,655 / 7,523 / 7,744, headline 7.7, current first) now takes no value and sends nothing.  "M3: ..." (5 checks).
+  L1  build_ledger: accepted / unknown / intent orders are exposed at the full ticket unless the exchange proved a zero
+      match (fill row 0 AND post response making = 0 AND not delayed); refused rows are not exposures.  "L1: ..." (7).
+  L2  run --live --record FILE refused.  "L2: ..."
+  L3  post_one writes an fsync'ed 'intent' post row right before env.post; Ctrl+C during the post records 'unknown' and
+      re-raises; a later post row overrides the intent in the ledger.  "L3: ..." (5).
+  L4  on_detection claims the session under a lock; a second detector records 'late_duplicate'.  "L4: ..." (threads).
+  L5  (wall, monotonic) anchored at the preflight offset; the receive carries monotonic time; decide() refuses if the
+      wall clock stepped > 0.05 s (or the step is unknown); post_one refuses after T+2.0 s (exchange clock, late bound);
+      report warns when the before/after offset intervals do not overlap.  "L5: ..." (6).
+  L6  config_sha256 over tables, ref, sources, require_cross_check, max_rps_per_site, T_utc, rehearsal; checked when
+      present, required in live mode; written by freeze and make-rehearsal.  "L6: ..." (10).
+  L7  CPI Table A header (7 consecutive months to the reference month + its 12-month column) and Employment Summary
+      table A/B headers ([month Y-1, month-2, month-1, month]) verified before a cross-check counts; require_cross_check
+      now true for JOLTS, Employment and CPI; live mode refuses a BLS source unless require_cross_check is true and every
+      real page of that parser in fixtures/bls/expected.json is saved and passes (exact, expected values, cross-check
+      agreeing). Today all 9 pages are missing, so live on BLS is refused by the program itself.  "L7: ..." (6).
+  S1  report: no stale print -> 'no stale print (no race)', ahead = None, not counted in 'ahead of the first stale
+      print'; the count of such markets is printed.  "S1: ..." (2) + rehearsal report 7b.
+  S2  'latency_fill' rows: would-be fills against the book snapshot nearest detection + 0.5 / 1.0 / 1.5 s (+ taker
+      delay); printed in the report.  "S2: ..." + rehearsal report 7b.
+  S3  unemployment wordings 'the unemployment rate, at X percent, changed little' and '... was X percent'.  "S3: ..." (4).
+  S6  live: table frozen at least 10 minutes before T.  "S6: ..." (3).
+  S8  Fed release date = the statement header nearest before the decision sentence.  "S8: ..." (real Oct 28 page with
+      a sidebar link to the Sept 16 statement inserted above the header).
+  also: preflight compares each market's rules text with the frozen rules_sha256 (residual risk named in the review);
+  a KeyError inside env.post is now 'unknown', not 'refused'.
+Not done (outside "mapping, parsers, money, secrets"): S4 (shared per-host token bucket), S5 (keep polling 5 s after
+an inexact detection), S7 (sign-and-post one at a time). The BLS parsers are still verified only on SYNTHETIC pages:
+the real column headers are unknown here; if they differ, the new checks refuse (nothing sent) while the detection
+time is still measured (M2).
+
+--- 7a. re-freeze (L6 hash, L7 switch) from the live market list
+$ .venv/bin/python -I exp_release.py freeze --all --force          (12:30:34 UTC)
+  table_sha256 unchanged for all four (jolts 3a57bb8eb3b6f0e3.., empsit 7a4d51fdc32ad05b.., fomc f074ca900c63a4e3..,
+  cpi 065a860018468168..): the tables are byte-identical to the reviewed ones; changed keys only config_sha256,
+  frozen_utc, frozen_by, and require_cross_check false -> true for empsit and cpi.
+  config_sha256: jolts 5317a400470c98b6.., empsit 659d7b0ed1561b8c.., fomc 2d38ae71383c63b7.., cpi 4cc413fb5bbc9a3d..
+  load_config: all four load for paper; live: fomc loads, jolts/empsit/cpi REFUSED (parser not verified on the real
+  BLS pages: the 9 files are not saved).
+
+--- 7b. paper rehearsal, JOLTS: SYNTHETIC September page until T, then SYNTHETIC October page (with the column header)
+$ T=$(date -u -d "+95 seconds" +%Y-%m-%dT%H:%M:%SZ)
+$ .venv/bin/python -I exp_release.py make-rehearsal --base releases/jolts-2026-10.json --id rehearsal-jolts-20261130b \
+    --url http://127.0.0.1:8767/news.release/jolts.nr0.htm --T "$T" --out releases/rehearsal/rehearsal-jolts-20261130b.json
+$ .venv/bin/python -I exp_release.py testserver --port 8767 --switch-at "$T" --before releases/rehearsal/SYNTHETIC-jolts-september-previous.htm \
+    --after releases/rehearsal/SYNTHETIC-jolts-october-new.htm --linger 150 &
+$ .venv/bin/python -I exp_release.py run --config releases/rehearsal/rehearsal-jolts-20261130b.json
+T=2026-11-30T12:32:31Z
+=== exp_release.py make-rehearsal  2026-11-30 12:30:56 UTC (exp_release 1.1 (2026-11-30))
+  rehearsal config releases/rehearsal/rehearsal-jolts-20261130b.json: T 2026-11-30T12:32:31Z, source http://127.0.0.1:8767/news.release/jolts.nr0.htm, table sha256 3a57bb8eb3b6f0e3.. (same table as jolts-2026-10)
+=== exp_release.py run  2026-11-30 12:30:56 UTC (exp_release 1.1 (2026-11-30))
+  paper: public data only; the would-be orders are signed with a throwaway in-memory key
+  release rehearsal-jolts-20261130b T 2026-11-30T12:32:31Z  mode paper  ticket 10 USD  table sha256 3a57bb8eb3b6f0e3.. OK
+  preflight at T-60.0 s
+  market check: frozen table matches the live market list
+  clock offset (preflight): local - exchange = -0.004 s +- 0.1412 s (12 GET /time, median round trip 0.1248 s)
+  baseline http://127.0.0.1:8767/news.release/jolts.nr0.htm: HTTP 200, 1011 bytes, 0.003 s, parser sees release date November 3, 2026 month September
+  pre-signed 8 FAK BUY orders at limit 0.95 for 10 USD each (never posted: paper)
+  DETECTED at local T+0.142 s, exchange clock T+0.146 s (+-0.1412) from http://127.0.0.1:8767/news.release/jolts.nr0.htm
+    parsed: {jolts_openings_k: 7612 (unit 1)} exact=True problems=[]
+    mapped openings: 7612 -> bucket '7.6M to 7.7M' (yes ..08509910)
+    paper: would send 1 order(s); nothing posted
+    openings/7.6M to 7.7M: best ask 0.099 x 20 -> would-be fill 100.2000 sh @ 0.099800 (fee 0.09002)
+  clock offset (after detection): local - exchange = 0.028 s +- 0.1388 s (12 GET /time, median round trip 0.1313 s)
+  record: /home/user/polymarket-lab/pilot/out/exp-release-rehearsal-jolts-20261130b.paper.jsonl
+exit 0
+$ .venv/bin/python -I exp_release.py report --config releases/rehearsal/rehearsal-jolts-20261130b.json \
+    --record out/exp-release-rehearsal-jolts-20261130b.paper.jsonl --fetch
+=== exp_release.py report  2026-11-30 12:34:39 UTC (exp_release 1.1 (2026-11-30))
+Report rehearsal-jolts-20261130b (REHEARSAL of jolts-2026-10 against http://127.0.0.1:8767/news.release/jolts.nr0.htm), mode paper, record exp-release-rehearsal-jolts-20261130b.paper.jsonl
+T = 2026-11-30T12:32:31Z; table sha256 3a57bb8eb3b6f0e3.. frozen 2026-11-30T12:30:56Z; code b644571b649e..; rehearsal=True
+clock offset (preflight): local - exchange -0.004 s +- 0.1412 s, 12 samples, median round trip 0.1248 s
+clock offset (after detection): local - exchange 0.028 s +- 0.1388 s, 12 samples, median round trip 0.1313 s
+baseline http://127.0.0.1:8767/news.release/jolts.nr0.htm: HTTP 200, 1011 bytes, ttfb 0.0026 s, parse {'exact': False, 'is_new': False, 'ref_month': 'September', 'release_date': 'November 3, 2026'}
+polls: 67 requests, HTTP codes {'200': 2, '304': 65}, response time median 0.002 s, max 0.007 s; first -56.87 s, last +0.14 s after T
+detection: local receive T+0.142 s; exchange clock T+0.146 s (late bound T+0.287, early bound T+0.005, offset +-0.1412 s); request sent at T+0.140 s; map+decide 0.61 ms
+parsed (bls_jolts): jolts_openings_k = 7612 (unit 1); release date December 1, 2026, month October, exact=True
+  cross-check: {'Table A Total': 'JOB OPENINGS Total......................... 7,744 7,523 7,612'}
+decision: would send (paper, nothing posted); refusals none
+  REHEARSAL: the document came from a local test server; books, asks and the would-be fill are those of the real market at that moment and say nothing about a real release
+market openings: value 7612 -> bucket '7.6M to 7.7M'
+  ask at detection: 0.099 x 20 (book read at T+0.613 s); top asks [['0.099', '20'], ['0.1', '170'], ['0.103', '39.19'], ['0.104', '66.54'], ['0.11', '20.05']]
+  first stale print (Yes-equivalent < 0.95) after T: none on the tape -> no stale print (no race); not counted as ahead
+  would-be FAK BUY 10 USD at <= 0.95: 100.2000 sh @ 0.099800, fee 0.09002, net if Yes 90.1100 USD
+  after 0.5 s order entry (book at T+0.27 s, -0.37 s from target): ask 0.099 x 20 -> 100.2000 sh @ 0.099800, fee 0.09002, net if Yes 90.1100 USD
+  after 1.0 s order entry (book at T+1.27 s, +0.13 s from target): ask 0.099 x 20 -> 100.2000 sh @ 0.099800, fee 0.09002, net if Yes 90.1100 USD
+  after 1.5 s order entry (book at T+1.27 s, -0.37 s from target): ask 0.099 x 20 -> 100.2000 sh @ 0.099800, fee 0.09002, net if Yes 90.1100 USD
+  resolution: not resolved yet
+pass rule pieces: detection <= T+0.6 s (late bound): True; ahead of the first stale print: n/a (no stale print: no race) (1 mapped market(s) without a stale print); mapped bucket(s) resolved Yes: None
+resolutions of all buckets: openings/<7.2M=?, openings/7.2M to 7.3M=?, openings/7.3M to 7.4M=?, openings/7.4M to 7.5M=?, openings/7.5M to 7.6M=?, openings/7.6M to 7.7M=?, openings/7.7M to 7.8M=?, openings/7.8M+=?
+  report written: out/exp-release-rehearsal-jolts-20261130b.paper.report.txt
+  record: 168 lines, detection row carries clock_step_s 0.0; no 40-hex address in the record (grep count 0).
+
+--- 7c. politeness rehearsal (M1): a local server that answers 403 to everything (scratch script, not committed)
+$ make-rehearsal ... --id rehearsal-jolts-403-20261130 --url http://127.0.0.1:8768/news.release/jolts.nr0.htm --T <now+70 s>
+$ .venv/bin/python -I exp_release.py run --no-wait --config releases/rehearsal/rehearsal-jolts-403-20261130.json
+=== exp_release.py run  2026-11-30 12:34:59 UTC (exp_release 1.1 (2026-11-30))
+  paper: public data only; the would-be orders are signed with a throwaway in-memory key
+  release rehearsal-jolts-403-20261130 T 2026-11-30T12:36:08Z  mode paper  ticket 10 USD  table sha256 3a57bb8eb3b6f0e3.. OK
+  preflight at T-68.0 s
+  market check: frozen table matches the live market list
+  clock offset (preflight): local - exchange = 0.017 s +- 0.1563 s (12 GET /time, median round trip 0.1199 s)
+  baseline http://127.0.0.1:8768/news.release/jolts.nr0.htm: HTTP 403, 0 bytes, 0.002 s
+  WARNING: the source answers HTTP 403 to this machine: the detector cannot see it (BLS answered 403 to scripted clients from the lab sandbox)
+  pre-signed 8 FAK BUY orders at limit 0.95 for 10 USD each (never posted: paper)
+  http://127.0.0.1:8768/news.release/jolts.nr0.htm: HTTP 403 x5; polling of this source stopped (the site refuses this machine)
+  no detection by T+180 s
+  record: /home/user/polymarket-lab/pilot/out/exp-release-rehearsal-jolts-403-20261130.paper.jsonl
+exit 0
+  polls in the record (type, code, sent - T, back-off s, n):
+    poll 403 -64.6817  
+    backoff 403 -64.6798 2.0 1
+    poll 403 -62.6795  
+    backoff 403 -62.6771 4.0 2
+    poll 403 -58.6769  
+    backoff 403 -58.6745 8.0 3
+    poll 403 -50.6743  
+    backoff 403 -50.6727 16.0 4
+    poll 403 -34.6725  
+    source_refused None -34.6679  5
+    no_detection None 180.0433  
+  -> 1 baseline + 5 polls in 30 s, then silence (before the fix: about 4 per second until T+180 s).
+
+--- 7d. full selftest after the fixes
+$ .venv/bin/python -I exp_release.py selftest
+=== exp_release.py selftest  2026-11-30 12:39:53 UTC (exp_release 1.1 (2026-11-30))
+selftest: offline (network disabled for this process), throwaway key, temp folder for records and locks
+-- 1. Fed statement parser on real archived statements (fixtures/fomc, federalreserve.gov, saved 2026-11-30)
+  [PASS] monetary20251210a.htm: date December 10, 2025, range ['3.5', '3.75'], change -25 bps -> 25 bps decrease
+  [PASS] monetary20260128a.htm: date January 28, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260318a.htm: date March 18, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260429a.htm: date April 29, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260617a.htm: date June 17, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260729a.htm: date July 29, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260916a.htm: date September 16, 2026, range ['3.75', '4'], change 25 bps -> 25 bps increase
+  [PASS] monetary20261028a.htm: date October 28, 2026, range ['3.75', '4'], change 0 bps -> No change
+  [PASS] previous (October) statement fetched on 9 December is NOT a detection: ["release date 'October 28, 2026' is not 'December 9, 2026': not this release"]
+  [PASS] tampered statement (range 3-3/4 to 4-1/8, not 25 bp) not exact: ['target range 3-3/4 to 4-1/8 is not a 25 bp range', "'maintain' but the upper bound moved from 4 to 4.125"]
+  [PASS] tampered statement ('raise' with an unchanged range) not exact: ["'raise' but the upper bound did not rise (4 -> 4)"]
+  [PASS] 'maintain' with a different previous bound is a contradiction -> not exact: ["'maintain' but the upper bound moved from 3.75 to 4"]
+  [PASS] S8: a sidebar link to the September statement above the header -> date still October 28, exact: ('October 28, 2026', [])
+  [PASS] Fed change of 12.5 bps (not a multiple of 25) -> no bucket: value -12.5 is not a multiple of the resolution unit 25: not an exact match
+-- 2. BLS parsers on SYNTHETIC fixtures in the documented layout (no real BLS page reachable from here)
+  [PASS] CPI new release: 4 values, exact, Table A agrees: {'cpi_mom_sa': '0.3', 'cpi_yoy_nsa': '3.6', 'core_mom_sa': '0.2', 'core_yoy_nsa': '2.7'}
+  [PASS] CPI: the 'after rising 0.4 percent in October' revision is not taken
+  [PASS] CPI previous release (mentions the next release date) is NOT new: ["Table A row 'All items': Table A columns ['April', 'May', 'June', 'July', 'August', 'September', 'October', 'October'] are not ['May', 'June', 'July', 'August', 'September', 'October', 'November', 'November']: column o
+  [PASS] CPI negative m/m and unchanged core parsed with signs: {'cpi_mom_sa': '-0.1', 'cpi_yoy_nsa': '3.4', 'core_mom_sa': '0.0', 'core_yoy_nsa': '2.7'}
+  [PASS] CPI headline 0.3 vs Table A 0.4 -> not exact (nothing sent): ["cpi_mom_sa: headline 0.3 but Table A 'All items' shows 0.4"]
+  [PASS] CPI value with two decimals -> format mismatch, not exact: ["cpi_mom_sa: '0.25' is not one decimal", 'missing: cpi_mom_sa']
+  [PASS] CPI without Table A: headline values still exact, cross-check marked unavailable: {'All items': None, 'All items less food and energy': None}
+  [PASS] Employment: payrolls 64, rate 4.3, exact; the revision sentence for October not taken: {'payrolls_change_k': '64', 'unemployment_rate': '4.3'}
+  [PASS] Employment: 'changed little in November (+64,000)' wording -> 64: {'payrolls_change_k': '64', 'unemployment_rate': '4.3'}
+  [PASS] Employment: 'changed little' without a number -> not exact: ["payrolls_change_k: 'changed little' without a number", 'missing: payrolls_change_k']
+  [PASS] Employment in an HTML-table rendering (no dot leaders) still parsed and cross-checked: {'Unemployment rate': 'agrees', 'Total nonfarm': 'agrees'}
+  [PASS] Employment: negative payrolls parsed as -32: {'payrolls_change_k': '-32', 'unemployment_rate': '4.4'}
+  [PASS] Employment previous release is NOT new: ["Summary table A columns [('October', 2025), ('August', 2026), ('September', 2026), ('October', 2026)] are not [('November', 2025), ('September', 2026), ('October', 2026), ('November', 2026)]: column order unverified, c
+  [PASS] Employment headline 4.3 vs Summary table 4.2 -> not exact: ['unemployment_rate: headline 4.3 but Summary table A shows 4.2']
+  [PASS] JOLTS: Table A total 7,670 thousand, headline 7.7 million, exact: {'value': '7670', 'unit': '1', 'text': 'JOB OPENINGS Total......................... 7,744 7,523 7,670'}
+  [PASS] JOLTS without Table A: headline only, unit 100 thousand: {'value': '7700.0', 'unit': '100', 'text': 'The number of job openings was little changed at 7.7 million on the last business day of October'}
+  [PASS] JOLTS headline-only 7.7M -> skipped (spans 7.6-7.7 and 7.7-7.8): value 7700.0 (interval 7649.5..7750.5) touches ['7600-7700', '7700-7800']: within rounding distance of a bucket boundary, skipped
+  [PASS] JOLTS table 7,670 does not round to headline 7.6 -> not exact: ["Table A total 7670 thousand does not round to the headline ['7.6'] million", 'missing: jolts_openings_k']
+  [PASS] JOLTS previous release (September) is NOT new: ["release date 'November 3, 2026' is not 'December 1, 2026': not this release", "reference month 'September' is not 'October': not this release"]
+  [PASS] JOLTS title month differs from headline month -> not exact: ['title month September differs from headline month October']
+  [PASS] M3: reviewer's case (columns current-first, 7,655 / 7,523 / 7,744, headline 7.7) -> value not taken, nothing sent (was: 7744 -> 7.7M to 7.8M, truth 7,655): ["Table A level columns ['October', 'September', 'October'] ['2026(p)', '2026', '2025'] are not [October 2025, September 2026, October 2026(p)]: column order unverified, value not taken"]
+  [PASS] M3: Table A without a recognisable column header -> value not taken, not exact: ['Table A level columns [] [] are not [October 2025, September 2026, October 2026(p)]: column order unverified, value not taken']
+  [PASS] M3: header [Oct 2025, Sept 2026, Oct 2026(p)] verified -> 7,655 taken, exact: []
+  [PASS] M3: rehearsal page SYNTHETIC-jolts-october-new.htm carries the header -> 7,612 exact: []
+  [PASS] M3: rehearsal page SYNTHETIC-jolts-september-previous.htm is not new: ["release date 'November 3, 2026' is not 'December 1, 2026': not this release", "reference month 'September' is not 'October': not this release"]
+  [PASS] CPI Table A columns in reverse order -> cross-check unavailable (None), not 'agrees': {'All items': None, 'All items less food and energy': None}
+  [PASS] CPI Table A header [May..Nov 2026, 12-mos. Nov] verified -> both rows agree: {'All items': 'agrees', 'All items less food and energy': 'agrees'}
+  [PASS] Employment Summary tables with columns current-first -> cross-checks unavailable: {'Unemployment rate': None, 'Total nonfarm': None}
+  [PASS] S3: 'the unemployment rate, at 4.6 percent, changed little' -> rate 4.6, exact: []
+  [PASS] S3: 'the unemployment rate was 4.4 percent' -> rate 4.4, exact: []
+  [PASS] S3: 'the unemployment rate, at 4.5 percent, edged up' -> rate 4.5, exact: []
+  [PASS] S3: JOLTS 'were little changed' -> exact 7,670: []
+-- 3. real BLS releases in fixtures/bls/ (saved on a residential connection; see EXP-RELEASE.md)
+  SKIP (not saved yet): jolts_09012026.htm, jolts_09292026.htm, jolts_11032026.htm, empsit_09042026.htm, empsit_10022026.htm, empsit_11062026.htm, cpi_09112026.htm, cpi_10142026.htm, cpi_11102026.htm
+-- 4. mapping edge cases (synthetic tables of the December shapes)
+  [PASS] table openings partitions the line: returned None
+  [PASS] table unemployment partitions the line: returned None
+  [PASS] table payrolls partitions the line: returned None
+  [PASS] table decision partitions the line: returned None
+  [PASS] table cpi_mom_sa partitions the line: returned None
+  [PASS] map openings 7299 (unit 1) -> 7200-7300: 7200-7300
+  [PASS] map openings 7300 (unit 1) -> None: value 7300 (interval 7299.5..7300.5) touches ['7200-7300', '7300-7400']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7301 (unit 1) -> 7300-7400: 7300-7400
+  [PASS] map openings 7199 (unit 1) -> <7.2M: <7.2M
+  [PASS] map openings 7200 (unit 1) -> None: value 7200 (interval 7199.5..7200.5) touches ['<7.2M', '7200-7300']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7800 (unit 1) -> None: value 7800 (interval 7799.5..7800.5) touches ['7700-7800', '7.8M+']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7801 (unit 1) -> 7.8M+: 7.8M+
+  [PASS] map openings 9000 (unit 1) -> 7.8M+: 7.8M+
+  [PASS] map openings 7250 (unit 100) -> None: value 7250 (interval 7199.5..7300.5) touches ['<7.2M', '7200-7300', '7300-7400']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7350.5 (unit 1) -> None: value 7350.5 is not a multiple of the resolution unit 1: not an exact match
+  [PASS] map payrolls 50 (unit 1) -> None: value 50 (interval 49.5..50.5) touches ['25k to 50k', '50k to 75k']: within rounding distance of a bucket boundary, skipped
+  [PASS] map payrolls 49 (unit 1) -> 25k to 50k: 25k to 50k
+  [PASS] map payrolls -32 (unit 1) -> <25k: <25k
+  [PASS] map payrolls 150 (unit 1) -> None: value 150 (interval 149.5..150.5) touches ['125k to 150k', '150k+']: within rounding distance of a bucket boundary, skipped
+  [PASS] map payrolls 151 (unit 1) -> 150k+: 150k+
+  [PASS] map payrolls 64 (unit 1000) -> None: value 64 (interval -436.5..564.5) touches ['<25k', '25k to 50k', '50k to 75k', '75k to 100k', '100k to 125k', '125k to 150k', '150k+']: within rounding distance of a bucket boundary, skipped
+  [PASS] map unemployment 3.8 (unit 0.1) -> ≤3.8%: ≤3.8%
+  [PASS] map unemployment 3.9 (unit 0.1) -> 3.9%: 3.9%
+  [PASS] map unemployment 4.6 (unit 0.1) -> ≥4.6%: ≥4.6%
+  [PASS] map unemployment 5.2 (unit 0.1) -> ≥4.6%: ≥4.6%
+  [PASS] map unemployment 4.25 (unit 0.01) -> None: value printed to 0.01 but the market resolves on 0.1: format mismatch
+  [PASS] map unemployment 4.3 (unit 1) -> None: value 4.3 (interval 3.8..4.8) touches ['≤3.8%', '3.9%', '4.0%', '4.1%', '4.2%', '4.3%', '4.4%', '4.5%', '≥4.6%']: within rounding distance of a bucket boundary, skipped
+  [PASS] map decision -75 (unit 25) -> 50+ bps decrease: 50+ bps decrease
+  [PASS] map decision 0 (unit 25) -> No change: No change
+  [PASS] map decision 25 (unit 25) -> 25 bps increase: 25 bps increase
+  [PASS] map cpi_mom_sa -0.3 (unit 0.1) -> ≤-0.3%: ≤-0.3%
+  [PASS] map cpi_mom_sa 0.0 (unit 0.1) -> 0.0%: 0.0%
+  [PASS] map cpi_mom_sa 0.6 (unit 0.1) -> ≥0.6%: ≥0.6%
+  [PASS] table with a gap refused: refused: table openings: gap or overlap between '7300-7400' and '7400-7500'
+  [PASS] table with a duplicated grid value refused: refused: table unemployment: grid gap or overlap between '3.9%' and '4.0%'
+  [PASS] table with a duplicated token refused: refused: table unemployment: duplicate token or condition id
+  [PASS] label/question disagreement refused: refused: question 'Will JOLTS Job Openings be between 7.3M and 7.4M in October?' does not state the bucket of its title '7.2M to 7.3M'
+  [PASS] label '7.2M to 7.3M' -> [7200, 7300): returned {'lo': '7200', 'lo_incl': True, 'hi': '7300', 'hi_incl': False}
+  [PASS] label '≥4.6%' -> [4.6, inf): returned {'lo': '4.6', 'lo_incl': True, 'hi': None, 'hi_incl': False}
+  [PASS] label '0.7%+' -> [0.7, inf): returned {'lo': '0.7', 'lo_incl': True, 'hi': None, 'hi_incl': False}
+  [PASS] percent label with two decimals refused: refused: label '0.25%': bound 0.25 is not one decimal
+  [PASS] range table without the 'exactly between two brackets -> higher' clause refused: refused: None: rules text lacks the clause the range table relies on ('exactly between two brackets[^.]*higher'); not mapped
+-- 5. config: frozen table and its hash
+  [PASS] config with matching hash loads: returned selftest
+  [PASS] edited table (hash mismatch) refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg2.json: mapping table hash mismatch (edited after freezing?); nothing runs
+  [PASS] table frozen after T refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg3.json: table frozen at 2026-12-01T15:00:01Z, not before T 2026-12-01T15:00:00Z
+  [PASS] rehearsal config refused in live mode: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg4.json: no config_sha256 (frozen by an older version); re-freeze before a live run
+  [PASS] config asking for 6 requests/s per site refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg5.json: max_rps_per_site above 4.0
+  [PASS] L6: config with matching config_sha256 loads: returned selftest
+  [PASS] L6: ref.release_date edited after freezing -> config hash mismatch, refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_e.json: config hash mismatch (reference, sources, cross-check switch, rate or T edited after freezing?); nothing runs
+  [PASS] L6: ref.prev_upper edited after freezing -> config hash mismatch, refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_e.json: config hash mismatch (reference, sources, cross-check switch, rate or T edited after freezing?); nothing runs
+  [PASS] L6: source URL edited after freezing -> config hash mismatch, refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_e.json: config hash mismatch (reference, sources, cross-check switch, rate or T edited after freezing?); nothing runs
+  [PASS] L6: source parser edited after freezing -> config hash mismatch, refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_e.json: config hash mismatch (reference, sources, cross-check switch, rate or T edited after freezing?); nothing runs
+  [PASS] L6: require_cross_check off edited after freezing -> config hash mismatch, refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_e.json: config hash mismatch (reference, sources, cross-check switch, rate or T edited after freezing?); nothing runs
+  [PASS] L6: max_rps_per_site edited after freezing -> config hash mismatch, refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_e.json: config hash mismatch (reference, sources, cross-check switch, rate or T edited after freezing?); nothing runs
+  [PASS] L6: T_utc edited after freezing -> config hash mismatch, refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_e.json: config hash mismatch (reference, sources, cross-check switch, rate or T edited after freezing?); nothing runs
+  [PASS] live-valid Fed config loads in live mode: returned selftest-fed
+  [PASS] L6: live config without config_sha256 refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_nohash.json: no config_sha256 (frozen by an older version); re-freeze before a live run
+  [PASS] L6: the same config without config_sha256 still loads for paper: returned selftest-fed
+  [PASS] S6: live config frozen at 18:59:59 (T 19:00:00) -> refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_fz.json: table frozen at 2026-12-09T18:59:59Z, less than 10 minutes before T; live needs a table frozen at least 10 minutes before T (as `freeze` enforces)
+  [PASS] S6: live config frozen at 18:50:01 (T 19:00:00) -> refused: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_fz.json: table frozen at 2026-12-09T18:50:01Z, less than 10 minutes before T; live needs a table frozen at least 10 minutes before T (as `freeze` enforces)
+  [PASS] S6: live config frozen at 18:49:00 (T 19:00:00) -> loads: returned selftest-fed
+  [PASS] L7: BLS JOLTS config in live mode refused (real BLS pages not saved/verified): refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_bls.json: parser bls_jolts not verified on the real BLS pages (jolts_09012026.htm not saved; jolts_09292026.htm not saved; jolts_11032026.htm not saved); n
+  [PASS] L7: real_bls_verified says why: jolts_09012026.htm not saved; jolts_09292026.htm not saved; jolts_11032026.htm not saved
+  [PASS] L7: BLS config with require_cross_check false refused in live mode: refused: config /tmp/pm-release-selftest-bwtx5iid/cfg_bls2.json: a BLS source in live mode needs require_cross_check true (table cross-check with a verified column header)
+-- 6. decision gates and caps (pure function used by the run loop)
+  [PASS] exact JOLTS 7,670 at T+0.3 s -> one order, bucket 7600-7700: [{'table': 'openings', 'quantity': 'jolts_openings_k', 'value': '7670', 'unit': '1', 'bucket': '7600-7700', 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '1000000000000000
+  [PASS] detection at T+1.51 s -> nothing sent: ['detection at T+1.51 s (exchange clock, late bound) is later than T+1.5 s']
+  [PASS] detection at exactly T+1.5 s -> allowed: []
+  [PASS] clock offset uncertain by 0.8 s -> nothing sent: ['clock offset uncertainty 0.8 s > 0.5 s']
+  [PASS] no clock offset -> nothing sent: ['detection at T+None s (exchange clock, late bound) is later than T+1.5 s', 'clock offset uncertainty None s > 0.5 s', 'wall clock vs monotonic clock since the offset measurement: step None s (unknown or > 0.05 s): the 
+  [PASS] parse not exact -> nothing sent: ['parse not exact: ["Table A total 7670 thousand does not round to the headline [\'7.6\'] million", \'missing: jolts_openings_k\']']
+  [PASS] previous release -> nothing sent: ['document is not the configured release (date or reference month)']
+  [PASS] JOLTS exactly 7,700 (on a boundary) -> skipped, nothing sent: [{'table': 'openings', 'value': '7700', 'why': "value 7700 (interval 7699.5..7700.5) touches ['7600-7700', '7700-7800']: within rounding distance of a bucket boundary, skipped"}]
+  [PASS] JOLTS without the table (cross-check required) -> nothing sent: ["cross-check against the release table required but {'Table A Total': None}", '[{\'table\': \'openings\', \'value\': \'7700.0\', \'why\': "value 7700.0 (interval 7649.5..7750.5) touches [\'7600-7700\', \'7700-7800\']: w
+  [PASS] market already used -> one order per market: [{'table': 'openings', 'bucket': '7600-7700', 'why': 'one order per market: already used'}]
+  [PASS] halt in the ledger -> nothing sent: ['halt: test halt']
+  [PASS] ticket 10 accepted: returned 10
+  [PASS] ticket 7.5 accepted (lowered): returned 7.5
+  [PASS] ticket 10.01 refused (never raised): refused: --ticket 10.01 > 10: the ticket can be lowered, never raised
+  [PASS] ticket 50 refused: refused: --ticket 50 > 10: the ticket can be lowered, never raised
+  [PASS] ticket 4 refused (below 5): refused: --ticket 4 < 5: below the smallest ticket (5 shares at 0.95)
+  [PASS] ticket 5.555 refused (3 decimals): refused: --ticket must be a USD amount with at most 2 decimals
+  [PASS] five mapped markets -> 4 orders (cap), 40 USD: ['cap 4 orders']
+-- 7. final guard on the signed order (official SDK, offline signing with a throwaway key)
+  [PASS] pre-signed FAK BUY 10 USD at <= 0.95 passes the guard: returned ['10', '0.9500014250021375032062548094']
+  [PASS] same order against a 7.5 USD ticket refused: refused: signed order would spend 10 pUSD > cap 7.5; not posted
+  [PASS] same order for another token refused: refused: signed token differs from the mapped token; not posted
+  [PASS] FAK BUY at limit 0.97 refused: refused: signed price 0.970007 above the limit 0.95; not posted
+  [PASS] GTC limit order refused (not FAK): refused: signed order type GTC is not FAK; not posted
+  [PASS] SELL refused: refused: internal: expected a BUY order
+-- 8. paper fill against a recorded book
+  [PASS] fill takes 0.62 x 8 and 0.70 x 5 (all offered), stops before 0.96: 13 sh for 8.46 USD: {'filled': True, 'shares': '13', 'avg_price': '0.650769', 'cost': '8.460000', 'fee': '0.02935', 'levels': [['0.62', '8'], ['0.70', '5']], 'reason': ''}
+  [PASS] fill stops when the ticket is spent: 8 + 7.2 sh: {'filled': True, 'shares': '15.2000', 'avg_price': '0.657895', 'cost': '10.000000', 'fee': '0.03397', 'levels': [['0.62', '8'], ['0.70', '7.2000']], 'reason': ''}
+  [PASS] only asks above 0.95 -> no fill: fillable 0 < market minimum 5
+  [PASS] fee 0.01 x 10 sh x 0.6 x 0.4 = 0.024
+-- 9. ledger (stops across releases), STOP, FLOOR, locks
+  [PASS] fill in a bucket that resolved No -> permanent stop: fill in a bucket that did not resolve Yes (1 market(s))
+  [PASS] four unfilled orders, all resolved -> no stop: {'loss': Decimal('0'), 'halt': None, 'unresolved': [], 'markets': {'0x02', '0x01', '0x00', '0x03'}, 'n_orders': 4}
+  [PASS] uncertain post outcome counts as open until resolved: ['0xbb']
+  [PASS] uncertain post in a losing bucket counts as a wrong fill -> stop: fill in a bucket that did not resolve Yes (1 market(s))
+  [PASS] winning fill -> no loss, no stop: 0
+  [PASS] L1: accepted, fill check failed (fill_unknown) -> halt set, loss 10: ('fill in a bucket that did not resolve Yes (1 market(s))', Decimal('10'))
+  [PASS] L1: accepted, fill row shows 0 shares (lagging list) -> halt set, loss 10: ('fill in a bucket that did not resolve Yes (1 market(s))', Decimal('10'))
+  [PASS] L1: accepted, no 'making' in the response, fill row 0 shares -> halt set, loss 10: ('fill in a bucket that did not resolve Yes (1 market(s))', Decimal('10'))
+  [PASS] L1: unknown, fill row 0 shares (loss was understated as 0) -> halt set, loss 10: ('fill in a bucket that did not resolve Yes (1 market(s))', Decimal('10'))
+  [PASS] L1: post intent only (killed during the post) -> halt set, loss 10: ('fill in a bucket that did not resolve Yes (1 market(s))', Decimal('10'))
+  [PASS] L1: accepted, exchange matched 0 and the fill row shows 0 (proven zero) -> halt none, loss 0: (None, Decimal('0'))
+  [PASS] L1: rejected by the exchange -> halt none, loss 0: (None, Decimal('0'))
+  [PASS] L3: a later 'rejected' row overrides the intent -> no exposure: {'loss': Decimal('0'), 'halt': None, 'unresolved': [], 'markets': {'0xcc'}, 'n_orders': 1}
+  [PASS] STOP_LOSS constant is 30 USD
+  [PASS] FLOOR missing -> no live orders: refused: balance floor file /tmp/pm-release-selftest-bwtx5iid/FLOOR is missing; no live orders without it; write one number of USD into it, e.g. `mkdir -p /tmp/pm-release-selftest-bwtx5iid && echo 36 > /tmp/pm
+  [PASS] FLOOR malformed -> no live orders: refused: balance floor file /tmp/pm-release-selftest-bwtx5iid/FLOOR must hold one plain non-negative number, got 'abc'; write one number of USD into it, e.g. `mkdir -p /tmp/pm-release-selftest-bwtx5iid && echo
+  [PASS] FLOOR 36 read: returned 36
+  [PASS] balance 70 - budget 40 >= floor 30 passes: returned None
+  [PASS] balance 60 - budget 40 < floor 30 refused: refused: balance floor: free 60.00 - release budget 40.00 = 20.00 USD < floor 30 USD (/tmp/pm-release-selftest-bwtx5iid/FLOOR)
+  [PASS] second exp_release instance refused by the lock: refused: another exp_release.py session is running (lock /tmp/pm-release-selftest-bwtx5iid/exp_release.lock); one session at a time
+  [PASS] live run refused while exp_fav/exp_bids hold the live lock: refused: a live exp_fav.py or exp_bids.py session is running; never two live programs on one account (lock /tmp/pm-release-selftest-bwtx5iid/exp_bids.live.lock); one session at a time
+  [PASS] STOP file present -> run refused: refused: STOP file present (/tmp/pm-release-selftest-bwtx5iid/STOP); remove it to start
+  [PASS] halt file present -> live run refused: refused: halt file present (/tmp/pm-release-selftest-bwtx5iid/HALT): permanent stop
+  [PASS] earlier live order unresolved -> live run refused: refused: 1 earlier live order(s) not resolved yet; run `report --fetch` on the earlier release first
+  [PASS] earlier wrong-bucket fill -> live run refused and halt file written: refused: permanent stop: fill in a bucket that did not resolve Yes (1 market(s)) (halt file written)
+  [PASS] halt file now exists
+  [PASS] live run without a key file refused (geoblock and key come before anything is sent): refused: key file not found: /root/.polymarket-pilot/key  (set PM_KEY_FILE or create it, see README)
+  [PASS] L2: run --live --record FILE refused (a live record outside out/ would escape the ledger): refused: --record is for paper and rehearsal runs only; live records always go to out/ (the ledger reads exp-release-*.live.jsonl there)
+-- 10. live session path with a fake exchange: posts only what decide() allows, once, no retry
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 1 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] fake live detection at T+0.3 s -> exactly one post: [{'live': True, 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '10000000000000000000000000000000000000000000000000000000000000000000012', 'bucket': '7600-7700', 'table': 'o
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 0 order(s) accepted, 1 refused/rejected/unknown
+  [PASS] uncertain post (timeout) -> recorded 'unknown', not retried: [{'live': True, 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '10000000000000000000000000000000000000000000000000000000000000000000012', 'bucket': '7600-7700', 'table': 'o
+  DETECTED at local T+1.700 s, exchange clock T+1.700 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    REFUSAL: detection at T+1.8 s (exchange clock, late bound) is later than T+1.5 s
+    LIVE: 0 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] fake live detection at T+1.7 s -> no post: ['detection at T+1.8 s (exchange clock, late bound) is later than T+1.5 s']
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 0 order(s) accepted, 1 refused/rejected/unknown
+  [PASS] STOP file appearing before the post -> refused at the post: [{'live': True, 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '10000000000000000000000000000000000000000000000000000000000000000000012', 'bucket': '7600-7700', 'table': 'o
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    paper: would send 1 order(s); nothing posted
+  [PASS] paper detection -> nothing posted, decision says it would send: [{'table': 'openings', 'quantity': 'jolts_openings_k', 'value': '7670', 'unit': '1', 'bucket': '7600-7700', 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '1000000000000000
+  [PASS] L3: 'intent' row written (fsync) before env.post is called: True
+  [PASS] L3: intent without a later post row -> order open (unresolved) in the ledger: {'loss': Decimal('0'), 'halt': None, 'unresolved': ['0x0000000000000000000000000000000000000000000000000000000000000006'], 'markets': {'0x0000000000000000000000000000000000000000000000000000000000000006'}, 'n_orders': 1}
+  [PASS] L3: intent only, bucket resolved No -> halt, loss = full ticket 10: ('fill in a bucket that did not resolve Yes (1 market(s))', Decimal('10'))
+  [PASS] L3: Ctrl+C during the post -> final row 'unknown' after the intent: ['intent', 'unknown']
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/mirror
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 1 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] L4: two sources detect simultaneously -> exactly one post, the second detection recorded as duplicate: (1, 1)
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    REFUSAL: wall clock vs monotonic clock since the offset measurement: step 0.2 s (unknown or > 0.05 s): the offset no longer applies
+    LIVE: 0 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] L5: wall clock stepped 0.2 s since the offset -> nothing sent: ['wall clock vs monotonic clock since the offset measurement: step 0.2 s (unknown or > 0.05 s): the offset no longer applies']
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 1 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] L5: 0.04 s of drift (NTP slew) -> allowed: []
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 0 order(s) accepted, 1 refused/rejected/unknown
+  [PASS] L5: detection at T+0.3 s but the post would leave at T+2.6 s (late bound) -> refused at the post: [{'live': True, 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '10000000000000000000000000000000000000000000000000000000000000000000012', 'bucket': '7600-7700', 'table': 'o
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    REFUSAL: wall clock vs monotonic clock since the offset measurement: step None s (unknown or > 0.05 s): the offset no longer applies
+    LIVE: 0 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] L5: no clock anchor -> nothing sent: ['wall clock vs monotonic clock since the offset measurement: step None s (unknown or > 0.05 s): the offset no longer applies']
+  [PASS] L5: report flags offset intervals that do not overlap
+-- 10b. detector loop with a fake source: back-off on 403/429 (M1), detection by release date (M2)
+  https://example.invalid/x: HTTP 403 x5; polling of this source stopped (the site refuses this machine)
+  [PASS] M1: five HTTP 403 -> polling of the source stops (5 requests, not ~700): (5, [0.5, 0.5, 0.5, 0.5, 0.5, 0.5])
+  [PASS] M1: back-off between the 403s is 2, 4, 8, 16 s (30 s of silence, then stop): ([2.0, 4.0, 8.0, 16.0], 30.0)
+  [PASS] M1: HTTP 429 with Retry-After: 3 -> waits 3 s before the next request: ({'code': 429, 'dt': -94805.3751, 'n': 1, 'retry_after': '3', 't': 1796042394.6249, 'type': 'backoff', 'url': 'https://example.invalid/x', 'wait_s': 3.0}, [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.24000000953674316, 0.24000000953
+  DETECTED at local T-3.990 s, exchange clock T-3.990 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    paper: would send 1 order(s); nothing posted
+  [PASS] M2/S3: 'Job openings were little changed at 7.7 million' -> detection, exact, bucket 7600-7700, paper only: (-3.99, [])
+  DETECTED at local T-3.990 s, exchange clock T-3.990 s (+-0.1) from https://example.invalid/x
+    parsed: {} exact=False problems=['Table A found but no headline sentence for the reference month', 'missing: jolts_openings_k']
+    skipped {'table': 'openings', 'why': 'jolts_openings_k not parsed'}
+    REFUSAL: parse not exact: ['Table A found but no headline sentence for the reference month', 'missing: jolts_openings_k']
+    paper: would send 0 order(s); nothing posted
+  [PASS] M2: unrecognised JOLTS headline -> still a detection (release date), exact=False, nothing sent: ["parse not exact: ['Table A found but no headline sentence for the reference month', 'missing: jolts_openings_k']"]
+  DETECTED at local T-3.990 s, exchange clock T-3.990 s (+-0.1) from https://example.invalid/emp
+    parsed: {payrolls_change_k: 64 (unit 1), unemployment_rate: 4.3 (unit 0.1)} exact=True problems=[]
+    mapped unemployment: 4.3 -> bucket '4.3%' (yes ..00000052)
+    mapped payrolls: 64 -> bucket '50k to 75k' (yes ..00000086)
+    paper: would send 2 order(s); nothing posted
+  [PASS] M2: Employment release mentioning October first -> detection, reference month November, payrolls 64 (not -105): {'payrolls_change_k': '64', 'unemployment_rate': '4.3'}
+  DETECTED at local T-3.990 s, exchange clock T-3.990 s (+-0.1) from https://example.invalid/cpi
+    parsed: {cpi_yoy_nsa: 3.6 (unit 0.1), core_mom_sa: 0.2 (unit 0.1), core_yoy_nsa: 2.7 (unit 0.1)} exact=False problems=['missing: cpi_mom_sa']
+    REFUSAL: document is not the configured release (date or reference month)
+    paper: would send 0 order(s); nothing posted
+  [PASS] M2: 'The CPI-U increased 0.3 percent ...' -> detection (release date), exact=False, nothing sent: ['document is not the configured release (date or reference month)']
+  [PASS] M2: the previous Employment release (other embargo date) is still NOT a detection: None
+  DETECTED at local T-3.990 s, exchange clock T-3.990 s (+-0.1) from https://example.invalid/x
+    parsed: {} exact=False problems=["Table A level columns ['September', 'August', 'September', 'September', 'August', 'September'] ['2025', '2026', '2026(p)', '2025', '2026', '2026(p)'] are not [October 2025, September 2026, October 2026(p)]: column order unverified, value not taken", 'missing: jolts_openings_k']
+    REFUSAL: document is not the configured release (date or reference month)
+    paper: would send 0 order(s); nothing posted
+  [PASS] M2: new embargo date with a September headline -> detection recorded but nothing sent (not this release): ['document is not the configured release (date or reference month)']
+  [PASS] L7: CPI document without Table A, cross-check required -> nothing sent (was: four orders): ["cross-check against the release table required but {'All items': None, 'All items less food and energy': None}"]
+  [PASS] L7: CPI with Table A and a verified header, cross-check required -> four orders: ['0.3%', '≥0.6%', '0.2%', '≥0.6%']
+  [PASS] L7: Employment with verified Summary-table headers, cross-check required -> two orders: ['4.3%', '50k to 75k']
+-- 11. clock offset from integer-second answers; records hold no address or key
+  [PASS] offset bounds intersect: lo = max(sent - s - 1) = 0.0, hi = min(recv - s) = 0.7, offset 0.35 +- 0.35: {'offset': 0.35, 'unc': 0.35, 'lo': 0.0, 'hi': 0.7, 'n': 3, 'rtt_median': 0.3}
+  [PASS] record scrubbed of addresses and the key
+  [PASS] first stale print: a No print at 0.20 = Yes 0.80 at block +5: {'token': '2', 'outcome': 'No', 'side': 'SELL', 'price': '0.20', 'size': '5', 'ts': 1004, 'yes_price': '0.80'}
+  [PASS] S1: no stale print on the tape -> 'ahead' is None (no race), not True
+  [PASS] S1: stale print matched at block +5 s - 3.33 s after T: detection at +0.3 s is ahead, at +1.8 s is not
+  [PASS] S2: detection at T+0.3 s -> fills after 0.5 / 1.0 / 1.5 s use the books nearest T+0.8, T+1.3, T+1.8: [(0.5, 0.85, '0.42', '23.8095'), (1.0, 0.85, '0.42', '23.8095'), (1.5, 1.85, '0.80', '10')]
+  [PASS] private key absent from the selftest log
+selftest: 200 checks, ALL PASS
+(exit 0)
+
+code: pilot/exp_release.py sha256 after the fixes (exp_release 1.1):
+  0fb10c6bedded6ad0afe8ec9f4e6d932ad9399f906b12f0a93c168dd3ffbdbbe  exp_release.py

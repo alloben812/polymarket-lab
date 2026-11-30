@@ -202,15 +202,19 @@ def test_scaled_family_column_keeps_negative_values_and_unknown_denominator():
         return dict(
             family=family,
             volume_in_family=100,
-            stale_profit_after5s_per_week=5,
+            stale_usd_after5s=1000,
+            stale_profit_after5s=65,
             sims={
-                f"{s}|5|50|1": {"per_week": v}
-                for s, v in zip(("UB", "R1", "R2"), (2, -3, 0))
+                f"{s}|5|50|1": {"pnl": v}
+                for s, v in zip(("UB", "R1", "R2"), (26, -38, 0))
             },
         )
 
     result = finalize.scaled_table(
         [row("one"), row("two")], [{"fam": "one", "vol": 25}]
     )
-    assert "| one | 25.00% | 5.00 | 20.00 | 2.00 | 8.00 | -3.00 | -12.00 |" in result
-    assert "| two | — | 5.00 | — |" in result
+    assert (
+        "| one | 25.00% | 77.78 | 311.11 | 5.06 | 20.22 | 2.02 | 8.09 | -2.96 | -11.82 | 0.00 | 0.00 |"
+        in result
+    )
+    assert "| two | — | 77.78 | — | 5.06 | — |" in result

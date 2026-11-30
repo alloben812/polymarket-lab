@@ -68,5 +68,12 @@ PY
 ```
 
 ```text
-OUTPUT_PLACEHOLDER
+2026-08-26 [17144160, 3218618, 120, 120] category trade minutes 120
+gap btc-updown-5m-1788137400 00:52 [122, 10, 0, 18, 11] 276
+gap btc-updown-5m-1788137700 00:57 [50, 7, 0, 18, 11] 249
+gap btc-updown-5m-1788138000 01:02 [32, 6, 0, 25, 41] 340
+2026-08-31 [13436218, 2490898, 117, 95] category trade minutes 95
+surrounding trade markets 30 100 book markets in gap 112 3632 5395
+2026-09-03 [15290426, 2679732, 120, 120] category trade minutes 120
+sha256 39649dd0d912718f9b2ae325defdd8cf754d7afb5bbdc74c687a9ac5b6aadc25
 ```

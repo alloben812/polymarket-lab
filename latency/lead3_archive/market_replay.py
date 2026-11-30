@@ -348,7 +348,7 @@ def run_market(m, primary, rows, missing_hours):
     )
 
 
-def save_day(day, outputs, manifest, excluded, errors, source):
+def save_day(day, outputs, manifest, excluded, errors, source, bounds):
     target = DATA / "days"
     dest = target / f"{day}.decisions.jsonl.gz"
     with tempfile.NamedTemporaryFile(dir=target, suffix=".tmp", delete=False) as f:
@@ -363,6 +363,7 @@ def save_day(day, outputs, manifest, excluded, errors, source):
     os.replace(tmp, dest)
     summary = dict(
         source=source,
+        published_bounds=bounds,
         day=str(day),
         markets=len(outputs),
         observations=sum(o["rows_read"] for o in outputs),

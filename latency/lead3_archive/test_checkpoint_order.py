@@ -67,3 +67,30 @@ def test_global_receipt_order_overlapping_close_dates_and_partial_horizon(
     first["decision_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="checksum"):
         primary(boundary)
+
+
+def test_require_observed_bounds_and_one_pinned_source_before_promotion():
+    bounds = {"start_ms": START, "end_ms": START + 105 * DAY}
+    source = dict(
+        archive_revision=report.ARCHIVE_REVISION,
+        runtime_sha256="r1",
+        protocol="protocol",
+        fair="fair",
+        stats="stats",
+    )
+    day = dict(source=source, published_bounds=bounds)
+    assert report.checkpoint_source([day], bounds) == source
+    assert report.checkpoint_source([day], None) is None
+    assert (
+        report.checkpoint_source(
+            [day, dict(day, source=dict(source, runtime_sha256="r2"))], bounds
+        )
+        is None
+    )
+    assert report.checkpoint_source([dict(day, published_bounds={})], bounds) is None
+    assert (
+        report.checkpoint_source(
+            [dict(day, source=dict(source, archive_revision="other"))], bounds
+        )
+        is None
+    )

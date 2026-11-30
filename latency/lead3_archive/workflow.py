@@ -12,6 +12,7 @@ from urllib.error import HTTPError
 
 from latency.run import write_json
 from .net import ARCHIVE_REVISION as REVISION, BASE
+from latency.book_gate.preflight import DATASET
 from .catalog import database, FIRST, LAST, status as catalog_status
 from .net import DATA, Reader, protect
 from .archive import Archive, HOUR, hour_label
@@ -58,15 +59,48 @@ def identity():
     )
 
 
-def eligible(rows):
+def published_bounds(reader):
+    edges = []
+    for day in (FIRST, LAST):
+        prefix = f"v3.1/{day}/"
+        url = f"https://huggingface.co/api/datasets/{DATASET}/tree/{REVISION}/v3.1/{day}?limit=100"
+        response = reader.fetch(url, 250000)
+        items = json.loads(response)
+        hours = sorted(
+            int(item["path"][-2:])
+            for item in items
+            if item["type"] == "directory"
+            and item["path"].startswith(prefix)
+            and len(item["path"]) == len(prefix) + 2
+            and item["path"][-2:].isdigit()
+        )
+        if not hours or len(set(hours)) != len(hours) or hours[-1] >= 24:
+            raise ValueError("invalid boundary directory listing")
+        edges.append(
+            dict(day=str(day), hours=hours, listing_sha256=sha256(response).hexdigest())
+        )
+    return dict(
+        start_ms=START + edges[0]["hours"][0] * HOUR,
+        end_ms=END - (23 - edges[-1]["hours"][-1]) * HOUR,
+        listings=edges,
+    )
+
+
+def eligible(rows, bounds):
     good = []
     excluded = []
     for m in rows:
         why = None
         close = m["close_ms"]
         opening = m["end_ms"] - HOUR
-        if close is None or close > END or opening < START:
-            why = "window_not_contained"
+        if opening < bounds["start_ms"]:
+            why = "before_first_published_hour"
+        elif close is None or close > bounds["end_ms"]:
+            why = (
+                "after_last_published_hour"
+                if close is not None and close <= END
+                else "window_not_contained"
+            )
         elif close <= opening:
             why = "closed_before_window"
         if why:
@@ -76,18 +110,18 @@ def eligible(rows):
     return good, excluded
 
 
-def plan(markets):
+def plan(markets, bounds):
     groups = defaultdict(list)
     for m in markets:
         start = m["end_ms"] - HOUR
         first = (start // HOUR) * HOUR - HOUR
         last = ((m["close_ms"] - 1) // HOUR) * HOUR
-        for stamp in range(max(first, START), last + 1, HOUR):
+        for stamp in range(max(first, bounds["start_ms"]), last + 1, HOUR):
             groups[stamp].append(m)
     return groups
 
 
-def read_day(day, db, archive, source):
+def read_day(day, db, archive, source, bounds):
     start = int(
         datetime.combine(day, datetime.min.time(), tzinfo=UTC).timestamp() * 1000
     )
@@ -98,12 +132,12 @@ def read_day(day, db, archive, source):
             (start, start + 86_400_000),
         )
     ]
-    markets, excluded = eligible(rows)
+    markets, excluded = eligible(rows, bounds)
     events = defaultdict(list)
     canonical = {}
     manifest = []
     errors = []
-    groups = plan(markets)
+    groups = plan(markets, bounds)
     missing = defaultdict(list)
     for when, members in sorted(groups.items()):
         archive.update(
@@ -148,7 +182,7 @@ def read_day(day, db, archive, source):
                 missing.get(m["condition_id"], []),
             )
         )
-    save_day(day, outputs, manifest, excluded, errors, source)
+    save_day(day, outputs, manifest, excluded, errors, source, bounds)
 
 
 def run():
@@ -186,6 +220,9 @@ def run():
     with (BASE / "replay.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
+            update(stage="checking_published_boundaries")
+            bounds = published_bounds(reader)
+            write_json(DATA / "archive-boundaries.json", bounds)
             while day <= LAST:
                 protect()
                 if not db.execute(
@@ -203,7 +240,7 @@ def run():
                     day += timedelta(days=1)
                     continue
                 update(stage="reading")
-                read_day(day, db, arc, source)
+                read_day(day, db, arc, source, bounds)
                 # A seal is durable before scoring. A restart can rebuild a report
                 # without changing the decisions or the protocol fingerprints.
                 if day == FIRST or day == LAST or (day - FIRST).days % 7 == 0:

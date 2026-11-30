@@ -11,7 +11,7 @@ import json
 
 from .catalog import FIRST, LAST, database, status
 from latency.run import write_json
-from .net import DATA, protect
+from .net import ARCHIVE_REVISION, DATA, protect
 from .scoring import summarize
 
 
@@ -28,6 +28,8 @@ def entries(item, shift):
             if count < 1:
                 raise ValueError("invalid repeated poll count")
             for i in range(count):
+                if i % 256 == 0:
+                    protect()
                 yield {**base, "status": state, "t_d": start + i * 5000}
         else:
             yield {**base, **row}
@@ -72,12 +74,38 @@ def ordered_rows(files, shift, horizon):
     yield from drain(horizon)
 
 
+def checkpoint_source(receipts, bounds):
+    """All days used in one verdict must belong to the same observed archive."""
+    if not receipts or not bounds:
+        return None
+    source = receipts[0].get("source")
+    if (
+        not isinstance(source, dict)
+        or source.get("archive_revision") != ARCHIVE_REVISION
+    ):
+        return None
+    if not all(
+        source.get(key) for key in ("runtime_sha256", "protocol", "fair", "stats")
+    ):
+        return None
+    if any(
+        r.get("source") != source or r.get("published_bounds") != bounds
+        for r in receipts
+    ):
+        return None
+    return source
+
+
 def report(shift=0):
     days = sorted((DATA / "days").glob("????-??-??.json"))
     receipts = [json.loads(p.read_bytes()) for p in days]
     coverage_dates = {
         str(FIRST + timedelta(days=i)) for i in range((LAST - FIRST).days + 1)
     }
+    bounds_path = DATA / "archive-boundaries.json"
+    bounds = json.loads(bounds_path.read_bytes()) if bounds_path.is_file() else None
+    source = checkpoint_source(receipts, bounds)
+    outside = Counter(x["reason"] for doc in receipts for x in doc["excluded"])
     bbo = Counter()
     for r in receipts:
         bbo.update(r["grids"][shift]["bbo"])
@@ -90,6 +118,9 @@ def report(shift=0):
     snapshot = status(db)
     complete = (
         coverage
+        and source is not None
+        and bounds["end_ms"]
+        >= int(datetime(2026, 12, 1, tzinfo=UTC).timestamp() * 1000)
         and not errors
         and not uncovered
         and not any(r.get("opening_evidence", {}).get("conflict", 0) for r in receipts)
@@ -136,6 +167,9 @@ def report(shift=0):
         if recorded_fee_count
         else None,
         days_processed=len(receipts),
+        published_bounds=bounds,
+        checkpoint_source=source,
+        excluded_window_counts=dict(outside),
         expected_days=len(coverage_dates),
         catalog=snapshot,
         unmeasured_polls=unknown,

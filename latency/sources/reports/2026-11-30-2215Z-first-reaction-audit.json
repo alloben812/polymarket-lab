@@ -1,0 +1,562 @@
+{
+  "between_chunks_gap_count": 46,
+  "between_chunks_gap_ms": 1404134,
+  "clock_bounds_ms": [
+    [
+      1796058000000,
+      [
+        1796057998467,
+        1796058000469
+      ],
+      1796058000164
+    ],
+    [
+      1796058000000,
+      [
+        1796057998467,
+        1796058000469
+      ],
+      1796058000182
+    ],
+    [
+      1796058000000,
+      [
+        1796057998467,
+        1796058000469
+      ],
+      1796058000190
+    ],
+    [
+      1796058000000,
+      [
+        1796057998467,
+        1796058000469
+      ],
+      1796058000349
+    ]
+  ],
+  "completed_chunks": 47,
+  "counts_all_markets": {
+    "best_bid_ask": 776729,
+    "book": 54896,
+    "last_trade_price": 22181,
+    "price_change": 24385966,
+    "tick_size_change": 140
+  },
+  "end_exclusive": "2026-11-30T22:09:03.849+00:00",
+  "families": {
+    "counters": {
+      "bounded_quality": {},
+      "clock": {
+        "source_timestamp_absent": 7
+      },
+      "event_set": [
+        "elon-musk-of-tweets-november-27-december-4-2026",
+        "elon-musk-of-tweets-november-28-november-30-2026"
+      ],
+      "final_rows": 0,
+      "legacy": 7,
+      "legacy_quote_quality": {
+        "source_clock_missing_or_outside_60s": 7
+      },
+      "moments": [
+        [
+          "elon-musk-of-tweets-november-27-december-4-2026",
+          "elon-musk-of-tweets-november-27-december-4-2026/count-200"
+        ],
+        [
+          "elon-musk-of-tweets-november-28-november-30-2026",
+          "elon-musk-of-tweets-november-28-november-30-2026/count-126"
+        ]
+      ],
+      "raw": 0,
+      "rows": 7,
+      "source": {
+        "XTracker (Polymarket Post Counter)": 7
+      }
+    },
+    "crypto-strike": {
+      "bounded_quality": {
+        "invalid_candle_clock_bounds": 40
+      },
+      "clock": {
+        "upper_bound_after_first_receipt": 40
+      },
+      "event_set": [
+        "bitcoin-above-on-november-30-2026",
+        "ethereum-above-on-november-30-2026",
+        "solana-above-on-november-30-2026",
+        "xrp-above-on-november-30-2026"
+      ],
+      "final_rows": 40,
+      "legacy": 40,
+      "legacy_quote_quality": {
+        "no_pre_fact_ask": 34,
+        "no_pre_fact_book": 6
+      },
+      "moments": [
+        [
+          "bitcoin-above-on-november-30-2026",
+          "BTCUSDT/1796058000000"
+        ],
+        [
+          "ethereum-above-on-november-30-2026",
+          "ETHUSDT/1796058000000"
+        ],
+        [
+          "solana-above-on-november-30-2026",
+          "SOLUSDT/1796058000000"
+        ],
+        [
+          "xrp-above-on-november-30-2026",
+          "XRPUSDT/1796058000000"
+        ]
+      ],
+      "raw": 0,
+      "rows": 40,
+      "source": {
+        "Binance Spot closed 1m candle": 40
+      }
+    },
+    "sea": {
+      "bounded_quality": {},
+      "clock": {
+        "source_timestamp_absent": 8
+      },
+      "event_set": [
+        "sea-cag-mil-2026-11-30",
+        "sea-lec-ata-2026-11-30"
+      ],
+      "final_rows": 0,
+      "legacy": 6,
+      "legacy_quote_quality": {
+        "source_clock_missing_or_outside_60s": 8
+      },
+      "moments": [
+        [
+          "sea-cag-mil-2026-11-30",
+          "90111233/(0, 1)/False"
+        ],
+        [
+          "sea-lec-ata-2026-11-30",
+          "90111238/(0, 1)/False"
+        ],
+        [
+          "sea-lec-ata-2026-11-30",
+          "90111238/(0, 2)/False"
+        ],
+        [
+          "sea-lec-ata-2026-11-30",
+          "90111238/(1, 2)/False"
+        ]
+      ],
+      "raw": 2,
+      "rows": 8,
+      "source": {
+        "Polymarket Sports, relay": 8
+      }
+    }
+  },
+  "first_start": "2026-11-30T13:54:45.483+00:00",
+  "intervals_by_family": {
+    "cbb": 24,
+    "counters": 46,
+    "crypto-strike": 3,
+    "cs2": 47,
+    "cwbb": 3,
+    "dota2": 47,
+    "earthquake-count": 46,
+    "lal": 15,
+    "nhl": 20,
+    "sea": 28,
+    "val": 43,
+    "weather": 47
+  },
+  "known_quote_lags": 0,
+  "known_trade_lags": 0,
+  "nearest_mac_clock": {
+    "2026-11-30T17:00:00.000+00:00": {
+      "end_ms": 1796058017116,
+      "mono_ms": 2062438698,
+      "servers": {
+        "time.apple.com": {
+          "offset_ms": 93.78699999999999,
+          "uncertainty_ms": 51.78
+        },
+        "time.cloudflare.com": {
+          "offset_ms": 103.877,
+          "uncertainty_ms": 24.735
+        }
+      },
+      "start_ms": 1796058016361,
+      "step_ms": 0
+    },
+    "2026-11-30T19:55:53.309+00:00": {
+      "end_ms": 1796068801025,
+      "mono_ms": 2073222479,
+      "servers": {
+        "time.apple.com": {
+          "offset_ms": 0.189,
+          "uncertainty_ms": 55.735
+        },
+        "time.cloudflare.com": {
+          "offset_ms": -0.897,
+          "uncertainty_ms": 53.203
+        }
+      },
+      "start_ms": 1796068800428,
+      "step_ms": 0
+    }
+  },
+  "observed_zero_lags": 0,
+  "only_unusable_source_anchors": true,
+  "raw_book_chunks": 22,
+  "raw_fact_evidence": [
+    {
+      "condition": "0x2ef27767d4e85d2e3d3dcc6f0bec07196ac4084769d7a3c7d1b82d6296b2bff1",
+      "directed_outcome": "No",
+      "event": "sea-cag-mil-2026-11-30",
+      "first_trade_after_receipt_ms": 1796068556224,
+      "first_trade_in_interval_ms": 1796068505645,
+      "gaps_ms": [],
+      "moment": "90111233/(0, 1)/False",
+      "phases": {
+        "after_receipt_60s": {
+          "best_bid_ask": 16,
+          "book": 16,
+          "last_trade_price": 8,
+          "price_change": 726
+        },
+        "between_reads": {
+          "best_bid_ask": 18,
+          "book": 16,
+          "last_trade_price": 8,
+          "price_change": 928
+        },
+        "old_minus_60s": {
+          "best_bid_ask": 16,
+          "book": 12,
+          "last_trade_price": 6,
+          "price_change": 5052
+        }
+      },
+      "pre_bbo_tokens": 2,
+      "pre_depth_tokens": 2,
+      "prev_ms": 1796068504126,
+      "prior_bbo_ms": [
+        1796068494746,
+        1796068494746
+      ],
+      "prior_book_ms": [
+        1796068494750,
+        1796068494750
+      ],
+      "sensitivity": {
+        "as_recorded": {
+          "anchor_basis": "previous_source_reading",
+          "quote": {
+            "lag_bounds_ms": [
+              10236,
+              10238
+            ],
+            "lag_ms": 10237,
+            "leg": "direct",
+            "new_bbo": [
+              "0.93",
+              "0.94"
+            ],
+            "previous_bbo": [
+              "0.92",
+              "0.93"
+            ],
+            "quality": "observed",
+            "received_ms": 1796068543072
+          },
+          "trade": {
+            "aggressor": "toward",
+            "lag_bounds_ms": [
+              47663,
+              47665
+            ],
+            "lag_ms": 47664,
+            "leg": "direct",
+            "quality": "observed",
+            "received_ms": 1796068505645
+          }
+        },
+        "assumption": "hypothetical event millisecond between the two LOCAL relay readings; no source event timestamp",
+        "endpoint_diagnostics": {
+          "old": {
+            "quote": {
+              "lag_bounds_ms": [
+                10236,
+                10238
+              ],
+              "lag_ms": 10237,
+              "leg": "direct",
+              "new_bbo": [
+                "0.93",
+                "0.94"
+              ],
+              "previous_bbo": [
+                "0.92",
+                "0.93"
+              ],
+              "quality": "observed",
+              "received_ms": 1796068543072
+            },
+            "trade": {
+              "aggressor": "toward",
+              "lag_bounds_ms": [
+                47663,
+                47665
+              ],
+              "lag_ms": 47664,
+              "leg": "direct",
+              "quality": "observed",
+              "received_ms": 1796068505645
+            }
+          },
+          "receipt": {
+            "quote": {
+              "clear_through_ms": 1796068613309,
+              "lag_ms": null,
+              "quality": "no_observation_within_60s",
+              "received_ms": null
+            },
+            "trade": {
+              "aggressor": "toward",
+              "lag_bounds_ms": [
+                -2916,
+                -2914
+              ],
+              "lag_ms": -2915,
+              "leg": "direct",
+              "quality": "observed",
+              "received_ms": 1796068556224
+            }
+          }
+        },
+        "metrics": {
+          "quote": {
+            "anchor_ms_by_quality": {
+              "no_observation_within_60s": 10237,
+              "observed": 38947
+            },
+            "possible_first_market_ms": [
+              1796068543072
+            ],
+            "receipt_minus_first_range_ms": [
+              10237,
+              10237
+            ]
+          },
+          "trade": {
+            "anchor_ms_by_quality": {
+              "observed": 49184
+            },
+            "possible_first_market_ms": [
+              1796068505645,
+              1796068513847,
+              1796068523999,
+              1796068530215,
+              1796068533508,
+              1796068543157,
+              1796068546631,
+              1796068551965,
+              1796068556224
+            ],
+            "receipt_minus_first_range_ms": [
+              -2915,
+              47664
+            ]
+          }
+        },
+        "possible_anchor_ms": 49184
+      },
+      "source_event_ms": null,
+      "source_receipt_ms": 1796068553309
+    },
+    {
+      "condition": "0x1d208b05a0913787d15267c5105ccb996a5484c40b6241652723a1b7b5fae17d",
+      "directed_outcome": "Yes",
+      "event": "sea-cag-mil-2026-11-30",
+      "first_trade_after_receipt_ms": 1796068555444,
+      "first_trade_in_interval_ms": 1796068506574,
+      "gaps_ms": [],
+      "moment": "90111233/(0, 1)/False",
+      "phases": {
+        "after_receipt_60s": {
+          "best_bid_ask": 10,
+          "book": 10,
+          "last_trade_price": 5,
+          "price_change": 940
+        },
+        "between_reads": {
+          "best_bid_ask": 34,
+          "book": 34,
+          "last_trade_price": 17,
+          "price_change": 1736
+        },
+        "old_minus_60s": {
+          "best_bid_ask": 32,
+          "book": 28,
+          "last_trade_price": 14,
+          "price_change": 3348
+        }
+      },
+      "pre_bbo_tokens": 2,
+      "pre_depth_tokens": 2,
+      "prev_ms": 1796068504126,
+      "prior_bbo_ms": [
+        1796068496633,
+        1796068496633
+      ],
+      "prior_book_ms": [
+        1796068496633,
+        1796068496641
+      ],
+      "sensitivity": {
+        "as_recorded": {
+          "anchor_basis": "previous_source_reading",
+          "quote": {
+            "lag_bounds_ms": [
+              1125,
+              1127
+            ],
+            "lag_ms": 1126,
+            "leg": "direct",
+            "new_bbo": [
+              "0.75",
+              "0.76"
+            ],
+            "previous_bbo": [
+              "0.74",
+              "0.75"
+            ],
+            "quality": "observed",
+            "received_ms": 1796068552183
+          },
+          "trade": {
+            "aggressor": "toward",
+            "lag_bounds_ms": [
+              46734,
+              46736
+            ],
+            "lag_ms": 46735,
+            "leg": "direct",
+            "quality": "observed",
+            "received_ms": 1796068506574
+          }
+        },
+        "assumption": "hypothetical event millisecond between the two LOCAL relay readings; no source event timestamp",
+        "endpoint_diagnostics": {
+          "old": {
+            "quote": {
+              "lag_bounds_ms": [
+                1125,
+                1127
+              ],
+              "lag_ms": 1126,
+              "leg": "direct",
+              "new_bbo": [
+                "0.75",
+                "0.76"
+              ],
+              "previous_bbo": [
+                "0.74",
+                "0.75"
+              ],
+              "quality": "observed",
+              "received_ms": 1796068552183
+            },
+            "trade": {
+              "aggressor": "toward",
+              "lag_bounds_ms": [
+                46734,
+                46736
+              ],
+              "lag_ms": 46735,
+              "leg": "direct",
+              "quality": "observed",
+              "received_ms": 1796068506574
+            }
+          },
+          "receipt": {
+            "quote": {
+              "clear_through_ms": 1796068613309,
+              "lag_ms": null,
+              "quality": "no_observation_within_60s",
+              "received_ms": null
+            },
+            "trade": {
+              "aggressor": "toward",
+              "lag_bounds_ms": [
+                -2136,
+                -2134
+              ],
+              "lag_ms": -2135,
+              "leg": "mirror",
+              "quality": "observed",
+              "received_ms": 1796068555444
+            }
+          }
+        },
+        "metrics": {
+          "quote": {
+            "anchor_ms_by_quality": {
+              "no_observation_within_60s": 1126,
+              "observed": 48058
+            },
+            "possible_first_market_ms": [
+              1796068552183
+            ],
+            "receipt_minus_first_range_ms": [
+              1126,
+              1126
+            ]
+          },
+          "trade": {
+            "anchor_ms_by_quality": {
+              "observed": 49184
+            },
+            "possible_first_market_ms": [
+              1796068506574,
+              1796068513626,
+              1796068513846,
+              1796068514495,
+              1796068522892,
+              1796068523998,
+              1796068529997,
+              1796068530687,
+              1796068531307,
+              1796068536521,
+              1796068536903,
+              1796068537954,
+              1796068539405,
+              1796068543092,
+              1796068551859,
+              1796068552789,
+              1796068553026,
+              1796068555444
+            ],
+            "receipt_minus_first_range_ms": [
+              -2135,
+              46735
+            ]
+          }
+        },
+        "possible_anchor_ms": 49184
+      },
+      "source_event_ms": null,
+      "source_receipt_ms": 1796068553309
+    }
+  ],
+  "raw_input_sha256": {
+    "1796068365083": "bd06a91dcacb2d408b7daf957ebf8f0da0de70ed9b379443c107f6247a5d20b2"
+  },
+  "reduced_index_sha256": "5790705668724c00825eb5f6f7b92873d8380d4930f3b1696f3dca503eefc323",
+  "through": 1796075942750,
+  "unique_markets": 183,
+  "verified_manifests": 47
+}

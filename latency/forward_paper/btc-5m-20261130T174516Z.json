@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "run": "20261130T174516Z-6dacba",
+  "runtime_sha256": "c9fc535483462d9707a462d4dba4936e658bf9d5d80aec1247e8d0861b3b9e27",
+  "start_ns": 1796060716322018000,
+  "last_capture_update_ns": 1796067926985454000,
+  "elapsed_seconds": 7210.59,
+  "recorded_rows": 3394454,
+  "market_event_types": {
+    "book": 83868,
+    "price_change": 3150988,
+    "best_bid_ask": 109698,
+    "last_trade_price": 41896,
+    "tick_size_change": 32
+  },
+  "gap_reasons": {
+    "unsubscribed": 24,
+    "rest_book_disagrees": 17,
+    "socket_TimeoutError": 2
+  },
+  "capture_errors": {
+    "clock_over_20ms": 13
+  },
+  "decision_reasons": {
+    "price_below_floor": 2092,
+    "outside_entry_window": 9,
+    "print_below_minimum": 774,
+    "reference_late": 232,
+    "probability_below_floor": 1637,
+    "print_above_model_ceiling": 5,
+    "unfavored_outcome": 123,
+    "stale_trade": 4,
+    "market_closed": 1,
+    "basis_filter": 5
+  },
+  "paper_result": {
+    "all": {
+      "decisions": 4882,
+      "intents": 0,
+      "fills": 0,
+      "realized_net_usd": "0"
+    },
+    "without_ntp_warnings": {
+      "decisions": 0,
+      "intents": 0,
+      "fills": 0,
+      "realized_net_usd": "0"
+    }
+  },
+  "last_minutes": {
+    "full": 24,
+    "with_model_at_print": 16,
+    "observed_intent_markets": 0,
+    "observed_fill_markets": 0,
+    "officially_resolved": 22,
+    "historical_expectations": {
+      "study": {
+        "historical_qualifying_markets": 39,
+        "historical_windows": 1728,
+        "expected_qualifying_markets": 0.5416666666666666,
+        "poisson_probability_zero": 0.5817778142098083
+      },
+      "audit_still_cheap_at_match": {
+        "historical_qualifying_markets": 15,
+        "historical_windows": 1728,
+        "expected_qualifying_markets": 0.20833333333333334,
+        "poisson_probability_zero": 0.8119363461506349
+      }
+    }
+  },
+  "windows": {
+    "btc-updown-5m-1796061000": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796061300": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796061600": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796062800": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796063100": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796063400": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796063700": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796064000": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796064300": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796064600": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796065200": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796065500": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796065800": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796066100": {
+      "binance": true,
+      "ntp": "over"
+    }
+  },
+  "known_depth_percent_by_outcome": {
+    "btc-updown-5m-1796061000": {
+      "Up": 76.076,
+      "Down": 76.567
+    },
+    "btc-updown-5m-1796061300": {
+      "Up": 72.833,
+      "Down": 73.236
+    },
+    "btc-updown-5m-1796061600": {
+      "Up": 94.084,
+      "Down": 94.071
+    },
+    "btc-updown-5m-1796062800": {
+      "Up": 82.483,
+      "Down": 82.633
+    },
+    "btc-updown-5m-1796063100": {
+      "Up": 76.012,
+      "Down": 76.803
+    },
+    "btc-updown-5m-1796063400": {
+      "Up": 75.536,
+      "Down": 75.85
+    },
+    "btc-updown-5m-1796063700": {
+      "Up": 69.222,
+      "Down": 69.491
+    },
+    "btc-updown-5m-1796064000": {
+      "Up": 90.156,
+      "Down": 91.628
+    },
+    "btc-updown-5m-1796064300": {
+      "Up": 70.124,
+      "Down": 70.346
+    },
+    "btc-updown-5m-1796064600": {
+      "Up": 76.969,
+      "Down": 77.074
+    },
+    "btc-updown-5m-1796065200": {
+      "Up": 70.867,
+      "Down": 71.05
+    },
+    "btc-updown-5m-1796065500": {
+      "Up": 69.794,
+      "Down": 71.148
+    },
+    "btc-updown-5m-1796065800": {
+      "Up": 73.864,
+      "Down": 74.477
+    },
+    "btc-updown-5m-1796066100": {
+      "Up": 81.702,
+      "Down": 82.916
+    }
+  },
+  "ntp_checks": {
+    "n": 13,
+    "over_20ms": 13,
+    "min_bound_ms": 38.16,
+    "max_bound_ms": 101.42
+  },
+  "valid_binance_calibration_batch_count": 18,
+  "calibration_source_local_sha256": "babae50c93ab751a67185bac73bdcec4a7c3560fbcbeb9d6e4961458fe580114",
+  "local_evidence_sha256": "f638877932ee6cb4cdcdfc9d2c31b8a7f0c0a094d5cdb0dc3051ee4d24948e0e",
+  "local_validation_sha256": "22bafdda1554e65db5daff85f3233dac53b5bdbe31dd7a49e585d53c0f53fa37",
+  "live_and_replay": {
+    "decisions.jsonl": {
+      "live_sha256": "7422ac32d1d2e3796e05ea2370388e8e91ca6d1f30a696e33bc0382b3fde6172",
+      "replay_sha256": "7422ac32d1d2e3796e05ea2370388e8e91ca6d1f30a696e33bc0382b3fde6172",
+      "equal": true
+    },
+    "daily.json": {
+      "live_sha256": "7c1b21434e63f4cf7a278d660c9f45c7150c3258c769d6765457031d087f7ced",
+      "replay_sha256": "7c1b21434e63f4cf7a278d660c9f45c7150c3258c769d6765457031d087f7ced",
+      "equal": true
+    }
+  },
+  "runs": [
+    {
+      "run": "20261130T154032Z-8a9503",
+      "observed_resolved_windows": 18,
+      "qualified_resolved_windows": 8,
+      "decisions": 3335,
+      "decision_seconds": 537,
+      "intents": 0,
+      "fills": 0,
+      "full_last_minutes": 24,
+      "with_model_at_print": 11,
+      "officially_resolved_last_minutes": 22,
+      "feed_seconds": 7196.742
+    },
+    {
+      "run": "20261130T174516Z-6dacba",
+      "observed_resolved_windows": 14,
+      "qualified_resolved_windows": 14,
+      "decisions": 4882,
+      "decision_seconds": 607,
+      "intents": 0,
+      "fills": 0,
+      "full_last_minutes": 24,
+      "with_model_at_print": 16,
+      "officially_resolved_last_minutes": 22,
+      "feed_seconds": 7196.992
+    }
+  ],
+  "combined": {
+    "observed_resolved_windows": 32,
+    "binance_calibrated_resolved_windows": 22,
+    "without_ntp_warnings": 0,
+    "minimum_resolved_windows": 12,
+    "decisions": 8217,
+    "decision_seconds": 1144,
+    "intents": 0,
+    "fills": 0,
+    "continuous_no_intent_48h": false,
+    "b6_accepted": false,
+    "reason": "no_observed_live_intent"
+  },
+  "independent_second_offline_replay": {
+    "matches": true,
+    "elapsed_seconds": 76.904,
+    "sha256": {
+      "decisions.jsonl": "7422ac32d1d2e3796e05ea2370388e8e91ca6d1f30a696e33bc0382b3fde6172",
+      "daily.json": "7c1b21434e63f4cf7a278d660c9f45c7150c3258c769d6765457031d087f7ced"
+    }
+  },
+  "next_capture": {
+    "run": "20261130T194911Z-383d25",
+    "start_ns": 1796068151547040000,
+    "observed_at_ns": 1796068325142315000,
+    "observed_book_messages": 1258,
+    "observed_trade_messages": 626,
+    "planned_seconds": 68318,
+    "interval_between_raw_ws_feeds_s": 248.977
+  }
+}

@@ -25,7 +25,7 @@ for i, (a, b) in enumerate(zip(G.token0, G.token1)):
 if mode == "prev":
     ALLFROM, TOTO = h0 + H - 130000, 1 << 60
 elif mode == "next":
-    ALLFROM, TOTO = -(1 << 60), h0 + H + 800000
+    ALLFROM, TOTO = -(1 << 60), h0 + 800000
 else:
     ALLFROM, TOTO = -(1 << 60), 1 << 60
 
@@ -38,6 +38,7 @@ OPEN = {}
 if mode == "cur":
     op = pq.read_table(glob.glob(f"{hour_dir}/*.opening_state.parquet")[0],
                        columns=["market", "asset_id", "bids", "asks", "best_bid", "best_ask"])
+    op = op.filter(pc.is_in(op["asset_id"].cast(pa.binary()), value_set=pa.array(list(AS), type=pa.binary())))
     for mk, a, bl, al, bb, bk in zip(op["market"].to_pylist(), op["asset_id"].to_pylist(), op["bids"].to_pylist(),
                                      op["asks"].to_pylist(), op["best_bid"].to_pylist(), op["best_ask"].to_pylist()):
         if mk in MK and a in AS:

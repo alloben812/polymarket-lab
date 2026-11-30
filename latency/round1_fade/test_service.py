@@ -106,3 +106,43 @@ def test_unknown_bbo_censors_the_entry_and_counts_the_intent():
         and not r["filled"]
         for r in result
     )
+
+
+def test_sample_separation_and_nonbinary_exclusion():
+    def market(cid, ins, winner, outcome_status):
+        return dict(
+            cid=cid,
+            match_id=cid + "-match",
+            start_ms=14,
+            in_sample=ins,
+            outcome_status=outcome_status,
+            winner=winner,
+        )
+
+    cohort = {
+        k: market(k, ins, won, status)
+        for k, ins, won, status in (
+            ("A", False, 0, "binary"),
+            ("B", True, 1, "binary"),
+            ("C", True, None, "nonbinary"),
+            ("D", False, None, "missing"),
+            ("E", True, 0, "binary"),
+        )
+    }
+    rows = [dict(market_id=k, match_id=k + "-match", start_ms=14) for k in "ABC"]
+    # E is a scheduled zero-event match with no central trade.
+    args = (cohort, set("ABCD"), set(cohort), {c: None for c in "ABC"}, rows)
+    oos = service.sample_rows(*args, in_sample=False)
+    ins = service.sample_rows(*args, in_sample=True)
+    assert [x["market_id"] for x in oos["events"]] == ["A"]
+    assert [x["market_id"] for x in ins["events"]] == ["B"]
+    assert oos["markets"] == ["A", "D"] and ins["markets"] == ["B"]
+    assert oos["unverified_outcomes"] == ["D"] and not ins["unverified_outcomes"]
+    assert ins["missing_outcomes"] == ["C"] and not oos["missing_outcomes"]
+    assert [x["match_id"] for x in ins["matches"]] == ["B-match", "E-match"]
+
+
+def test_known_prior_turnover_and_football_reads():
+    assert service.prior_reads("2026-10-01T19") == ["season_turnover"]
+    assert "football_audit_neighbor" in service.prior_reads("2026-09-05T20")
+    assert service.prior_reads("2026-10-04T14") == []

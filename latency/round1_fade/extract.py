@@ -8,7 +8,7 @@ import pyarrow as pa
 import pyarrow.compute as pc
 from latency.book_gate.frames import venue_ms
 from .ranges import open_part
-from .source import permitted
+from .source import Pause, permitted
 from .engine import HOUR
 
 COLS = dict(
@@ -271,6 +271,23 @@ def prints(db, cid):
             (r["rt"], r["ts"], r["ord"], r["px"] if r["token"] == 0 else 1 - r["px"])
         )
     return result
+
+
+def check_market_memory(db, cid):
+    # All three partitions are materialized together for one replay. Row count
+    # bounds the fixed dictionary cost; decompressed JSON bytes bound large ladders.
+    total = db.execute("SELECT count(*) FROM tape WHERE cid=?", (cid,)).fetchone()[0]
+    unpacked = 0
+    for (raw,) in db.execute(
+        "SELECT raw FROM rows WHERE cid=? UNION ALL SELECT raw FROM seeds WHERE cid=?",
+        (cid, cid),
+    ):
+        total += 1
+        unpacked += len(zlib.decompress(raw))
+        if total > 450000 or unpacked > 90000000:
+            raise Pause("memory_guard")
+    if total > 450000:
+        raise Pause("memory_guard")
 
 
 def events(db, h, cid):

@@ -10,7 +10,7 @@ import time
 import struct
 
 import pyarrow.parquet as pq
-from .source import CHUNK, digest, disk, permitted, ARCHIVE, ROOT, Retry
+from .source import CHUNK, digest, disk, permitted, ARCHIVE, ROOT, Retry, Pause
 
 
 class Cache:
@@ -114,6 +114,8 @@ class Cache:
         return body
 
     def get(self, url, sha, total, lo, hi):
+        if hi - lo > 160_000_000:
+            raise Pause("memory_guard")
         return b"".join(
             self.span(url, sha, total, a, min(a + CHUNK, hi))
             for a in range(lo, hi, CHUNK)

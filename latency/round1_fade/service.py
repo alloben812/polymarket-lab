@@ -51,6 +51,48 @@ def normalize_prefix(root):
             )
 
 
+def sample_rows(markets, central_ids, scheduled, wanted, rows, *, in_sample):
+    cohort = {
+        cid: m for cid, m in markets.items() if bool(m.get("in_sample")) == in_sample
+    }
+    in_scope = cohort.keys() & (central_ids | scheduled | wanted.keys())
+    excluded = {
+        cid for cid in in_scope if cohort[cid].get("outcome_status") == "nonbinary"
+    }
+    unknown = {
+        cid
+        for cid in in_scope
+        if cohort[cid].get("winner") is None and cid not in excluded
+    }
+    events = [
+        r for r in rows if r["market_id"] in cohort and r["market_id"] not in excluded
+    ]
+    matches = {
+        cohort[cid]["match_id"]: cohort[cid]["start_ms"]
+        for cid in (scheduled & cohort.keys()) - excluded
+    }
+    matches.update({r["match_id"]: r["start_ms"] for r in events})
+    return dict(
+        markets=sorted((central_ids & cohort.keys()) - excluded),
+        matches=[dict(match_id=k, start_ms=v) for k, v in sorted(matches.items())],
+        events=events,
+        missing_outcomes=sorted(excluded),
+        unverified_outcomes=sorted(unknown),
+    )
+
+
+def prior_reads(h):
+    overlap = set()
+    if h in {"2026-10-01T00", "2026-10-01T01", "2026-10-01T19"}:
+        overlap.add("season_turnover")
+    f = HERE / "audit/prior-sports-reads.csv"
+    if f.exists():
+        with f.open() as fp:
+            if any(r["candidate_utc"] == h for r in csv.DictReader(fp)):
+                overlap.add("football_audit_neighbor")
+    return sorted(overlap)
+
+
 def collection(root, wire, h, pos):
     from . import extract, engine
     from .ranges import Cache
@@ -83,7 +125,7 @@ def collection(root, wire, h, pos):
         )
         from .catalog import load, read_manifest
 
-        initial, footprint = read_manifest(root / "catalog")
+        initial, footprint = read_manifest(root / "catalog", include_in_sample=True)
         # The full catalogue includes zero-event matches in the interval and every
         # archived central market. Alternative catalogues are explicit diagnostics.
         scheduled = {
@@ -99,7 +141,9 @@ def collection(root, wire, h, pos):
                 else set()
             )
         )
-        markets, proof = load(root, wire, wire.update, condition_ids=ids)
+        markets, proof = load(
+            root, wire, wire.update, condition_ids=ids, include_in_sample=True
+        )
         catalog_sha = proof["catalog_sha256"]
         scored = {cid: m for cid, m in markets.items() if cid in central_ids}
         signal = {
@@ -142,58 +186,40 @@ def collection(root, wire, h, pos):
                 ]
                 if not query:
                     continue
-                observed = extract.events(db, k, cid)["rows"]
                 early = min(query)
-                seed_tokens = {
-                    r["token"]
-                    for r in observed
-                    if r["kind"] == "book" and kh <= r["ts"] and r["rt"] <= early
-                }
-                quote_tokens = {
-                    r["token"]
-                    for r in observed
-                    if r["kind"] == "best_bid_ask"
-                    and kh <= r["ts"]
-                    and r["rt"] <= early
-                }
+                seed_tokens, quote_tokens = set(), set()
+                for kind, blob in db.execute(
+                    "SELECT kind,raw FROM rows WHERE h=? AND cid=? AND rt<=? "
+                    "AND kind IN ('book','best_bid_ask')",
+                    (k, cid, early),
+                ):
+                    rec = extract.unpack(blob)
+                    if rec["ts"] >= kh:
+                        (seed_tokens if kind == "book" else quote_tokens).add(
+                            rec["token"]
+                        )
                 if len(seed_tokens) != 1 or not seed_tokens.issubset(quote_tokens):
                     need[cid] = m
             extract.extract(root, cache, db, k, proofs[k], need, "opening", a)
         wire.update(stage="replaying", signal_markets=len(wanted))
         rows = []
-        in_scope = set(wanted) | scheduled | (central_ids & markets.keys())
-        without_result = {
-            cid for cid in in_scope if markets[cid].get("outcome_status") == "nonbinary"
-        }
-        unverified = {
-            cid
-            for cid in in_scope
-            if markets[cid].get("winner") is None and cid not in without_result
-        }
         for cid, m in wanted.items():
+            if m.get("outcome_status") == "nonbinary":
+                continue
+            extract.check_market_memory(db, cid)
             parts = []
             for k in order:
                 p = extract.events(db, k, cid)
                 p["rows"].extend(extract.tape_rows(db, cid, m["tokens"], k))
                 parts.append(p)
-            if cid in without_result:
-                continue
             rows.extend(
                 engine.assess(m, parts, a, collected_until=a + engine.HOUR + 800000)
             )
-        matches = {
-            m["match_id"]: m["start_ms"]
-            for m in markets.values()
-            if m["cid"] not in without_result
-            and m["start_ms"] < a + engine.HOUR
-            and m["start_ms"] + 135 * 60000 >= a
-        }
-        matches.update({r["match_id"]: r["start_ms"] for r in rows})
-        known_prior = set()
-        f = HERE / "audit/prior-sports-reads.csv"
-        if f.exists():
-            with f.open() as fp:
-                known_prior = {r["candidate_utc"] for r in csv.DictReader(fp)}
+        oos = sample_rows(
+            markets, central_ids, scheduled, wanted, rows, in_sample=False
+        )
+        ins = sample_rows(markets, central_ids, scheduled, wanted, rows, in_sample=True)
+        previous_reads = prior_reads(h)
         return dict(
             hour=h,
             index=pos,
@@ -204,14 +230,13 @@ def collection(root, wire, h, pos):
             catalog_sha256=catalog_sha,
             catalog_complete=bool(proof["catalog_complete"]),
             catalog_proof=proof,
-            fresh_global=False if h in known_prior else None,
-            markets=sorted(scored.keys() - without_result),
+            fresh_global=False if previous_reads else None,
+            fresh_registered=True,
+            prior_read_sources=previous_reads,
             market_scope="registered markets with trades received in the central hour",
             archive_markets_with_central_prints=len(central_ids),
-            unverified_outcomes=sorted(unverified),
-            matches=[dict(match_id=k, start_ms=v) for k, v in sorted(matches.items())],
-            events=rows,
-            missing_outcomes=sorted(without_result),
+            **oos,
+            **{"in_sample_" + k: v for k, v in ins.items()},
             provenance=dict(
                 archive=source.REVISION,
                 manifests={k: v["manifest_sha256"] for k, v in proofs.items()},
@@ -308,6 +333,8 @@ def run(root=ROOT):
                 except Pause as exc:
                     update(stage=str(exc))
                     if str(exc) in ("local_stop", "memory_guard", "disk_guard"):
+                        if counts["ok"] and str(exc) == "disk_guard":
+                            report(root, final=True)
                         return
                     time.sleep(15)
                     continue
@@ -369,7 +396,11 @@ def run(root=ROOT):
                     requests=wire.requests,
                     network_bytes=wire.bytes,
                 )
-                if total == 1 or total % 100 == 0:
+                if (
+                    total == 1
+                    or total % 100 == 0
+                    or (result["status"] == "ok" and counts["ok"] == 1)
+                ):
                     report(root)
                 if result["status"] in ("ok", "missing"):
                     (root / "scratch" / (h + ".sqlite")).unlink(missing_ok=True)
@@ -417,8 +448,13 @@ def arm():
         StandardOutPath=str(ROOT / "worker.out"),
         StandardErrorPath=str(ROOT / "worker.err"),
     )
-    plist = ROOT / "launch.plist"
-    plist.write_bytes(plistlib.dumps(desc))
+    payload = plistlib.dumps(desc)
+    (ROOT / "launch.plist").write_bytes(payload)
+    plist = Path.home() / "Library" / "LaunchAgents" / (LABEL + ".plist")
+    plist.parent.mkdir(parents=True, exist_ok=True)
+    tmp = plist.with_suffix(".tmp")
+    tmp.write_bytes(payload)
+    tmp.replace(plist)
     job = f"gui/{os.getuid()}/{LABEL}"
     loaded = (
         subprocess.run(["launchctl", "print", job], capture_output=True).returncode == 0

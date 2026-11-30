@@ -14,7 +14,7 @@ from pmlab.gamma import family as broad_family
 from latency.rewards import families
 from .capture import ROOT, records
 from .formula import evaluate
-from .trades import counts
+from .trades import counts, slot_path
 
 REPORTS = Path(__file__).resolve().parent / "reports"
 PROTOCOL = "5ae36626d55c4b28d6a05e2ef036b949da832905a6eedee20b9ce58c32c24cdb"
@@ -308,6 +308,12 @@ def calculate(root, start, stop):
                     conf, metadata.get(cid), books.get(cid, {}), times.get(cid), tick
                 )
     prints, trade_minutes = counts(root, start, stop)
+    trade_digest = hashlib.sha256()
+    for tick in sorted(trade_minutes):
+        with slot_path(root, tick).open("rb") as source:
+            trade_digest.update(
+                f"{tick}:".encode() + hashlib.file_digest(source, "sha256").digest()
+            )
     ticks = stop - start
     results = [
         m.result(cid, ticks, prints, trade_minutes)
@@ -356,6 +362,7 @@ def calculate(root, start, stop):
         skipped_minutes=invalid,
         skipped_reasons=dict(reasons),
         book_inputs_sha256=digest.hexdigest(),
+        trade_inputs_sha256=trade_digest.hexdigest(),
         coverage=universe,
         complete_public_trade_minutes=len(trade_minutes),
         missing_trade_minutes=sorted(set(range(start, stop)) - trade_minutes),

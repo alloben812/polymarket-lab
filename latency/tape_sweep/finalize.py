@@ -204,6 +204,38 @@ def frozen_call(script, args, logdir):
             raise
 
 
+def scaled_table(rows, sample):
+    volumes = Counter()
+    for m in sample:
+        volumes[m["fam"]] += m["vol"] or 0
+    lines = [
+        "## Основной расчёт по выборке и оценка для всего семейства",
+        "",
+        "Доллары в неделю начиная с пяти секунд после скачка. Для каждого показателя "
+        "оценка по семейству равна сумме в выборке, умноженной на отношение оборота "
+        "семейства к обороту выбранных рынков по Gamma. В выборку вошли крупнейшие рынки. "
+        "У части рынков Gamma измеряет оборот в акциях. Этот пересчёт предполагает "
+        "одинаковый эффект на единицу оборота у всех рынков и не измеряет возможный заработок.",
+        "",
+        "| Семейство | Доля оборота | Прибыль тейкеров по выборке | Оценка по семейству "
+        "| UB $50 по выборке | UB оценка | R1 $50 по выборке | R1 оценка | R2 $50 по выборке | R2 оценка |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for row in rows:
+        family = row["family"]
+        total = row["volume_in_family"]
+        share = volumes[family] / total if total and volumes[family] else None
+        data = [family, f"{share:.2%}" if share else "—"]
+        metrics = [row["stale_profit_after5s_per_week"]]
+        metrics.extend(
+            row["sims"][f"{rule}|5|50|1"]["per_week"] for rule in ("UB", "R1", "R2")
+        )
+        for value in metrics:
+            data.extend([f"{value:.2f}", f"{value / share:.2f}" if share else "—"])
+        lines.append("| " + " | ".join(data) + " |")
+    return "\n".join(lines) + "\n\n"
+
+
 def finish(sample_path, universe_path):
     os.umask(0o077)
     stage = fetch.DATA / "analysis"
@@ -269,8 +301,17 @@ def finish(sample_path, universe_path):
         "Частота торгов и концентрация участников относятся к ленте площадки.\n\n"
     )
     tmp = fetch.HERE / "tables.tmp"
-    tmp.write_text(heading + tables)
+    tmp.write_text(heading + scaled_table(result, sample) + tables)
     tmp.replace(fetch.HERE / "tables.md")
+    if __package__:
+        from .sensitivity import write_report
+    else:
+        from sensitivity import write_report
+
+    def checkpoint():
+        fetch.sleep_to(fetch.exclusion_until(time.time(), safety=15))
+
+    write_report(db, sample, loadfile(universe_path), fetch.HERE, checkpoint)
     print(
         f"Published {len(result)} families, {summary['markets_used']} markets; passing {summary['families_passing']}"
     )

@@ -195,3 +195,22 @@ def test_frozen_calculators_run_offline_on_synthetic_tape(db, tmp_path):
     r = json.loads((tmp_path / "families.json").read_text())[0]
     assert r["family"] == "economics" and r["markets"] == 1 and r["rows"] == len(rows)
     assert "Table B" in (tmp_path / "tables.md").read_text()
+
+
+def test_scaled_family_column_keeps_negative_values_and_unknown_denominator():
+    def row(family):
+        return dict(
+            family=family,
+            volume_in_family=100,
+            stale_profit_after5s_per_week=5,
+            sims={
+                f"{s}|5|50|1": {"per_week": v}
+                for s, v in zip(("UB", "R1", "R2"), (2, -3, 0))
+            },
+        )
+
+    result = finalize.scaled_table(
+        [row("one"), row("two")], [{"fam": "one", "vol": 25}]
+    )
+    assert "| one | 25.00% | 5.00 | 20.00 | 2.00 | 8.00 | -3.00 | -12.00 |" in result
+    assert "| two | — | 5.00 | — |" in result

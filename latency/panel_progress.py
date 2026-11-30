@@ -462,8 +462,16 @@ def signal_progress(data, result):
         else:
             count = f"Оценено событий — {num(state.get('events_scored'))}/{num(state.get('events_total'))} · семейств — {num(state.get('families_done'))}/82"
         stage = state.get("phase")
-        waiting = stage in {"published", "complete", "waiting_for_events"}
-        result[key] = item(count, at, WAITING if waiting else running(stage, at))
+        if stage in {"published", "complete"}:
+            result[key] = item(
+                count, at, ACTIVE, "Расчёт готов. Идёт проверка перед передачей Фейблу."
+            )
+        else:
+            result[key] = item(
+                count,
+                at,
+                WAITING if stage == "waiting_for_events" else running(stage, at),
+            )
     log = tape / "signal-audit-run.log"
     try:
         with log.open("rb") as f:

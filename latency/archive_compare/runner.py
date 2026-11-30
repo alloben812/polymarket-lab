@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import time
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from latency.book_gate.preflight import DATASET
@@ -51,6 +52,11 @@ class Reader:
         self.bytes = 0
 
     def fetch(self, url, cap, byte_range=None):
+        target = urlsplit(url)
+        resource = target.netloc + target.path
+        refusal = OUT / "refusals" / (sha256(resource.encode()).hexdigest() + ".json")
+        if refusal.exists():
+            raise PermissionError("archive resource permanently refused with HTTP 403")
         if cap > 160 * 1024**2:
             raise ValueError("single column range exceeds memory budget")
         headers = {"User-Agent": "research-probe/1.0", "Accept-Encoding": "identity"}
@@ -88,11 +94,22 @@ class Reader:
                         raise ValueError("archive response length mismatch")
                     return bytes(b)
             except HTTPError as exc:
+                if exc.code == 403:
+                    refusal.parent.mkdir(exist_ok=True)
+                    write_json(
+                        refusal,
+                        dict(
+                            state="http_403_final",
+                            resource=resource,
+                            checked_utc=datetime.now(UTC).isoformat(),
+                        ),
+                    )
+                    raise
                 if exc.code != 429:
                     raise
                 self.interval *= 2
                 self.rate /= 2
-                delay = max(self.interval, retry_after(exc.headers, time.time()))
+                delay = max(90, self.interval, retry_after(exc.headers, time.time()))
                 self.next_request = time.monotonic() + delay
                 write_json(
                     OUT / "rate.json",

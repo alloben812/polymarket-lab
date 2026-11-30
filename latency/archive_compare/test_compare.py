@@ -189,3 +189,34 @@ def test_pinned_parquet_range_to_matching_market_report():
     assert proof["selected_interval_rows_by_condition_and_kind"][cid.hex()] == {
         "last_trade_price": 1
     }
+
+
+def test_429_persists_rate_and_wait_and_403_is_terminal(tmp_path, monkeypatch):
+    from urllib.error import HTTPError
+    import json
+
+    monkeypatch.setattr(runner, "OUT", tmp_path)
+    monkeypatch.setattr(runner.time, "sleep", lambda n: None)
+    monkeypatch.setattr(runner, "protect", lambda: None)
+    calls = []
+
+    def deny(request, timeout):
+        calls.append(request.full_url)
+        status = 429 if len(calls) == 1 else 403
+        raise HTTPError(request.full_url, status, "denied", {}, None)
+
+    monkeypatch.setattr(runner, "urlopen", deny)
+    before = runner.time.time()
+    with pytest.raises(HTTPError) as exc:
+        runner.Reader().fetch("https://example.org/test", 100)
+    assert exc.value.code == 403
+    persisted = json.loads((tmp_path / "rate.json").read_bytes())
+    assert persisted["wait_until"] >= before + 90
+    assert persisted["bytes_per_second"] == runner.RATE / 2
+    assert persisted["interval"] == 2
+    with pytest.raises(PermissionError, match="403"):
+        runner.Reader().fetch("https://example.org/test?limit=2", 100)
+    assert len(calls) == 2
+    with pytest.raises(HTTPError) as other:
+        runner.Reader().fetch("https://example.org/another-revision/test", 100)
+    assert other.value.code == 403 and len(calls) == 3

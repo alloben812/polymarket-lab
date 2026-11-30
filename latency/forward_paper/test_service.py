@@ -1,10 +1,52 @@
+import json
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 
 from latency.forward_paper import service
+from latency.forward_paper.minute_io import minute_files, read_minute
 from latency.forward_paper.rules import RuleGate
+
+
+def test_configure_future_session_without_switching_current_writer(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(service, "DATA", tmp_path)
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    monkeypatch.setattr(service, "ms", lambda: 101)
+    first = service.Journal()
+    assert first.codec == "gzip6"
+    monkeypatch.setattr(service.sys, "argv", ["service", "codec", "zstd12"])
+    service.main()
+    assert capsys.readouterr().out.strip() == "zstd12"
+    for t in (60_001, 120_001, 60_002):
+        first.emit({"ts_ms": t})
+    first.close()
+    monkeypatch.setattr(service, "ms", lambda: 102)
+    second = service.Journal()
+    assert second.codec == "zstd12"
+    for t in (60_003, 120_003, 60_004):
+        second.emit({"ts_ms": t})
+    second.close()
+    rows = {}
+    for path in minute_files(raw):
+        with read_minute(path) as stream:
+            rows[path.name] = [json.loads(line)["ts_ms"] for line in stream]
+    assert rows == {
+        "1.101.jsonl.gz": [60_001, 60_002],
+        "2.101.jsonl.gz": [120_001],
+        "1.102.jsonl.zst": [60_003, 60_004],
+        "2.102.jsonl.zst": [120_003],
+    }
+
+
+def test_corrupt_preference_cannot_start_a_writer(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "DATA", tmp_path)
+    (tmp_path / "minute-codec").write_text("invalid")
+    with pytest.raises(ValueError, match="unknown minute codec"):
+        service.Journal()
 
 
 def test_release_priority_stops_network_before_the_request():

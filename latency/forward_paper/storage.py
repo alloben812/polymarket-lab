@@ -14,6 +14,8 @@ import subprocess
 import time
 import zlib
 
+from latency.forward_paper.minute_io import minute_files, minute_id, read_minute
+
 DATA = Path(__file__).resolve().parents[1] / "data" / "forward-paper"
 MINUTE = 60_000
 BEFORE, AFTER = MINUTE, 15 * MINUTE
@@ -90,7 +92,9 @@ def measure(
         kept_minutes.update(range((td - BEFORE) // MINUTE, (td + AFTER) // MINUTE + 1))
 
     seen, sessions, horizon_seen = set(), set(), set()
-    total = retained = file_count = kept_files = legacy = 0
+    file_counts, byte_counts = Counter(), Counter()
+    retained_files, retained_bytes = Counter(), Counter()
+    legacy = 0
     gaps = Counter()
     codecs = {}
     modeled = Counter()
@@ -103,24 +107,20 @@ def measure(
             f"zstd{level}": pa.Codec("zstd", compression_level=level)
             for level in (9, 12)
         }
-    for path in sorted((data / "raw").glob("*.jsonl.gz")):
-        parts = path.name.removesuffix(".jsonl.gz").split(".")
-        if len(parts) not in (1, 2) or not all(p.isdigit() for p in parts):
-            raise ValueError(f"unexpected minute filename: {path.name}")
-        minute = int(parts[0])
+    for path in minute_files(data / "raw"):
+        minute, session = minute_id(path)
         # Missing raw minutes limit what can be inferred even from an available decision DB.
         if needed_from <= minute * MINUTE < min(needed_until, sealed_until):
             horizon_seen.add(minute)
         if not start <= minute * MINUTE < end:
             continue
         before_stat = path.stat()
-        if compare_codecs:
-            raw = gzip.decompress(path.read_bytes())
-            modeled.update(compare_encodings(raw, codecs))
-            stream = io.BytesIO(raw)
-        else:
-            stream = gzip.open(path, "rb")
-        with stream as lines:
+        with read_minute(path) as stream:
+            lines = stream
+            if compare_codecs:
+                raw = stream.read()
+                modeled.update(compare_encodings(raw, codecs))
+                lines = io.BytesIO(raw)
             for line in lines:
                 if line.startswith(
                     (
@@ -139,16 +139,17 @@ def measure(
             before_stat.st_mtime_ns,
         ):
             raise ValueError(f"minute changed while reading: {path.name}")
-        file_count += 1
+        codec = "gzip" if path.suffix == ".gz" else "zstd"
+        file_counts[codec] += 1
+        byte_counts[codec] += stat.st_size
         seen.add(minute)
-        if len(parts) == 2:
-            sessions.add(parts[1])
+        if session is not None:
+            sessions.add(session)
         else:
             legacy += 1
-        total += stat.st_size
         if minute in kept_minutes:
-            kept_files += 1
-            retained += stat.st_size
+            retained_files[codec] += 1
+            retained_bytes[codec] += stat.st_size
 
     expected = set(range(start // MINUTE, end // MINUTE))
     sealed_horizon = set(
@@ -156,13 +157,18 @@ def measure(
     )
     used = int(subprocess.check_output(["du", "-sk", data.parent]).split()[0]) * 1024
     free = shutil.disk_usage(data).free
+    total = byte_counts.total()
     return {
         "raw_utc_half_open": [utc(start), utc(end)],
         "minutes_expected": len(expected),
         "minutes_present": len(seen),
         "missing_raw_minutes_utc": [utc(m * MINUTE) for m in sorted(expected - seen)],
-        "gzip_files": file_count,
-        "gzip_bytes": total,
+        "compressed_files": file_counts.total(),
+        "compressed_bytes": total,
+        "gzip_files": file_counts["gzip"],
+        "gzip_bytes": byte_counts["gzip"],
+        "zstd_files": file_counts["zstd"],
+        "zstd_bytes": byte_counts["zstd"],
         "identified_sessions": len(sessions),
         "files_without_session_id": legacy,
         "raw_gap_markers": sum(gaps.values()),
@@ -182,9 +188,13 @@ def measure(
         // MINUTE,
         "finalized_paper_decisions_touching_period": len(times),
         "pending_paper_decisions_in_query": pending,
-        "retained_gzip_files_for_observed_decisions": kept_files,
-        "retained_gzip_bytes_for_observed_decisions": retained,
-        "retained_fraction_of_present_bytes": retained / total if total else None,
+        "retained_compressed_files_for_observed_decisions": retained_files.total(),
+        "retained_compressed_bytes_for_observed_decisions": retained_bytes.total(),
+        "retained_gzip_files_for_observed_decisions": retained_files["gzip"],
+        "retained_gzip_bytes_for_observed_decisions": retained_bytes["gzip"],
+        "retained_fraction_of_present_bytes": retained_bytes.total() / total
+        if total
+        else None,
         "disk_measured_at_utc": utc(now),
         "latency_data_used_bytes": used,
         "latency_data_limit_bytes": DATA_LIMIT,
@@ -196,7 +206,7 @@ def measure(
         **(
             {
                 "modeled_codec_bytes_for_period": dict(modeled),
-                "lossless_files_verified_per_codec": file_count,
+                "lossless_files_verified_per_codec": file_counts.total(),
             }
             if compare_codecs
             else {}

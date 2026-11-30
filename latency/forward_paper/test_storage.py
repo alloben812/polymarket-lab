@@ -4,6 +4,7 @@ import sqlite3
 import zlib
 
 import pytest
+import zstandard
 
 from latency.forward_paper.storage import MINUTE as M, measure, utc_ms
 
@@ -84,15 +85,23 @@ def test_reject_open_minute_or_unzoned_timestamp(data):
         utc_ms("2026-11-30T16:20:00")
 
 
-def test_codec_models_preserve_each_file_including_multi_member_gzip(data):
+@pytest.mark.parametrize("source_codec", ["gzip", "zstd"])
+def test_codec_models_preserve_each_file_including_appended_frames(data, source_codec):
     arrow = pytest.importorskip("pyarrow")
     if arrow.__version__ != "20.0.0":
         pytest.skip("pinned codec comparison uses pyarrow 20.0.0")
     path = data / "raw/20.4000.jsonl.gz"
-    original = path.read_bytes() + gzip.compress(b'{"type":"binance","id":4}\n')
+    first = gzip.decompress(path.read_bytes())
+    second = b'{"type":"binance","id":4}\n'
+    if source_codec == "zstd":
+        path.unlink()
+        path = path.with_suffix(".zst")
+        original = zstandard.compress(first) + zstandard.compress(second)
+    else:
+        original = path.read_bytes() + gzip.compress(second)
     path.write_bytes(original)
     result = measure(data, 20 * M, 21 * M, 5 * M, 22 * M, 30 * M, compare_codecs=True)
-    raw = gzip.decompress(original)
+    raw = first + second
     assert result["lossless_files_verified_per_codec"] == 1
     assert result["modeled_codec_bytes_for_period"] == {
         "gzip6": len(gzip.compress(raw, compresslevel=6, mtime=0)),
@@ -102,3 +111,36 @@ def test_codec_models_preserve_each_file_including_multi_member_gzip(data):
         },
     }
     assert path.read_bytes() == original
+
+
+def test_mixed_archive_counts_bytes_once_across_sessions(data):
+    old = data / "raw/20.4000.jsonl.gz"
+    original = old.read_bytes()
+    extra = data / "raw/20.5000.jsonl.zst"
+    extra.write_bytes(zstandard.compress(b'{"type":"gap","feed":"market"}\n'))
+    with sqlite3.connect(data / "decisions.sqlite") as db:
+        record(db, 20 * M)
+    result = measure(data, 20 * M, 21 * M, 5 * M, 22 * M, 30 * M)
+    total = len(original) + extra.stat().st_size
+    assert result["minutes_present"] == 1 and result["identified_sessions"] == 2
+    assert (
+        result["compressed_files"]
+        == result["retained_compressed_files_for_observed_decisions"]
+        == 2
+    )
+    assert (
+        result["compressed_bytes"]
+        == result["retained_compressed_bytes_for_observed_decisions"]
+        == total
+    )
+    assert (
+        result["gzip_bytes"]
+        == result["retained_gzip_bytes_for_observed_decisions"]
+        == len(original)
+    )
+    assert result["zstd_bytes"] == extra.stat().st_size
+    assert result["raw_gap_markers"] == 1
+    duplicate = data / "raw/20.4000.jsonl.zst"
+    duplicate.write_bytes(extra.read_bytes())
+    with pytest.raises(ValueError, match="duplicate"):
+        measure(data, 20 * M, 21 * M, 5 * M, 22 * M, 30 * M)

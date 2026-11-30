@@ -4,7 +4,6 @@ import asyncio
 from collections import Counter
 from datetime import datetime, timezone
 from decimal import Decimal
-import gzip
 import json
 from pathlib import Path
 import re
@@ -16,6 +15,7 @@ import zlib
 
 from latency.run import JOURNAL, publish_files
 from latency.clock_quality import ClockSeries, sample_if_due
+from latency.forward_paper.minute_io import minute_files, minute_id, read_minute
 from latency.sources.watcher import PROTECTED
 
 DAY = 86400000
@@ -129,8 +129,8 @@ def engine_index(data, db):
 def raw_index(data, db, now, limit=10):
     indexed = dict(db.execute("SELECT name,bytes FROM raw_files"))
     n = 0
-    for path in sorted((data / "raw").glob("*.jsonl.gz")):
-        minute = int(path.name.split(".")[0])
+    for path in minute_files(data / "raw"):
+        minute, _ = minute_id(path)
         size = path.stat().st_size
         if minute >= now // 60000 - 1 or indexed.get(path.name) == size:
             continue
@@ -138,8 +138,11 @@ def raw_index(data, db, now, limit=10):
             break
         counts = Counter()
         err = None
+        if not db.in_transaction:
+            db.execute("BEGIN")
+        db.execute("SAVEPOINT archive_minute")
         try:
-            with gzip.open(path, "rb") as lines:
+            with read_minute(path) as lines:
                 for line in lines:
                     match = TYPE.match(line)
                     typ = match[1] if match else b""
@@ -170,7 +173,14 @@ def raw_index(data, db, now, limit=10):
                     ):
                         index_record(db, row)
         except (EOFError, OSError, ValueError, KeyError) as exc:
+            db.execute("ROLLBACK TO archive_minute")
+            counts.clear()
             err = type(exc).__name__
+        except BaseException:
+            db.execute("ROLLBACK TO archive_minute")
+            raise
+        finally:
+            db.execute("RELEASE archive_minute")
         db.execute(
             "INSERT OR REPLACE INTO raw_files VALUES(?,?,?,?,?)",
             (path.name, minute, size, json.dumps(counts), err),
@@ -347,12 +357,13 @@ def daily_text(db, start, now, clock=None):
         )
     )
     coverage = Counter()
-    for _, raw, _ in minutes:
-        coverage.update(json.loads(raw))
+    for _, raw, err in minutes:
+        if not err:
+            coverage.update(json.loads(raw))
     complete = {m for m, c, err in minutes if not err}
     damaged = {m for m, c, err in minutes if err}
     restarts = db.execute(
-        "SELECT COALESCE(SUM(json_extract(counts,'$.startup')),0) FROM raw_files WHERE minute<?",
+        "SELECT COALESCE(SUM(json_extract(counts,'$.startup')),0) FROM raw_files WHERE minute<? AND err IS NULL",
         (start // 60000,),
     ).fetchone()[0]
     starts = coverage["startup"]
@@ -496,8 +507,8 @@ def publish_previous(data, db, now):
         # Finish indexing known files before freezing this one-time report.
         files = {
             p.name: p.stat().st_size
-            for p in (data / "raw").glob("*.jsonl.gz")
-            if start <= int(p.name.split(".")[0]) * 60000 < start + DAY
+            for p in minute_files(data / "raw")
+            if start <= minute_id(p)[0] * 60000 < start + DAY
         }
         indexed = dict(
             db.execute(

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from collections import Counter, deque
+from contextlib import ExitStack
 import fcntl
 import gzip
 import hashlib
@@ -16,6 +17,7 @@ from queue import Queue, Full
 import signal
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import threading
 import time
 from urllib.error import HTTPError
@@ -32,6 +34,7 @@ from latency.forward_paper.binance_clock import (
 from latency.forward_paper.books import Books
 from latency.forward_paper.btc import BtcEngine, decision_delay
 from latency.forward_paper.engine import Engine
+from latency.forward_paper.minute_io import open_minute
 from latency.forward_paper.rules import RuleGate, VERSION
 from latency.forward_paper.report import report_loop
 from latency.forward_paper.universe import discover, GAMMA
@@ -41,6 +44,7 @@ DATA = ROOT / "latency/data/forward-paper"
 LABEL = "lab.polymarket.forward-paper"
 UA = "market-observation/1.0"
 BIN = "wss://data-stream.binance.vision"
+MINUTE_CODECS = ("gzip6", "zstd12")
 
 
 def ms():
@@ -103,10 +107,31 @@ def guarded_request(url, payload=None):
         raise
 
 
+def configured_codec():
+    try:
+        codec = (DATA / "minute-codec").read_text().strip()
+    except FileNotFoundError:
+        return "gzip6"
+    if codec not in MINUTE_CODECS:
+        raise ValueError(f"unknown minute codec: {codec!r}")
+    return codec
+
+
+def set_codec(codec):
+    if codec not in MINUTE_CODECS:
+        raise ValueError(f"unknown minute codec: {codec!r}")
+    DATA.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=DATA) as temp:
+        preference = Path(temp) / "minute-codec"
+        preference.write_text(codec + "\n")
+        preference.replace(DATA / "minute-codec")
+
+
 class Journal:
     def __init__(self):
         self.q = Queue(8192)
         self.session = ms()
+        self.codec = configured_codec()
         self.error = None
         self.thread = threading.Thread(target=self.write, daemon=True)
         self.thread.start()
@@ -121,23 +146,21 @@ class Journal:
 
     def write(self):
         slot = None
-        f = None
         try:
-            while (r := self.q.get()) is not None:
-                minute = int(r.get("ts_ms", r.get("t_d", ms()))) // 60000
-                # A new member for each opening preserves rows when producers arrive out of order.
-                if slot != minute:
-                    if f:
-                        f.close()
-                    name = DATA / "raw" / (f"{minute}.{self.session}.jsonl.gz")
-                    f = gzip.open(name, "at", compresslevel=6)
-                    slot = minute
-                f.write(json.dumps(r, allow_nan=False, separators=(",", ":")) + "\n")
+            with ExitStack() as outputs:
+                while (r := self.q.get()) is not None:
+                    minute = int(r.get("ts_ms", r.get("t_d", ms()))) // 60000
+                    if slot != minute:
+                        outputs.close()
+                        f = outputs.enter_context(
+                            open_minute(DATA / "raw", minute, self.session, self.codec)
+                        )
+                        slot = minute
+                    f.write(
+                        json.dumps(r, allow_nan=False, separators=(",", ":")) + "\n"
+                    )
         except BaseException as ex:
             self.error = ex
-        finally:
-            if f:
-                f.close()
 
     def close(self):
         while self.thread.is_alive():
@@ -146,7 +169,9 @@ class Journal:
                 break
             except Full:
                 pass
-        self.thread.join(timeout=12)
+        self.thread.join()
+        if self.error:
+            raise RuntimeError("recording writer failed") from self.error
 
 
 def rest_books(tokens):
@@ -702,6 +727,7 @@ class Run:
                     state="recording",
                     at=ms(),
                     started=self.started,
+                    minute_codec=self.j.codec,
                     feeds=self.status,
                     counters=dict(self.count),
                     universe=self.coverage,
@@ -723,7 +749,13 @@ class Run:
             await asyncio.sleep(8)
 
     async def run(self):
-        self.emit("startup", code=hashes(), file_version=VERSION, day0=None)
+        self.emit(
+            "startup",
+            code=hashes(),
+            file_version=VERSION,
+            day0=None,
+            minute_codec=self.j.codec,
+        )
         code = hashes()
         for lead in (1, 2, 3):
             dates = self.rule_gate.dates(lead)
@@ -867,13 +899,29 @@ def arm():
     subprocess.run(["launchctl", "bootstrap", dom, str(job)], check=True)
 
 
-if __name__ == "__main__":
+def main():
     p = argparse.ArgumentParser()
-    p.add_argument("action", choices=["arm", "watch", "status"])
+    p.add_argument("action", choices=["arm", "watch", "status", "codec"])
+    p.add_argument(
+        "codec",
+        nargs="?",
+        choices=MINUTE_CODECS,
+        help="set the minute format for future sessions with the codec action",
+    )
     a = p.parse_args()
-    if a.action == "arm":
+    if a.codec and a.action != "codec":
+        p.error("the codec argument requires the codec action")
+    if a.action == "codec":
+        if a.codec:
+            set_codec(a.codec)
+        print(configured_codec())
+    elif a.action == "arm":
         arm()
     elif a.action == "watch":
         watch()
     else:
         print((DATA / "status.json").read_text())
+
+
+if __name__ == "__main__":
+    main()

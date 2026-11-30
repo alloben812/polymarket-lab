@@ -3,11 +3,12 @@
 import argparse
 from collections import Counter
 from datetime import datetime
-import gzip
 import json
 from pathlib import Path
 from statistics import median
 import time
+
+from latency.forward_paper.minute_io import minute_files, minute_id, read_minute
 
 RAW = Path(__file__).resolve().parents[1] / "data" / "forward-paper" / "raw"
 TAIL_MS = 2000
@@ -59,18 +60,24 @@ def rows_near(raw, start, end):
             "Wait for the end of the receipt interval and two seconds of subsequent trades"
         )
     first, last = start // 60000, end // 60000
-    paths = [sorted(raw.glob(f"{n}.*.jsonl.gz")) for n in range(first, last)]
-    if any(len(files) != 1 for files in paths):
+    paths = {}
+    for path in minute_files(raw):
+        minute, session = minute_id(path)
+        if first - 1 <= minute <= last:
+            paths.setdefault(minute, {})[session] = path
+    if any(len(paths.get(n, {})) != 1 for n in range(first, last)):
         raise ValueError("Choose complete minutes with exactly one recording session")
-    sessions = {files[0].name.split(".")[1] for files in paths}
-    if len(sessions) != 1:
+    sessions = {next(iter(paths[n])) for n in range(first, last)}
+    if len(sessions) != 1 or None in sessions:
         raise ValueError("Choose minutes belonging to a single recording session")
     session = sessions.pop()
     for n in range(first - 1, last + 1):
-        p = raw / f"{n}.{session}.jsonl.gz"
-        if n == first - 1 and not p.exists():
+        path = paths.get(n, {}).get(session)
+        if n == first - 1 and path is None:
             continue
-        with gzip.open(p, "rt") as stream:
+        if path is None:
+            raise ValueError("Missing BTC receipt tail for this recording session")
+        with read_minute(path) as stream:
             for line in stream:
                 row = json.loads(line)
                 if (
@@ -79,6 +86,9 @@ def rows_near(raw, start, end):
                     and row["ts_ms"] > end + TAIL_MS
                 ):
                     # Binance trades are written in connection receipt order.
+                    # Validate the rest of the sealed frame before accepting that watermark.
+                    while stream.read(1024 * 1024):
+                        pass
                     return
                 yield row
     raise ValueError("No BTC receipt watermark past the end of the comparison")

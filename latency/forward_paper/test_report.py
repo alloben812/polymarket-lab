@@ -4,6 +4,8 @@ import sqlite3
 import zlib
 from datetime import datetime, timezone
 
+import zstandard
+
 from latency.forward_paper import report as r
 
 DAY = int(datetime(2026, 11, 30, tzinfo=timezone.utc).timestamp() * 1000)
@@ -171,7 +173,13 @@ def test_daily_publication_recovers_exact_name_and_body_after_push_failure(
     (tmp_path / "journal").mkdir()
     db = r.database(tmp_path)
     add_raw(tmp_path, [{"type": "startup"}])
-    r.raw_index(tmp_path, db, DAY + r.DAY + 300000)
+    now = DAY + r.DAY + 300000
+    r.raw_index(tmp_path, db, now)
+    second = tmp_path / "raw" / f"{DAY // 60000 + 1}.123.jsonl.zst"
+    second.write_bytes(zstandard.compress(b'{"type":"market"}\n'))
+    r.publish_previous(tmp_path, db, now)
+    assert db.execute("SELECT count(*) FROM deliveries").fetchone() == (0,)
+    r.raw_index(tmp_path, db, now)
     attempts = []
 
     def send(repo, branch, paths, message):
@@ -188,6 +196,39 @@ def test_daily_publication_recovers_exact_name_and_body_after_push_failure(
     r.publish_previous(tmp_path, db, DAY + r.DAY + 700000)
     assert len(attempts) == 2 and attempts[0] == attempts[1]
     assert "5.2 и 5.3" in attempts[1][1]
+    assert "за 2 из 1 440 минут" in attempts[1][1]
+
+
+def test_corrupt_appended_zstd_frame_is_quarantined_until_complete(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(r, "protected", lambda: False)
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    path = raw / f"{DAY // 60000}.555.jsonl.zst"
+    row = json.dumps({"type": "universe", "lead": 1, "markets": [market()]}).encode()
+    first = zstandard.compress(row + b"\n")
+    second = zstandard.compress(b'{"type":"market"}\n')
+    path.write_bytes(first + second[:-1])
+    db = r.database(tmp_path)
+    now = DAY + 500000
+    r.raw_index(tmp_path, db, now)
+    assert db.execute("SELECT err,counts FROM raw_files").fetchone() == (
+        "EOFError",
+        "{}",
+    )
+    assert db.execute("SELECT count(*) FROM markets").fetchone() == (0,)
+    daily = r.daily_text(db, DAY, now)
+    assert (
+        "за 0 из 1 440 минут" in daily and "Минут с повреждённым окончанием 1" in daily
+    )
+    with path.open("ab") as file:
+        file.write(second[-1:])
+    r.raw_index(tmp_path, db, now)
+    r.raw_index(tmp_path, db, now)
+    [(err, counts)] = db.execute("SELECT err,counts FROM raw_files")
+    assert err is None and json.loads(counts) == {"universe": 1, "market": 1}
+    assert db.execute("SELECT count(*) FROM markets").fetchone() == (1,)
 
 
 def test_verified_outcome_survives_reference_refusal_and_restarts_with_same_timestamp(

@@ -109,3 +109,20 @@ def test_close_diagnostic_has_explicit_cutoff_and_uses_exchange_trade_order():
     )
     assert r["received_trades"] == 1 and r["late"] == 0
     assert r["median_close_local_ms_after_second_end"] == -10
+
+
+def test_clock_audit_validates_sealed_mixed_codec_tail_after_watermark(tmp_path):
+    import gzip
+    import pytest
+    import zstandard
+
+    from latency.forward_paper.clock_audit import rows_near
+
+    (tmp_path / "1.123.jsonl.gz").write_bytes(gzip.compress(b'{"type":"tick"}\n'))
+    tail = tmp_path / "2.123.jsonl.zst"
+    complete = zstandard.compress(b'{"type":"binance","ts_ms":123000}\n')
+    tail.write_bytes(complete)
+    assert list(rows_near(tmp_path, 60000, 120000)) == [{"type": "tick"}]
+    tail.write_bytes(complete + zstandard.compress(b'{"type":"tick"}\n')[:-1])
+    with pytest.raises(EOFError):
+        list(rows_near(tmp_path, 60000, 120000))

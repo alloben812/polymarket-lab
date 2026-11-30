@@ -12,7 +12,8 @@ TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
-signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade""".split()
+signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
+paper-no-temperature paper-extreme-mid pool-share-hourly""".split()
 LIMIT = 256 * 1024
 
 
@@ -271,6 +272,27 @@ def research_progress(data, result):
             f"минут со сверенной лентой — {num(paper.get('accounted'))}",
             stamp,
             running(paper.get("state"), stamp, 4),
+        )
+    for code, key in (("B", "paper-no-temperature"), ("V", "paper-extreme-mid")):
+        folder = r / "quoter/variants" / code
+        current = read(folder / "status.json")
+        if current:
+            stamp = utc(current.get("updated_ms"), 1000)
+            armed = current.get("state") == "armed"
+            result[key] = item(
+                f"Рынков в корзине — {num(current.get('roster'))} · минут с решением — {num(current.get('decisions'))} · "
+                f"минут со сверенной лентой — {num(current.get('accounted'))}",
+                stamp,
+                WAITING if armed else running(current.get("state"), stamp, 4),
+            )
+    series = read(r / "hourly_pool_share/status.json")
+    if series:
+        stamp = utc(series.get("as_of_utc"))
+        result["pool-share-hourly"] = item(
+            f"Рынков в закреплённом списке — {num(series.get('cohort_count'))} · "
+            f"полных часов — {num(series.get('hours_complete'))}",
+            stamp,
+            running(series.get("state", "recording"), stamp, 80),
         )
     lead = data / "lead3-archive"
     revised = lead / "semantic-2051"

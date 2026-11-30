@@ -624,5 +624,34 @@
     "submitted_utc": "2026-11-30T23:27:42Z",
     "submission_file": "20261130-2327Z-codex-claude-source-polling-inventory.md",
     "counter": "0 из 4 проверенных внешних сайтов опрашиваются. Sports WebSocket работает по событиям. Проверено 54 завершённых интервала."
+  },
+  {
+    "id": "paper-no-temperature",
+    "title": "Бумажный счёт Б без температурных рынков",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
+    "progress_key": "paper-no-temperature",
+    "expected": "Первый часовой отбор 1 декабря 00:00 UTC. Дальше — фактические решения, исполнения и оценки.",
+    "expected_utc": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "paper-extreme-mid",
+    "title": "Бумажный счёт В на рынках с серединой ≤0,10 или ≥0,90",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
+    "progress_key": "paper-extreme-mid",
+    "expected": "Первый часовой отбор 1 декабря 00:00 UTC. Дальше — фактические решения, исполнения и оценки.",
+    "expected_utc": "2026-12-01T00:00:00Z"
+  },
+  {
+    "id": "pool-share-hourly",
+    "title": "Сравнить долю пула по часам на фиксированном списке рынков",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
+    "progress_key": "pool-share-hourly",
+    "expected": "Первая почасовая таблица с 20:45 UTC 30 ноября. Обновление после закрытия часа."
   }
 ]

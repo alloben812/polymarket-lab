@@ -105,3 +105,25 @@ def test_sealed_assessment_survives_older_recorder_phase_and_new_collection(
     assert row()["state"] == "проверка завершена"
     info.write_text(json.dumps(dict(phase="reported", runtime="r1", run="second")))
     assert row()["state"] == "ожидает проверки критериев"
+
+
+def test_retired_nhl_jobs_are_visible_without_counting_them_as_expected(
+    source_dir, monkeypatch
+):
+    root = source_dir.parent
+    hours = root / "book_gate" / "hours"
+    hours.mkdir(parents=True)
+    (hours / "closed.json").write_text('{"state":"closed_after_first_hour"}')
+    (hours / "status.json").write_text('{"state":"running"}')
+    hockey = root / "nhl"
+    hockey.mkdir()
+    (hockey / "status.json").write_text('{"state":"protocol_failed","active":0}')
+    for processes, expected in (
+        ({}, "ok"),
+        ({"c6-nhl-archive": 7, "nhl-forward": 8}, "warn"),
+    ):
+        monkeypatch.setattr(status, "jobs", lambda: processes)
+        view = status.snapshot()
+        rows = {row["plan"]: row for row in view["items"]}
+        assert rows["3.5"]["tone"] == rows["5.5"]["tone"] == expected
+        assert view["total"] == len(status.NAMES) - 1

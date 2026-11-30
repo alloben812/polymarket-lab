@@ -184,7 +184,22 @@ def snapshot():
     hours_dir = DATA / "book_gate/hours"
     full = read(hours_dir / "status.json")
     archive = read(DATA / "book_gate/latest.json")
-    if full:
+    closure = read(hours_dir / "closed.json")
+    closed_archive = closure.get("state") == "closed_after_first_hour"
+    if closed_archive:
+        active_archive = bool(processes.get("c6-nhl-archive"))
+        add(
+            "3.5",
+            "Сверка архивного часа НХЛ",
+            "c6-nhl-archive",
+            "Часть (а) принята по первому часу",
+            f"Сигналов — {n(closure.get('events'))}, модельных исполнений — {n(closure.get('filled'))}. "
+            f"Снято с расчёта часов — {n(closure.get('canceled_hours'))}.",
+            modified(hours_dir / "closed.json"),
+            phase="лишний процесс" if active_archive else "проверка завершена",
+            tone="warn" if active_archive else "finished",
+        )
+    elif full:
         state = full.get("state")
         count = len(list(hours_dir.glob("????-??-??T??.json")))
         detail = (
@@ -460,23 +475,39 @@ def snapshot():
         "stopped": "запись остановлена",
         "schedule_error": "ошибка расписания",
     }
-    add(
-        "5.5",
-        "Запись рынков НХЛ",
-        "nhl-forward",
-        f"В расписании — {n(hockey.get('scheduled'))}, из них зачётных — {n(hockey.get('qualifying_scheduled'))} · в записи — {n(hockey.get('active'))}",
-        f"Ближайшая запись — {local(next_capture)}. Зачётная — {local(next_qualifying)}. Получено сообщений — {n(hockey.get('frames'))}.",
-        stamp,
-        300,
-        nhl_phases.get(state),
-        "warn"
-        if state in {"disk_guard", "stopped", "rate_limited", "schedule_error"}
-        else "idle"
-        if state in nhl_phases
-        else "ok",
-    )
+    hockey_failed = state == "protocol_failed"
+    if hockey_failed:
+        active_hockey = bool(processes.get("nhl-forward"))
+        add(
+            "5.5",
+            "Запись рынков НХЛ",
+            "nhl-forward",
+            "Зачётных игр в расписании — 0",
+            "Историческая проверка 5.4 завершилась убытком. Техническая запись Ottawa–Nashville сохранена.",
+            stamp,
+            phase="лишний процесс" if active_hockey else "снято по протоколу",
+            tone="warn" if active_hockey else "finished",
+        )
+    else:
+        add(
+            "5.5",
+            "Запись рынков НХЛ",
+            "nhl-forward",
+            f"В расписании — {n(hockey.get('scheduled'))}, из них зачётных — {n(hockey.get('qualifying_scheduled'))} · в записи — {n(hockey.get('active'))}",
+            f"Ближайшая запись — {local(next_capture)}. Зачётная — {local(next_qualifying)}. Получено сообщений — {n(hockey.get('frames'))}.",
+            stamp,
+            300,
+            nhl_phases.get(state),
+            "warn"
+            if state in {"disk_guard", "stopped", "rate_limited", "schedule_error"}
+            else "idle"
+            if state in nhl_phases
+            else "ok",
+        )
 
-    tracked = NAMES + (("c6-nhl-archive",) if full.get("state") == "running" else ())
+    tracked = [job for job in NAMES if job != "nhl-forward" or not hockey_failed]
+    if not closed_archive and full.get("state") == "running":
+        tracked.append("c6-nhl-archive")
     return dict(
         checked=local(now),
         running=sum(bool(processes.get(k)) for k in tracked),

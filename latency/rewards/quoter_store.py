@@ -160,7 +160,7 @@ def period_coverage(db, start, end):
     stats = {}
     for bucket in (0, 10):
         spans = [
-            (min(b, end) - max(a, start), bool(left or right or a < start or b > end))
+            (min(b, end) - max(a, start), bool(left or right or a < start or b >= end))
             for k, a, b, left, right in bounds
             if k == bucket and a < end and b > start
         ]

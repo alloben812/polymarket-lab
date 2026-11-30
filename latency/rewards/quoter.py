@@ -220,15 +220,15 @@ if __name__ == "__main__":
             print(json.dumps(verify(db)))
     else:
         from .quoter_account import report
+        from .quoter_report import build_report
 
-        plan = read(HOME / "campaign.json")
+        if args.hours < 1:
+            cli.error("--hours must be positive")
+        start = read(HOME / "campaign.json")["start_minute"]
+        end = start + args.hours * 60
         db = database(HOME / "paper.sqlite")
-        print(
-            json.dumps(
-                report(
-                    db, plan["start_minute"], plan["start_minute"] + args.hours * 60
-                ),
-                ensure_ascii=False,
-                indent=2,
-            )
-        )
+        with db:
+            db.execute("BEGIN")
+            doc = report(db, start, end)
+            doc["period_detail"] = build_report(db, start, end, campaign_start=start)
+        print(json.dumps(doc, ensure_ascii=False, indent=2))

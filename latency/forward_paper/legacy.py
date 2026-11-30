@@ -254,7 +254,7 @@ def service():
     with (DATA / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         previous = json.loads(state_path.read_text()) if state_path.exists() else {}
-        if previous.get("phase") in {"reported", "needs_review"}:
+        if previous.get("phase") == "needs_review":
             return
         if (DATA / "refusal.json").exists():
             atomic_json(
@@ -289,19 +289,17 @@ def service():
         prior_reports = [
             json.loads(f.read_text()) for f in runs.glob("*/b6-evidence.json")
         ]
-        prior = qualified_windows(prior_reports)
-        if len(prior) >= 12:
-            stamp("reported", resolved_windows=len(prior))
-            return
-        if any(
-            not r["matches"] or not r["validated_and_sealed"] for r in prior_reports
-        ):
-            stamp("needs_review", reason="recording_or_replay_failed_validation")
+        phase, evidence = acceptance(prior_reports)
+        if phase in {"reported", "needs_review"}:
+            if previous.get("phase") != phase or any(
+                previous.get(k) != v for k, v in evidence.items()
+            ):
+                stamp(phase, **evidence)
             return
         if candidates:
             run = candidates[0]
         else:
-            stamp("recording")
+            stamp("recording", **evidence)
             result = run_guarded(
                 [
                     sys.executable,
@@ -353,25 +351,49 @@ def service():
                 stamp(result, stage="report", run=run.name)
                 return
         report = json.loads((run / "b6-evidence.json").read_text())
-        windows = prior | qualified_windows([report])
-        if not report["matches"] or not report["validated_and_sealed"]:
-            stamp(
-                "needs_review",
-                run=run.name,
+        phase, evidence = acceptance([*prior_reports, report])
+        stamp(phase, run=run.name, **evidence)
+
+
+def acceptance(reports):
+    windows = qualified_windows(reports)
+    evidence = dict(
+        resolved_windows=len(windows),
+        observed_intent=any(
+            r.get("live_rule_reached_intent") is True
+            for r in reports
+            if r["matches"] and r["validated_and_sealed"]
+        ),
+        b6_accepted=False,
+    )
+    for r in reports:
+        if not r["matches"] or not r["validated_and_sealed"]:
+            return "needs_review", dict(
+                evidence,
                 reason="recording_or_replay_failed_validation",
-                validation_errors=report["capture_errors"],
+                validation_errors=r.get("capture_errors", {}),
             )
-        elif len(windows) >= 12:
-            stamp(
-                "reported",
-                run=run.name,
-                resolved_windows=len(windows),
-                observed_intent=any(
-                    r["live_rule_reached_intent"] for r in [*prior_reports, report]
-                ),
-            )
-        else:
-            stamp("collecting_more", run=run.name, resolved_windows=len(windows))
+        coverage = r.get("strict_depth_percent_by_outcome", {})
+        for window in r["full_5m_windows_with_official_resolution"]:
+            sides = coverage.get(window, {})
+            if (
+                not isinstance(sides, dict)
+                or len(sides) != 2
+                or any(
+                    type(p) not in (float, int) or not 0 <= p <= 100
+                    for p in sides.values()
+                )
+            ):
+                return "needs_review", dict(
+                    evidence, reason="missing_window_depth_evidence", window=window
+                )
+    if len(windows) < 12:
+        return "collecting_more", dict(
+            evidence, reason="fewer_than_12_resolved_windows"
+        )
+    if not evidence["observed_intent"]:
+        return "collecting_more", dict(evidence, reason="no_observed_live_intent")
+    return "reported", dict(evidence, b6_accepted=True)
 
 
 def qualified_windows(reports):

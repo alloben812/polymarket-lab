@@ -296,10 +296,13 @@ def snapshot():
     seen = active.get("ws_events", {})
     since = active.get("start_ns", 0) / 1e9
     phase = operation.get("phase")
+    if phase == "reported" and operation.get("b6_accepted") is not True:
+        phase = "verify_evidence"
     friendly = {
         "replay": "сверка повтора",
         "needs_review": "требует проверки",
         "reported": "проверка завершена",
+        "verify_evidence": "ожидает проверки критериев",
         "protected_window": "окно макрорелиза",
         "disk_guard": "пауза по диску",
         "refused": "источник отказал",
@@ -311,14 +314,15 @@ def snapshot():
         "Проверка регистратора BTC 5 мин",
         "c4-legacy",
         f"{n(seen.get('book'))} снимков · {n(seen.get('last_trade_price'))} сделок рынка",
-        f"Старт {local(since)} · отмечено разрывов {n(active.get('counts', {}).get('gap', 0) if active else None)}",
+        f"Старт {local(since)} · разрывов {n(active.get('counts', {}).get('gap', 0) if active else None)} · сообщений об исходах {n(active.get('counts', {}).get('resolution', 0) if active else None)} · окон с проверенным повтором {n(operation.get('resolved_windows'))}.",
         active.get("updated_ns", 0) / 1e9,
         30,
         None if phase == "recording" else friendly.get(phase, phase),
         "finished"
         if phase == "reported"
         else "warn"
-        if phase in {"needs_review", "disk_guard", "refused", "failed"}
+        if phase
+        in {"needs_review", "disk_guard", "refused", "failed", "verify_evidence"}
         else "idle"
         if phase != "recording"
         else "ok",

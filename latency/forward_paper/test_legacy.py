@@ -84,3 +84,77 @@ def test_both_patches_materialize_and_paper_cli_loads(tmp_path, monkeypatch):
     )
     assert "follow" in result and "replay" in result
     assert (runtime / "live/capture_clock.py").is_file()
+
+
+def b6_report(count=12, intent=False):
+    slugs = [f"btc-updown-5m-{i}" for i in range(count)]
+    return dict(
+        matches=True,
+        validated_and_sealed=True,
+        full_5m_windows_with_official_resolution=slugs,
+        strict_depth_percent_by_outcome={
+            slug: {"Up": 90, "Down": 95} for slug in slugs
+        },
+        live_rule_reached_intent=intent,
+        capture_errors={},
+    )
+
+
+def test_prior_reported_without_an_intent_resumes_capture(tmp_path, monkeypatch):
+    monkeypatch.setattr(legacy, "DATA", tmp_path)
+    runtime = tmp_path / "runtime"
+    monkeypatch.setattr(legacy, "prepare", lambda: runtime)
+    run = tmp_path / "runs" / "runtime" / "old"
+    run.mkdir(parents=True)
+    (run / "b6-evidence.json").write_text(json.dumps(b6_report()))
+    status = tmp_path / "status.json"
+    status.write_text(
+        json.dumps(
+            {"phase": "reported", "observed_intent": False, "resolved_windows": 12}
+        )
+    )
+
+    def capture(cmd, cwd, *, is_capture):
+        state = json.loads(status.read_text())
+        assert is_capture and state["phase"] == "recording"
+        assert state["resolved_windows"] == 12 and not state["b6_accepted"]
+        assert state["reason"] == "no_observed_live_intent"
+        return "protected_window"
+
+    monkeypatch.setattr(legacy, "run_guarded", capture)
+    legacy.service()
+    assert json.loads(status.read_text())["phase"] == "protected_window"
+
+
+@pytest.mark.parametrize(
+    "intent,expected", [(False, "collecting_more"), (True, "reported")]
+)
+def test_post_replay_b6_requires_both_sample_and_live_intent(
+    tmp_path, monkeypatch, intent, expected
+):
+    monkeypatch.setattr(legacy, "DATA", tmp_path)
+    runtime = tmp_path / "runtime"
+    monkeypatch.setattr(legacy, "prepare", lambda: runtime)
+    run = tmp_path / "runs" / "runtime" / "recorded"
+    run.mkdir(parents=True)
+    (run / "status.json").write_text('{"state":"complete"}')
+
+    def offline(cmd, cwd):
+        if "_report" in cmd:
+            (run / "b6-evidence.json").write_text(json.dumps(b6_report(intent=intent)))
+        return "ok"
+
+    monkeypatch.setattr(legacy, "run_guarded", offline)
+    legacy.service()
+    state = json.loads((tmp_path / "status.json").read_text())
+    assert state["phase"] == expected and state["b6_accepted"] is intent
+
+
+def test_failed_or_missing_depth_evidence_cannot_pass_b6_with_an_intent():
+    good = b6_report(intent=True)
+    assert legacy.acceptance([good, dict(good, matches=False)])[0] == "needs_review"
+    assert (
+        legacy.acceptance([dict(good, strict_depth_percent_by_outcome={})])[0]
+        == "needs_review"
+    )
+    assert legacy.acceptance([b6_report(count=11, intent=True)])[0] == "collecting_more"

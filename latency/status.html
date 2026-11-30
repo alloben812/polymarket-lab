@@ -158,7 +158,8 @@
       const link = node(safe?'a':'span','',shown(task.source_file));
       if (safe) { link.href=task.source_url; link.target='_blank'; link.rel='noopener noreferrer'; }
       source.append(' · ',link);
-      const dates = dated('Взята',task.accepted_utc);
+      const dates = dated(task.accepted_by?'Взята не позднее':'Взята',task.accepted_utc);
+      if (typeof task.accepted_evidence === 'string') dates.title=task.accepted_evidence;
       if (task.state === 'сдана' || task.submitted_utc) dates.append(' · Сдана · ',localTime(task.submitted_utc));
       main.append(title,source,dates);
       const progress = node('div');

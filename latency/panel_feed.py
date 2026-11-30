@@ -127,6 +127,8 @@ def build(data=DATA, journal=JOURNAL, now=None, assignments=None, observations=N
                 source_utc=timestamp(source_time),
                 source_url=SOURCE_URL + source_file,
                 accepted_utc=timestamp(started),
+                accepted_evidence=entry.get("accepted_evidence"),
+                accepted_by="не позднее" in (entry.get("accepted_evidence") or "").lower(),
                 state=state,
                 submitted_utc=timestamp(moment(submitted)) if submitted else None,
                 submission_file=entry.get("submission_file") if submitted else None,

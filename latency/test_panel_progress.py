@@ -17,6 +17,36 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert not path.exists()
 
 
+def test_control_accounts_and_hourly_coverage_keep_their_own_times(tmp_path):
+    now = datetime.now(UTC)
+    ms = int(now.timestamp() * 1000)
+    folder = tmp_path / "rewards"
+    write(
+        folder / "quoter/variants/B/status.json",
+        state="armed",
+        updated_ms=ms,
+        decisions=0,
+    )
+    write(
+        folder / "quoter/variants/V/status.json",
+        state="running",
+        updated_ms=ms,
+        decisions=7,
+    )
+    write(
+        folder / "hourly_pool_share/status.json",
+        stage="ready",
+        updated_utc=now.isoformat(),
+        hours_complete=2,
+        cohort_count=855,
+    )
+    rows = progress(tmp_path)
+    assert rows["paper-no-temperature"]["state"] == WAITING
+    assert rows["paper-extreme-mid"]["state"] == ACTIVE
+    assert "решением — 7" in rows["paper-extreme-mid"]["counter"]
+    assert "855" in rows["pool-share-hourly"]["counter"]
+
+
 def test_participants_uses_its_recorded_counts_and_time(tmp_path):
     assert progress(tmp_path)["signal-participants"]["state"] == WAITING
     write(

@@ -1,12 +1,15 @@
 """Publish the panel feed in the working branch without including anyone else's edits."""
 
 import argparse
+from collections import deque
+import csv
 from datetime import UTC, datetime
 import fcntl
 import hashlib
 import json
 import os
 import subprocess
+import sys
 import time
 
 from latency import panel_feed
@@ -18,6 +21,39 @@ ARTIFACT = "latency/codex-status.json"
 INTERVAL = 600
 REF = "refs/heads/" + BRANCH
 TITLE = "Refresh the Mac coordinator task feed"
+
+
+def public_hourly_series(data):
+    folder = data / "rewards/hourly_pool_share"
+    status = panel_feed.read_json(folder / "status.json", {})
+    path = folder / "hourly.csv"
+    if not path.exists():
+        return None
+    # Two definitions per hour. The owner can download the full series on the Mac.
+    measures = ("empty", "best", "half")
+    with path.open(newline="", encoding="utf-8") as f:
+        tail = deque(csv.DictReader(f), maxlen=96)
+    rows = []
+    for r in tail:
+        row = {k: r[k] for k in ("hour_utc", "mode", "window_state")}
+        for k in ("elapsed_minutes", "recorded_minutes", "market_minutes"):
+            row[k] = int(r[k])
+        for measure in measures:
+            row[measure + "_n"] = int(r[measure + "_n"])
+            for suffix in ("_share", "_rate_weighted"):
+                k = measure + suffix
+                row[k] = float(r[k]) if r[k] else None
+        rows.append(row)
+    return {
+        "cohort_count": status.get("cohort_count"),
+        "cohort_sha256": status.get("cohort_sha256"),
+        "first_minute_utc": status.get("first_minute_utc"),
+        "as_of_utc": status.get("as_of_utc")
+        if status.get("stage") == "ready"
+        else None,
+        "max_hours_in_feed": 48,
+        "rows": rows,
+    }
 
 
 def git(root, *args, check=True):
@@ -110,6 +146,8 @@ def publish(root=ROOT, data=DATA, journal=JOURNAL):
             from latency.rewards.panel_candidates import build_candidates
 
             payload["reward_candidates"] = build_candidates(data / "rewards")
+            if series := public_hourly_series(data):
+                payload["reward_pool_share_hourly"] = series
             body = (
                 json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False)
                 + "\n"
@@ -146,6 +184,7 @@ def publish(root=ROOT, data=DATA, journal=JOURNAL):
 
 def periodic():
     # The HTTP server remains responsive during Git and restarts this thread on launch.
+    hourly_job = None
     while True:
         try:
             state = panel_feed.read_json(DATA / "status/publisher.json", {})
@@ -154,6 +193,7 @@ def periodic():
                 elapsed = time.time() - panel_feed.moment(last).timestamp()
                 if 0 <= elapsed < INTERVAL:
                     time.sleep(INTERVAL - elapsed)
+            hourly_job = refresh_closed_hour(hourly_job)
             publish()
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
             reason = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
@@ -164,6 +204,40 @@ def periodic():
             time.sleep(60)
             continue
         time.sleep(INTERVAL)
+
+
+def refresh_closed_hour(previous, data=DATA, now=None):
+    """Build closed UTC hours once from local sealed samples; the recorder owns the network."""
+    from latency.tape_sweep.fetch import exclusion_until
+
+    now = time.time() if now is None else now
+    if previous is not None and previous.poll() is None:
+        return previous
+    if exclusion_until(now, safety=120):
+        return None
+    folder = data / "rewards/hourly_pool_share"
+    if not (folder / "cohort.json").is_file():
+        return None
+    end_minute = int(now // 3600) * 60
+    receipt = panel_feed.read_json(folder / "status.json", {})
+    through = receipt.get("as_of_utc")
+    if through and panel_feed.moment(through).timestamp() >= end_minute * 60:
+        return None
+    # The published calculator resumes under a cross-process lock after a Mac restart.
+    with (folder / "hourly-worker.log").open("ab") as log:
+        return subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "latency.rewards.hourly_pool_share",
+                "--stop",
+                str(end_minute),
+            ],
+            cwd=data.parent.parent,
+            stdin=subprocess.DEVNULL,
+            stdout=log,
+            stderr=log,
+        )
 
 
 if __name__ == "__main__":

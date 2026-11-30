@@ -829,6 +829,7 @@ def snapshot():
         running=sum(bool(processes.get(k)) for k in tracked),
         total=len(tracked),
         items=items,
+        hourly_pool_available=(DATA / "rewards/hourly_pool_share/hourly.csv").is_file(),
         journal=JOURNAL,
         journal_entries=journal_entries(),
         coordinator=panel_feed.build(
@@ -848,6 +849,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             data = (HERE / "status.html").read_bytes()
             mime = "text/html"
+        elif path == "/reward-pool-hourly.csv":
+            try:
+                data = (DATA / "rewards/hourly_pool_share/hourly.csv").read_bytes()
+            except FileNotFoundError:
+                self.send_error(404)
+                return
+            mime = "text/csv"
         elif path in ("/status.json", "/codex-status.json"):
             try:
                 data = json.dumps(

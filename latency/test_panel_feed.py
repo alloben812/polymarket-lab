@@ -91,6 +91,40 @@ def test_read_during_a_long_run_points_to_the_next_scheduled_slot(tmp_path):
     assert receipt["last_read_utc"] == "2026-11-30T22:19:00Z"
 
 
+def test_hourly_refresh_uses_closed_boundary_and_skips_macro_window(
+    tmp_path, monkeypatch
+):
+    folder = tmp_path / "rewards/hourly_pool_share"
+    folder.mkdir(parents=True)
+    (folder / "cohort.json").write_text("{}")
+    (folder / "status.json").write_text('{"as_of_utc":"2026-11-30T23:30Z"}')
+    launches = []
+
+    def spawn(cmd, **kwargs):
+        launches.append(cmd)
+        return "started"
+
+    monkeypatch.setattr(panel_publish.subprocess, "Popen", spawn)
+
+    def at(stamp):
+        return panel_feed.moment(stamp).timestamp()
+
+    assert (
+        panel_publish.refresh_closed_hour(None, tmp_path, at("2026-11-30T23:50Z"))
+        is None
+    )
+    assert (
+        panel_publish.refresh_closed_hour(None, tmp_path, at("2026-12-01T15:00Z"))
+        is None
+    )
+    assert (
+        panel_publish.refresh_closed_hour(None, tmp_path, at("2026-12-01T00:03Z"))
+        == "started"
+    )
+    assert len(launches) == 1
+    assert launches[0][-1] == str(int(at("2026-12-01T00:00Z") // 60))
+
+
 def test_periodic_export_isolates_staged_changes_and_respects_manual_edits(
     tmp_path, monkeypatch
 ):

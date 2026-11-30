@@ -287,12 +287,12 @@ def research_progress(data, result):
             )
     series = read(r / "hourly_pool_share/status.json")
     if series:
-        stamp = utc(series.get("as_of_utc"))
+        stamp = utc(series.get("updated_utc") or series.get("as_of_utc"))
         result["pool-share-hourly"] = item(
             f"Рынков в закреплённом списке — {num(series.get('cohort_count'))} · "
-            f"полных часов — {num(series.get('hours_complete'))}",
+            f"закрытых часовых интервалов — {num(series.get('hours_complete'))}",
             stamp,
-            running(series.get("state", "recording"), stamp, 80),
+            running(series.get("stage"), stamp, 80),
         )
     lead = data / "lead3-archive"
     revised = lead / "semantic-2051"

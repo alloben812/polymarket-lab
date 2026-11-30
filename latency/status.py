@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 
 from latency.tape_sweep.fetch import status as tape_status
 from latency import panel_feed
-from latency.panel_progress import two_day_replay_counts
+from latency.panel_progress import season_selection_counts, two_day_replay_counts
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -627,7 +627,6 @@ def snapshot():
             phase="полные ленты сохранены" if completed else None,
             tone="finished" if completed else "ok",
         )
-    selection = read(DATA / "book_gate/part-b/selection.json").get("families", {})
     season_path = DATA / "book_gate/part-b/status.json"
     season = read(season_path)
     stale_path = DATA / "archive_compare/stale/scan-status.json"
@@ -641,10 +640,7 @@ def snapshot():
             "c6b-season",
             season_path,
             season,
-            " · ".join(
-                f"{key.upper()} — {n(v.get('hours_read'))}/{n(v.get('hours_expected'))} ч"
-                for key, v in selection.items()
-            ),
+            season_selection_counts(season_path.parent, season.get("scope")),
             "Текущий час UTC — " + str(season.get("hour", "—")),
         ),
         (

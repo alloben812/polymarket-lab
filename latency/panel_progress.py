@@ -110,6 +110,22 @@ def two_day_replay_counts(root):
     return f"Готово суток — {days}/2 · сохранено часовых квитанций — {hours}"
 
 
+def season_selection_counts(folder, scope):
+    exhaustive = scope == "all_archive_trades"
+    source = folder / ("all-trades/selection.json" if exhaustive else "selection.json")
+    families = read(source).get("families", {})
+    label = (
+        "Все архивные категории" if exhaustive else "Предварительный отбор по меткам"
+    )
+    counts = []
+    for key, name in (("lol", "LoL"), ("mlb", "MLB")):
+        row = families.get(key, {})
+        counts.append(
+            f"{name} {num(row.get('hours_read'))}/{num(row.get('hours_expected'))} ч"
+        )
+    return " · ".join([label, *counts])
+
+
 def apply_registry(result, data):
     registry = read(data.parent / "panel_assignments.json", [])
     if not isinstance(registry, list):
@@ -329,16 +345,7 @@ def research_progress(data, result):
     b = data / "book_gate/part-b"
     w = read(b / "status.json")
     if w:
-        selection = (
-            read(b / "all-trades/selection.json")
-            if w.get("scope") == "all_archive_trades"
-            else read(b / "selection.json")
-        )
-        fam = selection.get("families", {})
-        count = " · ".join(
-            f"{name} {num(fam.get(key, {}).get('hours_read'))}/{num(fam.get(key, {}).get('hours_expected'))} ч"
-            for key, name in [("lol", "LoL"), ("mlb", "MLB")]
-        )
+        count = season_selection_counts(b, w.get("scope"))
         t = utc(w.get("updated_utc"))
         result["season"] = item(
             f"{count} · {num(w.get('bytes'))} байт",

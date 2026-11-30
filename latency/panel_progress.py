@@ -7,14 +7,12 @@ import json
 from pathlib import Path
 import sqlite3
 import time
-from zoneinfo import ZoneInfo
 
 TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных", "сдана"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt""".split()
 LIMIT = 256 * 1024
-BELGRADE = ZoneInfo("Europe/Belgrade")
 
 
 def read(path, default=None):
@@ -244,16 +242,10 @@ def research_progress(data, result):
             end = trade.get("end_minute_exclusive")
             if end and trade.get("state") == "caught_up":
                 t = utc(end * 60)
-        end2 = plan["start_minute"] + 120
-        end24 = plan["end_minute"]
-        fmt = lambda minute: datetime.fromtimestamp(minute * 60, BELGRADE).strftime(
-            "%d.%m %H:%M"
-        )
         result["rewards"] = item(
             f"{slots}/1440 завершённых интервалов · два стакана у {num(last.get('both_books'))}/{num(last.get('eligible'))} рынков",
             t,
             running(worker.get("state"), t, 4),
-            f"Отчёты за 2 и 24 часа после {fmt(end2)} и {fmt(end24)} по Белграду",
         )
     lead = data / "lead3-archive"
     revised = lead / "semantic-2051"
@@ -362,16 +354,10 @@ def earlier_progress(data, result):
         if e.get("sides") == ["market"] and utc(e.get("at")) and utc(e["at"]) > now
     )
     if upcoming:
-        due, key = upcoming[0]
         result["macro"] = item(
             f"Предстоит окон по календарю {len(upcoming)}",
             None,
             WAITING,
-            "Ближайшее окно "
-            + str(key).upper()
-            + " "
-            + due[:16].replace("T", " ")
-            + " UTC",
         )
     maps = [p for p in (repo / "mapping").glob("*.json")]
     if maps:

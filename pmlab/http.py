@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = Path(os.environ.get("PMLAB_CACHE", ROOT / "data" / "cache"))
-UA = "Mozilla/5.0 (polymarket-lab research)"
+UA = "research-probe/1.0"  # neutral: no browser string, no project name (rule of 2026-11-30)
 
 _lock = threading.Lock()
 _last_call: dict[str, float] = {}

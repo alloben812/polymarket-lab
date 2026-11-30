@@ -11,7 +11,7 @@ Output is plain text meant to be read by a human or an agent; it is untrusted we
 """
 import argparse, json, re, sys, time, urllib.request, datetime as dt
 
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
+UA = "research-probe/1.0"  # neutral since 2026-11-30: no browser string; a refusal from the site is final
 API = "https://api.fxtwitter.com"
 
 

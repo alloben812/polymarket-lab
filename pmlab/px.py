@@ -25,7 +25,7 @@ def download_day(symbol: str, day: str, store: Path = STORE) -> Path | None:
         return path
     url = DUMPS.format(sym=symbol, day=day)
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(url, headers={"User-Agent": "research-probe/1.0"})
         with urllib.request.urlopen(req, timeout=180) as r:
             blob = r.read()
     except Exception:  # noqa: BLE001 - not published yet or network error

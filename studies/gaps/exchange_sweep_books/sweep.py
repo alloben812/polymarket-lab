@@ -39,6 +39,56 @@ CAT_RATE = {"sports": 0.05, "esports": 0.05, "finance": 0.05, "tech": 0.05, "ai"
             "unknown": 0.05, "crypto": 0.01, "crypto.bitcoin": 0.01}
 
 
+# ---- output schemas (fix 2026-11-30, CORRECTION.md): every file gets the same columns, whatever its first row ----
+# pa.Table.from_pylist takes the columns from the first row only, so files whose first event was reverted or had no
+# reference lost the stale / upper-bound / ref60 columns of every event. Tables are now built column by column from
+# these fixed lists; a key missing in a row is written as null. L = taker-delay variants of all categories.
+ALL_L = [0.0, 0.25, 1.0]
+_F, _I, _S, _B = pa.float64(), pa.int64(), pa.string(), pa.bool_()
+
+
+def _ev_schema():
+    f = [("cid", _S), ("t0", _I), ("tdet", _I), ("m0", _F), ("sgn", _F), ("dmove", _F), ("ref", _F), ("ref_src", _S),
+         ("conf", _B), ("chk", _I), ("ref60", _F), ("conf60", _B)]
+    for dl in (0, 1, 2, 5, 10, 30):
+        f += [(f"xg_{dl}", _F), (f"xf_{dl}", _F)]
+    for Lx in ALL_L:
+        for dl in (1, 2, 5, 10, 30):
+            f += [(f"xubg50_{dl}_L{Lx:g}", _F), (f"xubf50_{dl}_L{Lx:g}", _F)]
+    for dl in DELAYS:
+        f += [(f"sh_{dl:g}", _F), (f"usd_{dl:g}", _F), (f"pg_{dl:g}", _F), (f"pf_{dl:g}", _F)]
+        if dl in (1, 5, 60):
+            f += [(f"rm_{dl:g}", _F), (f"tk_{dl:g}", _F)]
+    for Lx in ALL_L:
+        for dl in DELAYS[1:]:
+            for S in UB_SIZES:
+                f += [(f"ubg{S}_{dl:g}_L{Lx:g}", _F), (f"ubf{S}_{dl:g}_L{Lx:g}", _F)]
+    return pa.schema(f)
+
+
+def _rt_schema():
+    f = [("cid", _S), ("tau", _I), ("m0", _F), ("sgn", _F), ("ptrig", _F), ("mark", _F), ("mark_src", _S), ("res", _F)]
+    for Lx in ALL_L:
+        for dl in RT_DELAYS:
+            for S in RT_SIZES:
+                k = f"{S}_{dl}_L{Lx:g}"
+                f += [("sh" + k, _F), ("cost" + k, _F), ("ff" + k, _F)]
+    return pa.schema(f)
+
+
+EV_SCHEMA, RT_SCHEMA = _ev_schema(), _rt_schema()
+NM_SCHEMA = pa.schema([("cid", _S), ("slug", _S), ("question", _S), ("outcomes", _S), ("assets", _S)])
+
+
+def rows_to_table(rows, schema):
+    """build a table column by column with a fixed schema; keys absent from a row become null; unknown keys fail"""
+    names = set(schema.names)
+    extra = {k for r in rows for k in r} - names
+    if extra:
+        raise ValueError(f"row keys not in schema: {sorted(extra)[:5]}")
+    return pa.table({fld.name: pa.array([r.get(fld.name) for r in rows], type=fld.type) for fld in schema}, schema=schema)
+
+
 def curl(url, path, tries=4):
     for a in range(tries):
         r = subprocess.run(["curl", "-s", "-L", "--fail", "-A", UA, "--max-time", "900", "-o", path, url])
@@ -618,14 +668,14 @@ def do_hour(tag, cats, outd=None):
         res["file"] = fn
         base = f"{outd}/{tag}.{cat}"
         if ev:
-            pq.write_table(pa.Table.from_pylist(ev), base + ".ev.parquet")
+            pq.write_table(rows_to_table(ev, EV_SCHEMA), base + ".ev.parquet")
         if rt:
-            pq.write_table(pa.Table.from_pylist(rt), base + ".rt.parquet")
+            pq.write_table(rows_to_table(rt, RT_SCHEMA), base + ".rt.parquet")
         pq.write_table(pa.table({"cid": list(mk.keys()), "ntr": [v[0] for v in mk.values()], "usd": [v[1] for v in mk.values()],
                                  "canon": [v[2] for v in mk.values()], "resv": [v[3] for v in mk.values()]}), base + ".mk.parquet")
         nmr = res.pop("new_markets", [])
         if nmr:
-            pq.write_table(pa.Table.from_pylist(nmr), base + ".nm.parquet")
+            pq.write_table(rows_to_table(nmr, NM_SCHEMA), base + ".nm.parquet")
         summary["files"].append(res)
         print(tag, cat, json.dumps(res), flush=True)
     for f in os.listdir(tmp):

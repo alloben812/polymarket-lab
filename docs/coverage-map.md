@@ -266,3 +266,41 @@ All read 2026-11-30.
   weather_metar_lag have no audit.md, weather_metar_lag has no results). `studies/results.json` (2026-11-27 17:10)
   lists only four studies and was not used as an index. `docs/speed-infrastructure.md` (2026-11-27) for ESPN timing;
   `studies/live_goals/README.md` (2026-11-27); `studies/wallets/esports/` (2026-11-27, descriptive, no verdict file).
+
+## Exact numbers after the writer fix (added 2026-11-30)
+
+The "corrected" book figures quoted above (section 3, items C1, C7 and C8) were the book audit's scaled estimates
+(`audit/fix_estimate.json`). The writer bug is now fixed and every affected hour file was computed again from the raw
+archive (`studies/gaps/exchange_sweep_books/CORRECTION.md`; sources `out/families.json` and `out/summary.json` of
+2026-11-30 after the re-run). USD a week across the exchange's markets of the family, 20-29 Nov. The rest of this file
+is unchanged; where it quotes an estimate, the exact figure below replaces it.
+
+Exchange-wide: stale stock at 0 / 1 / 5 / 60 s 18.44 M / 17.54 M / 20.95 M / 32.07 M (estimate 18.2 / - / 21.0 /
+31.7 M; published 8.60 / 8.16 / 9.65 / 14.65 M); ceiling of one 50 USD order at 5 s 285,667 (estimate 278 K; published
+131,265); same with the 60 s reference 45,436 (estimate 45.9 K; published 21,854), -84%. Real-time rule unchanged
+(-8,949). C7: the protocol's slow screen passes 39 families (published 36; the audit's own screen 44): `crypto_other`,
+`finance_levels` and `sports_cricket` were added, `geopolitics` does not pass (6 clusters in the early half). Tradable:
+still only `esports_dota2` late half, not confirmed. C1: soccer match result ceiling 51,715 (estimate 50,684).
+
+| # | family | stale at 5 s, published / estimate | stale at 5 s, exact | ceiling 50 USD at 5 s, published / estimate / estimated ref60 | ceiling exact / ref60 exact | ceiling exact, early / late half | slow screen |
+|---|---|---|---|---|---|---|---|
+| 1 | tennis match winner | 4.14 M / 9.9 M | 8.82 M | 11,401 / 27,179 / 5,875 | 26,307 / 6,004 | 25,853 / 26,762 | YES |
+| 2 | BTC 5m up/down | 1.19 M / 2.13 M | 2.12 M | 7,497 / 13,418 / 3,288 | 13,242 / 3,399 | 12,316 / 14,168 | YES |
+| 3 | soccer match result (all leagues) | 0.57 M / 1.31 M | 1.55 M | 22,075 / 50,684 / 5,722 | 51,715 / 5,517 | 48,457 / 54,973 | YES |
+| 4 | alt-coin 5m up/down | 0.58 M / 1.15 M | 1.21 M | 13,435 / 26,895 / 5,426 | 27,012 / 4,660 | 26,191 / 27,833 | YES |
+| 5 | esports CS2 | 0.50 M / 0.90 M | 0.95 M | 11,848 / 21,518 / 3,885 | 22,338 / 3,826 | 22,071 / 22,604 | YES |
+| 6 | college basketball winner | 0.38 M / 0.81 M | 0.83 M | 6,095 / 12,862 / 2,440 | 12,241 / 2,520 | 9,209 / 15,273 | YES |
+| 7 | college football winner | 0.23 M / 0.58 M | 0.72 M | 1,247 / 3,117 / 541 | 4,251 / 651 | 4,080 / 4,422 | YES |
+| 8 | NBA winner | 0.22 M / 0.52 M | 0.51 M | 613 / 1,417 / 396 | 1,549 / 412 | 1,457 / 1,641 | YES |
+| 9 | soccer totals | 0.23 M / 0.52 M | 0.53 M | 8,967 / 20,136 / 2,202 | 21,659 / 2,204 | 24,094 / 19,225 | YES |
+| 10 | esports Dota 2 | 0.24 M / 0.46 M | 0.46 M | 3,207 / 6,109 / 857 | 6,155 / 880 | 5,918 / 6,392 | YES |
+| 11 | NFL winner | 0.27 M / 0.44 M | 0.84 M | 387 / 594 / 78 | 1,110 / 126 | 390 / 1,831 | YES |
+| 12 | NBA spread and total | 0.28 M / 0.66 M | 0.67 M | 8,348 / 19,925 / 3,160 | 20,166 / 3,012 | 22,143 / 18,189 | YES |
+| 13 | BTC 15m up/down | 0.13 M / 0.25 M | 0.30 M | 2,523 / 4,897 / 1,930 | 5,423 / 1,713 | 3,405 / 7,441 | YES |
+| 14 | NHL winner | 0.05 M / 0.12 M | 0.09 M | 647 / 1,504 / 239 | 1,646 / 242 | 1,347 / 1,944 | YES |
+| 15 | college football, college basketball, NFL, NHL and soccer lines | 17 K-103 K each, published | 22 K-256 K each | up to 4,227 published (9,548 estimated) | up to 10,697 (soccer spread); 456-7,474 for the others | - | YES for eight; college football spread no (largest early cluster 51%) |
+| 16 | post counts (tweets) | 4,186 published | 4,497 | 476 published | 530 | - | YES |
+| 17 | weather temperature, AI, macro, elections, geopolitics, world, mentions, Fed | under 1,100 published each | under 7,000 each (elections 6,893, macro 1,119, weather high 1,121, AI 816) | under 600 published | under 830 each (weather high 824, AI 230, elections 226, macro 201) | - | weather high and low, AI, macro yes; the others no |
+
+Nothing in the verdicts of section 3 changes: the ceilings still use the future and cannot be reached, and every
+no-future number (the two-print rule, the audit's NHL event-follower) was not affected by the bug.

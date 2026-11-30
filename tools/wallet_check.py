@@ -13,7 +13,7 @@ A strategy whose economic_pnl is mostly rebates only works for accounts in high 
 """
 import argparse, json, sys, time, urllib.parse, urllib.request, datetime as dt, collections
 
-UA = "Mozilla/5.0"
+UA = "research-probe/1.0"
 GAMMA = "https://gamma-api.polymarket.com"
 DATA = "https://data-api.polymarket.com/v2"
 

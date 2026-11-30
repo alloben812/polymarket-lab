@@ -189,6 +189,16 @@ if len(F):
     g["res_g"] = g.shares * g.won - g.notional - g.fee_gamma.fillna(RATE) * g.avg * (1 - g.avg) * g.shares
     P("for information, fee at gamma's rate of each market (", g.fee_gamma.value_counts().to_dict(), "): total",
       round(float(g.res_g.sum()), 3), "mean", round(float(g.res_g.mean()), 4) if len(g) else None)
+# concentration by calendar day and by market
+if len(F_known):
+    byd = F_known.groupby("day").result.agg(["sum", "size"]).sort_values("sum", ascending=False)
+    P("\n== concentration: days with tickets", len(byd), "; top 5 days by total", byd.head(5).round(3).to_dict("index"))
+    P("total without the best day", round(float(F_known.result.sum() - byd["sum"].iloc[0]), 3),
+      "; without the best 3 days", round(float(F_known.result.sum() - byd["sum"].iloc[:3].sum()), 3),
+      "; largest single ticket", round(float(F_known.result.max()), 3))
+    for lo, hi in [(0.5, 0.80), (0.80, 0.90), (0.90, 0.95), (0.95, 1.0)]:
+        x = F_known[(F_known.avg >= lo) & (F_known.avg < hi)]
+        P(f"entry price [{lo:.2f},{hi:.2f}): tickets {len(x)}, losing {int((x.won == 0).sum())}, total {round(float(x.result.sum()), 3)}")
 # variants
 P("\n== information variants of the mapping (each a full re-run)")
 VAR = {}

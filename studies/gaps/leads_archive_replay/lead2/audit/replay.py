@@ -10,10 +10,14 @@ MK = {}; TOK = {}
 for c in cids:
     m = mine[c]; y, n = tb(m['yes']), tb(m['no']); MK[bytes.fromhex(c[2:])] = c; TOK[y] = (c, 'Y'); TOK[n] = (c, 'N')
 def lv(l): return {float(x['price']): float(x['size']) for x in (l or []) if float(x['size']) > 0}
-op = pq.read_table(glob.glob(hd + '/*.opening_state.parquet')[0], columns=['market', 'asset_id', 'bids', 'asks', 'best_bid', 'best_ask'])
+op = pq.read_table(glob.glob(hd + '/*.opening_state.parquet')[0], columns=['market', 'asset_id', 'bids', 'asks', 'best_bid', 'best_ask', 'book_as_of', 'bba_as_of', 'book_source', 'derived'])
 op = op.filter(pc.is_in(op['market'], value_set=pa.array(list(MK), pa.binary())))
 OPEN = {}
-for r in op.to_pylist(): OPEN[r['asset_id']] = (lv(r['bids']), lv(r['asks']))
+OMETA = {}
+for r in op.to_pylist():
+    OPEN[r['asset_id']] = (lv(r['bids']), lv(r['asks']))
+    OMETA[r['asset_id']] = dict(book_age_s=None if r['book_as_of'] is None else round(h0 / 1000 - r['book_as_of'].timestamp()), bba_age_s=None if r['bba_as_of'] is None else round(h0 / 1000 - r['bba_as_of'].timestamp()),
+        src=r['book_source'], derived=r['derived'], obb=None if r['best_bid'] is None else float(r['best_bid']), obk=None if r['best_ask'] is None else float(r['best_ask']))
 MSG = {}  # token -> list of (ro, recv, kind, payload)
 RES = {}  # cid -> earliest receive time of market_resolved
 BBA = {}  # token -> list (recv, ro, bb, bk)
@@ -77,6 +81,12 @@ for c in cids:
                 if rows:
                     x = max(rows, key=lambda z: (z[0], z[1])); bb, bk = book(tok, q)
                     rec['rec_bba'] = [x[2], x[3]]; rec['rep_bba'] = [max(bb) if bb else None, min(bk) if bk else None]
+                bb, bk = book(tok, q); rec['rep_spread'] = (min(bk) - max(bb)) if bb and bk else None
+                rec['open_meta'] = OMETA.get(tok)
+                nx = [x for x in BBA.get(tok, []) if q < x[0] <= q + 600000]
+                if nx:
+                    x = min(nx, key=lambda z: (z[0], z[1])); b2, k2 = book(tok, x[0])
+                    rec['next_bba'] = dict(dt_s=(x[0] - q) / 1000, rec=[x[2], x[3]], rep=[max(b2) if b2 else None, min(k2) if k2 else None])
                 tf = q + 2000
                 if c in RES and RES[c] <= tf: rec['status'] = 'missed_resolved'; break
                 F = no_asks(c, tf, src); left = 10.0; sh = 0.0; fee = 0.0

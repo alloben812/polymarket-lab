@@ -130,7 +130,7 @@ class Journal:
                     if f:
                         f.close()
                     name = DATA / "raw" / (f"{minute}.{self.session}.jsonl.gz")
-                    f = gzip.open(name, "at", compresslevel=1)
+                    f = gzip.open(name, "at", compresslevel=6)
                     slot = minute
                 f.write(json.dumps(r, allow_nan=False, separators=(",", ":")) + "\n")
         except BaseException as ex:

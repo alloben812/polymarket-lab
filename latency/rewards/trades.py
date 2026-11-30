@@ -160,7 +160,16 @@ def traverse(root, start, end, request):
     raise ValueError("unexpected global feed depth")
 
 
-def run(through=None, root=capture.ROOT):
+def run(
+    through=None,
+    root=capture.ROOT,
+    *,
+    slot_range=None,
+    permitted=None,
+    status_path=None,
+):
+    """Default to the immutable C-12 interval; a continuation supplies its own half-open range."""
+
     out = root / "trades"
     out.mkdir(exist_ok=True, parents=True)
     with (out / "lock").open("a") as guard:
@@ -171,16 +180,22 @@ def run(through=None, root=capture.ROOT):
         plan = load(root / "campaign.json", {})
         if not plan or (out / "refused.json").exists():
             return
+        first, stop = (
+            slot_range
+            if slot_range is not None
+            else (plan["start_minute"], plan["end_minute"])
+        )
+        if slot_range is not None and first < plan["end_minute"]:
+            raise ValueError("continuation overlaps C-12")
+        status_path = out / "status.json" if status_path is None else status_path
+        if permitted is not None and not permitted():
+            return
         now = time.time()
         # Leave 75 seconds for publication. Require a newer AND an older print as witnesses.
-        end = min(plan["end_minute"], int((now - 75) // 60))
+        end = min(stop, int((now - 75) // 60))
         if through is not None:
             end = min(end, through + 1)
-        pending = [
-            i
-            for i in range(plan["start_minute"], end)
-            if not slot_path(root, i).exists()
-        ]
+        pending = [i for i in range(first, end) if not slot_path(root, i).exists()]
         if (
             not pending
             or fetch.exclusion_until(now, safety=35)
@@ -188,7 +203,7 @@ def run(through=None, root=capture.ROOT):
         ):
             return
         if bytes_used() >= RECORDER_STOP or disk_usage(root).free < 2_000_000_000:
-            write_json(out / "status.json", dict(state="disk_guard", at=now))
+            write_json(status_path, dict(state="disk_guard", at=now))
             return
         start = min(pending)
         # Only process contiguous missing ranges. Immutable existing minutes can be crossed by the keyset.
@@ -199,6 +214,8 @@ def run(through=None, root=capture.ROOT):
             if fetch.exclusion_until(time.time(), safety=35):
                 raise capture.Failure("trades", "protected_macro_window")
             fetch.reserve(db, "c12")
+            if permitted is not None and not permitted():
+                raise capture.Failure("trades", "continuation_paused")
             query = {"taker_only": "true"}
             if cursor:
                 query["cursor"] = cursor
@@ -243,7 +260,7 @@ def run(through=None, root=capture.ROOT):
         finally:
             db.close()
         write_json(
-            out / "status.json",
+            status_path,
             {**state, "requests": client.requests, "at": time.time()},
         )
 

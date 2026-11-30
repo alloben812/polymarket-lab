@@ -8,7 +8,7 @@ import sys
 import tempfile
 import unittest
 
-from tools.forward_verdict import football
+from tools.forward_verdict import football, verdict
 
 
 def write_rows(path, rows):
@@ -65,3 +65,76 @@ class FrozenProducerIntegration(unittest.TestCase):
             self.assertEqual((result["stats"]["early"]["trades"], result["stats"]["late"]["trades"]), (1, 0))
             self.assertEqual(result["stats"]["early"]["net_usd"], primary[1]["net"])
             self.assertFalse(result["live_promotion_allowed"])
+
+
+def test_micro_waits_for_its_paper_cohort_without_extending_it(tmp_path):
+    """Outcome receipt can follow the last live settlement. Only pre-cutoff decisions belong."""
+    from tools.forward_verdict.test_journal import hdr, meta, paired
+    from tools.forward_verdict.test_paper import START, outcome, ticket
+
+    day = verdict.DAY
+    opening = START + 29 * day
+    header = {**hdr(), "started_ms": START, "approved_ms": START - 2 * day,
+              "registered_ms": START - day, "micro_started_ms": opening}
+    rows = [header]
+
+    def paper(index, td, *, late_receipt=None, won=True):
+        entry = ticket(1, index, td=td)
+        entry.update(file_version="1.3", epoch=0)
+        result = outcome(entry, won=won)
+        if late_receipt is not None:
+            result["known_at_ms"] = late_receipt
+        rows.extend([meta(td - 1000, entry["market"]), entry, result])
+
+    for i in range(150):
+        paper(i, START + 4000 + i * 27 * day // 149)
+
+    for i in range(60):
+        td = opening + (300 * i + 4) * 1000
+        live, twin, resolved = paired(i, td)
+        live.update(file_version="1.3", epoch=0)
+        twin.update(file_version="1.3", epoch=0)
+        resolved["resolved_ms"] = td + 3000
+        rows.extend([meta(td - 1000, live["market"]), live, twin, resolved])
+
+    live_settled = opening + (300 * 59 + 8) * 1000
+    final_receipt = live_settled + day
+    paper(1000, opening + 20_000, late_receipt=final_receipt)
+    for i in range(3):
+        paper(1100 + i, live_settled + (i + 1) * 300_000, won=False)
+    rows.extend({"type": "heartbeat", "lead": 1, "ts_ms": stamp}
+                for stamp in (opening, live_settled, final_receipt))
+    journal = tmp_path / "micro.jsonl"
+    write_rows(journal, rows)
+
+    pending = verdict.generate(1, "live", [journal], as_of=live_settled, synthetic=True)
+    assert pending["verdict"] == "идёт"
+    complete = verdict.generate(1, "live", [journal], as_of=final_receipt, synthetic=True)
+    assert complete["initial_paper_verdict"] == complete["continued_paper_verdict"] == "да"
+    assert complete["verdict"] == "да"
+    assert complete["verdict_at_ms"] == final_receipt
+
+
+def test_market_fee_cannot_be_zeroed_by_decision(tmp_path):
+    from tools.forward_verdict.test_journal import hdr, meta
+    from tools.forward_verdict.test_paper import START, outcome, ticket
+
+    header = {**hdr(), "started_ms": START, "approved_ms": START - 2 * verdict.DAY,
+              "registered_ms": START - verdict.DAY}
+    rows = [header]
+    for index in range(150):
+        td = START + 4000 + index * 27 * verdict.DAY // 149
+        decision = ticket(1, index, td=td, price=".979")
+        decision.update(file_version="1.3", epoch=0, fee_rate="0", fee_usd="0", cost_usd="9.79")
+        rows.extend([meta(td - 1000, decision["market"], rate=".05"), decision, outcome(decision)])
+    last = START + 28 * verdict.DAY
+    rows.append({"type": "heartbeat", "lead": 1, "ts_ms": last})
+    path = tmp_path / "mismatched-fees.jsonl"
+    write_rows(path, rows)
+    try:
+        result = verdict.generate(1, "paper", [path], as_of=last, synthetic=True)
+    except ValueError as exc:
+        assert "fee" in str(exc).lower() or "ставк" in str(exc).lower()
+    else:
+        # Gross return = .210, but the registered .05 fee lowers it to .19972.
+        assert result["verdict"] != "да"

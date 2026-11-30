@@ -204,3 +204,285 @@ def test_checkpoint_requires_checksum_input_identity_and_coverage(tmp_path):
     p.write_text(json.dumps(hours.seal(dict(r, missing_initial=["m"]), ident)))
     with pytest.raises(ValueError, match="incomplete coverage"):
         hours.checkpoint(p, ident, a)
+
+
+def test_cutoff_uses_first_move_ns_and_report_counts_exclusions():
+    start = hours.ms(hours.HOURS[0])
+    origin = start * 1_000_000
+    edges = [
+        (-1, False),
+        (39_999_999_999, False),
+        (40_000_000_000, True),
+        (2_999_999_999_999, True),
+        (3_000_000_000_000, False),
+        (3600_000_000_000, False),
+    ]
+    events = [
+        dict(t0_ns=origin + dt, det_ns=origin + dt + 3_000_000_000, primary=p)
+        for dt, p in edges
+    ]
+    kept, counters = hours.primary_window(events, start)
+    assert kept == events[2:4]
+    assert counters == {"before_40s": 1, "accepted": 2, "at_or_after_3000s": 1}
+    with pytest.raises(ValueError, match="cutoff differs"):
+        hours.primary_window([dict(events[2], primary=False)], start)
+
+
+def test_hour_extended_seed_changes_coverage_without_reusing_signed_hour():
+    key = "0x" + MARKET.hex()
+    h = hours.HOURS[0]
+    start = hours.ms(h)
+    snapshots = [
+        row(start - 3_610_005, 1, ".40", ".42"),
+        row(start - 60_005, 2, ".40", ".42", kind="best_bid_ask"),
+        row(start + 40_000, 3, ".48", ".50"),
+        row(start + 46_000, 4, ".48", ".50", kind="best_bid_ask"),
+        row(start + 641_000, 5, ".48", ".50", kind="best_bid_ask"),
+    ]
+    tbl = pa.Table.from_pylist(
+        [dict(r, received_ms=r["timestamp"] + 5) for r in snapshots]
+    )
+    canon = pa.Table.from_pylist(
+        [dict(market=MARKET, canonical_token=ASSET, complement_token=OTHER)]
+    )
+    meta = dict(
+        market_id="m",
+        game_id="g",
+        start_ms=start,
+        tokens=["24", "13"],
+        qualifying=True,
+        slug="nhl-m",
+        delay_s=1,
+        fee_rate=0.05,
+    )
+    universe = dict(hours={h: [key]}, markets={key: meta})
+
+    class Fixtures:
+        bytes = 0
+
+        def __init__(self):
+            self.requested = []
+
+        def canonical(self, doc):
+            return canon
+
+        def hour(self, label, cids):
+            assert cids == [MARKET]
+            self.requested.append(label)
+            begin = hours.ms(label)
+            selected = tbl.filter(
+                hours.pc.and_(
+                    hours.pc.greater_equal(tbl["received_ms"], begin),
+                    hours.pc.less(tbl["received_ms"], begin + hours.HOUR),
+                )
+            )
+            return (selected if len(selected) else None), dict(
+                hour=label.replace("T", "/"),
+                generation="fixture-generation",
+                layout_check="PASS",
+                layout_split={"parts": {"sports": 1}},
+                files=[
+                    dict(
+                        file=f"{label}.sports.parquet", role="lean", category="sports"
+                    ),
+                    dict(
+                        file=f"{label}.sports.provenance.parquet",
+                        role="provenance",
+                        category="sports",
+                    ),
+                ],
+            )
+
+    source = Fixtures()
+    baseline = hours.run_hour(h, universe, source)
+    assert (
+        baseline["missing_initial"] == ["nhl-m"] and baseline["totals"]["events"] == 0
+    )
+    source = Fixtures()
+    extended = hours.run_hour(h, universe, source, max_extra_hours=3)
+    assert extended["version"] == hours.HISTORY_VERSION
+    assert source.requested == [hours.nearby(h, n) for n in (-1, 0, 1, -2)]
+    assert extended["opening_audit"]["recovered_markets"] == 1
+    assert extended["missing_initial"] == [] and extended["missing_warmup"] == []
+    assert extended["totals"]["events"] == extended["totals"]["filled"] == 1
+    assert extended["cutoff"] == {
+        "before_40s": 0,
+        "accepted": 1,
+        "at_or_after_3000s": 0,
+    }
+
+    flipped = pa.Table.from_pylist(
+        [dict(market=MARKET, canonical_token=OTHER, complement_token=ASSET)]
+    )
+
+    class Switched(Fixtures):
+        def canonical(self, doc):
+            # The suffix used for exits has different canonical provenance.
+            return (
+                flipped
+                if doc["hour"] == hours.nearby(h, 1).replace("T", "/")
+                else canon
+            )
+
+    # Materialize an observed suffix row without changing the target events.
+    tail = tbl.slice(0, 1).set_column(
+        tbl.column_names.index("received_ms"),
+        "received_ms",
+        pa.array([start + hours.HOUR + 1], type=tbl["received_ms"].type),
+    )
+    tbl = pa.concat_tables([tbl, tail])
+    mismatch = hours.run_hour(h, universe, Switched(), max_extra_hours=1)
+    assert (
+        "canonical pair unavailable or inconsistent" in mismatch["read_errors"]["nhl-m"]
+    )
+    assert mismatch["totals"]["events"] == 0
+
+
+def test_history_series_is_immutable_and_never_inherits_baseline_hours(
+    tmp_path, monkeypatch
+):
+    import json
+
+    monkeypatch.setattr(hours, "OUT", tmp_path)
+    key = "cid"
+    a = dict(
+        hours={h: [key] for h in hours.HOURS},
+        archive_hours={h: [key] for h in hours.HOURS},
+        markets={key: {"market_id": "7"}},
+    )
+    spec = hours.history_spec(a, 1, 2, {"scorer": "aa"})
+    first, second = hours.HOURS[:2]
+
+    def report(h):
+        return dict(
+            version=hours.HISTORY_VERSION,
+            hour=h,
+            warmup_hours=1,
+            max_extra_hours=2,
+            markets=[{"market_id": "7", "rows": 10}],
+            missing_initial=[],
+            missing_warmup=[],
+            read_errors={},
+            all_fills_valued=True,
+            delta_mid_usd=0,
+            totals=dict(
+                events=0, filled=0, valued=0, event_bbo_matched=0, net_mid_usd=0
+            ),
+        )
+
+    # Existing evidence in the baseline folder has a different schema and stays separate.
+    original = json.dumps(dict(report(first), version=hours.VERSION))
+    (tmp_path / (first + ".json")).write_text(original)
+    folder = hours.reserve_series(spec)
+    signed = hours.seal(report(second), spec["identity_by_hour"][second])
+    (folder / (second + ".json")).write_text(json.dumps(signed))
+    assert hours.load_series(folder.name) == (folder, spec)
+    result = hours.summary({"markets": {}}, folder, spec)
+    assert (
+        result["hours_computed"] == 1
+        and result["per_hour"][0]["hour"] == second
+        and result["gaps"] == {}
+    )
+    assert hours.summary(a)["per_hour"][0]["hour"] == first
+    assert (tmp_path / (first + ".json")).read_text() == original
+    different = hours.history_spec(a, 1, 3, {"scorer": "aa"})
+    assert (
+        hours.reserve_series(different) != folder
+        and hours.summary(a, hours.series_dir(different), different)["hours_computed"]
+        == 0
+    )
+    (folder / "run.json").write_text(json.dumps(different))
+    with pytest.raises(ValueError, match="different inputs"):
+        hours.reserve_series(spec)
+    with pytest.raises(ValueError, match="does not match"):
+        hours.load_series(folder.name)
+
+
+def test_causal_window_drops_same_tick_rows_preceding_latest_full_seed():
+    start = hours.ms(hours.HOURS[0])
+    packet = [row(start - 150005, i, ".4", ".5") for i in range(1, 4)]
+    packet[0].update(event_type="best_bid_ask", sequence=6)
+    packet[1].update(sequence=8)
+    packet[2].update(event_type="best_bid_ask", sequence=9)
+    table = pa.Table.from_pylist(
+        [dict(r, received_ms=r["timestamp"] + 5) for r in packet]
+    )
+    cut, seed, first = hours.causal_window(table, start, "13")
+    assert first == seed == start - 150000
+    assert cut["sequence"].to_pylist() == [8, 9]
+
+
+def test_corrupt_canonical_full_snapshot_is_rejected_before_scoring():
+    from decimal import Decimal
+
+    rows = archive_rows().to_pylist()
+    rows[1]["bids"].append({"price": Decimal(".4"), "size": Decimal("15")})
+    with pytest.raises(ValueError, match="invalid bids depth"):
+        hours.mark_game(
+            dict(
+                market_id="m",
+                game_id="g",
+                start_ms=0,
+                tokens=["24", "13"],
+                qualifying=True,
+                slug="nhl-m",
+            ),
+            MARKET,
+            dict(canonical_token=ASSET, complement_token=OTHER),
+            pa.Table.from_pylist(rows),
+            0,
+        )
+
+
+def test_installed_launchd_args_dispatch_only_the_original_baseline(monkeypatch):
+    import sys
+
+    calls = []
+    monkeypatch.setattr(hours, "resume_baseline", lambda args: calls.append(args))
+    monkeypatch.setattr(
+        sys, "argv", ["hours", "--mib-s", "1.5", "--hour", hours.HOURS[1]]
+    )
+    hours.main()
+    assert len(calls) == 1 and calls[0].hour == [hours.HOURS[1]]
+    assert calls[0].history_hours is None
+
+    monkeypatch.setattr(sys, "argv", ["hours", "--retry-problems"])
+    with pytest.raises(SystemExit) as err:
+        hours.main()
+    assert err.value.code == 2 and len(calls) == 1
+
+
+def test_frozen_baseline_resume_preserves_partial_evidence_and_rejects_tampering(
+    tmp_path, monkeypatch, capsys
+):
+    import json
+
+    first, second = hours.HOURS[1:3]
+    universe = {
+        "markets": {"cid": {"market_id": "42"}},
+        "archive_hours": {h: ["cid"] for h in (first, second)},
+        "hours": {h: ["cid"] for h in (first, second)},
+    }
+    code = {"historical scorer": "fixture"}
+    monkeypatch.setattr(hours, "BASELINE_CODE_HASH", hours.json_hash(code))
+    result = dict(
+        version=hours.VERSION,
+        hour=first,
+        warmup_hours=1,
+        read_errors={},
+        markets=[{"market_id": "42", "rows": 3}],
+        missing_initial=["nhl-m"],
+        all_fills_valued=True,
+        delta_mid_usd=0,
+        totals=dict(events=0, filled=0, valued=0, event_bbo_matched=0, net_mid_usd=0),
+    )
+    signed = hours.seal(result, hours.identity(first, universe, 1, code))
+    path = tmp_path / (first + ".json")
+    before = json.dumps(signed)
+    path.write_text(before)
+    assert hours.baseline_pending((first, second), tmp_path, universe, 1) == [second]
+    assert "retained with unresolved evidence" in capsys.readouterr().out
+    assert path.read_text() == before
+    path.write_text(json.dumps({**signed, "missing_initial": []}))
+    with pytest.raises(ValueError, match="damaged inputs"):
+        hours.baseline_pending((first, second), tmp_path, universe, 1)

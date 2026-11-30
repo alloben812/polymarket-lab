@@ -2,11 +2,8 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
-import fcntl
 import json
-import os
 from pathlib import Path
-import plistlib
 import shutil
 import subprocess
 import sys
@@ -19,6 +16,7 @@ from latency.market_capture import gamma_pair, is_open
 from latency.sources.bindings import instant
 from latency.sources.watcher import PROTECTED, fetch, local_usage, ms, persist
 from latency.nhl.capture import gamma_winner, load, record
+from latency.nhl.closure import closed_status
 from pmlab.fees import market_rate
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,35 +94,6 @@ def discover(now):
             return found
         offset += 100
         time.sleep(1)
-
-
-def start_job():
-    DATA.mkdir(parents=True, exist_ok=True)
-    domain = "gui/" + str(os.getuid())
-    if (
-        subprocess.run(
-            ["/bin/launchctl", "print", domain + "/" + LABEL], capture_output=True
-        ).returncode
-        == 0
-    ):
-        return
-    path = DATA / "service.plist"
-    path.write_bytes(
-        plistlib.dumps(
-            dict(
-                Label=LABEL,
-                WorkingDirectory=str(ROOT),
-                ProgramArguments=[sys.executable, "-m", "latency.nhl.service", "watch"],
-                RunAtLoad=True,
-                KeepAlive={"SuccessfulExit": False},
-                ThrottleInterval=30,
-                Umask=0o077,
-                StandardOutPath=str(DATA / "service.out"),
-                StandardErrorPath=str(DATA / "service.err"),
-            )
-        )
-    )
-    subprocess.run(["/bin/launchctl", "bootstrap", domain, str(path)], check=True)
 
 
 class Supervisor:
@@ -350,17 +319,9 @@ class Supervisor:
 
 
 def main():
-    if sys.argv[1:] == ["arm"]:
-        start_job()
-    elif sys.argv[1:] == ["watch"]:
-        DATA.mkdir(parents=True, exist_ok=True)
-        with (DATA / "service.lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            Supervisor().run()
-    elif sys.argv[1:] == ["status"]:
-        print(json.dumps(load(DATA / "status.json", {}), ensure_ascii=False))
-    else:
+    if sys.argv[1:] not in (["arm"], ["watch"], ["status"]):
         raise SystemExit("usage: python -m latency.nhl.service {arm,watch,status}")
+    print(json.dumps(closed_status(DATA), ensure_ascii=False))
 
 
 if __name__ == "__main__":

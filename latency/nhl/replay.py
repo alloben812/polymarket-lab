@@ -16,6 +16,7 @@ import time
 from pmlab.fees import fee_per_share
 from pmlab.stats import bootstrap_sum_ci
 from latency.clock_quality import ClockSeries
+from latency.nhl.closure import closed_status
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "nhl"
 S = 1_000_000_000
@@ -892,16 +893,12 @@ if __name__ == "__main__":
     p.add_argument("--data", type=Path, default=DATA)
     p.add_argument("--day", help="UTC date of scheduled starts")
     args = p.parse_args()
-    if args.watch:
-        watch(args.data)
+    if args.watch or args.update:
+        report = closed_status(args.data)
     else:
-        scorer = Scorer(args.data)
-        if args.update:
-            report = scorer.update()
-        else:
-            games, errors = scorer.collect()
-            report = stage_report(
-                games, args.day, clock_for_day(args.day) if args.day else None
-            )
-            report["read_errors"] = errors
-        print(json.dumps(report, ensure_ascii=False, allow_nan=False))
+        games, errors = Scorer(args.data).collect()
+        report = stage_report(
+            games, args.day, clock_for_day(args.day) if args.day else None
+        )
+        report["read_errors"] = errors
+    print(json.dumps(report, ensure_ascii=False, allow_nan=False))

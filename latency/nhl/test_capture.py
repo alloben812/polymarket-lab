@@ -156,3 +156,34 @@ def test_record_raw_snapshots_deltas_trades_and_resolution(tmp_path, monkeypatch
     assert [row["monotonic_ns"] for row in frames] == list(range(10, 15))
     assert capture.load(tmp_path / "resolution.json")["winning_asset_id"] == "2"
     assert capture.load(tmp_path / "progress.json")["frames"] == 5
+
+
+def test_retired_service_entrypoints_preserve_archive(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(service, "DATA", tmp_path)
+    original = b'{"frames":6428,"state":"waiting","scheduled":6,"active":1}'
+    (tmp_path / "status.json").write_bytes(original)
+    for mode in ("arm", "watch", "status"):
+        monkeypatch.setattr(service.sys, "argv", ["service", mode])
+        service.main()
+        out = json.loads(capsys.readouterr().out)
+        assert out["frames"] == 6428 and out["state"] == "protocol_failed"
+        assert out["active"] == out["scheduled"] == out["qualifying_scheduled"] == 0
+        assert out["next_capture_ms"] == out["next_qualifying_capture_ms"] == 0
+        assert out["no_new_entries"]
+    assert (tmp_path / "status.json").read_bytes() == original
+
+
+def test_retired_scoring_commands_do_not_write(tmp_path):
+    import subprocess
+    import sys
+
+    for mode in ("--watch", "--update"):
+        r = subprocess.run(
+            [sys.executable, "-m", "latency.nhl.replay", "--data", str(tmp_path), mode],
+            cwd=service.ROOT,
+            check=True,
+            capture_output=True,
+            timeout=5,
+        )
+        assert json.loads(r.stdout)["reason"] == "historical_protocol_fail"
+        assert not list(tmp_path.iterdir())

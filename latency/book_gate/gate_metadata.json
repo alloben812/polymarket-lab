@@ -1,0 +1,276 @@
+{
+  "dataset": "chitoyuuri/polymarket-l2-v3-1-archive",
+  "revision": "2409b990b55e0ec107c0720a2d6ab54efac08c09",
+  "hours": [
+    {
+      "hour": "2026-11-20T01",
+      "generation": "f3d83ac4-ad10-4303-a545-7ea4581733da",
+      "manifest_bytes": 120519,
+      "manifest_sha256": "67d2398d1e2a12b8497a152cd7a05f97c9683932c437e160cbab9ca0679fe242",
+      "layout": "v3.1-pair-4",
+      "files": [
+        {
+          "file": "2026-11-20T01.opening_state.parquet",
+          "role": "opening_state",
+          "size": 42733718,
+          "row_groups": 1,
+          "sha256": "f374ad9f65f5f9c9ca0ba92877539b38b106947288aaba7a3a0486016da49ec9"
+        },
+        {
+          "file": "2026-11-20T01.sports.p1.parquet",
+          "role": "lean",
+          "size": 138113224,
+          "row_groups": 30,
+          "sha256": "e29595185fb9edc8ada53a8d320351465cd7037aef916669ec13a509d9cbc6d8"
+        },
+        {
+          "file": "2026-11-20T01.sports.p2.parquet",
+          "role": "lean",
+          "size": 176133784,
+          "row_groups": 31,
+          "sha256": "add9d501ec1eef346e3749b71b575e361b35ebefb96efcd0d1690c2ceacbc8b7"
+        },
+        {
+          "file": "2026-11-20T01.sports.p1.provenance.parquet",
+          "role": "provenance",
+          "size": 107340607,
+          "row_groups": 30,
+          "sha256": "bea191908d1bb9cddb3847eb534a720ba20ccbd16aa50128ca8bdfdbee86947b"
+        },
+        {
+          "file": "2026-11-20T01.sports.p2.provenance.parquet",
+          "role": "provenance",
+          "size": 140878046,
+          "row_groups": 31,
+          "sha256": "c497e3316b6aebf1c71cd0a78f1065ebd288707a7148ae37a8b37864b726ad83"
+        }
+      ]
+    },
+    {
+      "hour": "2026-11-22T01",
+      "generation": "dd0b09e5-a6a1-4f41-b26c-276f62734056",
+      "manifest_bytes": 107552,
+      "manifest_sha256": "5ed34dbd157a4051e6445a66c0b1478893e11f4611f3170a9cfefc71a28a4d96",
+      "layout": "v3.1-pair-4",
+      "files": [
+        {
+          "file": "2026-11-22T01.opening_state.parquet",
+          "role": "opening_state",
+          "size": 39125915,
+          "row_groups": 1,
+          "sha256": "b9fc4b353467cbab918845f9daf9c2c943eca98c7134971a0608ec0fb49de6fc"
+        },
+        {
+          "file": "2026-11-22T01.sports.p1.parquet",
+          "role": "lean",
+          "size": 142771386,
+          "row_groups": 33,
+          "sha256": "1ea98764249f2667748fdab04e05a1546ba489ab4bc3ed38a704b5c5d569d437"
+        },
+        {
+          "file": "2026-11-22T01.sports.p2.parquet",
+          "role": "lean",
+          "size": 192155069,
+          "row_groups": 34,
+          "sha256": "cf938ea9b76575a9fa5e5df7f8112a5d7bfed5eff19f8f63b5d28170b97bfcd7"
+        },
+        {
+          "file": "2026-11-22T01.sports.p1.provenance.parquet",
+          "role": "provenance",
+          "size": 121789365,
+          "row_groups": 33,
+          "sha256": "ba18bed68788fed08283842dbd5776c55462cd0ea11a0767ed181d513c7548c3"
+        },
+        {
+          "file": "2026-11-22T01.sports.p2.provenance.parquet",
+          "role": "provenance",
+          "size": 150944220,
+          "row_groups": 34,
+          "sha256": "c52717095fd162fa23d27fec25939a5fbc29ccbf92aaeb571dd995d5faa37593"
+        }
+      ]
+    },
+    {
+      "hour": "2026-11-26T02",
+      "generation": "f2ca6260-294a-44c2-ad09-8b9ee2a0c116",
+      "manifest_bytes": 107714,
+      "manifest_sha256": "13ff965d2df47e3e1a6144430e8b6c888a4d69642d208817ff7fa3af29f0807d",
+      "layout": "v3.1-pair-4",
+      "files": [
+        {
+          "file": "2026-11-26T02.sports.parquet",
+          "role": "lean",
+          "size": 159133103,
+          "row_groups": 46,
+          "sha256": "5971260ce67b2f7faee4e1dd6ac1872f00430eff59e3022c8dd41e9d19abdb96"
+        },
+        {
+          "file": "2026-11-26T02.sports.provenance.parquet",
+          "role": "provenance",
+          "size": 130475507,
+          "row_groups": 46,
+          "sha256": "78301c902f9b953993c52469eb6fec662532ecf9aae75e8c04966c649e74672f"
+        },
+        {
+          "file": "2026-11-26T02.sports.cfb.parquet",
+          "role": "lean",
+          "size": 7007796,
+          "row_groups": 6,
+          "sha256": "886f57e94a0022e83c771c940840eed784b07639d3f59181ddb730f492920931"
+        },
+        {
+          "file": "2026-11-26T02.sports.cfb.provenance.parquet",
+          "role": "provenance",
+          "size": 5471242,
+          "row_groups": 6,
+          "sha256": "890d9a3c1e9213bde562add58243270869ccc8d2e74121f5ebf4313ce2bfcbe5"
+        },
+        {
+          "file": "2026-11-26T02.sports.nba.parquet",
+          "role": "lean",
+          "size": 115568040,
+          "row_groups": 31,
+          "sha256": "62f481fda3bbf0694ad1342ecf90c045a54a31c2ce0d183d8fcf58ce153004ce"
+        },
+        {
+          "file": "2026-11-26T02.sports.nba.provenance.parquet",
+          "role": "provenance",
+          "size": 99441590,
+          "row_groups": 31,
+          "sha256": "74fad304e229890a06d5bc4636e59c63c0dbfd4f6ba0e42c3db25c17f68b9d1c"
+        },
+        {
+          "file": "2026-11-26T02.opening_state.parquet",
+          "role": "opening_state",
+          "size": 35548047,
+          "row_groups": 1,
+          "sha256": "c47e84e2f9d221c279f7e17c03cc6dd391eb98b315df763d2c7a9f3a058e65d9"
+        }
+      ]
+    },
+    {
+      "hour": "2026-11-27T20",
+      "generation": "5e9b6861-68df-4ed8-b9d9-cc7226bd0617",
+      "manifest_bytes": 107419,
+      "manifest_sha256": "5bfaa930a9bbddd5b3a53296005e0f7e8508927a318efb4bb17f40ca1e291407",
+      "layout": "v3.1-pair-4",
+      "files": [
+        {
+          "file": "2026-11-27T20.sports.parquet",
+          "role": "lean",
+          "size": 264107023,
+          "row_groups": 63,
+          "sha256": "3f41600693ffaa9d59a6f23a4dbb4f8dfbe691ef50fddd0df58e70590ef124a6"
+        },
+        {
+          "file": "2026-11-27T20.sports.provenance.parquet",
+          "role": "provenance",
+          "size": 223493063,
+          "row_groups": 63,
+          "sha256": "d7f3df3447e97c51d8cc72051d74b15d91a219e661a58d96dd6a069e289f690a"
+        },
+        {
+          "file": "2026-11-27T20.sports.cfb.parquet",
+          "role": "lean",
+          "size": 36896786,
+          "row_groups": 14,
+          "sha256": "959aeee126e28f5365f923bfbd0cd0980387aefeb85031253767d43daedc037d"
+        },
+        {
+          "file": "2026-11-27T20.sports.cfb.provenance.parquet",
+          "role": "provenance",
+          "size": 29723620,
+          "row_groups": 14,
+          "sha256": "f2b4e9d424503810d25fd722183565d3303ef5228f0759e8cae45a5c3fa5b1fe"
+        },
+        {
+          "file": "2026-11-27T20.sports.nba.parquet",
+          "role": "lean",
+          "size": 10942011,
+          "row_groups": 9,
+          "sha256": "82066edd7ffcd34fd783d0928cb6f590c936e159ad8bfae47d03ad4c029a060b"
+        },
+        {
+          "file": "2026-11-27T20.sports.nba.provenance.parquet",
+          "role": "provenance",
+          "size": 9392085,
+          "row_groups": 9,
+          "sha256": "7ace1ccd0665622ca7fc71af3a9430958ec7338f935df2b9730bd70bb8d4ea03"
+        },
+        {
+          "file": "2026-11-27T20.opening_state.parquet",
+          "role": "opening_state",
+          "size": 38399179,
+          "row_groups": 1,
+          "sha256": "5e18b93d6cf58e282570fa7ca2d7c8ec974b0c24dc8719ee7bca66f32c696495"
+        }
+      ]
+    },
+    {
+      "hour": "2026-11-27T22",
+      "generation": "db92381b-a43d-4c6d-9464-dbd17004f001",
+      "manifest_bytes": 108116,
+      "manifest_sha256": "603961401ca7608d7dc4f293c6d92f8da89fb831f15ada7bb3bc63cbe766b736",
+      "layout": "v3.1-pair-4",
+      "files": [
+        {
+          "file": "2026-11-27T22.sports.parquet",
+          "role": "lean",
+          "size": 214241334,
+          "row_groups": 57,
+          "sha256": "cda4357ae3fe6651d636d77aa3d68f14789fbd2173bac7db85142d1fde7512e6"
+        },
+        {
+          "file": "2026-11-27T22.sports.provenance.parquet",
+          "role": "provenance",
+          "size": 178182031,
+          "row_groups": 57,
+          "sha256": "96eb8d996570b5ed1b804c6ad686e225d9916d3c98e368ad676556565d083eca"
+        },
+        {
+          "file": "2026-11-27T22.sports.cfb.parquet",
+          "role": "lean",
+          "size": 43481198,
+          "row_groups": 15,
+          "sha256": "a42fe83979e7cd5bad6cfa292c30c7d48126f66c993f92ac48780cf1fb6fd58e"
+        },
+        {
+          "file": "2026-11-27T22.sports.cfb.provenance.parquet",
+          "role": "provenance",
+          "size": 33671811,
+          "row_groups": 15,
+          "sha256": "64fd04ef7483b2db5e8ca0f580c95b3d9ebcfe4af17d5994c077f3044565edb2"
+        },
+        {
+          "file": "2026-11-27T22.sports.nba.parquet",
+          "role": "lean",
+          "size": 12646021,
+          "row_groups": 9,
+          "sha256": "154c4760a7b7bcecb7589c92c6ef6e707d8dac1d9ddcac49e9af3b2513a2f15e"
+        },
+        {
+          "file": "2026-11-27T22.sports.nba.provenance.parquet",
+          "role": "provenance",
+          "size": 9904221,
+          "row_groups": 9,
+          "sha256": "230654ac645acf5acfefad7c8824077836a06ffd616dc722734f6573da5d7cd6"
+        },
+        {
+          "file": "2026-11-27T22.opening_state.parquet",
+          "role": "opening_state",
+          "size": 38532078,
+          "row_groups": 1,
+          "sha256": "278b378516beb2e304e7648c7ce0161590ab988534e5acd45c172f1773c81094"
+        }
+      ]
+    }
+  ],
+  "probe": {
+    "file": "2026-11-20T01.sports.p1.parquet",
+    "http": 206,
+    "footer_bytes": 104731,
+    "footer_sha256": "8760263ebcb1504fc3918763d653d2bd9054d7f4ca5a2d4b6227c8a0ac730cdc",
+    "trailer_bytes": 8,
+    "magic": "PAR1"
+  }
+}

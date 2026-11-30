@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import fcntl
 import gzip
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -21,6 +22,7 @@ from urllib.request import Request, urlopen
 from websockets.sync.client import connect
 from websockets.exceptions import InvalidStatus, WebSocketException
 from latency.market_capture import ReceiptConnection, WS, safe_events
+from latency.forward_paper.binance_clock import sample as binance_time_sample
 from latency.sources.bindings import binding, bindings, instant
 from latency.sources import quakes, source_clock
 from latency.sources.feeds import candle_facts, sports_facts, weather_facts
@@ -322,34 +324,23 @@ def run_chunk(markets, audit, seconds, extra=None):
             if (DATA / "binance-clock.refused").exists():
                 return None
             try:
-                return source_clock.sample()
-            except (OSError, ValueError) as exc:
+                return binance_time_sample()
+            except (OSError, ValueError, HTTPException) as exc:
                 if isinstance(exc, HTTPError) and exc.code in (403, 429, 451):
                     persist(
                         DATA / "binance-clock.refused", {"ms": ms(), "code": exc.code}
                     )
                 return None
 
-        before = clock_sample()
-        post_cache = {}
+        clocks = source_clock.CandleClocks(
+            (m["end_ms"] for rows in by_symbol.values() for m in rows), clock_sample
+        )
 
         def on(obj, t):
+            # Socket receipt t stays fixed when an HTTP measurement takes time.
+            clocks.prepare(obj, ms())
             for f in candle_facts(obj, t, by_symbol, previous):
-                anchor = f["source_ms"]
-                if (
-                    before
-                    and anchor not in post_cache
-                    and ms() - before["until_ms"] >= 2050
-                ):
-                    post_cache[anchor] = clock_sample()
-                after = post_cache.get(anchor)
-                bounds = source_clock.bracket(anchor, before, after)
-                if bounds:
-                    f.update(
-                        source_time_bounds_ms=bounds,
-                        source_timing="binance_clock_bracket",
-                        clock_samples=[before, after],
-                    )
+                f.update(clocks.evidence(f["source_ms"], ms()))
                 emit(dict(t="fact", feed="binance", ms=t, f=f))
 
         def status(r):

@@ -256,6 +256,7 @@ def daily(day):
             for r in rows
             if "bounded_timing" in r
         )
+        quality.update(r["clock_pair_error"] for r in rows if r.get("clock_pair_error"))
         quality.update(
             "missing_" + x for r in rows for x in r.get("missing_inputs", [])
         )

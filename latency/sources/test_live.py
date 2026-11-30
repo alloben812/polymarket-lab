@@ -175,3 +175,29 @@ def test_clock_bracket_needs_two_sides_of_source_time_and_stable_local_clock():
     assert result[0] < 1500 < result[1]
     assert bracket(2500, a, b) is None and bracket(1500, None, b) is None
     assert bracket(1500, a, {**b, "mono_ns": 1}) is None
+
+
+def test_candle_anchor_samples_are_shared_and_future_clock_is_never_used_as_baseline():
+    from latency.sources.source_clock import CandleClocks
+
+    anchor = 120_000
+    before = dict(from_ms=109980, until_ms=110040, mono_ns=1_000_000, server_ms=110000)
+    after = dict(from_ms=120200, until_ms=120260, mono_ns=10_221_000_000, server_ms=120221)
+    calls = iter([before, after])
+    clocks = CandleClocks([anchor], lambda: next(calls))
+    partial = {"data": {"k": {"T": anchor - 1, "i": "1m", "x": False}}}
+    clocks.prepare(partial, 100_000)
+    clocks.prepare({"k": {"T": anchor + 59999, "i": "1m", "x": False}}, 171_000)
+    assert clocks.evidence(anchor, 100_001) == {"clock_pair_error": "no_preclose_sample"}
+    clocks.prepare(partial, 110_000)
+    clocks.prepare(partial, 111_000)
+    for _ in range(3):
+        observation = clocks.evidence(anchor, 120_200)
+        assert observation["clock_samples"] == [before, after]
+        lo, hi = observation["source_time_bounds_ms"]
+        assert 119_900 <= lo <= anchor <= hi < 120_200
+    assert list(calls) == []
+    # A second segment without a live pre-close message cannot reconstruct that sample later.
+    late = CandleClocks([anchor], lambda: next(calls))
+    late.prepare(partial, anchor + 1)
+    assert late.evidence(anchor, anchor + 2) == {"clock_pair_error": "no_preclose_sample"}

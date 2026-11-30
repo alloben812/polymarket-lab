@@ -38,7 +38,7 @@ def walk(closed):
     cur = None
     out = []
     while True:
-        u = f"{G}?tag_slug=mention-markets&closed={closed}&limit=200" + (f"&after_cursor={cur}" if cur else "")
+        u = f"{G}?tag_slug=mention-markets&closed={closed}&limit=50" + (f"&after_cursor={cur}" if cur else "")
         d = get(u)
         rows = d.get("events") or []
         out += rows

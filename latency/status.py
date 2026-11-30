@@ -2,7 +2,7 @@
 
 import argparse
 from contextlib import closing
-from datetime import datetime
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -32,6 +32,7 @@ NAMES = (
     "nhl-forward",
 )
 JOURNAL = "https://github.com/alloben812/polymarket-lab/tree/journal/journal"
+JOURNAL_FILES = HERE.parent.with_name("polymarket-lab-journal-codex") / "journal"
 
 
 def read(path):
@@ -81,6 +82,31 @@ def modified(path):
         return path.stat().st_mtime if path else 0
     except OSError:
         return 0
+
+
+def journal_entries():
+    entries = []
+    for direction, pattern in (
+        ("Отчёт Codex", "*Z-codex-*.md"),
+        ("Входящее для Codex", "*Z-*-codex-*.md"),
+    ):
+        for path in sorted(JOURNAL_FILES.glob(pattern), reverse=True):
+            prefix = path.name.split("-")[:2]
+            try:
+                moment = datetime.strptime("-".join(prefix), "%Y%m%d-%H%MZ").replace(
+                    tzinfo=UTC
+                )
+            except ValueError:
+                continue
+            entries.append(
+                dict(
+                    label=direction,
+                    when=moment.astimezone(ZONE).strftime("%d.%m %H:%M"),
+                    url=JOURNAL.replace("/tree/", "/blob/") + "/" + path.name,
+                )
+            )
+            break
+    return entries
 
 
 def snapshot():
@@ -333,6 +359,7 @@ def snapshot():
         total=len(NAMES),
         items=items,
         journal=JOURNAL,
+        journal_entries=journal_entries(),
     )
 
 

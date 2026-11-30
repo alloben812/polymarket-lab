@@ -37,6 +37,7 @@
     .bar{display:block;background:var(--ok);height:100%}
     .empty{color:var(--muted)}
     footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:18px;font-size:.85rem;color:var(--muted)}
+    #notes{margin-top:10px}
     nav{display:flex;gap:18px;flex-wrap:wrap} a{color:var(--ok);text-underline-offset:3px}
     @media(max-width:720px){
       main{padding-top:28px}.frame{border:none;background:none;border-radius:0}
@@ -62,6 +63,7 @@
       </table>
     </div>
     <footer><span>Обновляется каждые 10 секунд</span><nav aria-label="Материалы проекта"><a href="https://github.com/alloben812/polymarket-lab/blob/codex/release-race/latency/STATUS.md" target="_blank" rel="noopener noreferrer">Отчёт в репозитории</a><a id="journal" href="https://github.com/alloben812/polymarket-lab/tree/journal/journal" target="_blank" rel="noopener noreferrer">Журнал команды</a></nav></footer>
+    <footer id="notes" aria-label="Последние записи локального журнала"></footer>
   </main>
   <script>
     'use strict';
@@ -101,6 +103,12 @@
         byId('count').textContent = 'Служб с PID · '+data.running+' из '+data.total;
         byId('stamp').textContent = data.checked;
         if (typeof data.journal === 'string' && data.journal.startsWith('https://github.com/alloben812/polymarket-lab/')) byId('journal').href = data.journal;
+        const notes = (data.journal_entries || []).filter(item => item.url.startsWith('https://github.com/alloben812/polymarket-lab/blob/journal/journal/')).map(item => {
+          const link = node('a','',item.label+' · '+item.when);
+          link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          return link;
+        });
+        byId('notes').replaceChildren(...notes);
         byId('error').hidden = true; received = true;
       } catch {
         byId('error').textContent = received ? 'Связь с Mac прервана. На экране последнее полученное состояние.' : 'Страница пока не получила данные с Mac. Повторная проверка запустится автоматически.';

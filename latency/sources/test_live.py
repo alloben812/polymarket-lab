@@ -1,0 +1,121 @@
+from datetime import datetime
+from decimal import Decimal
+from latency.sources.analyze import evaluate, paper
+from latency.sources.feeds import candle_facts, sports_facts, weather_facts, metar_value
+
+
+def market(**updates):
+    return {
+        "condition_id": "cid",
+        "event": "match",
+        "family": "test",
+        "tokens": {"Yes": "y", "No": "n"},
+        "source": "verified test",
+        "independent": True,
+        "delay_s": 0,
+        "fee_rate": 0.05,
+        **updates,
+    }
+
+
+def test_candle_uses_closed_current_consecutive_bar_and_strict_tie():
+    m = market(end_ms=120000, threshold="100")
+
+    def event(end, price, final=True):
+        return {"k": {"T": end - 1, "s": "BTCUSDT", "i": "1m", "x": final, "c": price}}
+
+    state = {}
+    group = {"BTCUSDT": [m]}
+    assert not candle_facts(event(60000, "101"), 60200, group, state)
+    assert not candle_facts(event(120000, "99", False), 119901, group, state)
+    result = candle_facts(event(120000, "100"), 120110, group, state)
+    assert result[0]["token"] == "n" and result[0]["source_value"] == "100"
+    assert not candle_facts(event(120000, "100"), 120200, group, state)
+
+
+def test_sports_delta_observed_without_inventing_event_clock():
+    m = market(tokens={"Lakers": "one", "Jazz": "two"})
+    source = {
+        "gameId": 42,
+        "live": True,
+        "homeTeam": "Los Angeles Lakers",
+        "awayTeam": "Utah Jazz",
+        "score": "10-10",
+    }
+    state = {}
+    group = {"42": [m]}
+    assert sports_facts(source, 5000, group, state) == []
+    hit = sports_facts(dict(source, score="12-10"), 5500, group, state)[0]
+    assert hit["token"] == "one" and hit["source_ms"] is None
+    assert sports_facts(dict(source, score="12-10"), 6500, group, state) == []
+
+
+def test_awc_routine_only_rounding_and_irreversible_crossing():
+    day = "2026-11-30"
+    t = int(datetime.fromisoformat(day + "T12:00:00+00:00").timestamp())
+    m = market(
+        station="LFPB", zone="Europe/Paris", local_day=day, op="exact", threshold=14
+    )
+    state = {}
+    group = {"LFPB": [m]}
+
+    def row(value, stamp):
+        return {
+            "icaoId": "LFPB",
+            "obsTime": stamp,
+            "rawOb": f"LFPB 301200Z 14/09 RMK T{value}0090",
+        }
+
+    assert metar_value(row("1015", t)) == -1
+    assert not weather_facts(row("0139", t), t * 1000 + 1000, group, state)
+    assert not weather_facts(
+        dict(row("0150", t + 1), metarType="SPECI"), t * 1000 + 2000, group, state
+    )
+    fact = weather_facts(row("0145", t + 3600), (t + 3600) * 1000 + 1000, group, state)[
+        0
+    ]
+    assert fact["token"] == "n" and fact["source_value"] == 15
+
+
+def book(ask="0.4", size="100", bid="0.35"):
+    return {
+        "event_type": "book",
+        "asks": [{"price": ask, "size": size}],
+        "bids": [{"price": bid, "size": "50"}],
+    }
+
+
+def test_fill_intersects_depth_through_arrival_and_stays_within_budget():
+    f = {"received_ms": 1100, "source_ms": 1000}
+    result = evaluate(
+        market(),
+        f,
+        [
+            (990, book()),
+            (1020, book(bid="0.36")),
+            (1150, book(size="15")),
+            (1250, book(size="100")),
+        ],
+        3000,
+        3000,
+    )
+    assert (
+        result["lag_ms"] == 80
+        and result["old_usd_at_receipt"] == 40
+        and result["old_usd_at_arrival"] == 40
+    )
+    assert result["paper"]["20"] == {"shares": 15, "cost": 6.0, "fee": 0.18}
+    for budget in (20, 50):
+        row = paper({Decimal(".4"): Decimal("1000")}, budget, 0.05)
+        assert row["cost"] + row["fee"] <= budget + 1e-6
+
+
+def test_gap_and_unverified_delay_cannot_create_fills():
+    f = {"received_ms": 1100, "source_ms": 1000}
+    assert (
+        evaluate(market(), f, [(990, book()), (1050, None)], 3000, 3000)["paper"]
+        is None
+    )
+    assert (
+        evaluate(market(delay_s=None), f, [(990, book())], 3000, 3000)["paper"] is None
+    )

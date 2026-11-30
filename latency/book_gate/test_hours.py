@@ -434,10 +434,13 @@ def test_corrupt_canonical_full_snapshot_is_rejected_before_scoring():
         )
 
 
-def test_installed_launchd_args_dispatch_only_the_original_baseline(monkeypatch):
+def test_installed_launchd_args_dispatch_only_the_original_baseline(
+    monkeypatch, tmp_path
+):
     import sys
 
     calls = []
+    monkeypatch.setattr(hours, "OUT", tmp_path)
     monkeypatch.setattr(hours, "resume_baseline", lambda args: calls.append(args))
     monkeypatch.setattr(
         sys, "argv", ["hours", "--mib-s", "1.5", "--hour", hours.HOURS[1]]
@@ -486,3 +489,33 @@ def test_frozen_baseline_resume_preserves_partial_evidence_and_rejects_tampering
     path.write_text(json.dumps({**signed, "missing_initial": []}))
     with pytest.raises(ValueError, match="damaged inputs"):
         hours.baseline_pending((first, second), tmp_path, universe, 1)
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        [],
+        ["--baseline"],
+        ["--retry-problems", "--history-hours", "1"],
+    ],
+)
+def test_closed_gate_prevents_any_archive_worker(
+    options, tmp_path, monkeypatch, capsys
+):
+    import sys
+
+    monkeypatch.setattr(hours, "OUT", tmp_path)
+    (tmp_path / "closed.json").write_text('{"state":"closed_after_first_hour"}')
+    monkeypatch.setattr(
+        sys, "argv", ["hours", "--universe", str(tmp_path / "absent"), *options]
+    )
+    with pytest.raises(SystemExit) as exit_info:
+        hours.main()
+    assert exit_info.value.code == 0
+    assert "closed after the accepted first hour" in capsys.readouterr().err
+
+    monkeypatch.setattr(sys, "argv", ["hours", "--summary"])
+    monkeypatch.setattr(hours, "summary", lambda *_: {"retained": True})
+    hours.main()
+    output = capsys.readouterr().out
+    assert '"retained": true' in output and "closed_after_first_hour" in output

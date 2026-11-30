@@ -965,6 +965,9 @@ def main():
         help="resume the original worker using its frozen Git revision",
     )
     args = parser.parse_args()
+    closure = OUT / "closed.json"
+    if not args.summary and closure.exists():
+        parser.exit(0, "C-6(a) closed after the accepted first hour.\n")
     if args.baseline and (args.history_hours or args.run_id or args.retry_problems):
         parser.error("--baseline cannot be combined with history series options")
     if args.baseline:
@@ -993,6 +996,8 @@ def main():
             report = summary(universe, series_dir(spec), spec)
         else:
             report = summary(universe)
+            if closure.is_file():
+                report["coordinator_scope"] = json.loads(closure.read_bytes())["state"]
         print(json.dumps(report, indent=2))
         return
     if args.history_hours is None:

@@ -170,6 +170,18 @@ def collect(hours, order):
     return starts, normalized, attempted_hours
 
 
+def quote_checks(orders):
+    matched = sum(
+        r.get("bbo_checked") is True and r.get("bbo_match") is True for r in orders
+    )
+    return dict(
+        bbo_order_moments=len(orders),
+        bbo_checked=sum(r.get("bbo_checked") is True for r in orders),
+        bbo_matched=matched,
+        bbo_fraction=matched / len(orders) if orders else None,
+    )
+
+
 def summarize(hours, order, *, frozen_scope=False):
     starts, rows, attempted = collect(hours, order)
     good = [h for h in attempted.values() if h["status"] == "ok"]
@@ -183,13 +195,14 @@ def summarize(hours, order, *, frozen_scope=False):
         for r in qualified
         if r["delay_s"] == 5 and r["stake_usd"] == 50 and r["alive"]
     ]
-    checked = sum(r.get("bbo_checked") is True for r in core)
-    matched = sum(
-        r.get("bbo_checked") is True and r.get("bbo_match") is True for r in core
-    )
-    bbo = matched / len(core) if core else None
+    evidence = quote_checks(core)
     decision = rules(
-        core, starts, len(good), freshness_ok, bbo, "global_freshness_unverified"
+        core,
+        starts,
+        len(good),
+        freshness_ok,
+        evidence["bbo_fraction"],
+        "global_freshness_unverified",
     )
     cells, strata = [], []
     for delay in DELAYS:
@@ -243,15 +256,17 @@ def summarize(hours, order, *, frozen_scope=False):
     }
     match_order = list(decision.pop("per_match"))
     without_live = [r for r in qualified if r["delay_s"] == 5 and r["stake_usd"] == 50]
+    without_live_bbo = quote_checks(without_live)
     diagnostics = rules(
         without_live,
         starts,
         len(good),
         freshness_ok,
-        bbo,
+        without_live_bbo["bbo_fraction"],
         "global_freshness_unverified",
     )
     diagnostics.pop("per_match")
+    diagnostics.update(without_live_bbo)
     if unverified_catalog:
         for result in (decision, diagnostics):
             result["verdict"] = "INCONCLUSIVE"
@@ -294,10 +309,7 @@ def summarize(hours, order, *, frozen_scope=False):
             events_by_delay=dict(Counter(d for m, t, d in events)),
             dropped_by_liveness_by_delay=dict(Counter(d for m, t, d in dropped)),
             missing_outcomes=missing_outcomes,
-            bbo_order_moments=len(core),
-            bbo_checked=checked,
-            bbo_matched=matched,
-            bbo_fraction=bbo,
+            **evidence,
             cells=cells,
         ),
         matches,
@@ -345,6 +357,8 @@ def readable_report(summary, final):
         "",
         "Решающая покупка стоит до $50, через 5 секунд после начала скачка и одну секунду задержки. "
         f"До официального исхода известны {sample['filled_orders']} исполнений в {sample['filled_matches']} матчах.",
+        "В модели ценовой предел равен лучшей цене продажи на момент прихода заявки плюс 0,02. "
+        "Подтверждение исполнимости такого предела при отправке за секунду до прихода потребует отдельного замера.",
         "",
         "| Проверка | Наблюдение |",
         "|---|---:|",

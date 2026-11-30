@@ -60,6 +60,8 @@ def test_incomplete_checkpoint_is_reproducible_and_keeps_zero_matches(tmp_path):
     assert s["decision"]["total_usd"] == 1
     assert s["decision"]["early_usd"] == 1 and s["decision"]["late_usd"] == 0
     assert s["without_liveness_diagnostic"]["total_usd"] == -3
+    assert s["without_liveness_diagnostic"]["bbo_order_moments"] == 2
+    assert s["bbo_order_moments"] == 1
     assert s["dropped_by_liveness_by_delay"] == {5: 1}
     out = tmp_path / "report"
     readings = {p.name: p.read_bytes() for p in out.iterdir()}

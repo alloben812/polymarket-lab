@@ -136,6 +136,11 @@ def assess(market, parts, primary, *, collected_until):
     resolved = min(
         (r["rt"] for r in rows if r["kind"] == "market_resolved"), default=float("inf")
     )
+    for part in parts:
+        if part.get("resolved_opening") or any(
+            seed.get("resolved") for seed in part["opening"].values()
+        ):
+            resolved = min(resolved, part["hour_start"])
     prints = [
         (r["rt"], r["ts"], r["ord"], r["px"] if r["token"] == 0 else 1 - r["px"])
         for r in rows

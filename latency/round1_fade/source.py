@@ -1,6 +1,8 @@
 """Immutable protocol inputs, shared archive policy and resumable Parquet acquisition."""
 
 from http.client import IncompleteRead
+import gzip
+from io import BytesIO
 import hashlib
 import json
 import os
@@ -93,7 +95,10 @@ class Wire:
             "huggingface.co",
         ):
             raise ValueError("unrecognized public endpoint")
-        headers = {"User-Agent": "research-probe/1.0", "Accept-Encoding": "identity"}
+        headers = {
+            "User-Agent": "research-probe/1.0",
+            "Accept-Encoding": "gzip" if host.startswith("gamma-") else "identity",
+        }
         if span:
             lo, hi, total = span
             if not (0 <= lo <= hi < total and hi - lo + 1 <= limit):
@@ -152,6 +157,14 @@ class Wire:
                                 )
                             if span and len(data) != hi - lo + 1:
                                 raise Retry("short_range")
+                            if r.headers.get("Content-Encoding", "").lower() == "gzip":
+                                if span:
+                                    raise ValueError("compressed archive range")
+                                with gzip.GzipFile(fileobj=BytesIO(data)) as z:
+                                    plain = z.read(limit + 1)
+                                if len(plain) > limit:
+                                    raise ValueError("oversize expanded response")
+                                return plain
                             return bytes(data)
                     except HTTPError as exc:
                         if exc.code in (401, 403):

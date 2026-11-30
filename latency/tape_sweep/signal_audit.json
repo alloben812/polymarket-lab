@@ -1,0 +1,655 @@
+{
+  "audit_revision": "97e1b3f060fa8d83dfe0f8fbb22dfd90efc10dd8",
+  "audit_path": "studies/gaps/exchange_sweep_tapes/audit/a1_recompute.py",
+  "audit_sha256": "f594a2bbba545a8036f2a32019947dfc09ee1030988746f6ad52eb278cc3e543",
+  "reference_revision": "06f3da15490a541b94e2fc3dd202c5e416e4bfc9",
+  "reference_sha256": "016be1ef6a4b873c6bb3be054f69db76d9e98435b35f652ce32323a38943a53f",
+  "sample_sha256": "87e8bfaad675ae89f8e9b1af5917b3faadce77810838b614b3c959b1c7f5c568",
+  "selected_pages_manifest_sha256": "a9604496c45943d4fd83a8c5358c482b3f4469137e3e0b00fa911b209c394eec",
+  "audit_output_sha256": "9ece3e3df4be9cd479feaae36fd881684a4e9a94af8993482520c685650ddd57",
+  "scope": "150 ranks per family, newest 4000 API rows per market, registered 10s confirmation, 90/7 weeks",
+  "selection": {
+    "highest_profit_after5": [
+      "soccer-top-ml",
+      "soccer-other-ml",
+      "crypto-updown-5m-btc",
+      "cfb-ml",
+      "mlb-ml"
+    ],
+    "lowest_sha1_from_remaining": [
+      "soccer-top-total",
+      "finance-earnings",
+      "cbb-spread",
+      "esports-lol-other",
+      "culture-other"
+    ]
+  },
+  "results": {
+    "soccer-top-ml": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 421603,
+      "metrics": {
+        "events": {
+          "registered": 147,
+          "independent": 147,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 111,
+          "independent": 111,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 36,
+          "independent": 36,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 250964.74,
+          "independent": 250965,
+          "difference": 0.26,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 19519.48,
+          "independent": 19519.5,
+          "difference": 0.02,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 8.63,
+          "independent": 8.63,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": 51.19,
+          "independent": 51.2,
+          "difference": 0.01,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": 59.81,
+          "independent": 59.8,
+          "difference": -0.01,
+          "matches_printed_precision": true
+        }
+      }
+    },
+    "soccer-other-ml": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 198617,
+      "metrics": {
+        "events": {
+          "registered": 174,
+          "independent": 174,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 135,
+          "independent": 135,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 39,
+          "independent": 39,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 197843.18,
+          "independent": 197843,
+          "difference": -0.18,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 15387.8,
+          "independent": 15387.8,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 5.45,
+          "independent": 5.45,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": 16.06,
+          "independent": 16.1,
+          "difference": 0.04,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": 54.07,
+          "independent": 54.1,
+          "difference": 0.03,
+          "matches_printed_precision": true
+        }
+      }
+    },
+    "crypto-updown-5m-btc": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 438116,
+      "metrics": {
+        "events": {
+          "registered": 14,
+          "independent": 13,
+          "difference": -1,
+          "matches_printed_precision": false
+        },
+        "confirmed": {
+          "registered": 8,
+          "independent": 7,
+          "difference": -1,
+          "matches_printed_precision": false
+        },
+        "reverted": {
+          "registered": 6,
+          "independent": 6,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 151106.84,
+          "independent": 105947,
+          "difference": -45159.84,
+          "matches_printed_precision": false
+        },
+        "profit_after5_weekly": {
+          "registered": 11752.75,
+          "independent": 8240.3,
+          "difference": -3512.45,
+          "matches_printed_precision": false
+        },
+        "r1_weekly": {
+          "registered": -6.38,
+          "independent": -6.38,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": -17.68,
+          "independent": -17.7,
+          "difference": -0.02,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": -64.35,
+          "independent": -64.3,
+          "difference": 0.05,
+          "matches_printed_precision": true
+        }
+      }
+    },
+    "cfb-ml": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 163517,
+      "metrics": {
+        "events": {
+          "registered": 100,
+          "independent": 100,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 56,
+          "independent": 56,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 44,
+          "independent": 44,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 113916.03,
+          "independent": 113916,
+          "difference": -0.03,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 8860.14,
+          "independent": 8860.1,
+          "difference": -0.04,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 6.05,
+          "independent": 6.16,
+          "difference": 0.11,
+          "matches_printed_precision": false
+        },
+        "r1_early_total": {
+          "registered": 41.46,
+          "independent": 52.7,
+          "difference": 11.24,
+          "matches_printed_precision": false
+        },
+        "r1_late_total": {
+          "registered": 36.28,
+          "independent": 26.6,
+          "difference": -9.68,
+          "matches_printed_precision": false
+        }
+      }
+    },
+    "mlb-ml": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 222243,
+      "metrics": {
+        "events": {
+          "registered": 95,
+          "independent": 95,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 50,
+          "independent": 50,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 45,
+          "independent": 45,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 93542.66,
+          "independent": 93543,
+          "difference": 0.34,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 7275.54,
+          "independent": 7275.5,
+          "difference": -0.04,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 5.81,
+          "independent": 4.76,
+          "difference": -1.05,
+          "matches_printed_precision": false
+        },
+        "r1_early_total": {
+          "registered": 87.39,
+          "independent": 72.5,
+          "difference": -14.89,
+          "matches_printed_precision": false
+        },
+        "r1_late_total": {
+          "registered": -12.67,
+          "independent": -11.3,
+          "difference": 1.37,
+          "matches_printed_precision": false
+        }
+      }
+    },
+    "soccer-top-total": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 99183,
+      "metrics": {
+        "events": {
+          "registered": 94,
+          "independent": 94,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 71,
+          "independent": 71,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 23,
+          "independent": 23,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 7567.14,
+          "independent": 7567,
+          "difference": -0.14,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 588.56,
+          "independent": 588.6,
+          "difference": 0.04,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": -0.81,
+          "independent": -0.81,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": 2.09,
+          "independent": 2.1,
+          "difference": 0.01,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": -12.56,
+          "independent": -12.6,
+          "difference": -0.04,
+          "matches_printed_precision": true
+        }
+      }
+    },
+    "finance-earnings": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 18380,
+      "metrics": {
+        "events": {
+          "registered": 6,
+          "independent": 6,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 2,
+          "independent": 2,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 4,
+          "independent": 4,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 60.72,
+          "independent": 61,
+          "difference": 0.28,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 4.72,
+          "independent": 4.7,
+          "difference": -0.02,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 0.0,
+          "independent": 0.0,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": 0.0,
+          "independent": 0.0,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": 0.0,
+          "independent": 0.0,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        }
+      }
+    },
+    "cbb-spread": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 8555,
+      "metrics": {
+        "events": {
+          "registered": 5,
+          "independent": 5,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 3,
+          "independent": 3,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 2,
+          "independent": 2,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 32.46,
+          "independent": 32,
+          "difference": -0.46,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 2.52,
+          "independent": 2.5,
+          "difference": -0.02,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 0.0,
+          "independent": 0.0,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": 0,
+          "independent": 0,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": 0.0,
+          "independent": 0.0,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        }
+      }
+    },
+    "esports-lol-other": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 97349,
+      "metrics": {
+        "events": {
+          "registered": 36,
+          "independent": 36,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "confirmed": {
+          "registered": 12,
+          "independent": 12,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "reverted": {
+          "registered": 24,
+          "independent": 24,
+          "difference": 0,
+          "matches_printed_precision": true
+        },
+        "profit_after5_total": {
+          "registered": 2727.95,
+          "independent": 2728,
+          "difference": 0.05,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 212.17,
+          "independent": 212.2,
+          "difference": 0.03,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 1.03,
+          "independent": 1.03,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": 18.99,
+          "independent": 19.0,
+          "difference": 0.01,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": -5.79,
+          "independent": -5.8,
+          "difference": -0.01,
+          "matches_printed_precision": true
+        }
+      }
+    },
+    "culture-other": {
+      "verified_nonempty_markets": 150,
+      "registered_markets": 150,
+      "rows": 61450,
+      "metrics": {
+        "events": {
+          "registered": 46,
+          "independent": 43,
+          "difference": -3,
+          "matches_printed_precision": false
+        },
+        "confirmed": {
+          "registered": 29,
+          "independent": 27,
+          "difference": -2,
+          "matches_printed_precision": false
+        },
+        "reverted": {
+          "registered": 17,
+          "independent": 16,
+          "difference": -1,
+          "matches_printed_precision": false
+        },
+        "profit_after5_total": {
+          "registered": 683.63,
+          "independent": 684,
+          "difference": 0.37,
+          "matches_printed_precision": true
+        },
+        "profit_after5_weekly": {
+          "registered": 53.17,
+          "independent": 53.2,
+          "difference": 0.03,
+          "matches_printed_precision": true
+        },
+        "r1_weekly": {
+          "registered": 0.11,
+          "independent": 0.11,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_early_total": {
+          "registered": -0.4,
+          "independent": -0.4,
+          "difference": 0.0,
+          "matches_printed_precision": true
+        },
+        "r1_late_total": {
+          "registered": 1.84,
+          "independent": 1.8,
+          "difference": -0.04,
+          "matches_printed_precision": true
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "crypto-updown-5m-btc": {
+      "single_intervention": "require 300s from first print only if tape was truncated",
+      "registered_taker_delay_s": 1,
+      "pinned_audit_taker_delay_s": 1,
+      "registered_events_absent_from_original_audit": [
+        {
+          "slug": "btc-updown-5m-1793624700",
+          "t0": 1793624676,
+          "seconds_since_first_retained_trade": 290,
+          "truncated": false,
+          "confirmed": true,
+          "registered_profit_after5": 45159.8
+        }
+      ],
+      "original_audit_events_absent_from_registered": 0,
+      "counterfactual_all_event_ids_and_classifications_match": true,
+      "counterfactual_confirmed_profit_after5_per_week": 11752.75,
+      "counterfactual_r1_per_week": -6.38
+    },
+    "culture-other": {
+      "single_intervention": "require 300s from first print only if tape was truncated",
+      "registered_taker_delay_s": 0,
+      "pinned_audit_taker_delay_s": 0,
+      "registered_events_absent_from_original_audit": [
+        {
+          "slug": "will-the-life-of-a-showgirl-the-encore-first-week-sales-be-at-least-150k",
+          "t0": 1790541356,
+          "seconds_since_first_retained_trade": 11,
+          "truncated": false,
+          "confirmed": true,
+          "registered_profit_after5": 0.0
+        },
+        {
+          "slug": "will-taylor-swifts-monthly-listeners-figure-hit-110m-by-october-31",
+          "t0": 1790273453,
+          "seconds_since_first_retained_trade": 74,
+          "truncated": false,
+          "confirmed": true,
+          "registered_profit_after5": 0.0
+        },
+        {
+          "slug": "will-jynxzi-ron-and-los-have-between-60-and-89-minecraft-deaths-during-the-marathon",
+          "t0": 1791244100,
+          "seconds_since_first_retained_trade": 153,
+          "truncated": false,
+          "confirmed": false,
+          "registered_profit_after5": 0
+        }
+      ],
+      "original_audit_events_absent_from_registered": 0,
+      "counterfactual_all_event_ids_and_classifications_match": true,
+      "counterfactual_confirmed_profit_after5_per_week": 53.17,
+      "counterfactual_r1_per_week": 0.11
+    },
+    "cfb-ml": {
+      "single_intervention": "use registered one-second taker delay",
+      "registered_taker_delay_s": 1,
+      "pinned_audit_taker_delay_s": 0,
+      "registered_events_absent_from_original_audit": [],
+      "original_audit_events_absent_from_registered": 0,
+      "counterfactual_all_event_ids_and_classifications_match": true,
+      "counterfactual_confirmed_profit_after5_per_week": 8860.13,
+      "counterfactual_r1_per_week": 6.05
+    },
+    "mlb-ml": {
+      "single_intervention": "use registered one-second taker delay",
+      "registered_taker_delay_s": 1,
+      "pinned_audit_taker_delay_s": 0,
+      "registered_events_absent_from_original_audit": [],
+      "original_audit_events_absent_from_registered": 0,
+      "counterfactual_all_event_ids_and_classifications_match": true,
+      "counterfactual_confirmed_profit_after5_per_week": 7275.54,
+      "counterfactual_r1_per_week": 5.81
+    }
+  }
+}

@@ -66,8 +66,6 @@ def reduce_all():
                 # The original reduced format discarded source status before raw deletion.
                 obj["source_counters_status"] = "unavailable_in_legacy_reduction"
                 persist(target, obj)
-        for p in d.glob("*.jsonl.gz"):
-            p.unlink()
 
 
 def spread(values):

@@ -24,6 +24,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, HTTPRedirectHandler, build_opener
 from websockets.sync.client import connect
+from latency.disk_policy import RECORDER_STOP
 from latency.market_capture import ReceiptConnection, WS, safe_events
 from latency.sources.watcher import PROTECTED
 from latency.forward_paper.binance_clock import (
@@ -740,7 +741,7 @@ class Run:
             save(DATA / "last-session.json", {"at": ms()})
             if self.j.error:
                 raise RuntimeError("raw journal writer failed")
-            if used > 18_500_000_000 or fs.free < 1_000_000_000:
+            if used > RECORDER_STOP or fs.free < 1_000_000_000:
                 return "disk"
             if any(lo - 35 <= now < hi + 3 for lo, hi in PROTECTED):
                 return "protected"
@@ -841,7 +842,7 @@ def watch():
             )
             time.sleep(max(1, end + 3 - now))
             continue
-        if disk_bytes() > 18_500_000_000:
+        if disk_bytes() > RECORDER_STOP:
             save(DATA / "status.json", dict(state="disk", at=ms()))
             time.sleep(60)
             continue

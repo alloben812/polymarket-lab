@@ -24,6 +24,11 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+# launchd also invokes this file with python -I, without the repository on sys.path.
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+from latency.disk_policy import DATA_LIMIT  # noqa: E402
+
 HERE = ROOT / "latency/tape_sweep"
 DATA = ROOT / "latency/data/tape_sweep"
 STUDY = "studies/gaps/exchange_sweep_tapes"
@@ -32,7 +37,7 @@ LABEL = "lab.polymarket.c8-tapes"
 BASE = "https://data-api.polymarket.com/v2/trades"
 SAMPLE_BLOB = "b36a30b3b93dedf98b82ab0d2fbb4a62a3bcd37d"
 RETAIN = 4000
-DISK_BUDGET = 20_000_000_000
+DISK_BUDGET = DATA_LIMIT
 BEFORE = 10 * 60
 AFTER = 10 * 60
 RELEASES = [

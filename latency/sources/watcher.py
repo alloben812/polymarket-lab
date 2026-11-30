@@ -21,6 +21,7 @@ from urllib.request import Request, urlopen
 
 from websockets.sync.client import connect
 from websockets.exceptions import InvalidStatus, WebSocketException
+from latency.disk_policy import RECORDER_STOP
 from latency.market_capture import ReceiptConnection, WS, safe_events
 from latency.forward_paper.binance_clock import sample as binance_time_sample
 from latency.sources.bindings import binding, bindings, instant
@@ -479,7 +480,7 @@ def watch():
             if wait_end:
                 until(wait_end)
                 continue
-            if local_usage() > 18_500_000_000:
+            if local_usage() > RECORDER_STOP:
                 persist(
                     DATA / "worker-status.json", {"state": "disk_guard", "at": ms()}
                 )

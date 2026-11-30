@@ -12,6 +12,7 @@ import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 
+from latency.disk_policy import RECORDER_STOP
 from latency.market_capture import gamma_pair, is_open
 from latency.sources.bindings import instant
 from latency.sources.watcher import PROTECTED, fetch, local_usage, ms, persist
@@ -160,7 +161,7 @@ class Supervisor:
         multiplier = rate.get("multiplier", 1)
         if now >= self.next_disk:
             self.disk_ok = (
-                local_usage() < 18_500_000_000
+                local_usage() < RECORDER_STOP
                 and shutil.disk_usage(self.data).free > 2_000_000_000
             )
             self.next_disk = now + (20_000 if self.futures else 60_000)

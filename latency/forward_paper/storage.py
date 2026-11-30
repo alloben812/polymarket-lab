@@ -14,14 +14,18 @@ import subprocess
 import time
 import zlib
 
+from latency.disk_policy import (
+    DAILY_REPORT_THRESHOLD,
+    DATA_LIMIT,
+    FULL_RETENTION_DAYS,
+    RECORDER_STOP,
+)
+from latency.sources.watcher import PROTECTED
 from latency.forward_paper.minute_io import minute_files, minute_id, read_minute
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "forward-paper"
 MINUTE = 60_000
 BEFORE, AFTER = MINUTE, 15 * MINUTE
-# The forward recorder's monitor checks the entire latency/data directory.
-DATA_LIMIT = 20_000_000_000
-RECORDER_STOP = 18_500_000_000
 MIN_FREE = 1_000_000_000
 
 
@@ -36,10 +40,11 @@ def utc(stamp):
     return datetime.fromtimestamp(stamp / 1000, UTC).isoformat()
 
 
-def decisions(data, start, end):
+def decisions(data, start, end, scope):
     uri = (data / "decisions.sqlite").resolve().as_uri() + "?mode=ro"
     times = []
     pending = 0
+    checks = Counter()
     with closing(sqlite3.connect(uri, uri=True, timeout=2)) as db:
         db.execute("PRAGMA query_only=ON")
         db.execute("BEGIN")
@@ -50,12 +55,16 @@ def decisions(data, start, end):
             if row.get("type") == "decision" and row.get("lane", "paper") == "paper":
                 if row["t_d"] != td:
                     raise ValueError("decision time disagrees with database index")
-                times.append(td)
+                state = row.get("status", "unknown")
+                checks[state] += 1
+                # Missing or unrecognised evidence stays protected in old stores.
+                if scope == "all" or state not in ("not_by_price", "not_by_book"):
+                    times.append(td)
         for (body,) in db.execute("SELECT row FROM paper_pending"):
             row = json.loads(body)
             if row.get("lane", "paper") == "paper" and start <= row["t_d"] < end:
                 pending += 1
-    return times, pending
+    return times, pending, checks
 
 
 def compare_encodings(raw, codecs):
@@ -72,7 +81,15 @@ def compare_encodings(raw, codecs):
 
 
 def measure(
-    data, start, end, decisions_from, decisions_until, now, *, compare_codecs=False
+    data,
+    start,
+    end,
+    decisions_from,
+    decisions_until,
+    now,
+    *,
+    compare_codecs=False,
+    decision_scope="entries",
 ):
     if start >= end or start % MINUTE or end % MINUTE:
         raise ValueError("archive period must use increasing whole-minute boundaries")
@@ -85,7 +102,9 @@ def measure(
     needed_from, needed_until = start - AFTER, end + BEFORE
     read_from = max(needed_from, decisions_from)
     read_until = min(needed_until, decisions_until, sealed_until)
-    times, pending = decisions(data, read_from, read_until)
+    if decision_scope not in ("entries", "all"):
+        raise ValueError("unknown decision scope")
+    times, pending, checks = decisions(data, read_from, read_until, decision_scope)
     kept_minutes = set()
     for td in times:
         # The window includes both endpoints. A file beginning at td+15m is retained.
@@ -94,6 +113,7 @@ def measure(
     seen, sessions, horizon_seen = set(), set(), set()
     file_counts, byte_counts = Counter(), Counter()
     retained_files, retained_bytes = Counter(), Counter()
+    protected_files, protected_bytes = Counter(), Counter()
     legacy = 0
     gaps = Counter()
     codecs = {}
@@ -147,6 +167,19 @@ def measure(
             sessions.add(session)
         else:
             legacy += 1
+        minute_seconds = minute * 60
+        if (minute + 1) * MINUTE > now - FULL_RETENTION_DAYS * 24 * 60 * MINUTE:
+            reason = "first_14_days"
+        elif any(
+            lo < minute_seconds + 60 and hi > minute_seconds for lo, hi in PROTECTED
+        ):
+            reason = "release_window"
+        elif minute in kept_minutes:
+            reason = "decision_window"
+        else:
+            reason = "requires_verification_before_removal"
+        protected_files[reason] += 1
+        protected_bytes[reason] += stat.st_size
         if minute in kept_minutes:
             retained_files[codec] += 1
             retained_bytes[codec] += stat.st_size
@@ -186,7 +219,17 @@ def measure(
         "decision_horizon_missing_raw_minutes": len(sealed_horizon - horizon_seen),
         "decision_horizon_unsealed_minutes": max(0, needed_until - sealed_until)
         // MINUTE,
-        "finalized_paper_decisions_touching_period": len(times),
+        "retention_decision_scope": decision_scope,
+        "minimum_full_retention_days": FULL_RETENTION_DAYS,
+        "daily_alert_threshold_bytes": DAILY_REPORT_THRESHOLD,
+        "policy_files_by_retention_reason": dict(protected_files),
+        "policy_bytes_by_retention_reason": dict(protected_bytes),
+        "full_day_paper_bytes_over_threshold": total > DAILY_REPORT_THRESHOLD
+        if end - start == 24 * 60 * MINUTE and seen == expected
+        else None,
+        "decision_status_counts": dict(checks),
+        "finalized_paper_decisions_touching_period": sum(checks.values()),
+        "decisions_selecting_protected_minutes": len(times),
         "pending_paper_decisions_in_query": pending,
         "retained_compressed_files_for_observed_decisions": retained_files.total(),
         "retained_compressed_bytes_for_observed_decisions": retained_bytes.total(),
@@ -238,6 +281,12 @@ def main():
         action="store_true",
         help="model gzip6, zstd9 and zstd12 per file in memory; requires pyarrow==20.0.0",
     )
+    parser.add_argument(
+        "--decision-scope",
+        choices=("entries", "all"),
+        default="entries",
+        help="entries keeps filled, missed and below-minimum attempts; all reproduces the earlier measurement",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
@@ -249,6 +298,7 @@ def main():
                 args.decisions_until,
                 time.time_ns() // 1_000_000,
                 compare_codecs=args.compare_codecs,
+                decision_scope=args.decision_scope,
             ),
             indent=2,
         )

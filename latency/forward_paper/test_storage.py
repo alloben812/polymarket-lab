@@ -23,8 +23,10 @@ def data(tmp_path):
     return tmp_path
 
 
-def record(db, td, kind="decision", lane="paper"):
-    body = json.dumps({"type": kind, "t_d": td, "lane": lane}).encode()
+def record(db, td, kind="decision", lane="paper", status="filled"):
+    body = json.dumps(
+        {"type": kind, "t_d": td, "lane": lane, "status": status}
+    ).encode()
     db.execute("INSERT INTO paper_records VALUES(?,?)", (td, zlib.compress(body)))
 
 
@@ -63,8 +65,8 @@ def test_no_decisions_is_distinct_from_unknown_horizon_and_pending(data):
     assert complete["decision_horizon_time_complete"]
     assert complete["finalized_paper_decisions_touching_period"] == 0
     assert complete["retained_fraction_of_present_bytes"] == 0
-    assert complete["latency_data_limit_bytes"] == 20_000_000_000
-    assert complete["forward_recorder_stop_at_latency_data_bytes"] == 18_500_000_000
+    assert complete["latency_data_limit_bytes"] == 50_000_000_000
+    assert complete["forward_recorder_stop_at_latency_data_bytes"] == 48_500_000_000
     assert complete["recorder_minimum_free_bytes"] == 1_000_000_000
     (data / "raw/21.4000.jsonl.gz").unlink()
     with sqlite3.connect(data / "decisions.sqlite") as db:
@@ -144,3 +146,29 @@ def test_mixed_archive_counts_bytes_once_across_sessions(data):
     duplicate.write_bytes(extra.read_bytes())
     with pytest.raises(ValueError, match="duplicate"):
         measure(data, 20 * M, 21 * M, 5 * M, 22 * M, 30 * M)
+
+
+def test_old_policy_and_ticket_retention_are_reported_separately(data):
+    with sqlite3.connect(data / "decisions.sqlite") as db:
+        for state in ("not_by_book", "not_by_price", "filled", "missed", "below_min"):
+            record(db, 5 * M, status=state)
+    primary = measure(data, 20 * M, 24 * M, 5 * M, 25 * M, 30 * M)
+    old = measure(data, 20 * M, 24 * M, 5 * M, 25 * M, 30 * M, decision_scope="all")
+    assert primary["decisions_selecting_protected_minutes"] == 3
+    assert old["decisions_selecting_protected_minutes"] == 5
+    assert primary["finalized_paper_decisions_touching_period"] == 5
+    assert primary["policy_files_by_retention_reason"] == {"first_14_days": 4}
+    assert primary["minimum_full_retention_days"] == 14
+    assert primary["daily_alert_threshold_bytes"] == 3_000_000_000
+    assert primary["full_day_paper_bytes_over_threshold"] is None
+
+
+def test_protected_release_minutes_survive_beyond_fourteen_days(data, monkeypatch):
+    import latency.forward_paper.storage as storage
+
+    monkeypatch.setattr(storage, "PROTECTED", [(21 * 60, 22 * 60)])
+    report = measure(data, 20 * M, 23 * M, 5 * M, 24 * M, 16 * 24 * 60 * M)
+    assert report["policy_files_by_retention_reason"] == {
+        "release_window": 1,
+        "requires_verification_before_removal": 2,
+    }

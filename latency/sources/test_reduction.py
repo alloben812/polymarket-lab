@@ -117,7 +117,7 @@ def test_nested_sources_simultaneous_facts_duplicates_and_coverage(
         "counts": {"fact": 3, "source_poll": 1, "refused": 1},
         "reasons": {"429": 1},
     }
-    assert not list(folder.glob("*.gz"))
+    assert list(folder.glob("*.gz"))
     report = daily.daily("1970-01-01")
     assert report.count("1 / 1 / 1") == 2 and "source_poll 1" in report
     assert "missing_delay_s 1" in report and "429 1" in report
@@ -163,7 +163,7 @@ def test_daily_keeps_cash_diagnostics_and_marks_legacy_chunk(tmp_path, monkeypat
         json.loads((dest / "101.json").read_text())["source_counters_status"]
         == "unavailable_in_legacy_reduction"
     )
-    assert not list(folder.glob("*.gz"))
+    assert list(folder.glob("*.gz"))
     report = daily.daily("1970-01-01")
     assert "без сохранённых счётчиков источника — 1" in report
     previous = next(

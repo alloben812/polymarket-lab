@@ -171,3 +171,14 @@ def test_union_and_season_denominators_include_empty_hours():
     with pytest.raises(ValueError):
         summarize([m, m], hours_by_family={"lol": [H]})
     json.dumps(output, allow_nan=False)
+
+
+def test_empty_stale_depth_is_not_a_contributing_cluster():
+    op, rows = fixture()
+    op["asks"] = [lvl("0.95", 100)]
+    rows = [r for r in rows if r["event_type"] != "price_change"]
+    m = {**run(rows, op), "cid": "a", "family": "lol", "event_slug": "a"}
+    result = summarize([m], hours_by_family={"lol": [H]})["lol"]["all"]["primary"][
+        "upper"
+    ]["5000"]["50"]
+    assert result["clusters_with_depth"] == 1 and result["contributing_clusters"] == 0

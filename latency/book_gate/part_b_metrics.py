@@ -393,7 +393,7 @@ def score_market(rows, *, canonical, start_ms, fee_rate, opening=None):
         ref = mark(quotes, resolution, t + 600000)
         settled = (
             None
-            if resolution is None or resolution[0] > start_ms + 3600000
+            if resolution is None or resolution[0] >= start_ms + 3600000
             else resolution[1]
         )
         amounts = {}
@@ -544,6 +544,7 @@ def period_report(markets, hours, seed):
                     measured=len(valid) - missing,
                     missing=missing,
                     clusters_with_depth=len(per),
+                    contributing_clusters=sum(value > 0 for value in per.values()),
                     largest_positive_cluster_share=max(per.values()) / total
                     if total > 0
                     else None,
@@ -686,7 +687,7 @@ def summarize(markets, *, hours_by_family=None, seed=7):
         slow = all(
             h["per_week"] is not None
             and h["per_week"] >= 20
-            and h["clusters_with_depth"] >= 10
+            and h["contributing_clusters"] >= 10
             and h["missing"] == 0
             and h["largest_positive_cluster_share"] is not None
             and h["largest_positive_cluster_share"] <= 0.5

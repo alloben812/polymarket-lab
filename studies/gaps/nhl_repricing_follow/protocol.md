@@ -1,7 +1,8 @@
 # Protocol: NHL match winner, follow the repricing (out-of-sample test of a post-hoc lead)
 
-Written by the coordinator session on 2026-11-30, 15:55-16:10 UTC, before any hour outside 2026-11-20..29 was
-processed for this rule. After the commit that adds this file the protocol is frozen: no changed thresholds, no added
+Written by the coordinator session on 2026-11-30 between 15:40 and 15:53 UTC (first commit `c93a26f`, 15:53:33 UTC;
+this header line corrected at 15:55 UTC, nothing else changed), before any hour outside 2026-11-20..29 was processed
+for this rule. From the commit that carries this header the protocol is frozen: no changed thresholds, no added
 variants, no changed decision rule. Ideas that come up later go to a section "Ideas, not tested" in results.md.
 
 ## Where the lead comes from and how far to trust it

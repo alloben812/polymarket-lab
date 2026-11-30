@@ -1,0 +1,147 @@
+{
+  "archive_check": {
+    "checked_utc": "2026-11-30T18:26:44+00:00",
+    "revision": "2409b990b55e0ec107c0720a2d6ab54efac08c09",
+    "published_hours": [
+      "00",
+      "01",
+      "02",
+      "03",
+      "04",
+      "05"
+    ],
+    "required_hours": [
+      "15",
+      "16",
+      "17",
+      "18"
+    ],
+    "missing_hours": [
+      "15",
+      "16",
+      "17",
+      "18"
+    ]
+  },
+  "local_sample": [
+    {
+      "slug": "btc-updown-5m-1796053500",
+      "start": 1796053500000,
+      "end": 1796053800000,
+      "events": 245345,
+      "by_type": {
+        "price_change": 233370,
+        "best_bid_ask": 5732,
+        "book": 4161,
+        "last_trade_price": 2082
+      },
+      "files": 8,
+      "mac_protocol_messages_by_kind": {
+        "price_change": 116685,
+        "best_bid_ask": 5732,
+        "book": 4161,
+        "last_trade_price": 2082
+      },
+      "local_capture_scope_markers_by_receive_time": {
+        "gap": 3
+      }
+    },
+    {
+      "slug": "btc-updown-5m-1796054400",
+      "start": 1796054400000,
+      "end": 1796054700000,
+      "events": 229160,
+      "by_type": {
+        "last_trade_price": 1442,
+        "price_change": 220852,
+        "best_bid_ask": 3982,
+        "book": 2884
+      },
+      "files": 8,
+      "mac_protocol_messages_by_kind": {
+        "last_trade_price": 1442,
+        "price_change": 110426,
+        "best_bid_ask": 3982,
+        "book": 2884,
+        "tick_size_change": 4
+      },
+      "local_capture_scope_markers_by_receive_time": {
+        "gap": 1
+      }
+    },
+    {
+      "slug": "nhl-ott-nsh-2026-11-30",
+      "start": 1796059860000,
+      "end": 1796061600000,
+      "events": 7094,
+      "by_type": {
+        "price_change": 6914,
+        "best_bid_ask": 72,
+        "book": 72,
+        "last_trade_price": 36
+      },
+      "files": 37,
+      "mac_protocol_messages_by_kind": {
+        "price_change": 3457,
+        "best_bid_ask": 72,
+        "book": 72,
+        "last_trade_price": 36
+      },
+      "local_capture_scope_markers_by_receive_time": {}
+    },
+    {
+      "slug": "nhl-ott-nsh-2026-11-30",
+      "start": 1796061600000,
+      "end": 1796061960000,
+      "events": 2302,
+      "by_type": {
+        "price_change": 2252,
+        "best_bid_ask": 20,
+        "book": 20,
+        "last_trade_price": 10
+      },
+      "files": 37,
+      "mac_protocol_messages_by_kind": {
+        "price_change": 1126,
+        "best_bid_ask": 20,
+        "book": 20,
+        "last_trade_price": 10
+      },
+      "local_capture_scope_markers_by_receive_time": {}
+    },
+    {
+      "slug": "cbb-swad-tamu-2026-11-30",
+      "start": 1796062800000,
+      "end": 1796063100000,
+      "events": 56,
+      "by_type": {
+        "price_change": 56
+      },
+      "files": 1,
+      "mac_protocol_messages_by_kind": {
+        "price_change": 56
+      },
+      "local_capture_scope_markers_by_receive_time": {}
+    },
+    {
+      "slug": "highest-temperature-in-amsterdam-on-december-1-2026-0c",
+      "start": 1796062800000,
+      "end": 1796063100000,
+      "events": 232,
+      "by_type": {
+        "price_change": 232
+      },
+      "files": 1,
+      "mac_protocol_messages_by_kind": {
+        "price_change": 232
+      },
+      "local_capture_scope_markers_by_receive_time": {}
+    }
+  ],
+  "source_segment": {
+    "sha256": "6af105664c1e343ca98f7a510e1081d770f78a5314d141adccf24cde0b4f7fa1",
+    "reducer_sha256": "6af105664c1e343ca98f7a510e1081d770f78a5314d141adccf24cde0b4f7fa1",
+    "gzip_bytes": 13817640
+  },
+  "sum_comparable_mac_events": 484189
+}

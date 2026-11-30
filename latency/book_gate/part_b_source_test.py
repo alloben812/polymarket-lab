@@ -113,6 +113,9 @@ def test_opening_and_unique_canonical_only_with_causal_evidence():
     snap = dict(
         asset_id=raw,
         book_as_of=datetime.fromtimestamp(99, UTC),
+        bba_as_of=datetime.fromtimestamp(98, UTC),
+        best_bid=Decimal(".42"),
+        best_ask=Decimal(".51"),
         derived=False,
         bids=[dict(price=Decimal(".4"), size=Decimal("5"))],
         asks=[],
@@ -122,7 +125,10 @@ def test_opening_and_unique_canonical_only_with_causal_evidence():
         timestamp=datetime.fromtimestamp(99.9, UTC),
         event_type="price_change",
     )
-    assert replay.causal_open([snap], [], raw, start)["best_bid"] == Decimal(".4")
+    assert replay.causal_open([snap], [], raw, start)["best_bid"] == Decimal(".42")
+    assert replay.causal_open([snap], [msg], raw, start)["depth_proven"] is False
+    assert replay.causal_open([snap], [msg], raw, start)["quote_proven"] is True
+    snap["bba_as_of"] = datetime.fromtimestamp(101, UTC)
     assert replay.causal_open([snap], [msg], raw, start) is None
     assert (
         replay.canonical(

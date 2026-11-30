@@ -125,7 +125,7 @@ def run():
         reader = Reader("c6b")
         reader.progress = lambda **kw: update(**kw)
 
-        def sweep(session, folder, exhaustive):
+        def sweep(session, folder, exhaustive, *, first_hour_only=False):
             from .part_b_replay import run_selected
 
             scope = "all_archive_trades" if exhaustive else "archive_family_tags"
@@ -140,6 +140,8 @@ def run():
 
             checkpoint()
             for hour, active in hours():
+                if first_hour_only and hour != next(hours())[0]:
+                    break
                 if session.execute(
                     "SELECT 1 FROM ranked WHERE hour=?", (hour,)
                 ).fetchone():
@@ -167,13 +169,14 @@ def run():
                         (hour, state, dig(blob), blob),
                     )
                 checkpoint()
+            if first_hour_only:
+                return
             run_selected(
                 session, reader, checkpoint(), folder, update, exhaustive=exhaustive
             )
 
         update()
         try:
-            sweep(db, OUT, False)
             absolute = OUT / "all-trades"
             with init(absolute) as exhaustive:
                 with exhaustive:
@@ -186,6 +189,10 @@ def run():
                             )
                         ),
                     )
+                # A full opening-hour check exercises the final all-category coverage gate
+                # early, then remains a normal checkpoint of the exhaustive pass.
+                sweep(exhaustive, absolute, True, first_hour_only=True)
+                sweep(db, OUT, False)
                 sweep(exhaustive, absolute, True)
             update(stage="finished", bytes=reader.bytes, requests=reader.requests)
         except (PermissionError, ValueError, KeyError, TypeError, HTTPError) as e:

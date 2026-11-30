@@ -156,7 +156,8 @@ def extract(reader, base, doc, tree, members, update):
         "book_as_of",
         "book_source",
         "derived",
-        "bbo_as_of",
+        "bba_as_of",
+        "resolved",
     }
     tops = defaultdict(list)
     for i in range(remote.meta.num_row_groups):
@@ -190,23 +191,38 @@ def causal_open(openings, rows, asset, start):
     if len(s) != 1:
         return None
     r = s[0]
-    if r["book_as_of"] is None or venue_ms(r["book_as_of"]) >= start:
+
+    def carried(as_of, kinds):
+        return (
+            r.get(as_of) is not None
+            and venue_ms(r[as_of]) < start
+            and not any(
+                v["asset_id"] == asset
+                and v["event_type"] in kinds
+                and venue_ms(v["timestamp"]) <= start
+                for v in rows
+            )
+        )
+
+    depth = (
+        carried("book_as_of", {"book", "price_change"})
+        and r.get("bids") is not None
+        and r.get("asks") is not None
+    )
+    quote = carried("bba_as_of", {"best_bid_ask"})
+    if not depth and not quote:
         return None
-    # An opening snapshot can incorporate a late receipt from within this very
-    # hour. No such current-hour change may be used for an initial position.
-    if any(
-        x["asset_id"] == asset
-        and x["event_type"] in ("book", "price_change")
-        and venue_ms(x["timestamp"]) <= start
-        for x in rows
-    ):
-        return None
-    if r["bids"] is None or r["asks"] is None:
-        return None
-    validate_book(r)
-    bid = max((v["price"] for v in r["bids"] if v["size"] > 0), default=None)
-    ask = min((v["price"] for v in r["asks"] if v["size"] > 0), default=None)
-    return dict(bids=r["bids"], asks=r["asks"], best_bid=bid, best_ask=ask)
+    if depth:
+        validate_book(r)
+    return dict(
+        bids=r["bids"] if depth else None,
+        asks=r["asks"] if depth else None,
+        best_bid=r.get("best_bid") if quote else None,
+        best_ask=r.get("best_ask") if quote else None,
+        depth_proven=depth,
+        quote_proven=quote,
+        resolved=r.get("resolved") is True,
+    )
 
 
 def run_selected(db, reader, selected, out, update, *, exhaustive=False):
@@ -286,7 +302,6 @@ def run_selected(db, reader, selected, out, update, *, exhaustive=False):
                                     opening=opening,
                                 )
                             )
-                            result["opening_proven"] = opening is not None
                             early = {
                                 r["event_type"]
                                 for r in stream
@@ -294,9 +309,16 @@ def run_selected(db, reader, selected, out, update, *, exhaustive=False):
                                 and venue_ms(r["timestamp"]) + r["recv_lag_ms"]
                                 <= start + 5000
                             }
+                            depth = bool(opening and opening["depth_proven"])
+                            quote = bool(opening and opening["quote_proven"])
+                            result["opening_proven"] = depth and quote
                             result["history_available_by_first_quiet_window"] = (
-                                opening is not None or {"book", "best_bid_ask"} <= early
-                            )
+                                depth or "book" in early
+                            ) and (quote or "best_bid_ask" in early)
+                            if opening and opening["resolved"]:
+                                result["missing"] = (
+                                    "resolved_opening_with_unknown_settlement_clock"
+                                )
                         blob = json.dumps(
                             result,
                             sort_keys=True,

@@ -320,7 +320,7 @@ def run_account(cfg):
     cand_ok = a["valid_q"] & a["in_bothh"] & elig & (mreq > 0) & (est > 0)
     ci_a, vq = a["ci"], a["valid_q"]
     held = {}; stash = {}; locked = {}
-    inc_md = collections.defaultdict(float); quoted_md = set(); fills = []; pairs = 0.0; used_hist = []; shares = []
+    inc_md = collections.defaultdict(float); rate_md = {}; quoted_md = set(); fills = []; pairs = 0.0; used_hist = []; shares = []
     entry_m = []; adv_used = set(); minute_hold = []
     PR = P.PR
 
@@ -386,7 +386,7 @@ def run_account(cfg):
                                            a["sh_bothh"][i], a["sh_bidh"][i], a["sh_askh"][i], P.inner[i], R[i], pb0, pa0, pb1, pa1, pick)
             pairs += 0.0
             if cp > 0:
-                inc_md[(ci, d)] += inc; quoted_md.add((ci, d))
+                inc_md[(ci, d)] += inc; quoted_md.add((ci, d)); rate_md[(ci, d)] = R[i]
                 if sh > 0:
                     shares.append(sh)
                 for side, p, z, half in fl:
@@ -423,7 +423,11 @@ def run_account(cfg):
                md_under_1usd_share=float(np.mean([inc_md[k] < 1.0 for k in quoted_md])) if nqmd else float("nan"),
                fills=int(len(F)), fill_shares=float(F["size"].sum()) if len(F) else 0.0, pairs_shares=float(pairs),
                worst_day=float(daily.net.min()), share_max=float(sh_arr.max()), share_median=float(np.median(sh_arr)),
-               share_p90=float(np.quantile(sh_arr, 0.9)), scored_market_minutes=int(len(shares)),
+               share_p90=float(np.quantile(sh_arr, 0.9)),
+               share_full_frac=float((sh_arr >= 0.9999).mean()),
+               share_max_competed=float(sh_arr[sh_arr < 0.9999].max()) if (sh_arr < 0.9999).any() else 0.0,
+               share_median_competed=float(np.median(sh_arr[sh_arr < 0.9999])) if (sh_arr < 0.9999).any() else 0.0,
+               max_raw_over_rate=float(max([inc_md[k] / rate_md[k] for k in inc_md] or [0.0])), scored_market_minutes=int(len(shares)),
                reward_removed_1usd=float((rw.raw - rw.reward).sum()) if len(rw) else 0.0,
                m_median=float(np.median(em)), m_mean=float(em.mean()), entries=int(len(entry_m)), entries_at_cap_share=float((em >= emax - 1e-9).mean()),
                fill_value_sources=dict(collections.Counter(F.vf_src)) if len(F) else {},
@@ -464,6 +468,10 @@ def jobs(jobset):
                     J.append(dict(rule="add", budget=b, model=mo, period="report", fills="partial", stress=st))
     elif jobset == "extra":             # exploratory sizes beyond the addendum (not part of the frozen set)
         for b in (50000, 100000, 250000):
+            for mo in ("P", "O"):
+                J.append(dict(rule="add", budget=b, model=mo, period="report", fills="partial", stress=""))
+    elif jobset == "grid":              # exploratory grid for the "percent a day halves" sentence (not in the frozen set)
+        for b in (300, 500, 750, 1500, 2000, 3000, 4000, 7500, 10000):
             for mo in ("P", "O"):
                 J.append(dict(rule="add", budget=b, model=mo, period="report", fills="partial", stress=""))
     return J

@@ -1,0 +1,157 @@
+{
+ "proc_subset_of_cand": true,
+ "unabsorbed_exit_at_hold": {
+  "B0 d5 50": {
+   "rows_unabs": 14,
+   "unabs_value_week": 0.0,
+   "exit_week": -2682.0733082102415,
+   "exit_week_unabs_at_zero": -2682.0733082102415
+  },
+  "B0 d5 500": {
+   "rows_unabs": 17,
+   "unabs_value_week": 0.0,
+   "exit_week": -19827.60110888393,
+   "exit_week_unabs_at_zero": -19827.60110888393
+  },
+  "B0 d5 5000": {
+   "rows_unabs": 17,
+   "unabs_value_week": 0.0,
+   "exit_week": -89416.41236951103,
+   "exit_week_unabs_at_zero": -89416.41236951103
+  },
+  "B0 d120 50": {
+   "rows_unabs": 14,
+   "unabs_value_week": 0.0,
+   "exit_week": -3066.296634700519,
+   "exit_week_unabs_at_zero": -3066.296634700519
+  },
+  "B0 d120 500": {
+   "rows_unabs": 18,
+   "unabs_value_week": 0.0,
+   "exit_week": -30012.90995612795,
+   "exit_week_unabs_at_zero": -30012.90995612795
+  },
+  "B0 d120 5000": {
+   "rows_unabs": 21,
+   "unabs_value_week": 434.5220929876342,
+   "exit_week": -281562.4292108646,
+   "exit_week_unabs_at_zero": -281996.95130385226
+  },
+  "S1 d5 50": {
+   "rows_unabs": 0,
+   "unabs_value_week": 0.0,
+   "exit_week": 607.9865498854348,
+   "exit_week_unabs_at_zero": 607.9865498854348
+  },
+  "S1 d5 500": {
+   "rows_unabs": 0,
+   "unabs_value_week": 0.0,
+   "exit_week": 425.54418398352107,
+   "exit_week_unabs_at_zero": 425.54418398352107
+  },
+  "S1 d5 5000": {
+   "rows_unabs": 0,
+   "unabs_value_week": 0.0,
+   "exit_week": -13603.178148577208,
+   "exit_week_unabs_at_zero": -13603.178148577208
+  },
+  "S1 d120 50": {
+   "rows_unabs": 0,
+   "unabs_value_week": 0.0,
+   "exit_week": 426.3259278073585,
+   "exit_week_unabs_at_zero": 426.3259278073585
+  },
+  "S1 d120 500": {
+   "rows_unabs": 0,
+   "unabs_value_week": 0.0,
+   "exit_week": -504.5923682124869,
+   "exit_week_unabs_at_zero": -504.5923682124869
+  },
+  "S1 d120 5000": {
+   "rows_unabs": 1,
+   "unabs_value_week": 434.5220929876342,
+   "exit_week": -64911.63051827862,
+   "exit_week_unabs_at_zero": -65346.152611266254
+  }
+ },
+ "precision_mid_known": {
+  "d5 50 all": {
+   "gain": 0.037,
+   "loss": 0.3544,
+   "be": 0.905,
+   "n_other": 192
+  },
+  "d5 50 mid_known": {
+   "gain": 0.037,
+   "loss": 0.4274,
+   "be": 0.92,
+   "n_other": 138
+  },
+  "d5 500 all": {
+   "gain": 0.0043,
+   "loss": 0.3723,
+   "be": 0.989,
+   "n_other": 192
+  },
+  "d5 500 mid_known": {
+   "gain": 0.0043,
+   "loss": 0.4041,
+   "be": 0.99,
+   "n_other": 138
+  },
+  "d5 5000 all": {
+   "gain": -0.0387,
+   "loss": 0.3884,
+   "be": 1.111,
+   "n_other": 192
+  },
+  "d5 5000 mid_known": {
+   "gain": -0.0387,
+   "loss": 0.446,
+   "be": 1.095,
+   "n_other": 138
+  },
+  "d120 50 all": {
+   "gain": 0.0245,
+   "loss": 0.3427,
+   "be": 0.933,
+   "n_other": 192
+  },
+  "d120 50 mid_known": {
+   "gain": 0.0245,
+   "loss": 0.3505,
+   "be": 0.935,
+   "n_other": 139
+  },
+  "d120 500 all": {
+   "gain": -0.0032,
+   "loss": 0.3608,
+   "be": 1.009,
+   "n_other": 192
+  },
+  "d120 500 mid_known": {
+   "gain": -0.0032,
+   "loss": 0.3584,
+   "be": 1.009,
+   "n_other": 139
+  },
+  "d120 5000 all": {
+   "gain": -0.0547,
+   "loss": 0.415,
+   "be": 1.152,
+   "n_other": 192
+  },
+  "d120 5000 mid_known": {
+   "gain": -0.0547,
+   "loss": 0.4207,
+   "be": 1.149,
+   "n_other": 139
+  }
+ },
+ "same_match_other_market_within_60s": 107,
+ "events": 519,
+ "mid_src_counts_events": {
+  "mid": 461,
+  "none": 58
+ }
+}

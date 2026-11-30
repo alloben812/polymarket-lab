@@ -1,0 +1,144 @@
+{
+ "soccer-top-ml": {
+  "events": 210,
+  "filled": 147,
+  "filled_matches": 72,
+  "processed_matches": 176,
+  "matches_not_in_window_but_with_events": 0,
+  "total": -976.83,
+  "usd_week": -518.2,
+  "ci_all_matches": [
+   -1601.14,
+   -462.84
+  ],
+  "ci_event_matches_only": [
+   -1535.74,
+   -480.67
+  ],
+  "half1": -748.52,
+  "half2": -228.32,
+  "top_match": "bun-mai-b04-2026-10-10",
+  "top_match_usd": 37.04,
+  "top_match_share_of_total": null,
+  "without_top3": -1064.05,
+  "best_fill": 48.32,
+  "without_best_fill": -1025.15,
+  "fill_rate": 0.7,
+  "assumed_full_fill_total": -1472.99,
+  "unfilled_assumed_per_event": -3.273,
+  "filled_assumed_per_event": -8.618,
+  "filled_actual_per_event": -6.645,
+  "chk_ok_rate": 1.0,
+  "entry_le_050": -596.7,
+  "entry_gt_050": -380.13,
+  "cost_per_fill": 44.51,
+  "fees_entry": 123.96,
+  "fees_exit": 97.19,
+  "pnl_before_fees": -755.67,
+  "hold_value_pnl": -2041.22,
+  "cond": {
+   "a": false,
+   "b": false,
+   "c": false,
+   "d": false,
+   "e": false
+  },
+  "decision": "INCONCLUSIVE"
+ },
+ "soccer-other-ml": {
+  "events": 838,
+  "filled": 465,
+  "filled_matches": 349,
+  "processed_matches": 3341,
+  "matches_not_in_window_but_with_events": 2,
+  "total": -1249.26,
+  "usd_week": -662.7,
+  "ci_all_matches": [
+   -2318.61,
+   -52.97
+  ],
+  "ci_event_matches_only": [
+   -2406.65,
+   -106.87
+  ],
+  "half1": -359.74,
+  "half2": -889.52,
+  "top_match": "pol-wis-cze-2026-10-24",
+  "top_match_usd": 313.89,
+  "top_match_share_of_total": null,
+  "without_top3": -1955.23,
+  "best_fill": 313.89,
+  "without_best_fill": -1563.14,
+  "fill_rate": 0.5549,
+  "assumed_full_fill_total": -3681.66,
+  "unfilled_assumed_per_event": -0.746,
+  "filled_assumed_per_event": -7.319,
+  "filled_actual_per_event": -2.687,
+  "chk_ok_rate": 0.9952,
+  "entry_le_050": -10.02,
+  "entry_gt_050": -1239.24,
+  "cost_per_fill": 38.22,
+  "fees_entry": 298.43,
+  "fees_exit": 223.07,
+  "pnl_before_fees": -727.76,
+  "hold_value_pnl": -725.39,
+  "cond": {
+   "a": true,
+   "b": false,
+   "c": false,
+   "d": false,
+   "e": false
+  },
+  "decision": "FAIL"
+ },
+ "pooled": {
+  "events": 1048,
+  "filled": 612,
+  "filled_matches": 421,
+  "processed_matches": 3517,
+  "matches_not_in_window_but_with_events": 2,
+  "total": -2226.09,
+  "usd_week": -1180.9,
+  "ci_all_matches": [
+   -3569.68,
+   -849.69
+  ],
+  "ci_event_matches_only": [
+   -3486.53,
+   -904.9
+  ],
+  "half1": -890.76,
+  "half2": -1335.33,
+  "top_match": "pol-wis-cze-2026-10-24",
+  "top_match_usd": 313.89,
+  "top_match_share_of_total": null,
+  "without_top3": -2932.06,
+  "best_fill": 313.89,
+  "without_best_fill": -2539.97,
+  "fill_rate": 0.584,
+  "assumed_full_fill_total": -5154.65,
+  "unfilled_assumed_per_event": -1.111,
+  "filled_assumed_per_event": -7.631,
+  "filled_actual_per_event": -3.637,
+  "chk_ok_rate": 0.9962,
+  "entry_le_050": -606.72,
+  "entry_gt_050": -1619.37,
+  "cost_per_fill": 39.73,
+  "fees_entry": 422.39,
+  "fees_exit": 320.26,
+  "pnl_before_fees": -1483.44,
+  "hold_value_pnl": -2766.61,
+  "cond": {
+   "a": true,
+   "b": false,
+   "c": false,
+   "d": false,
+   "e": false
+  },
+  "decision": "FAIL"
+ },
+ "leak": {
+  "oos_rows_with_insample_event": 0,
+  "oos_rows_fam_mismatch": 0
+ }
+}

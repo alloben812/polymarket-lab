@@ -1,7 +1,11 @@
 # Football match result, follow the jump: replay on recorded order books
 
+**Result: {DEC}.**
+
 Protocol: `protocol.md` (frozen, not edited). sha256 at the start of the work: `{SHA0}`; at the end: `{SHA1}` (frozen value `16661139de7a92cf9016a3143b9e71c61429a4526346c668ea41209d107f3a6d`).
 Clock (all from `date -u`): started 2026-11-30 {T0} UTC; the main run was started at 21:02 UTC (minute 13); stopped at {TSTOP} UTC (minute 70, hours in progress finished); finished {TEND} UTC.
+
+Process: the first start of the main run (21:00:31 UTC) lost its first hour to the container's out-of-memory killer; extract.py was fixed and the run restarted at 21:02 (no definition changed, see NOTES_IMPL.md). No HTTP 429 and no failed hour in the final run. Files in this folder named `addendum_1.md`, `add1_*`, `NOTES_ADDENDUM_1.md` belong to another session's addendum and are not part of this run.
 
 Question: does rule R1 (buy in the direction of a print jump, event decided only from prints received by t0 + D, order filled against the recorded book, exit at +600 s) make money after fees on football match-result markets of matches the tape sample did not contain?
 

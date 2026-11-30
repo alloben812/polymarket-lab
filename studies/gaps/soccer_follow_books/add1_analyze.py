@@ -38,6 +38,8 @@ ev["last_event"] = ~ev.duplicated("m", keep="last") | False
 last_set = set(zip(ev[ev.last_event].m, ev[ev.last_event].t0_ms))
 R["last_event"] = [(m, t) in last_set for m, t in zip(R.m, R.t0_ms)]
 R["kind"] = np.where(R.last_event, "last event of the market in the sample", "earlier event")
+R["since_start_min"] = (pd.to_datetime(R.t0_ms, unit="ms", utc=True) - R.start).dt.total_seconds() / 60
+R["phase"] = np.where(R.since_start_min < 45, "a: first 45 min after the scheduled start", np.where(R.since_start_min < 75, "b: 45-75 min", "c: 75 min and later (end of the match)"))
 R["t0"] = pd.to_datetime(R.t0_ms, unit="ms", utc=True).dt.strftime("%Y-%m-%d %H:%M:%S.%f").str[:-3]
 
 # ---- orders csv (sent orders only)
@@ -201,14 +203,16 @@ for val, col in (("V_exit10", "res_exit"), ("V_hold", "res_hold")):
 # ---- last event split (pooled, out-of-sample)
 md.append("\n## Split: last event of the market in the processed sample against earlier events (pooled, out-of-sample)\n")
 md.append("The sample holds 79 random hours, so a market's last event here is the last one in those hours, not necessarily the last before resolution; "
-          "the second split uses what the recording shows: events whose market was officially resolved within 600 s of t0 (exit_resolved).\n")
+          "the second split uses what the recording shows: events whose market was officially resolved within 600 s of t0 (exit_resolved; empty, no event of the sample is that close to an official resolution); the third split is by minutes since the scheduled start of the match (the S2 exit columns are shown for information only).\n")
 for splitcol, labels, title in (("last_event", {True: "last event of the market in the sample", False: "earlier events"}, "by last event"),
-                                ("exit_resolved", {True: "market resolved within 600 s after t0", False: "not resolved within 600 s"}, "by resolution within 600 s")):
+                                ("exit_resolved", {True: "market resolved within 600 s after t0", False: "not resolved within 600 s"}, "by resolution within 600 s"),
+                                ("phase", {"a: first 45 min after the scheduled start": "a: first 45 min after the scheduled start", "b: 45-75 min": "b: 45-75 min",
+                                           "c: 75 min and later (end of the match)": "c: 75 min and later (end of the match)"}, "by minutes since the scheduled start (t0 - start)")):
     md.append(f"\n### {title}\n")
     md.append("| buyer | group | delay s | size USD | tried | filled | filled USD | per event exit | per USD exit | per event hold | per USD hold | n matches |")
     md.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for buyer in ("B0", "S1", "S2"):
-        for flag in (True, False):
+        for flag in labels:
             for d in SIG:
                 for B in BS:
                     x = sub(R, "out", "pooled", buyer, d, B)

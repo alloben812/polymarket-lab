@@ -1,7 +1,11 @@
 # Football match result, follow the jump: replay on recorded order books
 
+**Result: soccer-top-ml: INCONCLUSIVE (decision cell -976.8 USD, 95% interval [-1,554, -445], 147 fills from 72 matches); soccer-other-ml: FAIL (decision cell -1,249.3 USD, 95% interval [-2,347, 2], 465 fills from 349 matches).**
+
 Protocol: `protocol.md` (frozen, not edited). sha256 at the start of the work: `16661139de7a92cf9016a3143b9e71c61429a4526346c668ea41209d107f3a6d`; at the end: `16661139de7a92cf9016a3143b9e71c61429a4526346c668ea41209d107f3a6d` (frozen value `16661139de7a92cf9016a3143b9e71c61429a4526346c668ea41209d107f3a6d`).
-Clock (all from `date -u`): started 2026-11-30 20:48:49 UTC; the main run was started at 21:02 UTC (minute 13); stopped at 21:58:49 UTC (minute 70, hours in progress finished); finished 22:08 UTC.
+Clock (all from `date -u`): started 2026-11-30 20:48:49 UTC; the main run was started at 21:02 UTC (minute 13); stopped at 21:58:49 UTC (minute 70, hours in progress finished); finished 22:01:30 UTC.
+
+Process: the first start of the main run (21:00:31 UTC) lost its first hour to the container's out-of-memory killer; extract.py was fixed and the run restarted at 21:02 (no definition changed, see NOTES_IMPL.md). No HTTP 429 and no failed hour in the final run. Files in this folder named `addendum_1.md`, `add1_*`, `NOTES_ADDENDUM_1.md` belong to another session's addendum and are not part of this run.
 
 Question: does rule R1 (buy in the direction of a print jump, event decided only from prints received by t0 + D, order filled against the recorded book, exit at +600 s) make money after fees on football match-result markets of matches the tape sample did not contain?
 
@@ -39,6 +43,9 @@ Out-of-sample matches processed: 3381. Events in the decision cell: 838 (orders 
 | (c) both halves positive | first half -366.6 USD, second half -882.7 USD | does not hold |
 | (d) no match carries more than 25% of the total | best match pol-wis-cze-2026-10-24 313.9 USD; share of the total n/a (total not above zero) | does not hold |
 | (e) total without the three best matches above zero | -1,955.2 USD | does not hold |
+
+
+**In plain words.** soccer-top-ml is INCONCLUSIVE by the rule only because condition (a) is short: 147 filled events where 150 are needed (3 fills short); every number that exists points the same way: total -976.8 USD, interval [-1,554, -445] entirely below zero, both halves negative, 6 of 27 days positive, 28 of 72 matches with fills positive. soccer-other-ml is FAIL: condition (a) holds (465 fills from 349 matches) and the total is -1,249.3 USD (interval [-2,347, 2]; the upper end is just above zero), both halves negative. The tape result (+55 / +78 USD and +13 / +69 USD in the two halves) does not carry over to filled orders on recorded books. The candidate is closed for soccer-other-ml; for soccer-top-ml the rule does not close the candidate (condition (a) is short), but no number gives support for going on. No money, and no live recording under the protocol (it needs a PASS).
 
 
 ## 2. The 24 cells per family (out-of-sample)
@@ -308,7 +315,7 @@ Out-of-sample matches processed: 3381. Events in the decision cell: 838 (orders 
 
 ## 6. Limits of this run
 
-- The hours are a random sample (sha1 order) of the 1218 candidate hours; 170 were processed, so USD a week is the processed total times 7.17 divided by 13.506 weeks. Hours that failed after three polite attempts: ['2026-09-16T23'].
+- The hours are a random sample (sha1 order) of the 1218 candidate hours; 170 were processed, so USD a week is the processed total times 7.17 divided by 13.506 weeks. Hours that failed after three polite attempts: none.
 - The market list comes from the lab's gamma listing (closed markets with volume of at least 500 USD, closing 2026-08-25 to 2026-12-03): matches before 2026-08-25 and markets under 500 USD are not in the sample.
 - Prints are `last_trade_price` rows of the archive on the receive clock; the real order of events at the venue can differ by the receive lag (a few ms to tens of ms).
 - Unit of the bootstrap is the match, and processed matches without events count as zero.

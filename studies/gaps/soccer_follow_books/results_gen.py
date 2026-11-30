@@ -23,8 +23,9 @@ def cond_text(fam):
             f"| (d) no match carries more than 25% of the total | best match {dec['top_match']} {f(dec['top_match_usd'],1)} USD; share of the total {('n/a (total not above zero)' if share is None else f(share,3))} | {yn(c['d'])} |\n"
             f"| (e) total without the three best matches above zero | {f(dec['without_top3_usd'],1)} USD | {yn(c['e'])} |\n")
 out = []
+DEC = "; ".join(f"{fam}: {F[fam]['verdict']} (decision cell {F[fam]['decision']['total_usd']:+,.1f} USD, 95% interval [{F[fam]['decision']['ci_low']:,.0f}, {F[fam]['decision']['ci_high']:,.0f}], {F[fam]['decision']['filled']} fills from {F[fam]['decision']['filled_matches']} matches)" for fam in ("soccer-top-ml", "soccer-other-ml"))
 out.append(open(f"{S}/results_head.md").read().format(SHA0=SHA0, SHA1=SHA1, T0=T0, TSTOP=TSTOP, TEND=TEND,
-           hp=J["hours_processed"], hc=J["hours_candidate"], weeks=J["weeks"], scale=J["scale"]))
+           DEC=DEC, hp=J["hours_processed"], hc=J["hours_candidate"], weeks=J["weeks"], scale=J["scale"]))
 out.append("\n## 1. Decision per family (decision cell: D = 5 s, B = 50 USD, V_exit10)\n")
 out.append(f"Replay check at the order moments of the decision cell: {J['replay_gate_D5'][0]*100:.2f}% of {J['replay_gate_D5'][1]} orders have the replayed best bid and best ask equal to the last recorded `best_bid_ask` row (gate 97%: {'passed' if J['replay_gate_D5'][0] >= 0.97 else 'FAILED, result is INCONCLUSIVE'}). By D: " + ", ".join(f"D={k}: {v[0]*100:.2f}% of {v[1]}" for k, v in J["replay_by_D"].items()) + ".\n")
 for fam in ("soccer-top-ml", "soccer-other-ml"):
@@ -32,6 +33,10 @@ for fam in ("soccer-top-ml", "soccer-other-ml"):
     out.append(f"\n### {fam}: **{d['verdict']}**\n")
     out.append(f"Out-of-sample matches processed: {d['matches_processed']}. Events in the decision cell: {dec['events']} (orders placed), filled {dec['filled']} ({dec['filled']/max(dec['events'],1)*100:.0f}%). Net result {f(dec['total_usd'],1)} USD in the processed hours = {f(dec['usd_per_week'])} USD a week scaled to all candidate hours (random sample of hours, see the header).\n")
     out.append("| condition | value | verdict |\n|---|---|---|\n" + cond_text(fam))
+T, O = F["soccer-top-ml"], F["soccer-other-ml"]
+td, od = T["decision"], O["decision"]
+tff, off = T["secondary"]["full_fill"]["B50_V_exit10"], O["secondary"]["full_fill"]["B50_V_exit10"]
+out.append(f"\n**In plain words.** soccer-top-ml is {T['verdict']} by the rule only because condition (a) is short: {td['filled']} filled events where 150 are needed ({150 - td['filled']} fills short); every number that exists points the same way: total {f(td['total_usd'],1)} USD, interval [{f(td['ci_low'])}, {f(td['ci_high'])}] entirely below zero, both halves negative, {T['secondary']['per_day_summary']['positive_days']} of {T['secondary']['per_day_summary']['days']} days positive, {T['secondary']['per_match_summary']['positive_matches']} of {T['secondary']['per_match_summary']['matches_with_fills']} matches with fills positive. soccer-other-ml is {O['verdict']}: condition (a) holds ({od['filled']} fills from {od['filled_matches']} matches) and the total is {f(od['total_usd'],1)} USD (interval [{f(od['ci_low'])}, {f(od['ci_high'])}]; the upper end is {'just above' if od['ci_high'] > 0 else 'below'} zero), both halves negative. The tape result (+55 / +78 USD and +13 / +69 USD in the two halves) does not carry over to filled orders on recorded books. The candidate is closed for soccer-other-ml; for soccer-top-ml the rule does not close the candidate (condition (a) is short), but no number gives support for going on. No money, and no live recording under the protocol (it needs a PASS).\n")
 out.append("\n## 2. The 24 cells per family (out-of-sample)\n")
 for fam in ("soccer-top-ml", "soccer-other-ml"):
     out.append(f"\n### {fam}\n\n" + cells_table(F[fam]["cells"]))

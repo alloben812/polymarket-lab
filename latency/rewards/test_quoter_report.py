@@ -1,0 +1,240 @@
+"""The public SQLite tape, including carry-in, missing marks and UTC boundaries."""
+
+import json
+
+import pytest
+
+from .quoter_engine import MINUTE, initial_state, step, summary
+from .quoter_report import build_report, render_markdown
+from .quoter_store import database, pack, put
+
+T = 20000 * 1440
+BOOK = {"bids": [[0.05, 100]], "asks": [[0.95, 100]]}
+
+
+def row(cid="a", rate=720):
+    return dict(
+        cid=cid,
+        size=20,
+        rate=rate,
+        yes_bid=0.45,
+        no_bid=0.45,
+        band_cents=20,
+        eligible=True,
+        yes_only_inside=True,
+        no_only_inside=True,
+    )
+
+
+def ev(kind, tick, offset=0, **kwargs):
+    return dict(kind=kind, ts_ms=tick * MINUTE + offset, **kwargs)
+
+
+def priced(tick, cid="a", delay=17):
+    return ev(
+        "sample",
+        tick,
+        30000,
+        cid=cid,
+        yes_book=BOOK,
+        book_ms=tick * MINUTE + 30000 - delay,
+    )
+
+
+def minute(db, state, tick, events, *, public=True):
+    rec = [r for e in events for r in step(state, e)]
+    audit = dict(
+        inputs=events,
+        summary=summary(state, (tick + 1) * MINUTE - 1),
+        unmatched_markets=[] if public else ["a"],
+        public_prints_available=public,
+        boundary_prints_ignored=0,
+    )
+    db.execute("INSERT INTO accounted VALUES (?,?,?)", (tick, pack(rec), pack(audit)))
+    db.execute(
+        "INSERT INTO decisions VALUES (?,?,?,?)",
+        (tick, tick * MINUTE - 1, "sealed", pack({})),
+    )
+    db.execute(
+        "INSERT INTO breadth VALUES (?,?,?)",
+        (
+            tick,
+            1,
+            pack({"listed": 21, "scored": 18, "zero": 4, "zero_pool_usd_day": 55}),
+        ),
+    )
+    put(db, "account", state)
+
+
+def test_threshold_carries_across_period_not_utc_midnight_or_markets(tmp_path):
+    db = database(tmp_path / "paper.db")
+    s = initial_state()
+    for t in (T - 2, T - 1, T):
+        minute(
+            db,
+            s,
+            t,
+            [
+                ev("refresh", t, markets=[row(), row("b", 360)]),
+                priced(t),
+                priced(t, "b", 0),
+            ],
+        )
+    data = build_report(db, T - 1, T + 1, campaign_start=T - 2)
+    for m in data["models"].values():
+        assert m["gross_known_usd"] == pytest.approx(1.5)
+        assert m["threshold_delta_usd"] == 1.0
+        assert m["net_model_usd"] == 1.0
+        first, last = m["utc_days"].values()
+        assert first["gross_known_usd"] == 0.75 and first["threshold_delta_usd"] == 1.0
+        assert (
+            first["utc_day_closed"]
+            and not first["full_day_in_report"]
+            and not first["full_day_since_launch"]
+        )
+        assert last["threshold_delta_usd"] == 0 and not last["utc_day_closed"]
+        assert (
+            m["exact_books"] == m["previous_books"] == 2 and m["book_age_max_ms"] == 17
+        )
+    assert data["observed_payout_usd"] is None and not data["payout_observed"]
+    assert data["universe"]["observations"]["zero_pool_usd_day"]["mean"] == 55
+    assert "неполный день" in render_markdown(data)
+    assert data == json.loads(json.dumps(data, allow_nan=False))
+
+
+def test_boundary_inventory_pnl_and_fill_cohort_ignore_later_checkpoint(tmp_path):
+    db = database(tmp_path / "paper.db")
+    s = initial_state()
+
+    def trade(t, cid, tid, price, side):
+        return ev(
+            "trade",
+            t,
+            1000,
+            cid=cid,
+            trade_id=tid,
+            outcome=side,
+            side="SELL",
+            price=price,
+            size=3,
+        )
+
+    def mark(t, price, age=0):
+        return ev("mark", t, cid="a", mid=price, book_ms=t * MINUTE - age)
+
+    minute(
+        db,
+        s,
+        T,
+        [
+            mark(T, 0.50),
+            ev("refresh", T, markets=[row()]),
+            trade(T, "a", "one", 0.44, 0),
+            priced(T),
+        ],
+    )
+    for t in range(T + 1, T + 8):
+        events = [mark(t, 0.55, 2500), ev("refresh", t, markets=[row()])]
+        if t == T + 1:
+            events.append(
+                trade(t, "a", "two", 0.45, 1)
+            )  # O agent completes a pair at the level.
+        events.append(priced(t))
+        minute(db, s, t, events)
+    data = build_report(db, T + 1, T + 8, campaign_start=T)
+    p, o = (data["models"][k] for k in ("P", "O"))
+    assert p["fills"] == 0 and o["fills"] == 1
+    assert o["smaller_prints"] == 1 and o["merged_shares"] == 20
+    assert o["pair_pnl_usd"] == pytest.approx(2)
+    assert o["opening_mark_pnl_usd"] == pytest.approx(1)
+    assert o["closing_mark_pnl_usd"] == 0 and o["trading_pnl_usd"] == pytest.approx(1)
+    assert p["trading_pnl_usd"] == pytest.approx(1)
+    assert o["markouts"]["5"]["known"] == 1 and p["markouts"]["5"]["known"] == 0
+    assert o["markouts"]["5"]["mean_per_share"] == pytest.approx(0)
+    assert o["markouts"]["5"]["previous_10_minutes"] == 1
+    assert o["markouts"]["5"]["max_age_ms"] == 2500
+    assert o["markouts"]["30"]["pending"] == o["markouts"]["120"]["pending"] == 1
+    assert o["markouts"]["30"]["pnl_usd"] is None
+    minute(db, s, T + 8, [mark(T + 8, 0.02), ev("refresh", T + 8, markets=[])])
+    assert data == build_report(db, T + 1, T + 8, campaign_start=T)
+
+
+def test_missing_book_pending_and_empty_period_are_distinct(tmp_path):
+    db = database(tmp_path / "paper.db")
+    s = initial_state()
+    minute(
+        db,
+        s,
+        T,
+        [
+            ev("refresh", T, markets=[row()]),
+            ev(
+                "trade",
+                T,
+                1000,
+                cid="a",
+                trade_id="x",
+                outcome=0,
+                side="SELL",
+                price=0.44,
+                size=1,
+            ),
+            ev("sample", T, 30000, cid="a", valid=False),
+        ],
+    )
+    for t in range(T + 1, T + 7):
+        minute(
+            db, s, t, [ev("mark", t, cid="a", mid=None), ev("refresh", t, markets=[])]
+        )
+    data = build_report(db, T, T + 7, campaign_start=T)
+    for m in data["models"].values():
+        assert m["missing_samples"] == 1 and m["gross_known_usd"] is None
+        assert m["end_inventory_cost_usd"] == 9 and m["closing_mark_pnl_usd"] is None
+        assert (
+            m["markouts"]["5"]["missing"] == 1 and m["markouts"]["30"]["pending"] == 1
+        )
+        assert m["trading_pnl_usd"] is None and m["net_model_usd"] is None
+    empty = build_report(db, T + 7, T + 367, campaign_start=T)
+    assert empty["accounted_minutes"] == 0 and empty["minutes_expected"] == 360
+    for m in empty["models"].values():
+        assert m["end_inventory_cost_usd"] is None and m["gross_known_usd"] is None
+    assert "н/д" in render_markdown(empty)
+    with pytest.raises(ValueError):
+        build_report(db, T, T, campaign_start=T)
+
+
+def test_daily_report_readonly_and_old_snapshot_without_position_details(tmp_path):
+    db = database(tmp_path / "paper.db")
+    state = initial_state()
+    minute(db, state, T, [ev("refresh", T, markets=[])])
+    audit = summary(state, (T + 1) * MINUTE - 1)
+    for m in audit.values():
+        m.pop("open_inventory", None)
+    packed = pack(
+        dict(
+            summary=audit,
+            public_prints_available=True,
+            boundary_prints_ignored=0,
+            unmatched_markets=[],
+            inputs=[],
+        )
+    )
+    db.executemany(
+        "INSERT INTO accounted VALUES (?,?,?)",
+        ((t, pack([]), packed) for t in range(T + 1, T + 1440)),
+    )
+    db.commit()
+    db.execute("PRAGMA query_only=1")
+    d = build_report(db, T, T + 1440, campaign_start=T)
+    assert d["minutes_expected"] == d["accounted_minutes"] == 1440
+    for m in d["models"].values():
+        row = next(iter(m["utc_days"].values()))
+        assert row["full_day_in_report"] and row["utc_day_closed"]
+        assert (
+            m["gross_known_usd"]
+            == m["threshold_delta_usd"]
+            == m["trading_pnl_usd"]
+            == 0
+        )
+        assert m["open_inventory"] is None
+    assert "нет открытых позиций" in render_markdown(d)

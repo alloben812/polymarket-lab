@@ -46,6 +46,12 @@ def checksum(data):
     return hashlib.sha256(data.encode()).hexdigest()
 
 
+def canonical_hash(value):
+    return checksum(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    )
+
+
 def number(value, factor=1):
     return None if value is None else Decimal(str(value)) * factor
 
@@ -71,11 +77,25 @@ def compare(candidate, reference):
         if config_id + ".json" not in files:
             continue
         cfg = read(candidate, f"pilot/releases/{config_id}.json")
-        serial = json.dumps(
-            cfg["tables"], sort_keys=True, separators=(",", ":"), ensure_ascii=True
-        )
+        if "config_sha256" in cfg:
+            keys = (
+                "tables",
+                "ref",
+                "sources",
+                "require_cross_check",
+                "max_rps_per_site",
+                "T_utc",
+                "rehearsal",
+            )
+            fields = {key: cfg.get(key) for key in keys}
+            fields["sources"] = [
+                {k: v for k, v in source.items() if not k.startswith("_")}
+                for source in cfg["sources"]
+            ]
+            if canonical_hash(fields) != cfg["config_sha256"]:
+                errors.append(f"{config_id}: контрольная сумма конфигурации")
         if (
-            checksum(serial) != cfg["table_sha256"]
+            canonical_hash(cfg["tables"]) != cfg["table_sha256"]
             or cfg["T_utc"] != snap["release_at_utc"]
             or cfg["id"] != config_id
         ):

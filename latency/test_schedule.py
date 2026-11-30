@@ -129,7 +129,8 @@ def test_clock_intersects_integer_second_bounds(monkeypatch):
     from latency import market_clock
     from io import BytesIO
 
-    def sample(*args, **kwargs):
+    def sample(request, **kwargs):
+        assert request.get_header("User-agent") == "release-timing-probe/1.0 (market data research)"
         body = BytesIO(b"100")
         body.headers = {"CF-Cache-Status": "DYNAMIC"}
         return body

@@ -13,7 +13,7 @@ def measure_clock():
             request = Request(
                 "https://clob.polymarket.com/time",
                 headers={
-                    "User-Agent": "polymarket-lab/1.0",
+                    "User-Agent": "release-timing-probe/1.0 (market data research)",
                     "Cache-Control": "no-cache",
                 },
             )

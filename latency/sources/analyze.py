@@ -1,6 +1,7 @@
 """Replay a finished interval. Append only reduced observations, including censored ones."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
 from decimal import Decimal
 import gzip
 import json
@@ -72,27 +73,54 @@ def paper(levels, budget, rate):
     }
 
 
+DEPTH_FIELDS = (
+    "old_usd_at_receipt",
+    "old_usd_at_arrival",
+    "old_shares_at_receipt",
+    "old_shares_at_arrival",
+    "paper",
+)
+
+
 def evaluate(m, f, events, boundary, book_end):
-    at = f["received_ms"]
-    reference = f["source_ms"]
-    result = {
-        **f,
-        "lag_ms": None,
-        "old_usd_at_receipt": None,
-        "old_usd_at_arrival": None,
-        "paper": None,
-    }
-    if reference is None or reference > at or reference < at - 60000:
-        result["quality"] = "source_clock_missing_or_outside_60s"
-        return result
+    at, reference = f["received_ms"], f["source_ms"]
+    result = {**f, "lag_ms": None, **dict.fromkeys(DEPTH_FIELDS)}
+    result["missing_inputs"] = [k for k in ("delay_s", "fee_rate") if m.get(k) is None]
+    previous = f.get("previous_ms")
+    if type(previous) is int and previous < at:
+        result["poll_interval_ms"] = at - previous
+    if type(reference) is int and at - 60_000 <= reference <= at:
+        return replay(
+            result, m, reference, reference + 60_000, events, boundary, book_end
+        )
+
+    result["quality"] = "source_clock_missing_or_outside_60s"
+    # Report visible depth at both ends of the polling interval independently.
+    # A receipt-relative limit can describe a feasible order even when the last poll was stale.
+    baselines = {"receipt_baseline_diagnostic": at}
+    if type(previous) is int and previous < at:
+        baselines["previous_reading_diagnostic"] = previous
+    for name, base in baselines.items():
+        proxy = replay(result.copy(), m, base, at + 60_000, events, boundary, book_end)
+        result[name] = {
+            **{k: proxy.get(k) for k in DEPTH_FIELDS},
+            "base_ms": base,
+            "quality": proxy["quality"],
+            "old_ask": proxy.get("old_ask"),
+        }
+    return result
+
+
+def replay(result, m, reference, deadline, events, boundary, book_end):
+    at = result["received_ms"]
     # METAR observation time can predate its public issuance by minutes; censor rather than claim a lead.
     if boundary <= at or book_end < at:
         result["quality"] = "overlap_or_incomplete_capture"
         return result
     delay = m.get("delay_s")
     arrival = None if delay is None else at + round(float(delay) * 1000) + 250
-    cutoff = min(reference + 60000, boundary)
-    if cutoff <= at:
+    cutoff = min(deadline, boundary - 1)
+    if cutoff < at:
         result["quality"] = "observation_window_ended"
         return result
     book = {"bid": {}, "ask": {}}
@@ -126,10 +154,12 @@ def evaluate(m, f, events, boundary, book_end):
         if row == "receipt":
             receipt = available(book, cap)
             continuous = receipt.copy()
+            result["old_shares_at_receipt"] = float(sum(receipt.values()))
             result["old_usd_at_receipt"] = float(sum(p * q for p, q in receipt.items()))
             continue
         if row == "arrive":
             levels = available(book, cap)
+            result["old_shares_at_arrival"] = float(sum(levels.values()))
             result["old_usd_at_arrival"] = float(sum(p * q for p, q in levels.items()))
             if m["fee_rate"] is not None:
                 result["paper"] = {
@@ -205,24 +235,58 @@ def evaluate(m, f, events, boundary, book_end):
 
 def reduce_chunk(folder):
     manifest = json.loads((folder / "manifest.json").read_text())
-    markets = {m["condition_id"]: m for m in manifest["markets"]}
+    markets = {}
+    for base in manifest["markets"]:
+        for source in [base, *(base.get("sources") or [])]:
+            m = {**base, **source}
+            if m.get("source"):
+                markets[(m["condition_id"], m["source"])] = m
     done = json.loads((folder / "done.json").read_text())
     facts = []
+    # Keep daily counters and reasons even in intervals with no transitions.
+    source_activity = {}
+    seen = set()
     for channel in ("sports", "binance", "metar", "openliga", "xtracker", "usgs"):
-        facts.extend(
-            r["f"]
-            for r in read_feed(folder / (channel + ".jsonl.gz"))
-            if r["t"] == "fact"
-        )
-    facts.sort(key=lambda f: f["received_ms"])
+        for row in read_feed(folder / (channel + ".jsonl.gz")):
+            day = (
+                datetime.fromtimestamp(row["ms"] / 1000, timezone.utc)
+                .date()
+                .isoformat()
+            )
+            activity = source_activity.setdefault(day, {}).setdefault(
+                channel, {"counts": {}, "reasons": {}}
+            )
+            counts = activity["counts"]
+            kind = row["t"]
+            counts[kind] = counts.get(kind, 0) + 1
+            if row.get("reason") or row.get("code"):
+                reason = "/".join(str(row[k]) for k in ("reason", "code") if row.get(k))
+                reasons = activity["reasons"]
+                reasons[reason] = reasons.get(reason, 0) + 1
+            if kind == "fact":
+                facts.append(row["f"])
+    # Retransmission must not end the matching window for the original observation.
+    unique = []
+    for f in sorted(facts, key=lambda f: f["received_ms"]):
+        key = (f["condition_id"], f["source"], f["key"])
+        if key not in seen:
+            unique.append(f)
+            seen.add(key)
+    facts = unique
     tapes = {f["token"]: [] for f in facts}
     last = 0
     by_type = defaultdict(int)
     for r in read_feed(folder / "book.jsonl.gz"):
         ts = r["ms"]
         if r["t"] in ("segment", "gap"):
+            # Failed heartbeat can be reported seconds after the last confirmed frame.
+            gap_ts = ts
+            if r["t"] == "gap" and last:
+                last_confirmed = r.get("uncertain_since", last)
+                if isinstance(last_confirmed, int):
+                    gap_ts = min(ts, last_confirmed + 1)
             for tape in tapes.values():
-                tape.append((ts, None))
+                tape.append((gap_ts, None))
             if r["t"] == "segment":
                 last = ts
         if r["t"] in ("market", "heartbeat"):
@@ -234,17 +298,30 @@ def reduce_chunk(folder):
                 tapes[e["asset_id"]].append((ts, e))
     observations = []
     next_fact = {}
+    same_ms = Counter((f["condition_id"], f["source"], f["received_ms"]) for f in facts)
     for f in reversed(facts):
-        condition = f["condition_id"]
-        cutoff = next_fact.get(condition, done["end"] + 1)
-        result = evaluate(markets[condition], f, tapes[f["token"]], cutoff, last)
+        key = (f["condition_id"], f["source"])
+        cutoff = next_fact.get(key, done["end"] + 1)
+        if same_ms[(*key, f["received_ms"])] > 1:
+            cutoff = f["received_ms"]
+        result = evaluate(markets[key], f, tapes[f["token"]], cutoff, last)
         observations.append(result)
-        next_fact[condition] = f["received_ms"]
+        clock = f["source_ms"]
+        at = f["received_ms"]
+        next_fact[key] = (
+            clock if type(clock) is int and at - 60_000 <= clock <= at else at
+        )
     return {
         "start": manifest["start"],
         "end": done["end"],
         "families": sorted({m["family"] for m in markets.values()}),
-        "markets": len(markets),
+        "markets": len({cid for cid, _ in markets}),
+        "source_activity": source_activity,
+        "source_counters_status": "recorded",
+        "source_kinds": sorted({m["kind"] for m in markets.values()}),
+        "source_groups": sorted(
+            {(m["family"], m["source"], m["independent"]) for m in markets.values()}
+        ),
         "selection": manifest["selection"],
         "counts": dict(by_type),
         "errors": done["errors"],

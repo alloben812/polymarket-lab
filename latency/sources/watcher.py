@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 from websockets.sync.client import connect
 from websockets.exceptions import InvalidStatus, WebSocketException
 from latency.market_capture import ReceiptConnection, WS, safe_events
-from latency.sources.bindings import binding, instant
+from latency.sources.bindings import binding, bindings, instant
 from latency.sources import quakes
 from latency.sources.feeds import candle_facts, sports_facts, weather_facts
 
@@ -109,26 +109,24 @@ def discover(stamp):
             pages += 1
             for e in block["events"]:
                 for raw in e.get("markets", []):
-                    m = binding(e, raw)
-                    if not m:
-                        continue
-                    dt = m["scheduled_ms"] / 1000 - stamp
-                    if (
-                        m["kind"] == "xtracker"
-                        and not m["count_start_ms"]
-                        <= stamp * 1000
-                        <= m["end_ms"] + 900000
-                    ):
-                        continue
-                    if m["kind"] == "openliga" and not -10800 <= dt <= 120:
-                        continue
-                    if m["kind"] == "sports" and not -4 * 3600 <= dt <= 1800:
-                        continue
-                    if m["kind"] == "binance" and not -90 <= dt <= 1800:
-                        continue
-                    if m["kind"] == "metar" and not -600 <= dt <= 26 * 3600:
-                        continue
-                    by_family[m["family"]][m["condition_id"]] = m
+                    for m in bindings(e, raw):
+                        dt = m["scheduled_ms"] / 1000 - stamp
+                        if (
+                            m["kind"] == "xtracker"
+                            and not m["count_start_ms"]
+                            <= stamp * 1000
+                            <= m["end_ms"] + 900000
+                        ):
+                            continue
+                        if m["kind"] == "openliga" and not -10800 <= dt <= 120:
+                            continue
+                        if m["kind"] == "sports" and not -4 * 3600 <= dt <= 1800:
+                            continue
+                        if m["kind"] == "binance" and not -90 <= dt <= 1800:
+                            continue
+                        if m["kind"] == "metar" and not -600 <= dt <= 26 * 3600:
+                            continue
+                        by_family[m["family"]][(m["condition_id"], m["source"])] = m
             time.sleep(2.05)
             cursor = block.get("next_cursor")
             if not cursor:
@@ -148,7 +146,7 @@ def discover(stamp):
                 for raw in e.get("markets", []):
                     m = binding(e, raw)
                     if m and m["kind"] == "binance":
-                        by_family[m["family"]][m["condition_id"]] = m
+                        by_family[m["family"]][(m["condition_id"], m["source"])] = m
             except HTTPError as err:
                 if err.code != 404:
                     raise
@@ -158,7 +156,7 @@ def discover(stamp):
         for raw in e.get("markets", []):
             m = binding(e, raw)
             if m and m["kind"] == "usgs":
-                by_family[m["family"]][m["condition_id"]] = m
+                by_family[m["family"]][(m["condition_id"], m["source"])] = m
     except HTTPError as exc:
         if exc.code != 404:
             raise
@@ -181,6 +179,7 @@ def loop_ws(name, url, on_message, emit, end, subscribe=None, custom_ping=False)
         return
     gap_start = ms()
     while time.time() < end:
+        confirm = gap_start
         try:
             with connect(
                 url,
@@ -220,13 +219,13 @@ def loop_ws(name, url, on_message, emit, end, subscribe=None, custom_ping=False)
                         and stamp - confirm > 18_000
                     ):
                         raise ConnectionError("clock or connection gap")
-                    confirm = stamp
                     if msg in (b"ping", b"PING"):
                         ws.send("pong" if msg == b"ping" else "PONG")
                     elif msg not in (b"pong", b"PONG"):
                         on_message(json.loads(msg), stamp)
                     if msg in (b"ping", b"PING", b"pong", b"PONG"):
                         emit({"t": "heartbeat", "feed": name, "ms": stamp})
+                    confirm = stamp
         except (WebSocketException, OSError, ValueError, KeyError, TypeError) as exc:
             refused_code = (
                 exc.response.status_code if isinstance(exc, InvalidStatus) else None
@@ -237,6 +236,7 @@ def loop_ws(name, url, on_message, emit, end, subscribe=None, custom_ping=False)
                     "t": "gap",
                     "feed": name,
                     "ms": gap_start,
+                    "uncertain_since": confirm,
                     "reason": type(exc).__name__,
                     "code": refused_code,
                 }

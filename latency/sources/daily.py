@@ -1,6 +1,6 @@
 """Reduce completed chunks and publish one dated report after each UTC observation day."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
@@ -60,6 +60,12 @@ def reduce_all():
                 (d / "manifest.json").read_bytes()
             ).hexdigest()
             persist(target, obj)
+        else:
+            obj = json.loads(target.read_text())
+            if "source_counters_status" not in obj and "source_activity" not in obj:
+                # The original reduced format discarded source status before raw deletion.
+                obj["source_counters_status"] = "unavailable_in_legacy_reduction"
+                persist(target, obj)
         for p in d.glob("*.jsonl.gz"):
             p.unlink()
 
@@ -84,122 +90,211 @@ def bootstrap(values):
     return draws[49], draws[1949]
 
 
+def event_values(rows, getter):
+    by_event = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        value = getter(r)
+        if value is not None:
+            by_event[r["event"]][r.get("moment", r["key"])].append(value)
+    return [
+        statistics.median(statistics.median(v) for v in moments.values())
+        for moments in by_event.values()
+    ]
+
+
+def depth_pair(rows, field):
+    return " / ".join(
+        spread(event_values(rows, lambda r: r.get(f"old_{field}_at_{when}")))
+        for when in ("receipt", "arrival")
+    )
+
+
+def cash_summary(rows, budget):
+    def metric(r, key):
+        fill = (r.get("paper") or {}).get(budget)
+        if fill is None:
+            return None
+        if key == "upside":
+            return fill["shares"] - fill["cost"] - fill["fee"]
+        return fill[key]
+
+    return " / ".join(
+        spread(event_values(rows, lambda r: metric(r, key)))
+        for key in ("shares", "cost", "fee", "upside")
+    )
+
+
+def table_row(out, cells):
+    out.append("| " + " | ".join(str(x).replace("|", "&#124;") for x in cells) + " |")
+
+
+def counts_text(counts):
+    return ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "—"
+
+
 def daily(day):
+    groups = defaultdict(list)
+    active_families = set()
+    active_groups = set()
     seen = set()
-    families = defaultdict(list)
-    active = set()
-    chunks = 0
-    for p in sorted((DATA / "reduced").glob("*.json")):
-        chunk = json.loads(p.read_text())
+    coverage = defaultdict(Counter)
+    reasons = defaultdict(Counter)
+    chunks = legacy = 0
+    for path in sorted((DATA / "reduced").glob("*.json")):
+        chunk = json.loads(path.read_text())
 
         def fmt(ts):
             return datetime.fromtimestamp(ts / 1000, timezone.utc).date().isoformat()
 
         if fmt(chunk["start"]) <= day <= fmt(chunk["end"]):
             chunks += 1
-            active.update(chunk["families"])
-        for observation in chunk["facts"]:
-            if fmt(observation["received_ms"]) != day:
+            active_families.update(chunk["families"])
+            active_groups.update(tuple(x) for x in chunk.get("source_groups", []))
+            if chunk.get("source_activity") is None:
+                legacy += 1
+            else:
+                for kind in chunk.get("source_kinds", []):
+                    coverage[kind]
+                for kind, a in chunk["source_activity"].get(day, {}).items():
+                    coverage[kind].update(a["counts"])
+                    reasons[kind].update(a["reasons"])
+        for row in chunk["facts"]:
+            if fmt(row["received_ms"]) != day:
                 continue
-            key = (observation["condition_id"], observation["key"])
-            if key in seen:
-                continue
-            seen.add(key)
-            families[observation["family"]].append(observation)
+            key = (row["condition_id"], row["source"], row["key"])
+            if key not in seen:
+                seen.add(key)
+                groups[(row["family"], row["source"], row["independent"])].append(row)
+
     out = [
         f"# Сторона источника и сторона рынка · {day} UTC",
         "",
-        f"Интервалов записи с покрытием части суток: {chunks}. События группируются перед расчётом медиан. В скобках — квартили.",
-        "Положительный лаг означает, что источник пришёл после движения рынка. Денежные колонки описывают видимую глубину и модель покупки; фактического исполнения у нас не было.",
+        f"Интервалов записи с покрытием части суток — {chunks}. Старых интервалов без сохранённых счётчиков источника — {legacy}.",
+        "В скобках приведены квартили по событиям. Положительный лаг означает, что Mac получил сигнал после изменения цены. Бутстреп описывает разброс наблюдений по событиям. Для вывода об опережении нужны проверенные границы неопределённости времени источника.",
         "",
-        "| Семейство | Событий / моментов / строк корзин | Полных моментов лага | Источник минус рынок, мс | Старых заявок при получении / прибытии, $ | Расход с комиссией на $20 / $50; результат при выигрыше, верхняя граница, $ | Нулевая / неизвестная ликвидность при получении (строк) | Вывод |",
-        "|---|---:|---:|---|---|---|---:|---|",
+        "| Семейство | Источник | События / моменты / строки | Моментов с измеренным лагом | Источник минус рынок, мс | Наблюдение | Причины и статусы строк |",
+        "|---|---|---:|---:|---|---|---|",
     ]
-    for family in sorted(ALL_FAMILIES | active | families.keys()):
-        rows = families[family]
-        by_event = defaultdict(list)
-        for r in rows:
-            by_event[r["event"]].append(r)
-
-        def event_values(getter):
-            arr = []
-            for eventrows in by_event.values():
-                # Collapse simultaneous facts across overlapping buckets first.
-                moments = defaultdict(list)
-                for r in eventrows:
-                    value = getter(r)
-                    if value is not None:
-                        moments[(r["source"], r.get("moment", r["key"]))].append(value)
-                if moments:
-                    arr.append(
-                        statistics.median(
-                            statistics.median(x) for x in moments.values()
-                        )
-                    )
-            return arr
-
-        def good(r):
-            return r["lag_ms"] if r["quality"] == "observed" else None
-
-        values = event_values(good)
-        n = len(
-            {
-                (r["event"], r.get("moment", r["key"]))
-                for r in rows
-                if good(r) is not None
-            }
+    active_groups.update(groups)
+    represented = {g[0] for g in active_groups}
+    for family in sorted((ALL_FAMILIES | active_families) - represented):
+        table_row(
+            out, [family, "—", "0 / 0 / 0", 0, "—", "без зарегистрированной пары", "—"]
         )
-        moments = len({(r["event"], r.get("moment", r["key"])) for r in rows})
+
+    money = []
+    for family, source, independent in sorted(active_groups):
+        rows = groups[(family, source, independent)]
+        label = source + (
+            " · независимый" if independent else " · ретрансляция площадки"
+        )
+        timed = [
+            r
+            for r in rows
+            if r["quality"] == "observed"
+            and type(r["source_ms"]) is int
+            and r["lag_ms"] is not None
+        ]
+        values = event_values(timed, lambda r: r["lag_ms"])
+
+        def moments(items):
+            return len({(r["event"], r.get("moment", r["key"])) for r in items})
+
+        n = moments(timed)
+        verdict = "мало данных"
         if n >= 30 and len(values) >= 5:
             lo, hi = bootstrap(values)
+            # Event bootstrap does not bound publication time or the choice of first
+            # market movement under a coarse source clock.
             verdict = (
-                "источник раньше"
-                if hi < 0
-                else "источник позже"
-                if lo > 0
-                else "интервал включает ноль"
+                f"описательный, точность не проверена (95% ДИ [{lo:.2f}, {hi:.2f}])"
             )
-        else:
-            verdict = "мало данных" if family in active or rows else "без парной записи"
+        quality = Counter(r["quality"] for r in rows)
+        quality.update(
+            "missing_" + x for r in rows for x in r.get("missing_inputs", [])
+        )
+        table_row(
+            out,
+            [
+                family,
+                label,
+                f"{len({r['event'] for r in rows})} / {moments(rows)} / {len(rows)}",
+                n,
+                spread(values),
+                verdict,
+                counts_text(quality),
+            ],
+        )
+        if not rows:
+            continue
 
-        def pnl(r, b):
-            fill = (r.get("paper") or {}).get(b)
-            return fill["shares"] - fill["cost"] - fill["fee"] if fill else None
-
-        out.append(
-            "| "
-            + " | ".join(
+        for name, field in (
+            ("до метки источника", None),
+            ("при последнем старом показании", "previous_reading_diagnostic"),
+            ("непосредственно до получения", "receipt_baseline_diagnostic"),
+        ):
+            # Each table row uses one source, one reference and one set of moments.
+            # Keep missing baselines in each eligible diagnostic denominator.
+            if field is None:
+                sample = rows
+            else:
+                uncertain = [
+                    r
+                    for r in rows
+                    if r["quality"] == "source_clock_missing_or_outside_60s"
+                ]
+                if not uncertain:
+                    continue
+                sample = [
+                    {**r, **dict.fromkeys(analyze.DEPTH_FIELDS), **(r.get(field) or {})}
+                    for r in uncertain
+                ]
+            zero = sum(r.get("old_usd_at_receipt") == 0 for r in sample)
+            unknown = sum(r.get("old_usd_at_receipt") is None for r in sample)
+            possible = sum(r.get("paper") is not None for r in sample)
+            poll = spread(event_values(sample, lambda r: r.get("poll_interval_ms")))
+            money.append(
                 [
                     family,
-                    f"{len(by_event)} / {moments} / {len(rows)}",
-                    str(n),
-                    spread(values),
-                    " / ".join(
-                        spread(event_values(lambda r: r.get(k)))
-                        for k in ("old_usd_at_receipt", "old_usd_at_arrival")
-                    ),
-                    " / ".join(
-                        spread(
-                            event_values(
-                                lambda r: (
-                                    (r["paper"][b]["cost"] + r["paper"][b]["fee"])
-                                    if r.get("paper")
-                                    else None
-                                )
-                            )
-                        )
-                        for b in ("20", "50")
-                    )
-                    + "; "
-                    + " / ".join(
-                        spread(event_values(lambda r: pnl(r, b))) for b in ("20", "50")
-                    ),
-                    f"{sum(r.get('old_usd_at_receipt') == 0 for r in rows)} / {sum(r.get('old_usd_at_receipt') is None for r in rows)}",
-                    verdict,
+                    label,
+                    name,
+                    len(sample),
+                    poll,
+                    depth_pair(sample, "shares"),
+                    depth_pair(sample, "usd"),
+                    f"{zero} / {unknown}",
+                    f"{possible}/{len(sample)}",
+                    cash_summary(sample, "20"),
+                    cash_summary(sample, "50"),
                 ]
             )
-            + " |"
-        )
+
+    out.extend(
+        [
+            "",
+            "## Стакан и две бумажные покупки",
+            "",
+            "Для показаний без метки публикации приведены две отдельные точки отсчёта. Колонка лага выше использует только измерения с меткой источника.",
+            "Для каждого бюджета значения идут в порядке: акции / стоимость / комиссия / верхняя граница результата при выигрыше токена. Сценарии рассчитаны по непрерывно доступному объёму; реализованная прибыль неизвестна.",
+            "",
+            "| Семейство | Источник | База цены | Строк | Интервал показаний, мс | Акции при получении / прибытии | Доллары при получении / прибытии | Нулевой / неизвестный объём при получении | Известное исполнение / всего строк | Бюджет $20 | Бюджет $50 |",
+            "|---|---|---|---:|---|---|---|---|---|---|---|",
+        ]
+    )
+    for cells in money:
+        table_row(out, cells)
+
+    out.extend(
+        [
+            "",
+            "## Состояние источников",
+            "",
+            "| Канал | Сообщения | Причины пропусков и отказов |",
+            "|---|---|---|",
+        ]
+    )
+    for kind in sorted(coverage):
+        table_row(out, [kind, counts_text(coverage[kind]), counts_text(reasons[kind])])
     return "\n".join(out) + "\n"
 
 

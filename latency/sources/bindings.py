@@ -69,7 +69,7 @@ def instant(s):
     return int(datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp() * 1000)
 
 
-def binding(e, m):
+def binding(e, m, *, soccer=False):
     if not is_open(m) or not is_open(e) or not m.get("enableOrderBook", True):
         return
     cond = m.get("conditionId") or ""
@@ -101,6 +101,37 @@ def binding(e, m):
         "delay_s": m.get("secondsDelay"),
         "question": m["question"],
     }
+    if soccer:
+        if (
+            family not in {"epl", "lal", "sea", "bun", "fl1", "ucl", "uel", "mls"}
+            or m.get("sportsMarketType") != "moneyline"
+            or not e.get("gameId")
+            or set(ids) != {"Yes", "No"}
+        ):
+            return
+        teams = str(e.get("title", "")).split(" vs. ")
+        if len(teams) != 2 or not all(team and team in rules for team in teams):
+            return
+        label = m.get("groupItemTitle")
+        if (
+            label not in teams
+            or f'If {label} wins, this market will resolve to "Yes".' not in rules
+        ):
+            return
+        start = m.get("gameStartTime") or e.get("startTime")
+        if not start:
+            return
+        return dict(
+            base,
+            kind="sports",
+            family=family,
+            game=str(e["gameId"]),
+            scheduled_ms=instant(start),
+            source="Polymarket Sports, relay",
+            independent=False,
+            teams=teams,
+            target_team=label,
+        )
     from latency.sources.extra import bind
 
     from latency.sources.quakes import bind as quake
@@ -173,3 +204,7 @@ def binding(e, m):
                 source="NOAA Aviation Weather Center METAR",
                 independent=True,
             )
+
+
+def bindings(e, m):
+    return [item for item in (binding(e, m), binding(e, m, soccer=True)) if item]

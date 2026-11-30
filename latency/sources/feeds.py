@@ -66,7 +66,17 @@ def sports_facts(obj, received, markets, previous):
             pass
     out = []
     for m in markets[game]:
-        side = team_side(obj.get(("homeTeam", "awayTeam")[which]), m["tokens"])
+        if "target_team" in m:
+            mapped = [
+                team_side(obj.get(k), m["teams"]) for k in ("homeTeam", "awayTeam")
+            ]
+            if None in mapped or len(set(mapped)) != 2:
+                continue
+            if terminal and str(obj.get("period", "")).upper() != "FT":
+                continue
+            side = "Yes" if mapped[which] == m["target_team"] else "No"
+        else:
+            side = team_side(obj.get(("homeTeam", "awayTeam")[which]), m["tokens"])
         if side:
             out.append(
                 fact(

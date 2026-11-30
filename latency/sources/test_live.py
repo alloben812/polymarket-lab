@@ -133,3 +133,34 @@ def test_revision_sensitive_threshold_is_provisional_and_removals_are_excluded()
     )
     assert row["provisional"] and not row["final"]
     assert not transition([m], new, prev, 210, 300)
+
+
+def test_receipt_only_keeps_separate_depth_without_labeling_an_edge():
+    f = {"received_ms": 1100, "source_ms": None, "previous_ms": 1000}
+    row = evaluate(market(), f, [(980, book()), (1130, book(size="25"))], 3000, 3000)
+    assert row["lag_ms"] is None and row["paper"] is None
+    assert row["previous_reading_diagnostic"]["old_usd_at_arrival"] == 10
+
+
+def test_soccer_team_contract_uses_names_and_excludes_extra_time_final():
+    m = market(teams=["A", "B"], target_team="A")
+    source = {
+        "gameId": 9,
+        "live": True,
+        "homeTeam": "B",
+        "awayTeam": "A",
+        "score": "0-0",
+    }
+    state = {}
+    group = {"9": [m]}
+    assert sports_facts(source, 1, group, state) == []
+    assert sports_facts(dict(source, score="1-0"), 3, group, state)[0]["token"] == "n"
+    assert (
+        sports_facts(
+            dict(source, score="2-0", ended=True, status="Final", period="FT OT"),
+            8,
+            group,
+            state,
+        )
+        == []
+    )

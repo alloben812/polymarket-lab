@@ -1,6 +1,6 @@
 # Lead 1 archive replay: progress
 
-Updated 2026-11-30 19:20 UTC by the executing agent.
+Updated 2026-11-30 20:20 UTC by the executing agent.
 
 ## Done
 - Hashes checked at start (19:02 UTC): protocol.md e214b080..., pmlab/fair.py 1644485f..., pmlab/stats.py 7cc7da99... (all as expected).
@@ -30,3 +30,9 @@ Updated 2026-11-30 19:20 UTC by the executing agent.
   -> out/summary.json, out/tickets.csv, out/report.txt.
 - `python3 -I run_checks.py <same two args>` -> out/trade_check.json (archive trade rows near chosen fills).
 - results.md.
+
+## Finished 20:20 UTC
+- Main run stopped by STOP at 20:08 UTC after 433 hours of the sha1 order (432 processed, 1 not in the archive); no
+  background process left. Analysis and trade check done; results.md written. Decision ARCHIVE-FAIL (stop A, 3rd losing
+  ticket at ticket 94 of 115 in time order). To extend: remove STOP and rerun the driver command (skips done hours),
+  then analyze.py and run_checks.py.

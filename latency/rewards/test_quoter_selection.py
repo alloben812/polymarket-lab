@@ -139,6 +139,7 @@ def test_gates_previous_closed_slot_exact_boundaries_and_unknowns(tmp_path):
     bb[2][1].update(asks=[[".80", "250"]])
     cc = fixture("unknown")
     del cc[1]["active"]
+    del cc[1]["closed"]
     dd = fixture("closed")
     dd[1]["closed"] = True
     x = data(aa, bb, cc, dd, fixture("soon", end=stop), fixture("noend", end=None))
@@ -149,6 +150,11 @@ def test_gates_previous_closed_slot_exact_boundaries_and_unknowns(tmp_path):
         s["markets"]["exact"]["collateral"] == 50
         and not s["markets"]["over"]["eligible"]
     )
+    assert [s["markets"][k]["closed"] for k in ("unknown", "closed", "exact")] == [
+        None,
+        True,
+        False,
+    ]
     assert [
         s["markets"][k]["eligible"] for k in ("unknown", "closed", "noend", "soon")
     ] == [False] * 4

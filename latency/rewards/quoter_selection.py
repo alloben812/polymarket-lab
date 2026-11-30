@@ -366,6 +366,7 @@ def read_snapshot(path, tick, asof_ms, watch=()):
             band_cents=band,
             end_ms=_market_end(m.get("endDate")),
             active=_active(m),
+            closed=m.get("closed"),
             book_ms=None,
             book_first_ms=None,
             mid=None,

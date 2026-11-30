@@ -1,6 +1,6 @@
 # PROGRESS (exchange_sweep_books)
 
-Updated 2026-11-30 15:06 UTC.
+Updated 2026-11-30 15:18 UTC. STATUS: finished (main run, analysis, extension 2-6 Nov, results.md). Nothing running.
 
 ## Done
 - protocol.md (13:22 UTC, frozen) + addendum 13:33.
@@ -9,7 +9,7 @@ Updated 2026-11-30 15:06 UTC.
 - meta.py, analyze.py, report.py, crosscheck.py run: out/families.json, out/summary.json, out/deepdive.json,
   out/quality.json, out/tables.md, out/crosscheck.json. results.md written (extension paragraph last).
 
-## Running
+## Running (none; extension stopped after 120 hours of 2-6 Nov)
 - Extension (small categories, 2-6 Nov first): run_ext.sh, outputs data/exchange_sweep_books/ext_hours/; stopped by
   touching data/exchange_sweep_books/ext_logs/STOP after 120 hours.
 

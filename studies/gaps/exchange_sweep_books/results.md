@@ -5,13 +5,15 @@ all 423,318 recorded markets and 97,731 repricing events, there is no family whe
 seconds after a public signal can take stale orders profitably. The book does show orders still standing 5 s and
 more after a repricing at prices that later prove wrong, but only in markets where news keeps arriving (in-play
 tennis, football, US college and pro sports, esports, 5- and 15-minute crypto up/down). There the "stale" stock grows
-with the delay instead of shrinking, falls by about 80-85% when the reference is moved from 10 minutes to 60 seconds
-after t0, and the only real-time rule (follow a visible two-print move) loses money after fees in 27 of the 28 families
-where it fires often enough to judge. In markets where information arrives once (weather reports, AI leaderboards,
+with the delay instead of shrinking, the upper bound falls by 83% when the reference is moved from 10 minutes to 60
+seconds after t0, and the only real-time rule (follow a visible two-print move) has no positive interval in 27 of the
+28 families where it fires often enough to judge (30+ triggers in the late part); summed over all families it loses
+8,949 USD a week at 50 USD per trigger and 5 s. In markets where information arrives once (weather reports, AI leaderboards,
 macro numbers, geopolitics, politics, elections, mentions) the stale orders are gone in 1-2 s (weather 98% in 1 s,
 AI 96%, geopolitics 79%) and the totals are small. The one family that formally passes the protocol's "tradable" test
 (Dota 2 match markets, late part only) is zero in the early part, is as good at 30 s as at 2 s (momentum, not
-staleness), and five trades carry 76% of its profit; it is reported as a weak, unconfirmed result.
+staleness), five trades carry 76% of its profit, and on the extension days (2-6 Nov) the same rule loses
+(-446 USD a week, interval [-1,153, 312]); it is a chance result, not a find.
 
 The protocol's own "slow stale money" flag (upper bound of a 50 USD order at 5 s >= 20 USD a week in both halves)
 fires in 36 families. That flag uses the price ten minutes later to choose what to buy; in live markets it measures
@@ -85,7 +87,10 @@ next ten minutes bring more points, goals or crypto ticks, and small where one p
 
 ## Table over all families (97 families, every family including those with nothing)
 
-Machine-readable: `out/families.json` (same numbers, plus per-part detail), `out/summary.json`. Families with zero events are listed at the bottom of each table (markets that never repriced, or protocol families with no markets in the sample, e.g. MLB, which was off-season).
+Machine-readable: `out/families.json` (same numbers, plus per-part detail), `out/summary.json`. Families with zero
+events are at the bottom of each table (markets that never repriced in the sample, `_noslug` buckets of markets
+that never traded, and protocol families with no markets, e.g. MLB, which is off-season). Weekly figures = sample
+total x 604,800 s / (240 h x 2,960 s of counted time per hour).
 
 ### Table A. Markets, repricing events and stale profit standing (protocol reference: mid 10 min later), USD per week
 
@@ -435,7 +440,8 @@ with the 60 s reference; "rule" = real-time rule, 50 USD, 5 s, both halves toget
    +1,272 USD [243, 2,460] with 97 fills; the late result holds at every delay and is largest at 30 s (+1,720 USD),
    median P&L per fill +0.89 USD, wins 48%, five fills carry 76% of the late profit, and the 9 late triggers whose
    market resolved inside the hour lose 17 USD at resolution. This is a trend-following result in live Dota, not stale
-   orders, and with about 112 delay-family tests a single positive interval is expected by chance. Weak.
+   orders, and with about 112 delay-family tests a single positive interval is expected by chance. On 2-6 Nov
+   (extension) the same rule loses -446 USD a week [-1,153, 312]. Not confirmed.
 9. **US college football winner** (`sports_cfb_moneyline`). 493 clusters, top 29%, top two 40% (Rice vs Temple 19 Nov).
    UB 1,247 USD; rule -4 USD.
 10. **Football totals** (`sports_soccer_other_total`, over/under goals). Goals move the line at once. 1,500 clusters,
@@ -470,7 +476,7 @@ interval covers zero).
 ## Live micro-test
 
 Nothing here deserves a live test with money. The single formal pass (Dota 2 follower, late part) is not a stale-order
-effect and does not hold in the early part. If the coordinator wants a zero-money forward check, the rule is fixed
+effect, does not hold in the early part and loses on the extension days. If the coordinator wants a zero-money forward check, the rule is fixed
 here and must not be tuned: on Dota 2 game-winner markets, when two trade prints within 3 s are both at least 0.05
 away from a mid that was stable (range <= 0.02) for the 30 s before, wait 5 s after the second print, then buy up to
 50 USD of the outcome in the move direction at or below the trigger price + 0.01 with a fill-and-kill taker order;
@@ -480,7 +486,25 @@ positive with a cluster-bootstrap interval above zero.
 
 ## Extension (labelled; not pooled with the main table)
 
-EXTENSION_PLACEHOLDER
+Small categories only (everything except sports, crypto and weather), all 120 hours of 2-6 Nov 2026 (US midterm
+election night of 3-4 Nov included), same code, same definitions. Output: `out/extension.json`. 31,573 markets
+recorded, 22,543 traded, 205 M USD of recorded prints, 8,650 events (4,986 confirmed, 958 clusters in elections).
+Because the extension has no early/late split, the protocol's "slow" and "tradable" flags cannot fire there; the
+numbers are reported as they are.
+
+- Elections (`elections_other`, 7,495 traded markets): 1,887 events; stale profit 36% gone in 1 s, 55% in 2 s; upper
+  bound of a 50 USD order at 5 s 2,395 USD a week (ref60 604 USD); the largest cluster (Karen Bass, Los Angeles mayor,
+  4 Nov 04:19 UTC) carries 25% of the stale stock, the top two 46%. Real-time rule at 50 USD, 5 s: -1,028 USD a week,
+  interval [-1,477, -620], 422 triggers. Election night brought many repricings, and the stale orders that stood
+  longer than a few seconds were few, concentrated in two or three races, and not catchable by a follower.
+- Esports outside the main sample: CS2 rule -328 USD [-1,250, 600] (410 triggers); **Dota 2 rule -446 USD [-1,153,
+  312] (197 triggers)**, so the main-sample Dota 2 pass does not repeat on 2-6 Nov; LoL +207 USD [-15, 482] (53
+  triggers, 45 clusters, interval covers zero).
+- Geopolitics -253 USD [-505, 167]; politics -290 USD [-438, -174]; AI -277 USD [-368, -192]; post counts +21 USD
+  [-131, 220]; every other small family is within a few tens of dollars of zero.
+- Exchange-wide in the extension: stale stock 1.15 M USD a week at t0, 0.73 M at 5 s (here it does shrink, as
+  expected where news arrives once), upper bound 23,750 USD a week for 50 USD orders at 5 s, real-time rule -2,868 USD
+  a week.
 
 ## Limitations
 
@@ -503,13 +527,13 @@ EXTENSION_PLACEHOLDER
   a repricing event or a trade were looked up in gamma, and the few not found keep the `_noslug` family.
 - Fee rates: per-market where gamma had a rate for non-crypto markets, family rates otherwise; 20 Nov (before the fee
   change at 23:59) uses the measured old rates where known.
-- Family rule 9 and 10 split elections and pop culture by the archive's `sub_tag`, but the market index carries no
+- Family rules 9 and 10 split elections and pop culture by the archive's `sub_tag`, but the market index carries no
   sub_tag for most of these markets: all elections markets fell into `elections_other` (so `elections_us_midterms` and
   `elections_global` are empty) and music, awards and gaming markets fell into `culture_other`. The rule was applied as
-  frozen; the families are coarser than intended, not missing.
+  frozen; those families are coarser than intended, not missing.
 - The protocol's "slow stale money" threshold (20 USD a week for a 50 USD order) is low: weather passes it with about
   0.15 USD per event. It is a screen, not a verdict.
-- Ten days. Rare information events (election nights, big court rulings) are not in the main sample; see the extension.
+- Ten days. Rare information events (election nights, big court rulings) are not in the main sample; the extension covers election week (2-6 Nov) for the small categories only.
 
 ## Ideas, not tested
 

@@ -7,7 +7,7 @@ from math import ceil, floor, isfinite
 
 from .capture import records
 from .formula import SCALE, levels, maker_score
-from .protocol_report import multi_rate
+from .protocol_report import classify, multi_rate
 
 DAY_MS = 86_400_000
 UNKNOWN_SCORE = dict(
@@ -179,7 +179,7 @@ def _depth(row, yes, no):
     return None
 
 
-def _metadata(path, tick, asof_ms):
+def _metadata(path, tick, asof_ms, *, families=False):
     current, multi, meta = {}, {}, {}
     bad = set()
     end = None
@@ -252,6 +252,8 @@ def _metadata(path, tick, asof_ms):
                         )
                         if old_map != new_map:
                             bad.add(cid)
+                    if families:
+                        m["family"] = classify(x)
                     m.update(
                         {
                             k: x[k]
@@ -342,9 +344,9 @@ def _breadth(markets):
     }
 
 
-def read_snapshot(path, tick, asof_ms, watch=()):
+def read_snapshot(path, tick, asof_ms, watch=(), *, families=False):
     """Reduce a sealed minute received by the cutoff. Keep raw depth only for watched CIDs."""
-    cfg, meta, bad, end = _metadata(path, tick, asof_ms)
+    cfg, meta, bad, end = _metadata(path, tick, asof_ms, families=families)
     watch = set(watch)
     markets = {}
     for cid, (rate, size, band) in cfg.items():
@@ -386,6 +388,8 @@ def read_snapshot(path, tick, asof_ms, watch=()):
             no_only_inside=False,
             reason="source_conflict" if cid in bad else "missing_pair",
         )
+        if families:
+            markets[cid]["family"] = m.get("family", "unknown-metadata")
     pending = {}
     with records(path) as rows:
         for r in rows:

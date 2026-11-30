@@ -116,6 +116,8 @@ class PacedReader:
                         if expected is not None and expected > cap:
                             raise ValueError("archive object exceeds byte cap")
                     while True:
+                        if expected is not None and len(body) == expected:
+                            return body
                         paused, rate = self.health()
                         if paused:
                             break

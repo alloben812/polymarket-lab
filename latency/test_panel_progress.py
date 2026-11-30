@@ -17,6 +17,25 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert not path.exists()
 
 
+def test_two_day_archive_keeps_completed_hours_visible_after_restart(tmp_path):
+    folder = tmp_path / "lead3-archive/semantic-2051"
+    name = "hours/2026-08-18/2026-08-18T14"
+    write(folder / (name + ".json"), event_rows=3)
+    (folder / (name + ".jsonl.gz")).touch()
+    (folder / (name + ".tmp")).touch()
+    write(folder / "days/2026-08-18.json", day="2026-08-18")
+    write(
+        folder / "status.json",
+        stage="archive_hour",
+        markets=274,
+        bytes=0,
+        checked_utc=datetime.now(UTC).isoformat(),
+    )
+    row = progress(tmp_path)["lead3-rerun"]
+    assert "1/2" in row["counter"] and "квитанций — 1" in row["counter"]
+    assert "за текущий запуск — 0" in row["counter"]
+
+
 def test_control_accounts_and_hourly_coverage_keep_their_own_times(tmp_path):
     now = datetime.now(UTC)
     ms = int(now.timestamp() * 1000)

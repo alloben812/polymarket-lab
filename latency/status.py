@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 from latency.tape_sweep.fetch import status as tape_status
 from latency import panel_feed
+from latency.panel_progress import two_day_replay_counts
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -661,8 +662,9 @@ def snapshot():
             "c10-semantic-2051",
             revised_path,
             revised,
-            f"Этап — {revised.get('stage', '—')} · запросов — {n(revised.get('requests'))}",
-            f"Повтор за 18 и 19 августа. Дата или час UTC — {revised.get('hour') or revised.get('day') or '—'}.",
+            two_day_replay_counts(revised_path.parent),
+            f"Обработка UTC — {revised.get('hour') or revised.get('day') or '—'} · "
+            f"запросов за текущий запуск — {n(revised.get('requests'))}.",
         ),
     ]
     for plan, title, job, path, state, numbers, detail in extras:

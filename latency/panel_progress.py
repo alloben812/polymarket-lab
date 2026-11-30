@@ -100,6 +100,16 @@ def mtime_or_none(file):
     return modified(file) if file.is_file() else None
 
 
+def two_day_replay_counts(root):
+    days = sum((root / "days" / f"2026-08-{d}.json").is_file() for d in (18, 19))
+    hours = sum(
+        1
+        for date in ("2026-08-18", "2026-08-19")
+        for _ in (root / "hours" / date).glob("????-??-??T??.json")
+    )
+    return f"Готово суток — {days}/2 · сохранено часовых квитанций — {hours}"
+
+
 def apply_registry(result, data):
     registry = read(data.parent / "panel_assignments.json", [])
     if not isinstance(registry, list):
@@ -298,13 +308,10 @@ def research_progress(data, result):
     revised = lead / "semantic-2051"
     w = read(revised / "status.json")
     if w:
-        days = sum(
-            (revised / "days" / f"{d}.json").exists()
-            for d in w.get("utc_dates", [])[:2]
-        )
         t = utc(w.get("checked_utc"))
         result["lead3-rerun"] = item(
-            f"{days}/2 суточных результатов · {num(w.get('markets'))} рынков · получено {num(w.get('bytes'))} байт",
+            f"{two_day_replay_counts(revised)} · рынков — {num(w.get('markets'))} · "
+            f"получено байт за текущий запуск — {num(w.get('bytes'))}",
             t,
             running(w.get("stage"), t),
             "После независимого повтора 18 и 19 августа",

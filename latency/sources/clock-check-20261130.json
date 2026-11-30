@@ -1,0 +1,62 @@
+{
+  "market_observation_1700_utc": {
+    "anchor": 1796058000000,
+    "source_time_bounds_ms": [
+      1796057998467,
+      1796058000469
+    ],
+    "distinct_receipts_ms": [
+      1796058000164,
+      1796058000182,
+      1796058000190,
+      1796058000349
+    ],
+    "clock_samples": [
+      {
+        "from_ms": 1796057632137,
+        "until_ms": 1796057633396,
+        "mono_ns": 2062053718248666,
+        "server_ms": 1796057633298
+      },
+      {
+        "from_ms": 1796058000164,
+        "until_ms": 1796058001347,
+        "mono_ns": 2062421746396791,
+        "server_ms": 1796058001294
+      }
+    ],
+    "market_rows": 40,
+    "quality": "invalid_candle_clock_bounds"
+  },
+  "diagnostic_candle_1727_utc": {
+    "source_time_bounds_ms": [
+      1796059619727,
+      1796059620498
+    ],
+    "source_timing": "binance_clock_bracket",
+    "clock_samples": [
+      {
+        "from_ms": 1796059606885,
+        "until_ms": 1796059607159,
+        "mono_ns": 2064028476434166,
+        "server_ms": 1796059607137,
+        "transport": "https_request_after_tls_v1"
+      },
+      {
+        "from_ms": 1796059622151,
+        "until_ms": 1796059622885,
+        "mono_ns": 2064043742623958,
+        "server_ms": 1796059622405,
+        "transport": "https_request_after_tls_v1"
+      }
+    ],
+    "anchor": 1796059620000,
+    "received_ms": 1796059620160,
+    "event_exchange_ms": 1796059620024,
+    "symbol": "BTCUSDT",
+    "transport_errors": [],
+    "width_ms": 771,
+    "upper_before_receipt_ms": -338
+  },
+  "diagnostic_only": true
+}

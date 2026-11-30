@@ -1,0 +1,6824 @@
+{
+ "pre_registered": false,
+ "r_eff": 150,
+ "estimator_commit": "ac4eb0ca57388f38bd9934be540057081e7a58d4",
+ "delay_s": 5,
+ "budget_usd": 50,
+ "cap": 4000,
+ "markets": 12300,
+ "rows": 10472694,
+ "started_utc": "2026-11-30T20:56:14+00:00",
+ "completed_utc": "2026-11-30T20:57:03+00:00",
+ "frozen_events": 3062,
+ "causal_events": 2810,
+ "frozen_candidates": [],
+ "causal_candidates": [],
+ "families": {
+  "cbb-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 50,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 312.38,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": -2.19,
+      "total_usd": -2.19,
+      "weekly_usd": -0.17,
+      "ci90_total_usd": [
+       -15.44,
+       11.06
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 50,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 50,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 46,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 292.39,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": -2.19,
+      "total_usd": -2.19,
+      "weekly_usd": -0.17,
+      "ci90_total_usd": [
+       -16.24,
+       11.06
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 46,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 46,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "cbb-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 5,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 2.52,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 5,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 2.52,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "cbb-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 2,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.0,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 2,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.0,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "cfb-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 100,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 8860.14,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 41.46,
+      "late_usd": 36.28,
+      "total_usd": 77.74,
+      "weekly_usd": 6.05,
+      "ci90_total_usd": [
+       -18.29,
+       175.86
+      ],
+      "largest_cluster_share": 0.381,
+      "clusters_filled": 28,
+      "orders_filled": 28,
+      "events_tried": 100,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 12.88,
+      "late_usd": -3.49,
+      "total_usd": 9.39,
+      "weekly_usd": 0.73,
+      "ci90_total_usd": [
+       -3.91,
+       25.99
+      ],
+      "largest_cluster_share": 0.755,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 100,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 86,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 8004.01,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 41.46,
+      "late_usd": 36.28,
+      "total_usd": 77.74,
+      "weekly_usd": 6.05,
+      "ci90_total_usd": [
+       -12.4,
+       175.85
+      ],
+      "largest_cluster_share": 0.381,
+      "clusters_filled": 28,
+      "orders_filled": 28,
+      "events_tried": 86,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 12.88,
+      "late_usd": -3.49,
+      "total_usd": 9.39,
+      "weekly_usd": 0.73,
+      "ci90_total_usd": [
+       -3.49,
+       25.94
+      ],
+      "largest_cluster_share": 0.755,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 86,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "cfb-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 17,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 1.08,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 17,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 17,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 16,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 1.08,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "cfb-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 11,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 3.16,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.02,
+      "late_usd": 0.0,
+      "total_usd": 0.02,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.07
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 11,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 11,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 11,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 3.16,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.02,
+      "late_usd": 0.0,
+      "total_usd": 0.02,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.07
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 11,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 11,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "counters": {
+   "markets": 150,
+   "frozen": {
+    "events": 54,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 756.23,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 77.59,
+      "late_usd": 14.73,
+      "total_usd": 92.32,
+      "weekly_usd": 7.18,
+      "ci90_total_usd": [
+       -7.48,
+       257.27
+      ],
+      "largest_cluster_share": 0.912,
+      "clusters_filled": 9,
+      "orders_filled": 9,
+      "events_tried": 54,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.29,
+      "late_usd": 0.0,
+      "total_usd": -0.29,
+      "weekly_usd": -0.02,
+      "ci90_total_usd": [
+       -0.88,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 54,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 50,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 751.26,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 77.59,
+      "late_usd": 14.73,
+      "total_usd": 92.32,
+      "weekly_usd": 7.18,
+      "ci90_total_usd": [
+       -7.07,
+       255.62
+      ],
+      "largest_cluster_share": 0.912,
+      "clusters_filled": 9,
+      "orders_filled": 9,
+      "events_tried": 50,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.29,
+      "late_usd": 0.0,
+      "total_usd": -0.29,
+      "weekly_usd": -0.02,
+      "ci90_total_usd": [
+       -0.88,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 50,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "cricket-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 59,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 606.76,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -16.69,
+      "late_usd": -6.47,
+      "total_usd": -23.16,
+      "weekly_usd": -1.8,
+      "ci90_total_usd": [
+       -47.78,
+       -2.59
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 11,
+      "orders_filled": 11,
+      "events_tried": 59,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -2.09,
+      "late_usd": -0.02,
+      "total_usd": -2.1,
+      "weekly_usd": -0.16,
+      "ci90_total_usd": [
+       -6.28,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 59,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 45,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 314.02,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -16.0,
+      "late_usd": -6.47,
+      "total_usd": -22.47,
+      "weekly_usd": -1.75,
+      "ci90_total_usd": [
+       -45.85,
+       -3.09
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 9,
+      "orders_filled": 9,
+      "events_tried": 45,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -2.09,
+      "late_usd": -0.02,
+      "total_usd": -2.1,
+      "weekly_usd": -0.16,
+      "ci90_total_usd": [
+       -6.28,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 45,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-hit": {
+   "markets": 150,
+   "frozen": {
+    "events": 15,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 594.39,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -4.18,
+      "total_usd": -4.18,
+      "weekly_usd": -0.32,
+      "ci90_total_usd": [
+       -12.75,
+       0.23
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 13,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 593.66,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -4.18,
+      "total_usd": -4.18,
+      "weekly_usd": -0.32,
+      "ci90_total_usd": [
+       -12.75,
+       0.23
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-level": {
+   "markets": 150,
+   "frozen": {
+    "events": 11,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 153.32,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.61,
+      "late_usd": 0.0,
+      "total_usd": -0.61,
+      "weekly_usd": -0.05,
+      "ci90_total_usd": [
+       -1.84,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 11,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 11,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 7,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 113.2,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.61,
+      "late_usd": 0.0,
+      "total_usd": -0.61,
+      "weekly_usd": -0.05,
+      "ci90_total_usd": [
+       -1.84,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 6,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 1.07,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 6,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 1.07,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-15m-alt": {
+   "markets": 150,
+   "frozen": {
+    "events": 19,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 50.82,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.92,
+      "total_usd": 0.92,
+      "weekly_usd": 0.07,
+      "ci90_total_usd": [
+       0.0,
+       2.76
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 12,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 36.89,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.92,
+      "total_usd": 0.92,
+      "weekly_usd": 0.07,
+      "ci90_total_usd": [
+       0.0,
+       2.76
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-15m-btc": {
+   "markets": 150,
+   "frozen": {
+    "events": 3,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1258.0,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 3,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 3,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 1,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1080.04,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 1,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 1,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-15m-eth": {
+   "markets": 150,
+   "frozen": {
+    "events": 25,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 654.03,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -21.81,
+      "late_usd": 0.49,
+      "total_usd": -21.32,
+      "weekly_usd": -1.66,
+      "ci90_total_usd": [
+       -122.92,
+       45.28
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 9,
+      "orders_filled": 9,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -39.43,
+      "late_usd": 0.0,
+      "total_usd": -39.43,
+      "weekly_usd": -3.07,
+      "ci90_total_usd": [
+       -138.32,
+       19.47
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 17,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 210.47,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -24.9,
+      "late_usd": 0.49,
+      "total_usd": -24.41,
+      "weekly_usd": -1.9,
+      "ci90_total_usd": [
+       -121.51,
+       42.37
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 17,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -39.43,
+      "late_usd": 0.0,
+      "total_usd": -39.43,
+      "weekly_usd": -3.07,
+      "ci90_total_usd": [
+       -138.32,
+       19.47
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 17,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-1h": {
+   "markets": 150,
+   "frozen": {
+    "events": 12,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 33.79,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": -7.21,
+      "total_usd": -7.21,
+      "weekly_usd": -0.56,
+      "ci90_total_usd": [
+       -16.2,
+       -0.99
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 4,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 17.43,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": -5.76,
+      "total_usd": -5.76,
+      "weekly_usd": -0.45,
+      "ci90_total_usd": [
+       -11.52,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-4h": {
+   "markets": 150,
+   "frozen": {
+    "events": 38,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 108.6,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -14.52,
+      "late_usd": -0.02,
+      "total_usd": -14.54,
+      "weekly_usd": -1.13,
+      "ci90_total_usd": [
+       -35.65,
+       1.54
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 8,
+      "orders_filled": 8,
+      "events_tried": 38,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.45,
+      "late_usd": 0.0,
+      "total_usd": 0.45,
+      "weekly_usd": 0.04,
+      "ci90_total_usd": [
+       -0.42,
+       1.8
+      ],
+      "largest_cluster_share": 1.486,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 38,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 34,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 101.18,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -14.52,
+      "late_usd": -0.02,
+      "total_usd": -14.54,
+      "weekly_usd": -1.13,
+      "ci90_total_usd": [
+       -33.63,
+       1.63
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 8,
+      "orders_filled": 8,
+      "events_tried": 34,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.45,
+      "late_usd": 0.0,
+      "total_usd": 0.45,
+      "weekly_usd": 0.04,
+      "ci90_total_usd": [
+       -0.43,
+       1.8
+      ],
+      "largest_cluster_share": 1.486,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 34,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-5m-alt": {
+   "markets": 150,
+   "frozen": {
+    "events": 20,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 425.55,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -7.94,
+      "late_usd": 2.91,
+      "total_usd": -5.04,
+      "weekly_usd": -0.39,
+      "ci90_total_usd": [
+       -50.86,
+       32.54
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 9,
+      "orders_filled": 9,
+      "events_tried": 20,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -3.29,
+      "late_usd": 0.0,
+      "total_usd": -3.29,
+      "weekly_usd": -0.26,
+      "ci90_total_usd": [
+       -30.59,
+       21.72
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 20,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 19,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 296.4,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -8.29,
+      "late_usd": 2.91,
+      "total_usd": -5.39,
+      "weekly_usd": -0.42,
+      "ci90_total_usd": [
+       -48.89,
+       31.99
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 8,
+      "orders_filled": 8,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -3.29,
+      "late_usd": 0.0,
+      "total_usd": -3.29,
+      "weekly_usd": -0.26,
+      "ci90_total_usd": [
+       -30.08,
+       21.71
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-5m-btc": {
+   "markets": 150,
+   "frozen": {
+    "events": 14,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 11752.75,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -17.68,
+      "late_usd": -64.35,
+      "total_usd": -82.03,
+      "weekly_usd": -6.38,
+      "ci90_total_usd": [
+       -232.92,
+       63.69
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 14,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -27.56,
+      "total_usd": -27.56,
+      "weekly_usd": -2.14,
+      "ci90_total_usd": [
+       -82.67,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 14,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 8,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 10336.08,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -47.9,
+      "total_usd": -47.9,
+      "weekly_usd": -3.73,
+      "ci90_total_usd": [
+       -155.37,
+       59.58
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 8,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -27.56,
+      "total_usd": -27.56,
+      "weekly_usd": -2.14,
+      "ci90_total_usd": [
+       -82.67,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 8,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-5m-eth": {
+   "markets": 150,
+   "frozen": {
+    "events": 26,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1240.63,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -68.59,
+      "late_usd": -5.05,
+      "total_usd": -73.64,
+      "weekly_usd": -5.73,
+      "ci90_total_usd": [
+       -167.25,
+       -10.06
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 6,
+      "orders_filled": 6,
+      "events_tried": 26,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -50.56,
+      "late_usd": 0.0,
+      "total_usd": -50.56,
+      "weekly_usd": -3.93,
+      "ci90_total_usd": [
+       -149.19,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 26,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 16,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1051.73,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -63.09,
+      "late_usd": -2.49,
+      "total_usd": -65.58,
+      "weekly_usd": -5.1,
+      "ci90_total_usd": [
+       -161.73,
+       -2.49
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -49.32,
+      "late_usd": 0.0,
+      "total_usd": -49.32,
+      "weekly_usd": -3.84,
+      "ci90_total_usd": [
+       -147.96,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "crypto-updown-daily": {
+   "markets": 150,
+   "frozen": {
+    "events": 21,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 88.65,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 2.56,
+      "late_usd": 0.73,
+      "total_usd": 3.29,
+      "weekly_usd": 0.26,
+      "ci90_total_usd": [
+       -6.32,
+       13.79
+      ],
+      "largest_cluster_share": 1.459,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 21,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.37,
+      "late_usd": 0.0,
+      "total_usd": -0.37,
+      "weekly_usd": -0.03,
+      "ci90_total_usd": [
+       -1.1,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 21,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 15,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 31.56,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 2.56,
+      "late_usd": -4.07,
+      "total_usd": -1.51,
+      "weekly_usd": -0.12,
+      "ci90_total_usd": [
+       -8.13,
+       5.24
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.37,
+      "late_usd": 0.0,
+      "total_usd": -0.37,
+      "weekly_usd": -0.03,
+      "ci90_total_usd": [
+       -1.1,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "culture-awards": {
+   "markets": 150,
+   "frozen": {
+    "events": 48,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 14.4,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 1.3,
+      "late_usd": 0.0,
+      "total_usd": 1.3,
+      "weekly_usd": 0.1,
+      "ci90_total_usd": [
+       0.0,
+       3.91
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 47,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 12.84,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 1.3,
+      "late_usd": 0.0,
+      "total_usd": 1.3,
+      "weekly_usd": 0.1,
+      "ci90_total_usd": [
+       0.0,
+       3.91
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "culture-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 46,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 53.17,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.4,
+      "late_usd": 1.84,
+      "total_usd": 1.45,
+      "weekly_usd": 0.11,
+      "ci90_total_usd": [
+       -2.23,
+       5.55
+      ],
+      "largest_cluster_share": 1.29,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 46,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.12,
+      "total_usd": 0.12,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.36
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 46,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 41,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 28.89,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.4,
+      "late_usd": 1.84,
+      "total_usd": 1.45,
+      "weekly_usd": 0.11,
+      "ci90_total_usd": [
+       -2.62,
+       5.9
+      ],
+      "largest_cluster_share": 1.29,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 41,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.12,
+      "total_usd": 0.12,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.36
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 41,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "economics": {
+   "markets": 150,
+   "frozen": {
+    "events": 50,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 31.49,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 19.8,
+      "late_usd": -2.12,
+      "total_usd": 17.67,
+      "weekly_usd": 1.37,
+      "ci90_total_usd": [
+       -2.12,
+       43.94
+      ],
+      "largest_cluster_share": 0.752,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 50,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 13.3,
+      "late_usd": 0.0,
+      "total_usd": 13.3,
+      "weekly_usd": 1.03,
+      "ci90_total_usd": [
+       0.0,
+       39.89
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 50,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 47,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 29.53,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 19.8,
+      "late_usd": -2.12,
+      "total_usd": 17.67,
+      "weekly_usd": 1.37,
+      "ci90_total_usd": [
+       -2.12,
+       42.79
+      ],
+      "largest_cluster_share": 0.752,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 13.3,
+      "late_usd": 0.0,
+      "total_usd": 13.3,
+      "weekly_usd": 1.03,
+      "ci90_total_usd": [
+       0.0,
+       39.89
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "elections": {
+   "markets": 150,
+   "frozen": {
+    "events": 15,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 181.94,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.37,
+      "late_usd": -4.59,
+      "total_usd": -4.95,
+      "weekly_usd": -0.39,
+      "ci90_total_usd": [
+       -8.9,
+       -1.1
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 13,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 23.48,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.37,
+      "late_usd": -4.59,
+      "total_usd": -4.95,
+      "weekly_usd": -0.39,
+      "ci90_total_usd": [
+       -8.9,
+       -1.38
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-cs2-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 5,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.0,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -2.24,
+      "total_usd": -2.24,
+      "weekly_usd": -0.17,
+      "ci90_total_usd": [
+       -6.73,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 1,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.0,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": -2.24,
+      "total_usd": -2.24,
+      "weekly_usd": -0.17,
+      "ci90_total_usd": [
+       -2.24,
+       -2.24
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 1,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 1,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-cs2-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 41,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 69.74,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -4.48,
+      "late_usd": 6.86,
+      "total_usd": 2.38,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       -13.97,
+       20.34
+      ],
+      "largest_cluster_share": 3.765,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 41,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 1.04,
+      "late_usd": 0.0,
+      "total_usd": 1.04,
+      "weekly_usd": 0.08,
+      "ci90_total_usd": [
+       -0.27,
+       3.38
+      ],
+      "largest_cluster_share": 1.131,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 41,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 39,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 64.61,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -4.48,
+      "late_usd": 6.86,
+      "total_usd": 2.38,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       -13.41,
+       21.47
+      ],
+      "largest_cluster_share": 3.765,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 39,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 1.04,
+      "late_usd": 0.0,
+      "total_usd": 1.04,
+      "weekly_usd": 0.08,
+      "ci90_total_usd": [
+       -0.27,
+       3.38
+      ],
+      "largest_cluster_share": 1.131,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 39,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-dota2-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 8,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 110.7,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -8.99,
+      "late_usd": 0.0,
+      "total_usd": -8.99,
+      "weekly_usd": -0.7,
+      "ci90_total_usd": [
+       -27.83,
+       3.17
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 8,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 8,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 7,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 65.68,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -8.99,
+      "late_usd": 0.0,
+      "total_usd": -8.99,
+      "weekly_usd": -0.7,
+      "ci90_total_usd": [
+       -26.66,
+       2.43
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-dota2-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 27,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 29.58,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 9.0,
+      "total_usd": 9.0,
+      "weekly_usd": 0.7,
+      "ci90_total_usd": [
+       -6.82,
+       33.82
+      ],
+      "largest_cluster_share": 1.379,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 27,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 10.02,
+      "total_usd": 10.02,
+      "weekly_usd": 0.78,
+      "ci90_total_usd": [
+       -4.78,
+       34.84
+      ],
+      "largest_cluster_share": 1.239,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 27,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 25,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 13.23,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 9.0,
+      "total_usd": 9.0,
+      "weekly_usd": 0.7,
+      "ci90_total_usd": [
+       -6.82,
+       33.82
+      ],
+      "largest_cluster_share": 1.379,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 10.02,
+      "total_usd": 10.02,
+      "weekly_usd": 0.78,
+      "ci90_total_usd": [
+       -4.78,
+       34.84
+      ],
+      "largest_cluster_share": 1.239,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-lol-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 6,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 600.51,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.33,
+      "late_usd": -41.87,
+      "total_usd": -41.54,
+      "weekly_usd": -3.23,
+      "ci90_total_usd": [
+       -136.53,
+       10.94
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.09,
+      "late_usd": 0.0,
+      "total_usd": -0.09,
+      "weekly_usd": -0.01,
+      "ci90_total_usd": [
+       -0.28,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 2,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 595.32,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.42,
+      "late_usd": 4.65,
+      "total_usd": 5.07,
+      "weekly_usd": 0.39,
+      "ci90_total_usd": [
+       0.84,
+       9.31
+      ],
+      "largest_cluster_share": 0.917,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 2,
+      "condition_2": true,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-lol-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 36,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 212.17,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 18.99,
+      "late_usd": -5.79,
+      "total_usd": 13.2,
+      "weekly_usd": 1.03,
+      "ci90_total_usd": [
+       -14.33,
+       50.52
+      ],
+      "largest_cluster_share": 1.439,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 36,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 18.99,
+      "late_usd": 0.0,
+      "total_usd": 18.99,
+      "weekly_usd": 1.48,
+      "ci90_total_usd": [
+       0.0,
+       56.96
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 36,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 29,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 92.56,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -0.66,
+      "total_usd": -0.66,
+      "weekly_usd": -0.05,
+      "ci90_total_usd": [
+       -1.98,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 29,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 29,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 27,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 3.16,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.84,
+      "late_usd": 0.0,
+      "total_usd": -0.84,
+      "weekly_usd": -0.06,
+      "ci90_total_usd": [
+       -1.72,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 27,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 27,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 26,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 3.16,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.84,
+      "late_usd": 0.0,
+      "total_usd": -0.84,
+      "weekly_usd": -0.06,
+      "ci90_total_usd": [
+       -1.72,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 26,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 26,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "esports-valorant": {
+   "markets": 150,
+   "frozen": {
+    "events": 9,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 176.9,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.89,
+      "late_usd": 0.0,
+      "total_usd": -0.89,
+      "weekly_usd": -0.07,
+      "ci90_total_usd": [
+       -2.68,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 9,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 9,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 9,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 176.9,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.89,
+      "late_usd": 0.0,
+      "total_usd": -0.89,
+      "weekly_usd": -0.07,
+      "ci90_total_usd": [
+       -2.68,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 9,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 9,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "f1-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 14,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 125.36,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 1.63,
+      "late_usd": 0.0,
+      "total_usd": 1.63,
+      "weekly_usd": 0.13,
+      "ci90_total_usd": [
+       0.0,
+       4.88
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 14,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 14,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 10,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 41.98,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 10,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 10,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "finance-earnings": {
+   "markets": 150,
+   "frozen": {
+    "events": 6,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 4.72,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 6,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 4.72,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "finance-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 40,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 692.35,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.66,
+      "late_usd": 59.37,
+      "total_usd": 60.04,
+      "weekly_usd": 4.67,
+      "ci90_total_usd": [
+       -11.65,
+       187.24
+      ],
+      "largest_cluster_share": 1.056,
+      "clusters_filled": 4,
+      "orders_filled": 6,
+      "events_tried": 40,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.66,
+      "late_usd": -3.62,
+      "total_usd": -2.96,
+      "weekly_usd": -0.23,
+      "ci90_total_usd": [
+       -14.86,
+       8.95
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 40,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 38,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 638.34,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.66,
+      "late_usd": 41.61,
+      "total_usd": 42.27,
+      "weekly_usd": 3.29,
+      "ci90_total_usd": [
+       -11.39,
+       133.78
+      ],
+      "largest_cluster_share": 1.079,
+      "clusters_filled": 4,
+      "orders_filled": 5,
+      "events_tried": 38,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.66,
+      "late_usd": -3.62,
+      "total_usd": -2.96,
+      "weekly_usd": -0.23,
+      "ci90_total_usd": [
+       -15.27,
+       8.95
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 38,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "finance-prices": {
+   "markets": 150,
+   "frozen": {
+    "events": 31,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 87.14,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 17.01,
+      "late_usd": -0.66,
+      "total_usd": 16.35,
+      "weekly_usd": 1.27,
+      "ci90_total_usd": [
+       -24.65,
+       59.52
+      ],
+      "largest_cluster_share": 0.929,
+      "clusters_filled": 9,
+      "orders_filled": 10,
+      "events_tried": 31,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 17.82,
+      "late_usd": 0.72,
+      "total_usd": 18.54,
+      "weekly_usd": 1.44,
+      "ci90_total_usd": [
+       0.0,
+       53.45
+      ],
+      "largest_cluster_share": 0.961,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 31,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 28,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 80.59,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 30.25,
+      "late_usd": -0.66,
+      "total_usd": 29.59,
+      "weekly_usd": 2.3,
+      "ci90_total_usd": [
+       -1.06,
+       63.42
+      ],
+      "largest_cluster_share": 0.513,
+      "clusters_filled": 8,
+      "orders_filled": 9,
+      "events_tried": 28,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 17.82,
+      "late_usd": 0.72,
+      "total_usd": 18.54,
+      "weekly_usd": 1.44,
+      "ci90_total_usd": [
+       0.0,
+       54.17
+      ],
+      "largest_cluster_share": 0.961,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 28,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "finance-updown-short": {
+   "markets": 150,
+   "frozen": {
+    "events": 7,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 3.62,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 7,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 3.62,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "geopolitics": {
+   "markets": 150,
+   "frozen": {
+    "events": 40,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1098.64,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 3.94,
+      "late_usd": -3.26,
+      "total_usd": 0.67,
+      "weekly_usd": 0.05,
+      "ci90_total_usd": [
+       -85.0,
+       97.15
+      ],
+      "largest_cluster_share": 61.568,
+      "clusters_filled": 12,
+      "orders_filled": 12,
+      "events_tried": 40,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -30.21,
+      "late_usd": 0.01,
+      "total_usd": -30.21,
+      "weekly_usd": -2.35,
+      "ci90_total_usd": [
+       -90.64,
+       0.04
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 40,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 33,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 304.64,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -41.41,
+      "late_usd": -3.26,
+      "total_usd": -44.67,
+      "weekly_usd": -3.47,
+      "ci90_total_usd": [
+       -111.69,
+       13.5
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 11,
+      "orders_filled": 11,
+      "events_tried": 33,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -30.21,
+      "late_usd": 0.01,
+      "total_usd": -30.21,
+      "weekly_usd": -2.35,
+      "ci90_total_usd": [
+       -90.64,
+       0.07
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 33,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mentions": {
+   "markets": 150,
+   "frozen": {
+    "events": 13,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.7,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 2.49,
+      "total_usd": 2.49,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       0.0,
+       7.48
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 2.49,
+      "total_usd": 2.49,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       0.0,
+       7.48
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 13,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.7,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 2.49,
+      "total_usd": 2.49,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       0.0,
+       7.48
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 2.49,
+      "total_usd": 2.49,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       0.0,
+       7.48
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 13,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mlb-futures": {
+   "markets": 150,
+   "frozen": {
+    "events": 7,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 2.27,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 7,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 2.27,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mlb-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 95,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 7275.54,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 87.39,
+      "late_usd": -12.67,
+      "total_usd": 74.72,
+      "weekly_usd": 5.81,
+      "ci90_total_usd": [
+       -89.73,
+       270.53
+      ],
+      "largest_cluster_share": 1.147,
+      "clusters_filled": 25,
+      "orders_filled": 25,
+      "events_tried": 95,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 129.9,
+      "late_usd": 0.0,
+      "total_usd": 129.9,
+      "weekly_usd": 10.1,
+      "ci90_total_usd": [
+       -0.35,
+       302.36
+      ],
+      "largest_cluster_share": 0.66,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 95,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 82,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 7220.58,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 87.69,
+      "late_usd": -12.67,
+      "total_usd": 75.02,
+      "weekly_usd": 5.83,
+      "ci90_total_usd": [
+       -88.85,
+       255.51
+      ],
+      "largest_cluster_share": 1.143,
+      "clusters_filled": 24,
+      "orders_filled": 24,
+      "events_tried": 82,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 128.87,
+      "late_usd": 0.0,
+      "total_usd": 128.87,
+      "weekly_usd": 10.02,
+      "ci90_total_usd": [
+       -1.32,
+       301.5
+      ],
+      "largest_cluster_share": 0.665,
+      "clusters_filled": 8,
+      "orders_filled": 8,
+      "events_tried": 82,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mlb-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 2,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 12.37,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 2,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 12.37,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 2,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mlb-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 47,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 151.08,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.74,
+      "late_usd": 1.12,
+      "total_usd": 0.38,
+      "weekly_usd": 0.03,
+      "ci90_total_usd": [
+       -1.48,
+       2.62
+      ],
+      "largest_cluster_share": 2.954,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.74,
+      "late_usd": 0.0,
+      "total_usd": -0.74,
+      "weekly_usd": -0.06,
+      "ci90_total_usd": [
+       -2.22,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 44,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 132.92,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.74,
+      "late_usd": 1.12,
+      "total_usd": 0.38,
+      "weekly_usd": 0.03,
+      "ci90_total_usd": [
+       -1.48,
+       2.62
+      ],
+      "largest_cluster_share": 2.954,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 44,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.74,
+      "late_usd": 0.0,
+      "total_usd": -0.74,
+      "weekly_usd": -0.06,
+      "ci90_total_usd": [
+       -2.22,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 44,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mlb-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 44,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 637.73,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -27.29,
+      "late_usd": 0.0,
+      "total_usd": -27.29,
+      "weekly_usd": -2.12,
+      "ci90_total_usd": [
+       -81.86,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 44,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 44,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 42,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 637.71,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -27.29,
+      "late_usd": 0.0,
+      "total_usd": -27.29,
+      "weekly_usd": -2.12,
+      "ci90_total_usd": [
+       -81.86,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 42,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 42,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mma-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 39,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 6542.57,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -181.3,
+      "late_usd": 21.98,
+      "total_usd": -159.31,
+      "weekly_usd": -12.39,
+      "ci90_total_usd": [
+       -360.01,
+       32.64
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 20,
+      "orders_filled": 20,
+      "events_tried": 39,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -161.28,
+      "late_usd": -28.01,
+      "total_usd": -189.29,
+      "weekly_usd": -14.72,
+      "ci90_total_usd": [
+       -350.28,
+       -45.77
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 9,
+      "orders_filled": 9,
+      "events_tried": 39,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 32,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 5601.9,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -188.67,
+      "late_usd": 21.98,
+      "total_usd": -166.68,
+      "weekly_usd": -12.96,
+      "ci90_total_usd": [
+       -368.33,
+       29.74
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 20,
+      "orders_filled": 20,
+      "events_tried": 32,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -161.13,
+      "late_usd": -28.01,
+      "total_usd": -189.14,
+      "weekly_usd": -14.71,
+      "ci90_total_usd": [
+       -349.54,
+       -44.9
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 10,
+      "orders_filled": 10,
+      "events_tried": 32,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mma-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 20,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 65.07,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -2.84,
+      "late_usd": 0.0,
+      "total_usd": -2.84,
+      "weekly_usd": -0.22,
+      "ci90_total_usd": [
+       -16.86,
+       8.34
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 5,
+      "events_tried": 20,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 6.92,
+      "late_usd": 0.0,
+      "total_usd": 6.92,
+      "weekly_usd": 0.54,
+      "ci90_total_usd": [
+       0.0,
+       14.3
+      ],
+      "largest_cluster_share": 0.532,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 20,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 20,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 65.07,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -2.84,
+      "late_usd": 0.0,
+      "total_usd": -2.84,
+      "weekly_usd": -0.22,
+      "ci90_total_usd": [
+       -17.34,
+       8.34
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 5,
+      "events_tried": 20,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 6.92,
+      "late_usd": 0.0,
+      "total_usd": 6.92,
+      "weekly_usd": 0.54,
+      "ci90_total_usd": [
+       0.0,
+       14.75
+      ],
+      "largest_cluster_share": 0.532,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 20,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "mma-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 12,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 19.55,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.14,
+      "late_usd": 0.0,
+      "total_usd": 0.14,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.42
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 12,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 19.55,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.14,
+      "late_usd": 0.0,
+      "total_usd": 0.14,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.42
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nba-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 7,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1393.38,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 18.39,
+      "total_usd": 18.39,
+      "weekly_usd": 1.43,
+      "ci90_total_usd": [
+       -26.8,
+       62.24
+      ],
+      "largest_cluster_share": 0.83,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 7,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 3,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 15.27,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 1.35,
+      "total_usd": 1.35,
+      "weekly_usd": 0.11,
+      "ci90_total_usd": [
+       0.0,
+       2.7
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 3,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 3,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nba-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 4,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.0,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 4,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.0,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nba-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 34,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 66.35,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 34,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 34,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 33,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 66.35,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 33,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 33,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nba-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 34,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 37.25,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 5.24,
+      "total_usd": 5.24,
+      "weekly_usd": 0.41,
+      "ci90_total_usd": [
+       -0.06,
+       12.27
+      ],
+      "largest_cluster_share": 0.669,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 34,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 34,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 32,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 25.51,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0,
+      "late_usd": 5.24,
+      "total_usd": 5.24,
+      "weekly_usd": 0.41,
+      "ci90_total_usd": [
+       -0.06,
+       12.3
+      ],
+      "largest_cluster_share": 0.669,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 32,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 32,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nfl-futures": {
+   "markets": 150,
+   "frozen": {
+    "events": 5,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.08,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 5,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.08,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nfl-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 6,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 243.92,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -2.38,
+      "total_usd": -2.38,
+      "weekly_usd": -0.18,
+      "ci90_total_usd": [
+       -7.12,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -2.38,
+      "total_usd": -2.38,
+      "weekly_usd": -0.18,
+      "ci90_total_usd": [
+       -7.12,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 6,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 243.92,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -2.38,
+      "total_usd": -2.38,
+      "weekly_usd": -0.18,
+      "ci90_total_usd": [
+       -7.12,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -2.38,
+      "total_usd": -2.38,
+      "weekly_usd": -0.18,
+      "ci90_total_usd": [
+       -7.12,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nfl-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 51,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 951.23,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -15.6,
+      "late_usd": 0.0,
+      "total_usd": -15.6,
+      "weekly_usd": -1.21,
+      "ci90_total_usd": [
+       -46.8,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 51,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 51,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 48,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 942.78,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -15.6,
+      "late_usd": 0.0,
+      "total_usd": -15.6,
+      "weekly_usd": -1.21,
+      "ci90_total_usd": [
+       -46.8,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nfl-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 48,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 688.89,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -1.42,
+      "total_usd": -1.42,
+      "weekly_usd": -0.11,
+      "ci90_total_usd": [
+       -28.3,
+       27.13
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -0.57,
+      "total_usd": -0.57,
+      "weekly_usd": -0.04,
+      "ci90_total_usd": [
+       -1.72,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 47,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 678.69,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -1.42,
+      "total_usd": -1.42,
+      "weekly_usd": -0.11,
+      "ci90_total_usd": [
+       -25.54,
+       27.4
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -0.57,
+      "total_usd": -0.57,
+      "weekly_usd": -0.04,
+      "ci90_total_usd": [
+       -1.72,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 47,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nhl-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 233,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 3347.78,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 18.13,
+      "late_usd": -33.13,
+      "total_usd": -15.01,
+      "weekly_usd": -1.17,
+      "ci90_total_usd": [
+       -109.48,
+       83.35
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 42,
+      "orders_filled": 42,
+      "events_tried": 233,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -6.87,
+      "late_usd": -32.43,
+      "total_usd": -39.3,
+      "weekly_usd": -3.06,
+      "ci90_total_usd": [
+       -105.14,
+       1.49
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 10,
+      "orders_filled": 10,
+      "events_tried": 233,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 221,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 2495.79,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 21.75,
+      "late_usd": -33.13,
+      "total_usd": -11.38,
+      "weekly_usd": -0.89,
+      "ci90_total_usd": [
+       -101.62,
+       85.79
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 41,
+      "orders_filled": 41,
+      "events_tried": 221,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -6.87,
+      "late_usd": -32.43,
+      "total_usd": -39.3,
+      "weekly_usd": -3.06,
+      "ci90_total_usd": [
+       -107.69,
+       1.85
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 10,
+      "orders_filled": 10,
+      "events_tried": 221,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nhl-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 22,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 54.76,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -60.86,
+      "total_usd": -60.86,
+      "weekly_usd": -4.73,
+      "ci90_total_usd": [
+       -163.19,
+       1.09
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -10.79,
+      "total_usd": -10.79,
+      "weekly_usd": -0.84,
+      "ci90_total_usd": [
+       -32.37,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 22,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 54.76,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -60.86,
+      "total_usd": -60.86,
+      "weekly_usd": -4.73,
+      "ci90_total_usd": [
+       -163.19,
+       1.09
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -10.79,
+      "total_usd": -10.79,
+      "weekly_usd": -0.84,
+      "ci90_total_usd": [
+       -32.37,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "nhl-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 25,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 9.95,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.34,
+      "late_usd": 0.0,
+      "total_usd": -0.34,
+      "weekly_usd": -0.03,
+      "ci90_total_usd": [
+       -1.01,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.34,
+      "late_usd": 0.0,
+      "total_usd": -0.34,
+      "weekly_usd": -0.03,
+      "ci90_total_usd": [
+       -1.01,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 25,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 9.95,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -0.34,
+      "late_usd": 0.0,
+      "total_usd": -0.34,
+      "weekly_usd": -0.03,
+      "ci90_total_usd": [
+       -1.01,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.34,
+      "late_usd": 0.0,
+      "total_usd": -0.34,
+      "weekly_usd": -0.03,
+      "ci90_total_usd": [
+       -1.01,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 25,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "other": {
+   "markets": 150,
+   "frozen": {
+    "events": 52,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 3421.39,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -51.95,
+      "late_usd": 16.77,
+      "total_usd": -35.18,
+      "weekly_usd": -2.74,
+      "ci90_total_usd": [
+       -166.38,
+       100.94
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 20,
+      "orders_filled": 20,
+      "events_tried": 52,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -8.3,
+      "late_usd": 55.03,
+      "total_usd": 46.74,
+      "weekly_usd": 3.64,
+      "ci90_total_usd": [
+       -54.66,
+       158.68
+      ],
+      "largest_cluster_share": 1.01,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 52,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 44,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 3089.02,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -31.41,
+      "late_usd": 11.74,
+      "total_usd": -19.67,
+      "weekly_usd": -1.53,
+      "ci90_total_usd": [
+       -147.63,
+       108.61
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 18,
+      "orders_filled": 18,
+      "events_tried": 44,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -8.3,
+      "late_usd": 55.03,
+      "total_usd": 46.74,
+      "weekly_usd": 3.64,
+      "ci90_total_usd": [
+       -50.03,
+       155.24
+      ],
+      "largest_cluster_share": 1.01,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 44,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "politics": {
+   "markets": 150,
+   "frozen": {
+    "events": 37,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 607.81,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 4.65,
+      "late_usd": 2.32,
+      "total_usd": 6.96,
+      "weekly_usd": 0.54,
+      "ci90_total_usd": [
+       0.0,
+       16.06
+      ],
+      "largest_cluster_share": 0.64,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 37,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 37,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 37,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 606.75,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 4.65,
+      "late_usd": 2.32,
+      "total_usd": 6.96,
+      "weekly_usd": 0.54,
+      "ci90_total_usd": [
+       0.0,
+       16.23
+      ],
+      "largest_cluster_share": 0.64,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 37,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 37,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-intl-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 123,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 3634.59,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -66.01,
+      "late_usd": 72.12,
+      "total_usd": 6.11,
+      "weekly_usd": 0.48,
+      "ci90_total_usd": [
+       -154.33,
+       171.16
+      ],
+      "largest_cluster_share": 9.477,
+      "clusters_filled": 60,
+      "orders_filled": 64,
+      "events_tried": 123,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -52.43,
+      "late_usd": -0.44,
+      "total_usd": -52.87,
+      "weekly_usd": -4.11,
+      "ci90_total_usd": [
+       -156.93,
+       20.15
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 15,
+      "orders_filled": 15,
+      "events_tried": 123,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 116,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 3481.39,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -90.4,
+      "late_usd": 72.12,
+      "total_usd": -18.27,
+      "weekly_usd": -1.42,
+      "ci90_total_usd": [
+       -170.5,
+       145.27
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 59,
+      "orders_filled": 63,
+      "events_tried": 116,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -52.43,
+      "late_usd": -0.44,
+      "total_usd": -52.87,
+      "weekly_usd": -4.11,
+      "ci90_total_usd": [
+       -159.74,
+       16.58
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 15,
+      "orders_filled": 15,
+      "events_tried": 116,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-intl-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 22,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 68.64,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.05,
+      "total_usd": 0.05,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.14
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 22,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 68.64,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.05,
+      "total_usd": 0.05,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.14
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 22,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-intl-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 59,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 116.2,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -5.67,
+      "late_usd": 0.0,
+      "total_usd": -5.67,
+      "weekly_usd": -0.44,
+      "ci90_total_usd": [
+       -17.39,
+       0.5
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 59,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.55,
+      "late_usd": 0.0,
+      "total_usd": 0.55,
+      "weekly_usd": 0.04,
+      "ci90_total_usd": [
+       0.0,
+       1.3
+      ],
+      "largest_cluster_share": 0.547,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 59,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 58,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 113.48,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -5.67,
+      "late_usd": 0.0,
+      "total_usd": -5.67,
+      "weekly_usd": -0.44,
+      "ci90_total_usd": [
+       -17.32,
+       0.5
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 3,
+      "orders_filled": 3,
+      "events_tried": 58,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.55,
+      "late_usd": 0.0,
+      "total_usd": 0.55,
+      "weekly_usd": 0.04,
+      "ci90_total_usd": [
+       0.0,
+       1.21
+      ],
+      "largest_cluster_share": 0.547,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 58,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-intl-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 89,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1365.28,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -9.39,
+      "late_usd": 19.86,
+      "total_usd": 10.46,
+      "weekly_usd": 0.81,
+      "ci90_total_usd": [
+       -51.39,
+       72.97
+      ],
+      "largest_cluster_share": 1.97,
+      "clusters_filled": 13,
+      "orders_filled": 14,
+      "events_tried": 89,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 23.78,
+      "late_usd": 0.0,
+      "total_usd": 23.78,
+      "weekly_usd": 1.85,
+      "ci90_total_usd": [
+       -17.64,
+       79.52
+      ],
+      "largest_cluster_share": 1.213,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 89,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 87,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1365.28,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -9.39,
+      "late_usd": 19.86,
+      "total_usd": 10.46,
+      "weekly_usd": 0.81,
+      "ci90_total_usd": [
+       -51.48,
+       73.53
+      ],
+      "largest_cluster_share": 1.97,
+      "clusters_filled": 13,
+      "orders_filled": 14,
+      "events_tried": 87,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 23.78,
+      "late_usd": 0.0,
+      "total_usd": 23.78,
+      "weekly_usd": 1.85,
+      "ci90_total_usd": [
+       -16.02,
+       83.5
+      ],
+      "largest_cluster_share": 1.213,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 87,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-other-futures": {
+   "markets": 150,
+   "frozen": {
+    "events": 19,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 4.3,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 16,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.94,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-other-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 174,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 15387.8,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 16.06,
+      "late_usd": 54.07,
+      "total_usd": 70.13,
+      "weekly_usd": 5.45,
+      "ci90_total_usd": [
+       -11.65,
+       152.71
+      ],
+      "largest_cluster_share": 0.347,
+      "clusters_filled": 72,
+      "orders_filled": 76,
+      "events_tried": 174,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -5.46,
+      "late_usd": -32.03,
+      "total_usd": -37.49,
+      "weekly_usd": -2.92,
+      "ci90_total_usd": [
+       -96.09,
+       8.26
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 18,
+      "orders_filled": 18,
+      "events_tried": 174,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 170,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 15360.6,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 16.06,
+      "late_usd": 54.24,
+      "total_usd": 70.3,
+      "weekly_usd": 5.47,
+      "ci90_total_usd": [
+       -9.24,
+       150.27
+      ],
+      "largest_cluster_share": 0.346,
+      "clusters_filled": 71,
+      "orders_filled": 75,
+      "events_tried": 170,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -5.46,
+      "late_usd": -32.03,
+      "total_usd": -37.49,
+      "weekly_usd": -2.92,
+      "ci90_total_usd": [
+       -96.24,
+       10.04
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 18,
+      "orders_filled": 18,
+      "events_tried": 170,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-other-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 16,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 168.26,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 7.72,
+      "late_usd": 0.0,
+      "total_usd": 7.72,
+      "weekly_usd": 0.6,
+      "ci90_total_usd": [
+       -1.38,
+       18.78
+      ],
+      "largest_cluster_share": 0.779,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 2.14,
+      "late_usd": 0.0,
+      "total_usd": 2.14,
+      "weekly_usd": 0.17,
+      "ci90_total_usd": [
+       0.0,
+       6.42
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 16,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 15,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 168.26,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 7.72,
+      "late_usd": 0.0,
+      "total_usd": 7.72,
+      "weekly_usd": 0.6,
+      "ci90_total_usd": [
+       -1.38,
+       19.13
+      ],
+      "largest_cluster_share": 0.779,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 2.14,
+      "late_usd": 0.0,
+      "total_usd": 2.14,
+      "weekly_usd": 0.17,
+      "ci90_total_usd": [
+       0.0,
+       6.42
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-other-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 55,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 364.88,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 10.54,
+      "late_usd": 15.31,
+      "total_usd": 25.85,
+      "weekly_usd": 2.01,
+      "ci90_total_usd": [
+       -69.23,
+       133.15
+      ],
+      "largest_cluster_share": 2.137,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 55,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 39.87,
+      "total_usd": 39.87,
+      "weekly_usd": 3.1,
+      "ci90_total_usd": [
+       -30.77,
+       154.4
+      ],
+      "largest_cluster_share": 1.386,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 55,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 51,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 342.93,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 10.54,
+      "late_usd": 15.31,
+      "total_usd": 25.85,
+      "weekly_usd": 2.01,
+      "ci90_total_usd": [
+       -65.86,
+       132.34
+      ],
+      "largest_cluster_share": 2.137,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 51,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 39.87,
+      "total_usd": 39.87,
+      "weekly_usd": 3.1,
+      "ci90_total_usd": [
+       -29.92,
+       147.4
+      ],
+      "largest_cluster_share": 1.386,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 51,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-other-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 83,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1097.84,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -5.75,
+      "late_usd": -11.95,
+      "total_usd": -17.71,
+      "weekly_usd": -1.38,
+      "ci90_total_usd": [
+       -44.74,
+       3.45
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 11,
+      "orders_filled": 11,
+      "events_tried": 83,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -1.36,
+      "total_usd": -1.36,
+      "weekly_usd": -0.11,
+      "ci90_total_usd": [
+       -7.16,
+       3.09
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 83,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 82,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1097.83,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -5.75,
+      "late_usd": -11.95,
+      "total_usd": -17.71,
+      "weekly_usd": -1.38,
+      "ci90_total_usd": [
+       -42.5,
+       3.91
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 11,
+      "orders_filled": 11,
+      "events_tried": 82,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": -1.36,
+      "total_usd": -1.36,
+      "weekly_usd": -0.11,
+      "ci90_total_usd": [
+       -7.16,
+       3.09
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 82,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-top-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 147,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 19519.48,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 51.19,
+      "late_usd": 59.81,
+      "total_usd": 111.01,
+      "weekly_usd": 8.63,
+      "ci90_total_usd": [
+       4.68,
+       219.29
+      ],
+      "largest_cluster_share": 0.32,
+      "clusters_filled": 81,
+      "orders_filled": 86,
+      "events_tried": 147,
+      "condition_2": true,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 13.24,
+      "late_usd": -28.71,
+      "total_usd": -15.46,
+      "weekly_usd": -1.2,
+      "ci90_total_usd": [
+       -64.95,
+       29.86
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 13,
+      "orders_filled": 13,
+      "events_tried": 147,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 139,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 19467.49,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 51.19,
+      "late_usd": 66.77,
+      "total_usd": 117.96,
+      "weekly_usd": 9.17,
+      "ci90_total_usd": [
+       7.5,
+       235.56
+      ],
+      "largest_cluster_share": 0.301,
+      "clusters_filled": 78,
+      "orders_filled": 83,
+      "events_tried": 139,
+      "condition_2": true,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 13.24,
+      "late_usd": -27.45,
+      "total_usd": -14.21,
+      "weekly_usd": -1.11,
+      "ci90_total_usd": [
+       -60.87,
+       27.68
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 12,
+      "orders_filled": 12,
+      "events_tried": 139,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-top-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 51,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 161.06,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -21.76,
+      "late_usd": -0.25,
+      "total_usd": -22.01,
+      "weekly_usd": -1.71,
+      "ci90_total_usd": [
+       -66.11,
+       0.43
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 51,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.21,
+      "late_usd": 0.0,
+      "total_usd": 0.21,
+      "weekly_usd": 0.02,
+      "ci90_total_usd": [
+       0.0,
+       0.64
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 51,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 49,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 161.06,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -21.76,
+      "late_usd": -0.25,
+      "total_usd": -22.01,
+      "weekly_usd": -1.71,
+      "ci90_total_usd": [
+       -66.01,
+       0.39
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 49,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.21,
+      "late_usd": 0.0,
+      "total_usd": 0.21,
+      "weekly_usd": 0.02,
+      "ci90_total_usd": [
+       0.0,
+       0.64
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 49,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-top-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 114,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1353.24,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -18.61,
+      "late_usd": -12.36,
+      "total_usd": -30.96,
+      "weekly_usd": -2.41,
+      "ci90_total_usd": [
+       -56.15,
+       -9.43
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 16,
+      "orders_filled": 16,
+      "events_tried": 114,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -17.71,
+      "late_usd": -4.63,
+      "total_usd": -22.33,
+      "weekly_usd": -1.74,
+      "ci90_total_usd": [
+       -44.78,
+       -4.35
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 114,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 111,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 1284.7,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -18.61,
+      "late_usd": -12.36,
+      "total_usd": -30.96,
+      "weekly_usd": -2.41,
+      "ci90_total_usd": [
+       -57.8,
+       -9.03
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 16,
+      "orders_filled": 16,
+      "events_tried": 111,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -17.71,
+      "late_usd": -4.63,
+      "total_usd": -22.33,
+      "weekly_usd": -1.74,
+      "ci90_total_usd": [
+       -43.14,
+       -4.09
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 111,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "soccer-top-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 94,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 588.56,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 2.09,
+      "late_usd": -12.56,
+      "total_usd": -10.46,
+      "weekly_usd": -0.81,
+      "ci90_total_usd": [
+       -66.9,
+       44.48
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 18,
+      "orders_filled": 18,
+      "events_tried": 94,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 14.78,
+      "late_usd": 1.93,
+      "total_usd": 16.71,
+      "weekly_usd": 1.3,
+      "ci90_total_usd": [
+       -0.84,
+       38.75
+      ],
+      "largest_cluster_share": 0.453,
+      "clusters_filled": 8,
+      "orders_filled": 8,
+      "events_tried": 94,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 89,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 588.42,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 2.09,
+      "late_usd": -12.56,
+      "total_usd": -10.46,
+      "weekly_usd": -0.81,
+      "ci90_total_usd": [
+       -67.14,
+       41.67
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 18,
+      "orders_filled": 18,
+      "events_tried": 89,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 14.78,
+      "late_usd": 1.93,
+      "total_usd": 16.71,
+      "weekly_usd": 1.3,
+      "ci90_total_usd": [
+       -0.59,
+       37.1
+      ],
+      "largest_cluster_share": 0.453,
+      "clusters_filled": 8,
+      "orders_filled": 8,
+      "events_tried": 89,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "sports-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 18,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 47.08,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -2.17,
+      "late_usd": -5.63,
+      "total_usd": -7.8,
+      "weekly_usd": -0.61,
+      "ci90_total_usd": [
+       -19.06,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 18,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 18,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 15,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 40.73,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -2.17,
+      "late_usd": 0.0,
+      "total_usd": -2.17,
+      "weekly_usd": -0.17,
+      "ci90_total_usd": [
+       -6.52,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 15,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "tech-ai": {
+   "markets": 150,
+   "frozen": {
+    "events": 49,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 113.77,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 16.48,
+      "late_usd": -8.36,
+      "total_usd": 8.13,
+      "weekly_usd": 0.63,
+      "ci90_total_usd": [
+       -16.9,
+       43.13
+      ],
+      "largest_cluster_share": 2.051,
+      "clusters_filled": 4,
+      "orders_filled": 4,
+      "events_tried": 49,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 16.67,
+      "late_usd": 0.0,
+      "total_usd": 16.67,
+      "weekly_usd": 1.3,
+      "ci90_total_usd": [
+       0.0,
+       50.0
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 49,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 48,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 113.77,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 13.13,
+      "late_usd": -8.36,
+      "total_usd": 4.77,
+      "weekly_usd": 0.37,
+      "ci90_total_usd": [
+       -19.73,
+       38.27
+      ],
+      "largest_cluster_share": 3.495,
+      "clusters_filled": 5,
+      "orders_filled": 5,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 16.67,
+      "late_usd": 0.0,
+      "total_usd": 16.67,
+      "weekly_usd": 1.3,
+      "ci90_total_usd": [
+       0.0,
+       50.0
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 48,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "tennis-futures": {
+   "markets": 150,
+   "frozen": {
+    "events": 5,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 56.97,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 1.97,
+      "late_usd": 0.5,
+      "total_usd": 2.47,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       0.0,
+       5.91
+      ],
+      "largest_cluster_share": 0.797,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 5,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 4,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 56.97,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 1.97,
+      "late_usd": 0.5,
+      "total_usd": 2.47,
+      "weekly_usd": 0.19,
+      "ci90_total_usd": [
+       0.0,
+       4.95
+      ],
+      "largest_cluster_share": 0.797,
+      "clusters_filled": 2,
+      "orders_filled": 2,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 4,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "tennis-ml": {
+   "markets": 150,
+   "frozen": {
+    "events": 6,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 32.6,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 2.1,
+      "total_usd": 2.1,
+      "weekly_usd": 0.16,
+      "ci90_total_usd": [
+       0.0,
+       6.29
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 6,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 32.6,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 2.1,
+      "total_usd": 2.1,
+      "weekly_usd": 0.16,
+      "ci90_total_usd": [
+       0.0,
+       6.29
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 6,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "tennis-prop": {
+   "markets": 150,
+   "frozen": {
+    "events": 18,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 9.04,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -6.26,
+      "total_usd": -6.26,
+      "weekly_usd": -0.49,
+      "ci90_total_usd": [
+       -18.77,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 18,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 18,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 17,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 9.04,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": -6.26,
+      "total_usd": -6.26,
+      "weekly_usd": -0.49,
+      "ci90_total_usd": [
+       -18.77,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 17,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 17,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "tennis-spread": {
+   "markets": 150,
+   "frozen": {
+    "events": 21,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 3.93,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.08,
+      "total_usd": 0.08,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.23
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 21,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.08,
+      "total_usd": 0.08,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.23
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 21,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 19,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 0.68,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.08,
+      "total_usd": 0.08,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.23
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.08,
+      "total_usd": 0.08,
+      "weekly_usd": 0.01,
+      "ci90_total_usd": [
+       0.0,
+       0.23
+      ],
+      "largest_cluster_share": 1.0,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 19,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "tennis-total": {
+   "markets": 150,
+   "frozen": {
+    "events": 12,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 10.07,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 12,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 10.07,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 12,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "weather-other": {
+   "markets": 150,
+   "frozen": {
+    "events": 24,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 1.79,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 24,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 24,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 24,
+    "condition_1": false,
+    "stale_profit_after5s_weekly": 1.79,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 24,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 24,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  },
+  "weather-temperature": {
+   "markets": 150,
+   "frozen": {
+    "events": 62,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 59.95,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": 1.0,
+      "late_usd": 0.9,
+      "total_usd": 1.91,
+      "weekly_usd": 0.15,
+      "ci90_total_usd": [
+       -7.57,
+       10.36
+      ],
+      "largest_cluster_share": 1.703,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 62,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": 0.0,
+      "late_usd": 0.0,
+      "total_usd": 0.0,
+      "weekly_usd": 0.0,
+      "ci90_total_usd": [
+       0.0,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 0,
+      "orders_filled": 0,
+      "events_tried": 62,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   },
+   "causal": {
+    "events": 58,
+    "condition_1": true,
+    "stale_profit_after5s_weekly": 58.52,
+    "passes": false,
+    "rules": {
+     "R1": {
+      "early_usd": -2.32,
+      "late_usd": 0.9,
+      "total_usd": -1.41,
+      "weekly_usd": -0.11,
+      "ci90_total_usd": [
+       -9.62,
+       4.92
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 7,
+      "orders_filled": 7,
+      "events_tried": 58,
+      "condition_2": false,
+      "condition_3": false
+     },
+     "R2": {
+      "early_usd": -0.07,
+      "late_usd": 0.0,
+      "total_usd": -0.07,
+      "weekly_usd": -0.01,
+      "ci90_total_usd": [
+       -0.22,
+       0.0
+      ],
+      "largest_cluster_share": null,
+      "clusters_filled": 1,
+      "orders_filled": 1,
+      "events_tried": 58,
+      "condition_2": false,
+      "condition_3": false
+     }
+    }
+   }
+  }
+ }
+}

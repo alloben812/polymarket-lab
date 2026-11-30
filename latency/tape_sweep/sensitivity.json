@@ -1,0 +1,3943 @@
+{
+ "pre_registered": false,
+ "variants": 1,
+ "days": 90,
+ "families": {
+  "cbb-ml": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 1040,
+   "sample_gamma_volume": 13583121.882166,
+   "family_gamma_volume": 20208165,
+   "volume_multiplier": 1.487740828309313,
+   "events": 347,
+   "confirmed": 207,
+   "r1_marked_and_triggered": 305,
+   "r1_filled_orders": 19,
+   "r1_filled_clusters": 17,
+   "r1_total_early": 0,
+   "r1_total_late": -34.29394443217402,
+   "r1_total_ci90": [
+    -113.0,
+    33.3
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 172569.83513700555,
+     "sample_per_week": 13422.098288433765,
+     "family_per_week_volume_scaled": 19968.60362528346
+    },
+    "stale_profit": {
+     "sample_total": 42489.33774162898,
+     "sample_per_week": 3304.726268793365,
+     "family_per_week_volume_scaled": 4916.576196470186
+    },
+    "ceiling": {
+     "sample_total": 108.44131456172366,
+     "sample_per_week": 8.434324465911839,
+     "family_per_week_volume_scaled": 12.548088867145184
+    },
+    "r1": {
+     "sample_total": -34.29394443217402,
+     "sample_per_week": -2.6673067891690905,
+     "family_per_week_volume_scaled": -3.9682612118734766
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "cbb-spread": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 1286,
+   "sample_gamma_volume": 2196006.752017,
+   "family_gamma_volume": 4377949,
+   "volume_multiplier": 1.9935954185837168,
+   "events": 122,
+   "confirmed": 75,
+   "r1_marked_and_triggered": 122,
+   "r1_filled_orders": 2,
+   "r1_filled_clusters": 2,
+   "r1_total_early": 0,
+   "r1_total_late": 0.6842714655699836,
+   "r1_total_ci90": [
+    0.0,
+    1.4
+   ],
+   "r1_largest_absolute_cluster_share": 0.5247369181190518,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 8897.085963016933,
+     "sample_per_week": 691.9955749013169,
+     "family_per_week_volume_scaled": 1379.5592078034706
+    },
+    "stale_profit": {
+     "sample_total": 3297.8766424117625,
+     "sample_per_week": 256.501516632026,
+     "family_per_week_volume_scaled": 511.360248417382
+    },
+    "ceiling": {
+     "sample_total": 5.522691966820812,
+     "sample_per_week": 0.4295427085305076,
+     "family_per_week_volume_scaled": 0.8563343758124607
+    },
+    "r1": {
+     "sample_total": 0.6842714655699836,
+     "sample_per_week": 0.053221113988776506,
+     "family_per_week_volume_scaled": 0.1061013690199466
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "cbb-total": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 1363,
+   "sample_gamma_volume": 1415202.570398,
+   "family_gamma_volume": 3176008,
+   "volume_multiplier": 2.24420734277412,
+   "events": 89,
+   "confirmed": 64,
+   "r1_marked_and_triggered": 89,
+   "r1_filled_orders": 3,
+   "r1_filled_clusters": 3,
+   "r1_total_early": 0,
+   "r1_total_late": 14.332874688581272,
+   "r1_total_ci90": [
+    0.0,
+    39.1
+   ],
+   "r1_largest_absolute_cluster_share": 0.8656654465203105,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3143.18017999063,
+     "sample_per_week": 244.4695695548268,
+     "family_per_week_volume_scaled": 548.6404030797707
+    },
+    "stale_profit": {
+     "sample_total": 736.457116416031,
+     "sample_per_week": 57.27999794346908,
+     "family_per_week_volume_scaled": 128.5481919788198
+    },
+    "ceiling": {
+     "sample_total": 14.285324367210363,
+     "sample_per_week": 1.1110807841163615,
+     "family_per_week_volume_scaled": 2.4934956541291653
+    },
+    "r1": {
+     "sample_total": 14.33287468858127,
+     "sample_per_week": 1.1147791424452098,
+     "family_per_week_volume_scaled": 2.5017955370469767
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "cfb-ml": {
+   "sample_markets": 150,
+   "early_markets": 67,
+   "family_markets": 1355,
+   "sample_gamma_volume": 159125617.943149,
+   "family_gamma_volume": 254599457,
+   "volume_multiplier": 1.5999903742146726,
+   "events": 470,
+   "confirmed": 276,
+   "r1_marked_and_triggered": 390,
+   "r1_filled_orders": 96,
+   "r1_filled_clusters": 60,
+   "r1_total_early": 84.02652631906976,
+   "r1_total_late": 52.1347432120738,
+   "r1_total_ci90": [
+    -142.8,
+    417.6
+   ],
+   "r1_largest_absolute_cluster_share": 0.6107647224967938,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3154073.995508387,
+     "sample_per_week": 245316.86631731899,
+     "family_per_week_volume_scaled": 392504.62474021805
+    },
+    "stale_profit": {
+     "sample_total": 618349.0157232957,
+     "sample_per_week": 48093.81233403411,
+     "family_per_week_volume_scaled": 76949.63679374148
+    },
+    "ceiling": {
+     "sample_total": 902.1745469626611,
+     "sample_per_week": 70.16913143042919,
+     "family_per_week_volume_scaled": 112.26993485569095
+    },
+    "r1": {
+     "sample_total": 136.1612695311435,
+     "sample_per_week": 10.590320963533381,
+     "family_per_week_volume_scaled": 16.94441160149727
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "cfb-spread": {
+   "sample_markets": 150,
+   "early_markets": 71,
+   "family_markets": 8543,
+   "sample_gamma_volume": 34126496.749278,
+   "family_gamma_volume": 108186652,
+   "volume_multiplier": 3.170165774554309,
+   "events": 260,
+   "confirmed": 168,
+   "r1_marked_and_triggered": 257,
+   "r1_filled_orders": 1,
+   "r1_filled_clusters": 1,
+   "r1_total_early": 0.0,
+   "r1_total_late": -0.38111287500000024,
+   "r1_total_ci90": [
+    -1.1,
+    0.0
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 13325.849182896163,
+     "sample_per_week": 1036.4549364474792,
+     "family_per_week_volume_scaled": 3285.73396639366
+    },
+    "stale_profit": {
+     "sample_total": 4472.4478939418705,
+     "sample_per_week": 347.857058417701,
+     "family_per_week_volume_scaled": 1102.7645410329346
+    },
+    "ceiling": {
+     "sample_total": 97.68258231156811,
+     "sample_per_week": 7.597534179788631,
+     "family_per_week_volume_scaled": 24.08544282777246
+    },
+    "r1": {
+     "sample_total": -0.38111287500000024,
+     "sample_per_week": -0.02964211250000002,
+     "family_per_week_volume_scaled": -0.09397041053298852
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "cfb-total": {
+   "sample_markets": 150,
+   "early_markets": 72,
+   "family_markets": 4708,
+   "sample_gamma_volume": 19408524.870108,
+   "family_gamma_volume": 55784546,
+   "volume_multiplier": 2.8742290500354537,
+   "events": 212,
+   "confirmed": 148,
+   "r1_marked_and_triggered": 211,
+   "r1_filled_orders": 8,
+   "r1_filled_clusters": 8,
+   "r1_total_early": 14.376304086329863,
+   "r1_total_late": 14.434007855932203,
+   "r1_total_ci90": [
+    2.5,
+    62.7
+   ],
+   "r1_largest_absolute_cluster_share": 0.5836160342066683,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 44919.76735634069,
+     "sample_per_week": 3493.759683270943,
+     "family_per_week_volume_scaled": 10041.865575500009
+    },
+    "stale_profit": {
+     "sample_total": 7849.11737917739,
+     "sample_per_week": 610.4869072693525,
+     "family_per_week_volume_scaled": 1754.6792035398732
+    },
+    "ceiling": {
+     "sample_total": 35.53511282359122,
+     "sample_per_week": 2.763842108501539,
+     "family_per_week_volume_scaled": 7.943915277966364
+    },
+    "r1": {
+     "sample_total": 28.810311942262064,
+     "sample_per_week": 2.240802039953716,
+     "family_per_week_volume_scaled": 6.440578318613675
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": true,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "counters": {
+   "sample_markets": 150,
+   "early_markets": 93,
+   "family_markets": 3487,
+   "sample_gamma_volume": 45385488.493211,
+   "family_gamma_volume": 123014922,
+   "volume_multiplier": 2.710446137831065,
+   "events": 222,
+   "confirmed": 115,
+   "r1_marked_and_triggered": 191,
+   "r1_filled_orders": 39,
+   "r1_filled_clusters": 23,
+   "r1_total_early": 76.90309715769943,
+   "r1_total_late": -13.617556173140212,
+   "r1_total_ci90": [
+    -61.3,
+    229.5
+   ],
+   "r1_largest_absolute_cluster_share": 1.332481600869417,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 143780.3318562719,
+     "sample_per_week": 11182.914699932258,
+     "family_per_week_volume_scaled": 30310.687958125633
+    },
+    "stale_profit": {
+     "sample_total": 26372.624552233203,
+     "sample_per_week": 2051.2041318403603,
+     "family_per_week_volume_scaled": 5559.6783170498275
+    },
+    "ceiling": {
+     "sample_total": 490.2686058008062,
+     "sample_per_week": 38.13200267339604,
+     "family_per_week_volume_scaled": 103.35473937387013
+    },
+    "r1": {
+     "sample_total": 63.2855409845592,
+     "sample_per_week": 4.922208743243493,
+     "family_per_week_volume_scaled": 13.341381677722625
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "cricket-ml": {
+   "sample_markets": 150,
+   "early_markets": 72,
+   "family_markets": 713,
+   "sample_gamma_volume": 27131635.80466,
+   "family_gamma_volume": 37843304,
+   "volume_multiplier": 1.394803626012856,
+   "events": 333,
+   "confirmed": 182,
+   "r1_marked_and_triggered": 271,
+   "r1_filled_orders": 40,
+   "r1_filled_clusters": 31,
+   "r1_total_early": 2.470371225270391,
+   "r1_total_late": 20.89427847490441,
+   "r1_total_ci90": [
+    -66.7,
+    120.8
+   ],
+   "r1_largest_absolute_cluster_share": 1.9746095432360027,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 495777.3592093086,
+     "sample_per_week": 38560.46127183511,
+     "family_per_week_volume_scaled": 53784.27120268392
+    },
+    "stale_profit": {
+     "sample_total": 87850.03507726394,
+     "sample_per_week": 6832.780506009417,
+     "family_per_week_volume_scaled": 9530.387025531893
+    },
+    "ceiling": {
+     "sample_total": 606.9054865693095,
+     "sample_per_week": 47.20376006650184,
+     "family_per_week_volume_scaled": 65.83997570219762
+    },
+    "r1": {
+     "sample_total": 23.36464970017481,
+     "sample_per_week": 1.8172505322358183,
+     "family_per_week_volume_scaled": 2.5347076317363118
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-hit": {
+   "sample_markets": 150,
+   "early_markets": 85,
+   "family_markets": 3466,
+   "sample_gamma_volume": 89936384.952963,
+   "family_gamma_volume": 179963483,
+   "volume_multiplier": 2.0010086362057073,
+   "events": 133,
+   "confirmed": 68,
+   "r1_marked_and_triggered": 125,
+   "r1_filled_orders": 10,
+   "r1_filled_clusters": 7,
+   "r1_total_early": 3.046065136275001,
+   "r1_total_late": -3.1033549894713985,
+   "r1_total_ci90": [
+    -59.1,
+    55.0
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 33559.65090178068,
+     "sample_per_week": 2610.1950701384976,
+     "family_per_week_volume_scaled": 5223.022877528696
+    },
+    "stale_profit": {
+     "sample_total": 17403.65552888583,
+     "sample_per_week": 1353.6176522466756,
+     "family_per_week_volume_scaled": 2708.6006122660915
+    },
+    "ceiling": {
+     "sample_total": 59.26189121754113,
+     "sample_per_week": 4.609258205808755,
+     "family_per_week_volume_scaled": 9.223165476325342
+    },
+    "r1": {
+     "sample_total": -0.057289853196398,
+     "sample_per_week": -0.004455877470830955,
+     "family_per_week_volume_scaled": -0.008916249301007187
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-level": {
+   "sample_markets": 150,
+   "early_markets": 102,
+   "family_markets": 5715,
+   "sample_gamma_volume": 44214370.922028,
+   "family_gamma_volume": 173055456,
+   "volume_multiplier": 3.914009232545299,
+   "events": 153,
+   "confirmed": 80,
+   "r1_marked_and_triggered": 124,
+   "r1_filled_orders": 10,
+   "r1_filled_clusters": 9,
+   "r1_total_early": 39.100399161831405,
+   "r1_total_late": -12.47821030881591,
+   "r1_total_ci90": [
+    -19.5,
+    94.4
+   ],
+   "r1_largest_absolute_cluster_share": 1.2608301296018105,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 163458.33249604522,
+     "sample_per_week": 12713.425860803516,
+     "family_per_week_volume_scaled": 49760.46619646513
+    },
+    "stale_profit": {
+     "sample_total": 42970.427148159215,
+     "sample_per_week": 3342.1443337457167,
+     "family_per_week_volume_scaled": 13081.183778779692
+    },
+    "ceiling": {
+     "sample_total": 284.93666802423803,
+     "sample_per_week": 22.161740846329625,
+     "family_per_week_volume_scaled": 86.74125828181042
+    },
+    "r1": {
+     "sample_total": 26.622188853015498,
+     "sample_per_week": 2.070614688567872,
+     "family_per_week_volume_scaled": 8.10440500809856
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-other": {
+   "sample_markets": 150,
+   "early_markets": 114,
+   "family_markets": 239,
+   "sample_gamma_volume": 17006066.679582,
+   "family_gamma_volume": 17141416,
+   "volume_multiplier": 1.007958884495055,
+   "events": 133,
+   "confirmed": 66,
+   "r1_marked_and_triggered": 126,
+   "r1_filled_orders": 4,
+   "r1_filled_clusters": 4,
+   "r1_total_early": 5.444603275000002,
+   "r1_total_late": 4.958900034126354,
+   "r1_total_ci90": [
+    2.3,
+    21.5
+   ],
+   "r1_largest_absolute_cluster_share": 0.468458053365162,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 81280.49542864121,
+     "sample_per_week": 6321.816311116539,
+     "family_per_week_volume_scaled": 6372.130916935671
+    },
+    "stale_profit": {
+     "sample_total": 18207.204668643903,
+     "sample_per_week": 1416.1159186723035,
+     "family_per_week_volume_scaled": 1427.3866217006253
+    },
+    "ceiling": {
+     "sample_total": 143.66711549719847,
+     "sample_per_week": 11.174108983115437,
+     "family_per_week_volume_scaled": 11.26304242584721
+    },
+    "r1": {
+     "sample_total": 10.403503309126357,
+     "sample_per_week": 0.8091613684876056,
+     "family_per_week_volume_scaled": 0.8156013903572591
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": true,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-15m-alt": {
+   "sample_markets": 150,
+   "early_markets": 92,
+   "family_markets": 19001,
+   "sample_gamma_volume": 1128897.3861449999,
+   "family_gamma_volume": 22770830,
+   "volume_multiplier": 20.17085899876043,
+   "events": 201,
+   "confirmed": 102,
+   "r1_marked_and_triggered": 160,
+   "r1_filled_orders": 38,
+   "r1_filled_clusters": 35,
+   "r1_total_early": -41.92860558419393,
+   "r1_total_late": -32.28791449915471,
+   "r1_total_ci90": [
+    -203.1,
+    36.6
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 52561.73687986984,
+     "sample_per_week": 4088.1350906565426,
+     "family_per_week_volume_scaled": 82461.1964815178
+    },
+    "stale_profit": {
+     "sample_total": 26524.583548591592,
+     "sample_per_week": 2063.023164890457,
+     "family_per_week_volume_scaled": 41612.949370181894
+    },
+    "ceiling": {
+     "sample_total": 265.27830802058963,
+     "sample_per_week": 20.632757290490304,
+     "family_per_week_volume_scaled": 416.1804380621262
+    },
+    "r1": {
+     "sample_total": -74.21652008334863,
+     "sample_per_week": -5.772396006482671,
+     "family_per_week_volume_scaled": -116.43418593176975
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-15m-btc": {
+   "sample_markets": 150,
+   "early_markets": 85,
+   "family_markets": 8373,
+   "sample_gamma_volume": 33861018.819014005,
+   "family_gamma_volume": 279401317,
+   "volume_multiplier": 8.251414952792489,
+   "events": 183,
+   "confirmed": 108,
+   "r1_marked_and_triggered": 114,
+   "r1_filled_orders": 104,
+   "r1_filled_clusters": 91,
+   "r1_total_early": 736.3788627628253,
+   "r1_total_late": -242.91339697301987,
+   "r1_total_ci90": [
+    -203.0,
+    1198.5
+   ],
+   "r1_largest_absolute_cluster_share": 0.26065155209343804,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3463975.474503171,
+     "sample_per_week": 269420.31468357996,
+     "family_per_week_volume_scaled": 2223098.8131661494
+    },
+    "stale_profit": {
+     "sample_total": 1807169.056192025,
+     "sample_per_week": 140557.59325937973,
+     "family_per_week_volume_scaled": 1159799.0267489706
+    },
+    "ceiling": {
+     "sample_total": 3705.2801773073647,
+     "sample_per_week": 288.18845823501726,
+     "family_per_week_volume_scaled": 2377.9625535026353
+    },
+    "r1": {
+     "sample_total": 493.4654657898054,
+     "sample_per_week": 38.38064733920709,
+     "family_per_week_volume_scaled": 316.6946473525886
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": true
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-15m-eth": {
+   "sample_markets": 150,
+   "early_markets": 56,
+   "family_markets": 8363,
+   "sample_gamma_volume": 2390859.053193,
+   "family_gamma_volume": 35521611,
+   "volume_multiplier": 14.857258504034679,
+   "events": 248,
+   "confirmed": 125,
+   "r1_marked_and_triggered": 168,
+   "r1_filled_orders": 76,
+   "r1_filled_clusters": 66,
+   "r1_total_early": -199.9407683548656,
+   "r1_total_late": -76.83379200547834,
+   "r1_total_ci90": [
+    -547.8,
+    -6.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 196704.37724787302,
+     "sample_per_week": 15299.229341501235,
+     "family_per_week_volume_scaled": 227304.6052391961
+    },
+    "stale_profit": {
+     "sample_total": 91029.46361848811,
+     "sample_per_week": 7080.069392549075,
+     "family_per_week_volume_scaled": 105190.42119160539
+    },
+    "ceiling": {
+     "sample_total": 1083.9755056220743,
+     "sample_per_week": 84.309205992828,
+     "family_per_week_volume_scaled": 1252.6036677053553
+    },
+    "r1": {
+     "sample_total": -276.77456036034397,
+     "sample_per_week": -21.526910250248974,
+     "family_per_week_volume_scaled": -319.8308703811029
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-1h": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 722,
+   "sample_gamma_volume": 3355202.192454,
+   "family_gamma_volume": 5131508,
+   "volume_multiplier": 1.5294184092812622,
+   "events": 286,
+   "confirmed": 151,
+   "r1_marked_and_triggered": 192,
+   "r1_filled_orders": 64,
+   "r1_filled_clusters": 55,
+   "r1_total_early": 0,
+   "r1_total_late": 53.50036373741927,
+   "r1_total_ci90": [
+    -193.4,
+    405.3
+   ],
+   "r1_largest_absolute_cluster_share": 2.9595050097315587,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 138783.9706922487,
+     "sample_per_week": 10794.308831619343,
+     "family_per_week_volume_scaled": 16509.014642545935
+    },
+    "stale_profit": {
+     "sample_total": 40846.99641444189,
+     "sample_per_week": 3176.988610012147,
+     "family_per_week_volume_scaled": 4858.944866229466
+    },
+    "ceiling": {
+     "sample_total": 947.8208690786201,
+     "sample_per_week": 73.71940092833712,
+     "family_per_week_volume_scaled": 112.74780890098496
+    },
+    "r1": {
+     "sample_total": 53.50036373741928,
+     "sample_per_week": 4.161139401799277,
+     "family_per_week_volume_scaled": 6.3641232046974325
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-4h": {
+   "sample_markets": 150,
+   "early_markets": 125,
+   "family_markets": 1847,
+   "sample_gamma_volume": 3921343.3074539998,
+   "family_gamma_volume": 11013357,
+   "volume_multiplier": 2.808567405731842,
+   "events": 410,
+   "confirmed": 243,
+   "r1_marked_and_triggered": 341,
+   "r1_filled_orders": 56,
+   "r1_filled_clusters": 42,
+   "r1_total_early": 49.34445605279025,
+   "r1_total_late": -46.19349343356717,
+   "r1_total_ci90": [
+    -121.4,
+    125.5
+   ],
+   "r1_largest_absolute_cluster_share": 15.9185058925403,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 122205.6888101411,
+     "sample_per_week": 9504.886907455419,
+     "family_per_week_volume_scaled": 26695.115563446616
+    },
+    "stale_profit": {
+     "sample_total": 39595.690074720704,
+     "sample_per_week": 3079.6647835893878,
+     "family_per_week_volume_scaled": 8649.44613176936
+    },
+    "ceiling": {
+     "sample_total": 618.5554212310491,
+     "sample_per_week": 48.10986609574826,
+     "family_per_week_volume_scaled": 135.11980181064197
+    },
+    "r1": {
+     "sample_total": 3.1509626192230664,
+     "sample_per_week": 0.24507487038401626,
+     "family_per_week_volume_scaled": 0.6883092929245039
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-5m-alt": {
+   "sample_markets": 150,
+   "early_markets": 85,
+   "family_markets": 23717,
+   "sample_gamma_volume": 1270962.291867,
+   "family_gamma_volume": 28847128,
+   "volume_multiplier": 22.697076211147508,
+   "events": 148,
+   "confirmed": 93,
+   "r1_marked_and_triggered": 115,
+   "r1_filled_orders": 34,
+   "r1_filled_clusters": 34,
+   "r1_total_early": 15.18693450260293,
+   "r1_total_late": 70.43266457649035,
+   "r1_total_ci90": [
+    -74.8,
+    262.5
+   ],
+   "r1_largest_absolute_cluster_share": 0.8064954147958516,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 89903.97263277227,
+     "sample_per_week": 6992.531204771177,
+     "family_per_week_volume_scaled": 158710.0136635185
+    },
+    "stale_profit": {
+     "sample_total": 35237.66373601153,
+     "sample_per_week": 2740.707179467563,
+     "family_per_week_volume_scaled": 62206.03972481441
+    },
+    "ceiling": {
+     "sample_total": 467.8231606564516,
+     "sample_per_week": 36.38624582883512,
+     "family_per_week_volume_scaled": 825.8613946146189
+    },
+    "r1": {
+     "sample_total": 85.61959907909328,
+     "sample_per_week": 6.659302150596144,
+     "family_per_week_volume_scaled": 151.14668842513916
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-5m-btc": {
+   "sample_markets": 150,
+   "early_markets": 48,
+   "family_markets": 23481,
+   "sample_gamma_volume": 27128539.257469002,
+   "family_gamma_volume": 1101056916,
+   "volume_multiplier": 40.58666430765741,
+   "events": 150,
+   "confirmed": 81,
+   "r1_marked_and_triggered": 92,
+   "r1_filled_orders": 80,
+   "r1_filled_clusters": 80,
+   "r1_total_early": 184.48278033356107,
+   "r1_total_late": -8.719017439947457,
+   "r1_total_ci90": [
+    -426.1,
+    779.3
+   ],
+   "r1_largest_absolute_cluster_share": 0.62995059021231,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 2071461.3774788606,
+     "sample_per_week": 161113.66269280025,
+     "family_per_week_volume_scaled": 6539066.143089831
+    },
+    "stale_profit": {
+     "sample_total": 1346756.301880816,
+     "sample_per_week": 104747.71236850791,
+     "family_per_week_volume_scaled": 4251360.2388956845
+    },
+    "ceiling": {
+     "sample_total": 2807.761860210507,
+     "sample_per_week": 218.38147801637277,
+     "family_per_week_volume_scaled": 8863.375739260588
+    },
+    "r1": {
+     "sample_total": 175.76376289361366,
+     "sample_per_week": 13.670514891725507,
+     "family_per_week_volume_scaled": 554.8405988232947
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-5m-eth": {
+   "sample_markets": 150,
+   "early_markets": 63,
+   "family_markets": 17320,
+   "sample_gamma_volume": 3174986.1409770004,
+   "family_gamma_volume": 62515164,
+   "volume_multiplier": 19.68990138040822,
+   "events": 149,
+   "confirmed": 77,
+   "r1_marked_and_triggered": 96,
+   "r1_filled_orders": 57,
+   "r1_filled_clusters": 57,
+   "r1_total_early": -25.724980459828256,
+   "r1_total_late": 72.90339112998802,
+   "r1_total_ci90": [
+    -301.7,
+    386.3
+   ],
+   "r1_largest_absolute_cluster_share": 1.7840365224748986,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 337951.1828497273,
+     "sample_per_week": 26285.09199942323,
+     "family_per_week_volume_scaled": 517550.8692436005
+    },
+    "stale_profit": {
+     "sample_total": 157818.5998643143,
+     "sample_per_week": 12274.779989446668,
+     "family_per_week_volume_scaled": 241689.20745841315
+    },
+    "ceiling": {
+     "sample_total": 996.0343653243426,
+     "sample_per_week": 77.46933952522664,
+     "family_per_week_volume_scaled": 1525.363655257073
+    },
+    "r1": {
+     "sample_total": 47.17841067015977,
+     "sample_per_week": 3.6694319410124265,
+     "family_per_week_volume_scaled": 72.25075304065459
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "crypto-updown-daily": {
+   "sample_markets": 150,
+   "early_markets": 90,
+   "family_markets": 6233,
+   "sample_gamma_volume": 19875234.419865,
+   "family_gamma_volume": 78676259,
+   "volume_multiplier": 3.958507222504216,
+   "events": 331,
+   "confirmed": 183,
+   "r1_marked_and_triggered": 242,
+   "r1_filled_orders": 57,
+   "r1_filled_clusters": 46,
+   "r1_total_early": 60.8962857673459,
+   "r1_total_late": -69.4666134498989,
+   "r1_total_ci90": [
+    -140.2,
+    105.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 268612.30866694305,
+     "sample_per_week": 20892.068451873347,
+     "family_per_week_volume_scaled": 82701.40385979312
+    },
+    "stale_profit": {
+     "sample_total": 92231.7931619471,
+     "sample_per_week": 7173.5839125958855,
+     "family_per_week_volume_scaled": 28396.683729250864
+    },
+    "ceiling": {
+     "sample_total": 851.7501398646726,
+     "sample_per_week": 66.24723310058565,
+     "family_per_week_volume_scaled": 262.24015069958864
+    },
+    "r1": {
+     "sample_total": -8.570327682553016,
+     "sample_per_week": -0.6665810419763456,
+     "family_per_week_volume_scaled": -2.63866586904775
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "culture-awards": {
+   "sample_markets": 150,
+   "early_markets": 118,
+   "family_markets": 512,
+   "sample_gamma_volume": 3253440.2176779998,
+   "family_gamma_volume": 4102566,
+   "volume_multiplier": 1.2609932027360338,
+   "events": 252,
+   "confirmed": 142,
+   "r1_marked_and_triggered": 241,
+   "r1_filled_orders": 11,
+   "r1_filled_clusters": 10,
+   "r1_total_early": 11.111287881521083,
+   "r1_total_late": 1.095836610550243,
+   "r1_total_ci90": [
+    -16.7,
+    37.8
+   ],
+   "r1_largest_absolute_cluster_share": 0.9512698104899414,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 8705.519948016181,
+     "sample_per_week": 677.095995956814,
+     "family_per_week_volume_scaled": 853.8134485013275
+    },
+    "stale_profit": {
+     "sample_total": 1149.620889327269,
+     "sample_per_week": 89.41495805878758,
+     "family_per_week_volume_scaled": 112.75165433505867
+    },
+    "ceiling": {
+     "sample_total": 41.56488457534463,
+     "sample_per_week": 3.2328243558601377,
+     "family_per_week_volume_scaled": 4.076569538379131
+    },
+    "r1": {
+     "sample_total": 12.207124492071324,
+     "sample_per_week": 0.9494430160499918,
+     "family_per_week_volume_scaled": 1.1972411896242388
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "culture-other": {
+   "sample_markets": 150,
+   "early_markets": 53,
+   "family_markets": 1645,
+   "sample_gamma_volume": 8337013.43788,
+   "family_gamma_volume": 12214712,
+   "volume_multiplier": 1.4651184253225877,
+   "events": 397,
+   "confirmed": 211,
+   "r1_marked_and_triggered": 387,
+   "r1_filled_orders": 25,
+   "r1_filled_clusters": 15,
+   "r1_total_early": 39.56136244720104,
+   "r1_total_late": 18.70314661797432,
+   "r1_total_ci90": [
+    7.3,
+    114.0
+   ],
+   "r1_largest_absolute_cluster_share": 0.36266037753273006,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 37035.54320499755,
+     "sample_per_week": 2880.542249277587,
+     "family_per_week_volume_scaled": 4220.335524336763
+    },
+    "stale_profit": {
+     "sample_total": 8311.025981523995,
+     "sample_per_week": 646.4131318963107,
+     "family_per_week_volume_scaled": 947.0717899117649
+    },
+    "ceiling": {
+     "sample_total": 150.79300359574205,
+     "sample_per_week": 11.72834472411327,
+     "family_per_week_volume_scaled": 17.183413953833316
+    },
+    "r1": {
+     "sample_total": 58.26450906517537,
+     "sample_per_week": 4.5316840384025285,
+     "family_per_week_volume_scaled": 6.639453782403818
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": true,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "economics": {
+   "sample_markets": 150,
+   "early_markets": 81,
+   "family_markets": 1409,
+   "sample_gamma_volume": 373465216.1778163,
+   "family_gamma_volume": 381647992,
+   "volume_multiplier": 1.02191040950461,
+   "events": 336,
+   "confirmed": 178,
+   "r1_marked_and_triggered": 313,
+   "r1_filled_orders": 15,
+   "r1_filled_clusters": 14,
+   "r1_total_early": 11.24878004763987,
+   "r1_total_late": -9.567240636167835,
+   "r1_total_ci90": [
+    -28.5,
+    35.2
+   ],
+   "r1_largest_absolute_cluster_share": 7.907150152481707,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 11884.290384955722,
+     "sample_per_week": 924.3336966076672,
+     "family_per_week_volume_scaled": 944.5862264192513
+    },
+    "stale_profit": {
+     "sample_total": 3429.0626326997462,
+     "sample_per_week": 266.7048714322025,
+     "family_per_week_volume_scaled": 272.5484843821564
+    },
+    "ceiling": {
+     "sample_total": 153.14071393922362,
+     "sample_per_week": 11.91094441749517,
+     "family_per_week_volume_scaled": 12.17191808726914
+    },
+    "r1": {
+     "sample_total": 1.681539411472037,
+     "sample_per_week": 0.13078639867004732,
+     "family_per_week_volume_scaled": 0.13365198222254124
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "elections": {
+   "sample_markets": 150,
+   "early_markets": 44,
+   "family_markets": 7692,
+   "sample_gamma_volume": 736468127.205817,
+   "family_gamma_volume": 924805736,
+   "volume_multiplier": 1.2557308345559255,
+   "events": 75,
+   "confirmed": 34,
+   "r1_marked_and_triggered": 57,
+   "r1_filled_orders": 17,
+   "r1_filled_clusters": 12,
+   "r1_total_early": -0.0794385002609998,
+   "r1_total_late": 65.62563838808524,
+   "r1_total_ci90": [
+    8.5,
+    130.2
+   ],
+   "r1_largest_absolute_cluster_share": 0.42267316546306194,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 617736.88151019,
+     "sample_per_week": 48046.201895237,
+     "family_per_week_volume_scaled": 60333.09720314844
+    },
+    "stale_profit": {
+     "sample_total": 75267.48787847374,
+     "sample_per_week": 5854.137946103513,
+     "family_per_week_volume_scaled": 7351.221528666076
+    },
+    "ceiling": {
+     "sample_total": 208.13788587889607,
+     "sample_per_week": 16.18850223502525,
+     "family_per_week_volume_scaled": 20.328401421798723
+    },
+    "r1": {
+     "sample_total": 65.54619988782424,
+     "sample_per_week": 5.098037769052997,
+     "family_per_week_volume_scaled": 6.4017632223305485
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-cs2-ml": {
+   "sample_markets": 150,
+   "early_markets": 67,
+   "family_markets": 9005,
+   "sample_gamma_volume": 264580650.277592,
+   "family_gamma_volume": 780751640,
+   "volume_multiplier": 2.9509022643222518,
+   "events": 339,
+   "confirmed": 202,
+   "r1_marked_and_triggered": 218,
+   "r1_filled_orders": 100,
+   "r1_filled_clusters": 65,
+   "r1_total_early": 16.574076934346753,
+   "r1_total_late": 26.820843308875386,
+   "r1_total_ci90": [
+    -365.3,
+    463.4
+   ],
+   "r1_largest_absolute_cluster_share": 2.5142578451030726,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3772553.113131615,
+     "sample_per_week": 293420.79768801446,
+     "family_per_week_volume_scaled": 865856.0962968032
+    },
+    "stale_profit": {
+     "sample_total": 901639.1166797803,
+     "sample_per_week": 70127.48685287179,
+     "family_per_week_volume_scaled": 206939.3597453683
+    },
+    "ceiling": {
+     "sample_total": 2156.9842717814604,
+     "sample_per_week": 167.76544336078024,
+     "family_per_week_volume_scaled": 495.0594266883529
+    },
+    "r1": {
+     "sample_total": 43.39492024322218,
+     "sample_per_week": 3.375160463361725,
+     "family_per_week_volume_scaled": 9.959768653785055
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-cs2-other": {
+   "sample_markets": 150,
+   "early_markets": 79,
+   "family_markets": 2803,
+   "sample_gamma_volume": 29135703.475806,
+   "family_gamma_volume": 46756014,
+   "volume_multiplier": 1.6047669498979398,
+   "events": 316,
+   "confirmed": 176,
+   "r1_marked_and_triggered": 298,
+   "r1_filled_orders": 15,
+   "r1_filled_clusters": 14,
+   "r1_total_early": -0.35007517155837764,
+   "r1_total_late": -1.7284867955292742,
+   "r1_total_ci90": [
+    -17.2,
+    12.1
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 56069.502633257405,
+     "sample_per_week": 4360.96131592002,
+     "family_per_week_volume_scaled": 6998.326589571876
+    },
+    "stale_profit": {
+     "sample_total": 9739.230703737085,
+     "sample_per_week": 757.4957214017733,
+     "family_per_week_volume_scaled": 1215.6040983946632
+    },
+    "ceiling": {
+     "sample_total": 74.94825854211831,
+     "sample_per_week": 5.829308997720313,
+     "family_per_week_volume_scaled": 9.354682420284243
+    },
+    "r1": {
+     "sample_total": -2.078561967087652,
+     "sample_per_week": -0.161665930773484,
+     "family_per_week_volume_scaled": -0.25943614262977543
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-dota2-ml": {
+   "sample_markets": 150,
+   "early_markets": 71,
+   "family_markets": 2464,
+   "sample_gamma_volume": 193703641.177383,
+   "family_gamma_volume": 506784420,
+   "volume_multiplier": 2.616287525209271,
+   "events": 457,
+   "confirmed": 254,
+   "r1_marked_and_triggered": 319,
+   "r1_filled_orders": 197,
+   "r1_filled_clusters": 84,
+   "r1_total_early": 187.1034460219062,
+   "r1_total_late": -27.69638555360521,
+   "r1_total_ci90": [
+    -402.2,
+    762.6
+   ],
+   "r1_largest_absolute_cluster_share": 0.9418385581872786,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 8060201.013838045,
+     "sample_per_week": 626904.5232985147,
+     "family_per_week_volume_scaled": 1640162.4838031686
+    },
+    "stale_profit": {
+     "sample_total": 2147244.0473929048,
+     "sample_per_week": 167007.87035278147,
+     "family_per_week_volume_scaled": 436940.6078157494
+    },
+    "ceiling": {
+     "sample_total": 3811.2140014442894,
+     "sample_per_week": 296.4277556678892,
+     "family_per_week_volume_scaled": 775.5402392796802
+    },
+    "r1": {
+     "sample_total": 159.40706046830098,
+     "sample_per_week": 12.398326925312299,
+     "family_per_week_volume_scaled": 32.437588068160785
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-dota2-other": {
+   "sample_markets": 150,
+   "early_markets": 78,
+   "family_markets": 728,
+   "sample_gamma_volume": 4963749.329871,
+   "family_gamma_volume": 6310378,
+   "volume_multiplier": 1.2712926420408093,
+   "events": 236,
+   "confirmed": 145,
+   "r1_marked_and_triggered": 230,
+   "r1_filled_orders": 6,
+   "r1_filled_clusters": 5,
+   "r1_total_early": 0.0,
+   "r1_total_late": 18.416869956506304,
+   "r1_total_ci90": [
+    -1.6,
+    43.8
+   ],
+   "r1_largest_absolute_cluster_share": 0.6739484895074129,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 35382.67003702727,
+     "sample_per_week": 2751.9854473243427,
+     "family_per_week_volume_scaled": 3498.578850186822
+    },
+    "stale_profit": {
+     "sample_total": 3516.02905370064,
+     "sample_per_week": 273.46892639893866,
+     "family_per_week_volume_scaled": 347.65903395777036
+    },
+    "ceiling": {
+     "sample_total": 33.46088652662761,
+     "sample_per_week": 2.602513396515481,
+     "family_per_week_volume_scaled": 3.308556131802766
+    },
+    "r1": {
+     "sample_total": 18.416869956506304,
+     "sample_per_week": 1.432423218839379,
+     "family_per_week_volume_scaled": 1.8210290983989146
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-lol-ml": {
+   "sample_markets": 150,
+   "early_markets": 61,
+   "family_markets": 1587,
+   "sample_gamma_volume": 442224914.7554511,
+   "family_gamma_volume": 762948796,
+   "volume_multiplier": 1.7252505920475063,
+   "events": 326,
+   "confirmed": 191,
+   "r1_marked_and_triggered": 242,
+   "r1_filled_orders": 191,
+   "r1_filled_clusters": 62,
+   "r1_total_early": 89.24736816809272,
+   "r1_total_late": -319.040409112102,
+   "r1_total_ci90": [
+    -748.8,
+    329.3
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 13010456.619274197,
+     "sample_per_week": 1011924.4037213264,
+     "family_per_week_volume_scaled": 1745823.1766275382
+    },
+    "stale_profit": {
+     "sample_total": 3520705.250588818,
+     "sample_per_week": 273832.6306013525,
+     "family_per_week_volume_scaled": 472429.90806690947
+    },
+    "ceiling": {
+     "sample_total": 3520.4497699070175,
+     "sample_per_week": 273.8127598816569,
+     "family_per_week_volume_scaled": 472.3956260959903
+    },
+    "r1": {
+     "sample_total": -229.79304094400916,
+     "sample_per_week": -17.872792073422936,
+     "family_per_week_volume_scaled": -30.8350451062149
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-lol-other": {
+   "sample_markets": 150,
+   "early_markets": 66,
+   "family_markets": 1440,
+   "sample_gamma_volume": 44143588.238987,
+   "family_gamma_volume": 57356869,
+   "volume_multiplier": 1.2993250274417705,
+   "events": 282,
+   "confirmed": 148,
+   "r1_marked_and_triggered": 259,
+   "r1_filled_orders": 19,
+   "r1_filled_clusters": 14,
+   "r1_total_early": -10.753657637024068,
+   "r1_total_late": -19.759108679713975,
+   "r1_total_ci90": [
+    -78.6,
+    11.6
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 74136.30678029367,
+     "sample_per_week": 5766.1571940228405,
+     "family_per_week_volume_scaled": 7492.112354357289
+    },
+    "stale_profit": {
+     "sample_total": 18483.941578374557,
+     "sample_per_week": 1437.6399005402434,
+     "family_per_week_volume_scaled": 1867.961503220836
+    },
+    "ceiling": {
+     "sample_total": 238.38292932713202,
+     "sample_per_week": 18.540894503221377,
+     "family_per_week_volume_scaled": 24.090648259193088
+    },
+    "r1": {
+     "sample_total": -30.512766316738045,
+     "sample_per_week": -2.3732151579685143,
+     "family_per_week_volume_scaled": -3.0835778502526656
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-other": {
+   "sample_markets": 150,
+   "early_markets": 95,
+   "family_markets": 849,
+   "sample_gamma_volume": 2517390.610421,
+   "family_gamma_volume": 3949834,
+   "volume_multiplier": 1.5690191198971075,
+   "events": 306,
+   "confirmed": 170,
+   "r1_marked_and_triggered": 292,
+   "r1_filled_orders": 14,
+   "r1_filled_clusters": 13,
+   "r1_total_early": -4.5092490360597095,
+   "r1_total_late": 0.8859337906912499,
+   "r1_total_ci90": [
+    -17.6,
+    8.1
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 30764.04418093911,
+     "sample_per_week": 2392.7589918508193,
+     "family_per_week_volume_scaled": 3754.2846075196626
+    },
+    "stale_profit": {
+     "sample_total": 8749.358851226716,
+     "sample_per_week": 680.5056884287445,
+     "family_per_week_volume_scaled": 1067.726436343444
+    },
+    "ceiling": {
+     "sample_total": 53.205623059846815,
+     "sample_per_week": 4.1382151268769745,
+     "family_per_week_volume_scaled": 6.492938656317407
+    },
+    "r1": {
+     "sample_total": -3.6233152453684596,
+     "sample_per_week": -0.2818134079731024,
+     "family_per_week_volume_scaled": -0.4421706253531616
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "esports-valorant": {
+   "sample_markets": 150,
+   "early_markets": 117,
+   "family_markets": 1314,
+   "sample_gamma_volume": 51638078.64432201,
+   "family_gamma_volume": 59460606,
+   "volume_multiplier": 1.1514875758557708,
+   "events": 324,
+   "confirmed": 195,
+   "r1_marked_and_triggered": 217,
+   "r1_filled_orders": 57,
+   "r1_filled_clusters": 31,
+   "r1_total_early": -231.84839719177404,
+   "r1_total_late": -40.14107332521317,
+   "r1_total_ci90": [
+    -454.2,
+    -107.4
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 1194399.823798019,
+     "sample_per_week": 92897.76407317925,
+     "family_per_week_volume_scaled": 106970.6211550465
+    },
+    "stale_profit": {
+     "sample_total": 295661.45229825017,
+     "sample_per_week": 22995.890734308345,
+     "family_per_week_volume_scaled": 26479.482476292895
+    },
+    "ceiling": {
+     "sample_total": 1185.2913896632062,
+     "sample_per_week": 92.18933030713826,
+     "family_per_week_volume_scaled": 106.15486847513358
+    },
+    "r1": {
+     "sample_total": -271.9894705169872,
+     "sample_per_week": -21.15473659576567,
+     "family_per_week_volume_scaled": -24.35941636052557
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "f1-prop": {
+   "sample_markets": 150,
+   "early_markets": 66,
+   "family_markets": 304,
+   "sample_gamma_volume": 6034499.595944,
+   "family_gamma_volume": 6290005,
+   "volume_multiplier": 1.0423407773906777,
+   "events": 214,
+   "confirmed": 115,
+   "r1_marked_and_triggered": 186,
+   "r1_filled_orders": 13,
+   "r1_filled_clusters": 7,
+   "r1_total_early": 6.819977528001771,
+   "r1_total_late": -19.362039481642384,
+   "r1_total_ci90": [
+    -54.3,
+    25.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 64204.23859006345,
+     "sample_per_week": 4993.663001449379,
+     "family_per_week_volume_scaled": 5205.098574957811
+    },
+    "stale_profit": {
+     "sample_total": 14105.985045850128,
+     "sample_per_week": 1097.1321702327878,
+     "family_per_week_volume_scaled": 1143.5855992207653
+    },
+    "ceiling": {
+     "sample_total": 194.47587225445807,
+     "sample_per_week": 15.125901175346739,
+     "family_per_week_volume_scaled": 15.766343589845485
+    },
+    "r1": {
+     "sample_total": -12.542061953640617,
+     "sample_per_week": -0.9754937075053813,
+     "family_per_week_volume_scaled": -1.0167968694208736
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "finance-earnings": {
+   "sample_markets": 150,
+   "early_markets": 35,
+   "family_markets": 757,
+   "sample_gamma_volume": 998335.031561,
+   "family_gamma_volume": 1929893,
+   "volume_multiplier": 1.933111569752704,
+   "events": 95,
+   "confirmed": 43,
+   "r1_marked_and_triggered": 95,
+   "r1_filled_orders": 4,
+   "r1_filled_clusters": 4,
+   "r1_total_early": 0.43173,
+   "r1_total_late": 0.7810621000000004,
+   "r1_total_ci90": [
+    0.3,
+    2.4
+   ],
+   "r1_largest_absolute_cluster_share": 0.3791581426033365,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 1191.4171679969722,
+     "sample_per_week": 92.66577973309784,
+     "family_per_week_volume_scaled": 179.13329092220707
+    },
+    "stale_profit": {
+     "sample_total": 124.90287723898795,
+     "sample_per_week": 9.714668229699063,
+     "family_per_week_volume_scaled": 18.779537551140276
+    },
+    "ceiling": {
+     "sample_total": 0.4598400000000001,
+     "sample_per_week": 0.035765333333333336,
+     "family_per_week_volume_scaled": 0.06913837966272872
+    },
+    "r1": {
+     "sample_total": 1.2127921000000004,
+     "sample_per_week": 0.09432827444444447,
+     "family_per_week_volume_scaled": 0.18234707868336392
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": false,
+    "both_parts_positive_and_ci_positive": true,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "finance-other": {
+   "sample_markets": 150,
+   "early_markets": 74,
+   "family_markets": 1426,
+   "sample_gamma_volume": 27396191.490123,
+   "family_gamma_volume": 30453768,
+   "volume_multiplier": 1.1116058964246667,
+   "events": 280,
+   "confirmed": 153,
+   "r1_marked_and_triggered": 260,
+   "r1_filled_orders": 18,
+   "r1_filled_clusters": 12,
+   "r1_total_early": -5.020949999999999,
+   "r1_total_late": -14.46850242842175,
+   "r1_total_ci90": [
+    -129.1,
+    96.6
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 104364.68880539834,
+     "sample_per_week": 8117.253573753204,
+     "family_per_week_volume_scaled": 9023.18693535826
+    },
+    "stale_profit": {
+     "sample_total": 15751.235441053943,
+     "sample_per_week": 1225.0960898597511,
+     "family_per_week_volume_scaled": 1361.8240371749027
+    },
+    "ceiling": {
+     "sample_total": 180.5770604935811,
+     "sample_per_week": 14.044882482834083,
+     "family_per_week_volume_scaled": 15.61237418250988
+    },
+    "r1": {
+     "sample_total": -19.489452428421757,
+     "sample_per_week": -1.5158462999883588,
+     "family_per_week_volume_scaled": -1.6850236851405738
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "finance-prices": {
+   "sample_markets": 150,
+   "early_markets": 80,
+   "family_markets": 6990,
+   "sample_gamma_volume": 23234198.014079,
+   "family_gamma_volume": 44003996,
+   "volume_multiplier": 1.893932210327868,
+   "events": 268,
+   "confirmed": 138,
+   "r1_marked_and_triggered": 254,
+   "r1_filled_orders": 39,
+   "r1_filled_clusters": 29,
+   "r1_total_early": -103.71353674028796,
+   "r1_total_late": -42.876159937017746,
+   "r1_total_ci90": [
+    -307.7,
+    8.6
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 42244.49449385069,
+     "sample_per_week": 3285.682905077276,
+     "family_per_week_volume_scaled": 6222.860686849495
+    },
+    "stale_profit": {
+     "sample_total": 11158.353776880813,
+     "sample_per_week": 867.8719604240632,
+     "family_per_week_volume_scaled": 1643.690660287526
+    },
+    "ceiling": {
+     "sample_total": 163.0966516637751,
+     "sample_per_week": 12.68529512940473,
+     "family_per_week_volume_scaled": 24.025089043094837
+    },
+    "r1": {
+     "sample_total": -146.58969667730568,
+     "sample_per_week": -11.40142085267933,
+     "family_per_week_volume_scaled": -21.59351819639321
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "finance-updown-short": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 801,
+   "sample_gamma_volume": 311234.418508,
+   "family_gamma_volume": 817061,
+   "volume_multiplier": 2.6252270038668564,
+   "events": 155,
+   "confirmed": 83,
+   "r1_marked_and_triggered": 135,
+   "r1_filled_orders": 11,
+   "r1_filled_clusters": 11,
+   "r1_total_early": 0,
+   "r1_total_late": -8.1097132793587,
+   "r1_total_ci90": [
+    -40.2,
+    22.5
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 28165.144669149533,
+     "sample_per_week": 2190.6223631560747,
+     "family_per_week_volume_scaled": 5750.880983031954
+    },
+    "stale_profit": {
+     "sample_total": 9258.734237006238,
+     "sample_per_week": 720.1237739893741,
+     "family_per_week_volume_scaled": 1890.4883776034178
+    },
+    "ceiling": {
+     "sample_total": 203.91770735349553,
+     "sample_per_week": 15.860266127494096,
+     "family_per_week_volume_scaled": 41.63679892641232
+    },
+    "r1": {
+     "sample_total": -8.109713279358703,
+     "sample_per_week": -0.6307554772834546,
+     "family_per_week_volume_scaled": -1.6558763118014526
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "geopolitics": {
+   "sample_markets": 150,
+   "early_markets": 78,
+   "family_markets": 1425,
+   "sample_gamma_volume": 203366436.99799803,
+   "family_gamma_volume": 237845258,
+   "volume_multiplier": 1.1695403701365992,
+   "events": 254,
+   "confirmed": 120,
+   "r1_marked_and_triggered": 220,
+   "r1_filled_orders": 39,
+   "r1_filled_clusters": 17,
+   "r1_total_early": -75.28197561499854,
+   "r1_total_late": 16.798917266167585,
+   "r1_total_ci90": [
+    -144.8,
+    15.5
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 293226.05318748957,
+     "sample_per_week": 22806.47080347141,
+     "family_per_week_volume_scaled": 26673.088305001496
+    },
+    "stale_profit": {
+     "sample_total": 49451.542348712275,
+     "sample_per_week": 3846.2310715665103,
+     "family_per_week_volume_scaled": 4498.322511070785
+    },
+    "ceiling": {
+     "sample_total": 385.45396690754075,
+     "sample_per_week": 29.97975298169761,
+     "family_per_week_volume_scaled": 35.062531398818436
+    },
+    "r1": {
+     "sample_total": -58.483058348830966,
+     "sample_per_week": -4.548682316020186,
+     "family_per_week_volume_scaled": -5.319867599512052
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mentions": {
+   "sample_markets": 150,
+   "early_markets": 93,
+   "family_markets": 1841,
+   "sample_gamma_volume": 2663908.5882869996,
+   "family_gamma_volume": 5060155,
+   "volume_multiplier": 1.899522762248341,
+   "events": 166,
+   "confirmed": 92,
+   "r1_marked_and_triggered": 162,
+   "r1_filled_orders": 9,
+   "r1_filled_clusters": 8,
+   "r1_total_early": 8.822161980422868,
+   "r1_total_late": 8.180689064230315,
+   "r1_total_ci90": [
+    -3.6,
+    43.6
+   ],
+   "r1_largest_absolute_cluster_share": 0.7898330034106814,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 23314.918971259023,
+     "sample_per_week": 1813.3825866534796,
+     "family_per_week_volume_scaled": 3444.5615000130592
+    },
+    "stale_profit": {
+     "sample_total": 4463.750391996137,
+     "sample_per_week": 347.180586044144,
+     "family_per_week_volume_scaled": 659.4774258015702
+    },
+    "ceiling": {
+     "sample_total": 77.62053286867699,
+     "sample_per_week": 6.0371525564526545,
+     "family_per_week_volume_scaled": 11.467708700147579
+    },
+    "r1": {
+     "sample_total": 17.002851044653184,
+     "sample_per_week": 1.322443970139692,
+     "family_per_week_volume_scaled": 2.5120124230784104
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mlb-futures": {
+   "sample_markets": 150,
+   "early_markets": 133,
+   "family_markets": 719,
+   "sample_gamma_volume": 78016004.473429,
+   "family_gamma_volume": 79611045,
+   "volume_multiplier": 1.0204450424927138,
+   "events": 65,
+   "confirmed": 38,
+   "r1_marked_and_triggered": 62,
+   "r1_filled_orders": 2,
+   "r1_filled_clusters": 2,
+   "r1_total_early": 5.955281774600002,
+   "r1_total_late": 0.0,
+   "r1_total_ci90": [
+    -7.7,
+    25.6
+   ],
+   "r1_largest_absolute_cluster_share": 1.6482661687757512,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 1623.8987699677014,
+     "sample_per_week": 126.30323766415455,
+     "family_per_week_volume_scaled": 128.8855127251655
+    },
+    "stale_profit": {
+     "sample_total": 442.10363925238016,
+     "sample_per_week": 34.385838608518455,
+     "family_per_week_volume_scaled": 35.08885854001721
+    },
+    "ceiling": {
+     "sample_total": 17.31001204798065,
+     "sample_per_week": 1.3463342703984948,
+     "family_per_week_volume_scaled": 1.373860131766189
+    },
+    "r1": {
+     "sample_total": 5.955281774600002,
+     "sample_per_week": 0.46318858246888905,
+     "family_per_week_volume_scaled": 0.47265849271960536
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mlb-ml": {
+   "sample_markets": 150,
+   "early_markets": 142,
+   "family_markets": 727,
+   "sample_gamma_volume": 141328899.31942502,
+   "family_gamma_volume": 222269352,
+   "volume_multiplier": 1.5727098496510408,
+   "events": 591,
+   "confirmed": 329,
+   "r1_marked_and_triggered": 512,
+   "r1_filled_orders": 167,
+   "r1_filled_clusters": 104,
+   "r1_total_early": -36.8040340367269,
+   "r1_total_late": -36.70952907463976,
+   "r1_total_ci90": [
+    -248.0,
+    99.0
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 1877888.8588114912,
+     "sample_per_week": 146058.02235200486,
+     "family_per_week_volume_scaled": 229706.89037354992
+    },
+    "stale_profit": {
+     "sample_total": 379730.5897680285,
+     "sample_per_week": 29534.601426402216,
+     "family_per_week_volume_scaled": 46449.35856882044
+    },
+    "ceiling": {
+     "sample_total": 862.6377470417107,
+     "sample_per_week": 67.09404699213304,
+     "family_per_week_volume_scaled": 105.51946855747742
+    },
+    "r1": {
+     "sample_total": -73.51356311136666,
+     "sample_per_week": -5.717721575328518,
+     "family_per_week_volume_scaled": -8.992317039081426
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mlb-prop": {
+   "sample_markets": 150,
+   "early_markets": 145,
+   "family_markets": 648,
+   "sample_gamma_volume": 662973.871524,
+   "family_gamma_volume": 1062860,
+   "volume_multiplier": 1.6031702690737548,
+   "events": 19,
+   "confirmed": 13,
+   "r1_marked_and_triggered": 18,
+   "r1_filled_orders": 1,
+   "r1_filled_clusters": 1,
+   "r1_total_early": 35.15689655172414,
+   "r1_total_late": 0.0,
+   "r1_total_ci90": [
+    0.0,
+    105.5
+   ],
+   "r1_largest_absolute_cluster_share": 1.0,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 1545.7654900007892,
+     "sample_per_week": 120.22620477783916,
+     "family_per_week_volume_scaled": 192.74307706340474
+    },
+    "stale_profit": {
+     "sample_total": 966.7130552410989,
+     "sample_per_week": 75.1887931854188,
+     "family_per_week_volume_scaled": 120.54043780239877
+    },
+    "ceiling": {
+     "sample_total": 35.15689655172414,
+     "sample_per_week": 2.7344252873563217,
+     "family_per_week_volume_scaled": 4.383749323693114
+    },
+    "r1": {
+     "sample_total": 35.15689655172414,
+     "sample_per_week": 2.7344252873563217,
+     "family_per_week_volume_scaled": 4.383749323693114
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mlb-spread": {
+   "sample_markets": 150,
+   "early_markets": 140,
+   "family_markets": 1779,
+   "sample_gamma_volume": 10635417.838366,
+   "family_gamma_volume": 23797306,
+   "volume_multiplier": 2.2375525213644227,
+   "events": 336,
+   "confirmed": 204,
+   "r1_marked_and_triggered": 327,
+   "r1_filled_orders": 13,
+   "r1_filled_clusters": 13,
+   "r1_total_early": -93.86696889388548,
+   "r1_total_late": 7.620648731222382,
+   "r1_total_ci90": [
+    -203.6,
+    -1.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 114246.38896325343,
+     "sample_per_week": 8885.830252697488,
+     "family_per_week_volume_scaled": 19882.51188633953
+    },
+    "stale_profit": {
+     "sample_total": 32313.31490656661,
+     "sample_per_week": 2513.2578260662917,
+     "family_per_week_volume_scaled": 5623.546385553499
+    },
+    "ceiling": {
+     "sample_total": 37.24462147336549,
+     "sample_per_week": 2.8968038923728714,
+     "family_per_week_volume_scaled": 6.481750853277192
+    },
+    "r1": {
+     "sample_total": -86.24632016266311,
+     "sample_per_week": -6.708047123762686,
+     "family_per_week_volume_scaled": -15.009607755206561
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mlb-total": {
+   "sample_markets": 150,
+   "early_markets": 142,
+   "family_markets": 2672,
+   "sample_gamma_volume": 36686909.177145004,
+   "family_gamma_volume": 70939609,
+   "volume_multiplier": 1.9336491023940916,
+   "events": 298,
+   "confirmed": 191,
+   "r1_marked_and_triggered": 289,
+   "r1_filled_orders": 16,
+   "r1_filled_clusters": 13,
+   "r1_total_early": -17.451157522612984,
+   "r1_total_late": 0.021262500000000017,
+   "r1_total_ci90": [
+    -72.3,
+    17.9
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 52049.40657139529,
+     "sample_per_week": 4048.287177775189,
+     "family_per_week_volume_scaled": 7827.966867538505
+    },
+    "stale_profit": {
+     "sample_total": 12144.121229403327,
+     "sample_per_week": 944.5427622869254,
+     "family_per_week_volume_scaled": 1826.414264468949
+    },
+    "ceiling": {
+     "sample_total": 31.625277210682352,
+     "sample_per_week": 2.4597437830530717,
+     "family_per_week_volume_scaled": 4.756281358220019
+    },
+    "r1": {
+     "sample_total": -17.429895022612985,
+     "sample_per_week": -1.3556585017587877,
+     "family_per_week_volume_scaled": -2.6213678450787987
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mma-ml": {
+   "sample_markets": 150,
+   "early_markets": 78,
+   "family_markets": 247,
+   "sample_gamma_volume": 67702339.929572,
+   "family_gamma_volume": 70307950,
+   "volume_multiplier": 1.0384862631504097,
+   "events": 204,
+   "confirmed": 115,
+   "r1_marked_and_triggered": 150,
+   "r1_filled_orders": 103,
+   "r1_filled_clusters": 82,
+   "r1_total_early": -216.5501991442412,
+   "r1_total_late": -116.43726805477826,
+   "r1_total_ci90": [
+    -851.0,
+    204.7
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 2034724.9575444234,
+     "sample_per_week": 158256.38558678847,
+     "family_per_week_volume_scaled": 164347.08248771433
+    },
+    "stale_profit": {
+     "sample_total": 661782.3721440013,
+     "sample_per_week": 51471.96227786677,
+     "family_per_week_volume_scaled": 53452.92576296071
+    },
+    "ceiling": {
+     "sample_total": 2060.9962889507888,
+     "sample_per_week": 160.29971136283913,
+     "family_per_week_volume_scaled": 166.46904823728408
+    },
+    "r1": {
+     "sample_total": -332.98746719901953,
+     "sample_per_week": -25.899025226590407,
+     "family_per_week_volume_scaled": -26.895781926800066
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mma-prop": {
+   "sample_markets": 150,
+   "early_markets": 87,
+   "family_markets": 675,
+   "sample_gamma_volume": 2763745.642964,
+   "family_gamma_volume": 3689626,
+   "volume_multiplier": 1.3350092507221587,
+   "events": 134,
+   "confirmed": 86,
+   "r1_marked_and_triggered": 127,
+   "r1_filled_orders": 14,
+   "r1_filled_clusters": 11,
+   "r1_total_early": -27.91053500620403,
+   "r1_total_late": -6.368792351750287,
+   "r1_total_ci90": [
+    -87.3,
+    4.6
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 61966.36196514817,
+     "sample_per_week": 4819.605930622635,
+     "family_per_week_volume_scaled": 6434.218502216597
+    },
+    "stale_profit": {
+     "sample_total": 8888.163203088277,
+     "sample_per_week": 691.3015824624216,
+     "family_per_week_volume_scaled": 922.8940076262
+    },
+    "ceiling": {
+     "sample_total": 134.10873654025184,
+     "sample_per_week": 10.430679508686254,
+     "family_per_week_volume_scaled": 13.92505363541421
+    },
+    "r1": {
+     "sample_total": -34.27932735795431,
+     "sample_per_week": -2.6661699056186685,
+     "family_per_week_volume_scaled": -3.5593614879979474
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "mma-total": {
+   "sample_markets": 150,
+   "early_markets": 91,
+   "family_markets": 266,
+   "sample_gamma_volume": 2591726.482853,
+   "family_gamma_volume": 2739260,
+   "volume_multiplier": 1.0569248021051179,
+   "events": 105,
+   "confirmed": 95,
+   "r1_marked_and_triggered": 105,
+   "r1_filled_orders": 2,
+   "r1_filled_clusters": 2,
+   "r1_total_early": 0.14060240963855433,
+   "r1_total_late": 0.0475500500500501,
+   "r1_total_ci90": [
+    0.0,
+    0.5
+   ],
+   "r1_largest_absolute_cluster_share": 0.7472791473002997,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 14920.662424901919,
+     "sample_per_week": 1160.4959663812604,
+     "family_per_week_volume_scaled": 1226.5569696113012
+    },
+    "stale_profit": {
+     "sample_total": 1550.4824080857024,
+     "sample_per_week": 120.59307618444352,
+     "family_per_week_volume_scaled": 127.45781318149037
+    },
+    "ceiling": {
+     "sample_total": 17.941231890227225,
+     "sample_per_week": 1.395429147017673,
+     "family_per_week_volume_scaled": 1.4748636750633675
+    },
+    "r1": {
+     "sample_total": 0.18815245968860445,
+     "sample_per_week": 0.014634080198002568,
+     "family_per_week_volume_scaled": 0.015467122317264288
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nba-ml": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 336,
+   "sample_gamma_volume": 387027507.707537,
+   "family_gamma_volume": 515988752,
+   "volume_multiplier": 1.333209505071961,
+   "events": 238,
+   "confirmed": 121,
+   "r1_marked_and_triggered": 143,
+   "r1_filled_orders": 108,
+   "r1_filled_clusters": 64,
+   "r1_total_early": 0,
+   "r1_total_late": -357.29978964771095,
+   "r1_total_ci90": [
+    -724.9,
+    24.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 4450478.384115616,
+     "sample_per_week": 346148.3187645479,
+     "family_per_week_volume_scaled": 461488.2287415743
+    },
+    "stale_profit": {
+     "sample_total": 1146010.976903903,
+     "sample_per_week": 89134.1870925258,
+     "family_per_week_volume_scaled": 118834.5454586179
+    },
+    "ceiling": {
+     "sample_total": 1783.74224111899,
+     "sample_per_week": 138.73550764258812,
+     "family_per_week_volume_scaled": 184.96349748008217
+    },
+    "r1": {
+     "sample_total": -357.29978964771095,
+     "sample_per_week": -27.789983639266406,
+     "family_per_week_volume_scaled": -37.04987033366426
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nba-prop": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 1968,
+   "sample_gamma_volume": 1698265.290756,
+   "family_gamma_volume": 4268730,
+   "volume_multiplier": 2.5135825499323086,
+   "events": 48,
+   "confirmed": 33,
+   "r1_marked_and_triggered": 47,
+   "r1_filled_orders": 3,
+   "r1_filled_clusters": 3,
+   "r1_total_early": 0,
+   "r1_total_late": 31.61628190026381,
+   "r1_total_ci90": [
+    -0.1,
+    80.8
+   ],
+   "r1_largest_absolute_cluster_share": 0.8524745441379341,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3297.2473820002156,
+     "sample_per_week": 256.45257415557234,
+     "family_per_week_volume_scaled": 644.6147152826679
+    },
+    "stale_profit": {
+     "sample_total": 887.7335072890111,
+     "sample_per_week": 69.04593945581198,
+     "family_per_week_volume_scaled": 173.55266855981165
+    },
+    "ceiling": {
+     "sample_total": 31.700241900263812,
+     "sample_per_week": 2.465574370020519,
+     "family_per_week_volume_scaled": 6.197424712043921
+    },
+    "r1": {
+     "sample_total": 31.616281900263814,
+     "sample_per_week": 2.4590441477982967,
+     "family_per_week_volume_scaled": 6.181010459418963
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nba-spread": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 7026,
+   "sample_gamma_volume": 95209706.263458,
+   "family_gamma_volume": 227873832,
+   "volume_multiplier": 2.3933886674268545,
+   "events": 290,
+   "confirmed": 183,
+   "r1_marked_and_triggered": 278,
+   "r1_filled_orders": 11,
+   "r1_filled_clusters": 10,
+   "r1_total_early": 0,
+   "r1_total_late": 5.921861399342756,
+   "r1_total_ci90": [
+    -15.7,
+    30.7
+   ],
+   "r1_largest_absolute_cluster_share": 1.8989730858470428,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 63642.29565584316,
+     "sample_per_week": 4949.956328787801,
+     "family_per_week_volume_scaled": 11847.16938157856
+    },
+    "stale_profit": {
+     "sample_total": 17033.047174489573,
+     "sample_per_week": 1324.7925580158555,
+     "family_per_week_volume_scaled": 3170.743495046582
+    },
+    "ceiling": {
+     "sample_total": 30.847964583025394,
+     "sample_per_week": 2.3992861342353082,
+     "family_per_week_volume_scaled": 5.742424243593174
+    },
+    "r1": {
+     "sample_total": 5.921861399342757,
+     "sample_per_week": 0.4605892199488811,
+     "family_per_week_volume_scaled": 1.102369019364627
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nba-total": {
+   "sample_markets": 150,
+   "early_markets": 0,
+   "family_markets": 7824,
+   "sample_gamma_volume": 38130795.269673,
+   "family_gamma_volume": 132967186,
+   "volume_multiplier": 3.487133826074546,
+   "events": 278,
+   "confirmed": 170,
+   "r1_marked_and_triggered": 269,
+   "r1_filled_orders": 13,
+   "r1_filled_clusters": 13,
+   "r1_total_early": 0,
+   "r1_total_late": -15.824745664727082,
+   "r1_total_ci90": [
+    -117.0,
+    52.4
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 31186.133046932526,
+     "sample_per_week": 2425.58812587253,
+     "family_per_week_volume_scaled": 8458.350401854863
+    },
+    "stale_profit": {
+     "sample_total": 5901.123136945508,
+     "sample_per_week": 458.97624398465064,
+     "family_per_week_volume_scaled": 1600.5115857635192
+    },
+    "ceiling": {
+     "sample_total": 78.07628565905698,
+     "sample_per_week": 6.072599995704431,
+     "family_per_week_volume_scaled": 21.175968857241067
+    },
+    "r1": {
+     "sample_total": -15.824745664727082,
+     "sample_per_week": -1.2308135517009953,
+     "family_per_week_volume_scaled": -4.292011569727493
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nfl-futures": {
+   "sample_markets": 150,
+   "early_markets": 136,
+   "family_markets": 310,
+   "sample_gamma_volume": 13626967.638960999,
+   "family_gamma_volume": 13742380,
+   "volume_multiplier": 1.0084694089027573,
+   "events": 30,
+   "confirmed": 20,
+   "r1_marked_and_triggered": 30,
+   "r1_filled_orders": 1,
+   "r1_filled_clusters": 1,
+   "r1_total_early": 0.32379274813953146,
+   "r1_total_late": 0.0,
+   "r1_total_ci90": [
+    0.0,
+    1.0
+   ],
+   "r1_largest_absolute_cluster_share": 1.0,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 157.2516,
+     "sample_per_week": 12.23068,
+     "family_per_week_volume_scaled": 12.334266630078774
+    },
+    "stale_profit": {
+     "sample_total": 75.68687751909701,
+     "sample_per_week": 5.886757140374212,
+     "family_per_week_volume_scaled": 5.936614493707268
+    },
+    "ceiling": {
+     "sample_total": 0.0,
+     "sample_per_week": 0.0,
+     "family_per_week_volume_scaled": 0.0
+    },
+    "r1": {
+     "sample_total": 0.32379274813953146,
+     "sample_per_week": 0.025183880410852445,
+     "family_per_week_volume_scaled": 0.02539717299181009
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": false,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nfl-prop": {
+   "sample_markets": 150,
+   "early_markets": 103,
+   "family_markets": 1638,
+   "sample_gamma_volume": 3937776.966273,
+   "family_gamma_volume": 6172568,
+   "volume_multiplier": 1.5675260566730802,
+   "events": 46,
+   "confirmed": 23,
+   "r1_marked_and_triggered": 44,
+   "r1_filled_orders": 2,
+   "r1_filled_clusters": 2,
+   "r1_total_early": -51.136250000000004,
+   "r1_total_late": -2.3750000000000004,
+   "r1_total_ci90": [
+    -155.8,
+    0.0
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3365.4999810539352,
+     "sample_per_week": 261.7611096375283,
+     "family_per_week_volume_scaled": 410.3173599804846
+    },
+    "stale_profit": {
+     "sample_total": 3142.805623925853,
+     "sample_per_week": 244.44043741645524,
+     "family_per_week_volume_scaled": 383.1667549548589
+    },
+    "ceiling": {
+     "sample_total": 0.39647650630000003,
+     "sample_per_week": 0.03083706160111111,
+     "family_per_week_volume_scaled": 0.048337897570974564
+    },
+    "r1": {
+     "sample_total": -53.511250000000004,
+     "sample_per_week": -4.161986111111111,
+     "family_per_week_volume_scaled": -6.524021676678128
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nfl-spread": {
+   "sample_markets": 150,
+   "early_markets": 85,
+   "family_markets": 4863,
+   "sample_gamma_volume": 125595671.507821,
+   "family_gamma_volume": 249258331,
+   "volume_multiplier": 1.9846092465414176,
+   "events": 365,
+   "confirmed": 215,
+   "r1_marked_and_triggered": 351,
+   "r1_filled_orders": 14,
+   "r1_filled_clusters": 12,
+   "r1_total_early": -89.13324623504519,
+   "r1_total_late": -4.430350164045186,
+   "r1_total_ci90": [
+    -198.0,
+    -11.2
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 144222.41452343538,
+     "sample_per_week": 11217.298907378306,
+     "family_per_week_volume_scaled": 22261.955132801926
+    },
+    "stale_profit": {
+     "sample_total": 22725.528136547215,
+     "sample_per_week": 1767.5410772870055,
+     "family_per_week_volume_scaled": 3507.8783656255696
+    },
+    "ceiling": {
+     "sample_total": 59.57234066706499,
+     "sample_per_week": 4.633404274105055,
+     "family_per_week_volume_scaled": 9.195496965353417
+    },
+    "r1": {
+     "sample_total": -93.56359639909037,
+     "sample_per_week": -7.2771686088181395,
+     "family_per_week_volume_scaled": -14.442336109701424
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nfl-total": {
+   "sample_markets": 150,
+   "early_markets": 83,
+   "family_markets": 3298,
+   "sample_gamma_volume": 58635626.633123,
+   "family_gamma_volume": 115679546,
+   "volume_multiplier": 1.972854263565645,
+   "events": 360,
+   "confirmed": 240,
+   "r1_marked_and_triggered": 339,
+   "r1_filled_orders": 13,
+   "r1_filled_clusters": 12,
+   "r1_total_early": 5.68653758270283,
+   "r1_total_late": -1.4399067031670085,
+   "r1_total_ci90": [
+    -41.5,
+    55.6
+   ],
+   "r1_largest_absolute_cluster_share": 4.965989403482361,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 117511.22486771102,
+     "sample_per_week": 9139.761934155302,
+     "family_per_week_volume_scaled": 18031.41829977327
+    },
+    "stale_profit": {
+     "sample_total": 28130.606738771094,
+     "sample_per_week": 2187.936079682196,
+     "family_per_week_volume_scaled": 4316.479023210123
+    },
+    "ceiling": {
+     "sample_total": 64.91562596967778,
+     "sample_per_week": 5.048993130974938,
+     "family_per_week_volume_scaled": 9.960927625157561
+    },
+    "r1": {
+     "sample_total": 4.246630879535821,
+     "sample_per_week": 0.330293512852786,
+     "family_per_week_volume_scaled": 0.651620965059693
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nhl-ml": {
+   "sample_markets": 150,
+   "early_markets": 40,
+   "family_markets": 1344,
+   "sample_gamma_volume": 55701724.412796,
+   "family_gamma_volume": 90725655,
+   "volume_multiplier": 1.6287764150288708,
+   "events": 536,
+   "confirmed": 393,
+   "r1_marked_and_triggered": 499,
+   "r1_filled_orders": 105,
+   "r1_filled_clusters": 73,
+   "r1_total_early": 36.72706268535647,
+   "r1_total_late": -27.056057816687975,
+   "r1_total_ci90": [
+    -117.6,
+    153.9
+   ],
+   "r1_largest_absolute_cluster_share": 5.024249588430437,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 451961.1343042163,
+     "sample_per_week": 35152.53266810571,
+     "family_per_week_volume_scaled": 57255.61613834249
+    },
+    "stale_profit": {
+     "sample_total": 111362.4796664008,
+     "sample_per_week": 8661.526196275618,
+     "family_per_week_volume_scaled": 14107.689586648452
+    },
+    "ceiling": {
+     "sample_total": 325.4081717487352,
+     "sample_per_week": 25.30952446934607,
+     "family_per_week_volume_scaled": 41.22355653126697
+    },
+    "r1": {
+     "sample_total": 9.671004868668453,
+     "sample_per_week": 0.7521892675631019,
+     "family_per_week_volume_scaled": 1.2251481386446212
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nhl-spread": {
+   "sample_markets": 150,
+   "early_markets": 34,
+   "family_markets": 1011,
+   "sample_gamma_volume": 7482633.7033629995,
+   "family_gamma_volume": 10772698,
+   "volume_multiplier": 1.439693352242849,
+   "events": 280,
+   "confirmed": 197,
+   "r1_marked_and_triggered": 279,
+   "r1_filled_orders": 13,
+   "r1_filled_clusters": 12,
+   "r1_total_early": -77.76565391924659,
+   "r1_total_late": -51.95590974004769,
+   "r1_total_ci90": [
+    -290.4,
+    4.7
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 24728.811255035835,
+     "sample_per_week": 1923.351986502787,
+     "family_per_week_volume_scaled": 2769.03706899114
+    },
+    "stale_profit": {
+     "sample_total": 7181.214295553889,
+     "sample_per_week": 558.5388896541914,
+     "family_per_week_volume_scaled": 804.1247264042415
+    },
+    "ceiling": {
+     "sample_total": 41.80395251647802,
+     "sample_per_week": 3.2514185290594013,
+     "family_per_week_volume_scaled": 4.681045641646042
+    },
+    "r1": {
+     "sample_total": -129.7215636592943,
+     "sample_per_week": -10.089454951278446,
+     "family_per_week_volume_scaled": -14.525721221109277
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "nhl-total": {
+   "sample_markets": 150,
+   "early_markets": 41,
+   "family_markets": 1759,
+   "sample_gamma_volume": 9627959.057175,
+   "family_gamma_volume": 18530137,
+   "volume_multiplier": 1.9246173451673407,
+   "events": 290,
+   "confirmed": 187,
+   "r1_marked_and_triggered": 288,
+   "r1_filled_orders": 9,
+   "r1_filled_clusters": 9,
+   "r1_total_early": -14.179410249653364,
+   "r1_total_late": -6.001818078984152,
+   "r1_total_ci90": [
+    -50.1,
+    3.3
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 12940.658765987182,
+     "sample_per_week": 1006.495681799003,
+     "family_per_week_volume_scaled": 1937.1190470263898
+    },
+    "stale_profit": {
+     "sample_total": 3063.4378331571684,
+     "sample_per_week": 238.26738702333532,
+     "family_per_week_volume_scaled": 458.5735458528109
+    },
+    "ceiling": {
+     "sample_total": 14.81555104601712,
+     "sample_per_week": 1.1523206369124426,
+     "family_per_week_volume_scaled": 2.2177762849959644
+    },
+    "r1": {
+     "sample_total": -20.181228328637513,
+     "sample_per_week": -1.569651092227362,
+     "family_per_week_volume_scaled": -3.0209777179616424
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "other": {
+   "sample_markets": 150,
+   "early_markets": 70,
+   "family_markets": 429,
+   "sample_gamma_volume": 479542766.35348296,
+   "family_gamma_volume": 495512934,
+   "volume_multiplier": 1.033302905949258,
+   "events": 401,
+   "confirmed": 239,
+   "r1_marked_and_triggered": 318,
+   "r1_filled_orders": 131,
+   "r1_filled_clusters": 73,
+   "r1_total_early": 34.03311678852263,
+   "r1_total_late": 53.69818312566592,
+   "r1_total_ci90": [
+    -206.6,
+    418.8
+   ],
+   "r1_largest_absolute_cluster_share": 0.8894904364552211,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 6571071.588360975,
+     "sample_per_week": 511083.3457614091,
+     "family_per_week_volume_scaled": 528103.9063575334
+    },
+    "stale_profit": {
+     "sample_total": 1497171.1034904397,
+     "sample_per_week": 116446.64138258975,
+     "family_per_week_volume_scaled": 120324.6529286611
+    },
+    "ceiling": {
+     "sample_total": 1317.3208934992674,
+     "sample_per_week": 102.45829171660968,
+     "family_per_week_volume_scaled": 105.87045056936957
+    },
+    "r1": {
+     "sample_total": 87.73129991418851,
+     "sample_per_week": 6.823545548881328,
+     "family_per_week_volume_scaled": 7.050789444536201
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "politics": {
+   "sample_markets": 150,
+   "early_markets": 58,
+   "family_markets": 643,
+   "sample_gamma_volume": 18018548.238088995,
+   "family_gamma_volume": 19197914,
+   "volume_multiplier": 1.0654528736903437,
+   "events": 286,
+   "confirmed": 153,
+   "r1_marked_and_triggered": 272,
+   "r1_filled_orders": 20,
+   "r1_filled_clusters": 9,
+   "r1_total_early": 10.340169430196084,
+   "r1_total_late": -40.446650193874895,
+   "r1_total_ci90": [
+    -175.5,
+    81.7
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 108026.63739906531,
+     "sample_per_week": 8402.071797705079,
+     "family_per_week_volume_scaled": 8952.011541817468
+    },
+    "stale_profit": {
+     "sample_total": 17866.700279741126,
+     "sample_per_week": 1389.6322439798653,
+     "family_per_week_volume_scaled": 1480.5876677211083
+    },
+    "ceiling": {
+     "sample_total": 276.253808270472,
+     "sample_per_week": 21.4864073099256,
+     "family_per_week_volume_scaled": 22.892754413641438
+    },
+    "r1": {
+     "sample_total": -30.106480763678807,
+     "sample_per_week": -2.3416151705083514,
+     "family_per_week_volume_scaled": -2.4948806124950273
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-intl-ml": {
+   "sample_markets": 150,
+   "early_markets": 103,
+   "family_markets": 1290,
+   "sample_gamma_volume": 143727299.453078,
+   "family_gamma_volume": 210107584,
+   "volume_multiplier": 1.4618488262112854,
+   "events": 292,
+   "confirmed": 198,
+   "r1_marked_and_triggered": 280,
+   "r1_filled_orders": 154,
+   "r1_filled_clusters": 73,
+   "r1_total_early": 201.1384448646261,
+   "r1_total_late": 109.10651861328071,
+   "r1_total_ci90": [
+    -123.1,
+    779.1
+   ],
+   "r1_largest_absolute_cluster_share": 0.6076000638381314,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 2500835.9147649817,
+     "sample_per_week": 194509.46003727635,
+     "family_per_week_volume_scaled": 284343.42584248335
+    },
+    "stale_profit": {
+     "sample_total": 324302.09050009254,
+     "sample_per_week": 25223.495927784974,
+     "family_per_week_volume_scaled": 36872.9379149776
+    },
+    "ceiling": {
+     "sample_total": 1147.4292115883848,
+     "sample_per_week": 89.24449423465215,
+     "family_per_week_volume_scaled": 130.46195914274608
+    },
+    "r1": {
+     "sample_total": 310.24496347790677,
+     "sample_per_week": 24.130163826059412,
+     "family_per_week_volume_scaled": 35.27465166541097
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-intl-prop": {
+   "sample_markets": 150,
+   "early_markets": 79,
+   "family_markets": 4540,
+   "sample_gamma_volume": 7744937.510249,
+   "family_gamma_volume": 24860296,
+   "volume_multiplier": 3.2098768992134503,
+   "events": 122,
+   "confirmed": 78,
+   "r1_marked_and_triggered": 118,
+   "r1_filled_orders": 12,
+   "r1_filled_clusters": 11,
+   "r1_total_early": 6.86903924024848,
+   "r1_total_late": -0.21640329864826097,
+   "r1_total_ci90": [
+    -3.6,
+    23.9
+   ],
+   "r1_largest_absolute_cluster_share": 1.2586395673317532,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 18949.566946914714,
+     "sample_per_week": 1473.8552069822556,
+     "family_per_week_volume_scaled": 4730.893781677801
+    },
+    "stale_profit": {
+     "sample_total": 6278.671660469358,
+     "sample_per_week": 488.34112914761675,
+     "family_per_week_volume_scaled": 1567.5149093867471
+    },
+    "ceiling": {
+     "sample_total": 19.222538858486097,
+     "sample_per_week": 1.4950863556600296,
+     "family_per_week_volume_scaled": 4.799043155362353
+    },
+    "r1": {
+     "sample_total": 6.652635941600219,
+     "sample_per_week": 0.5174272399022393,
+     "family_per_week_volume_scaled": 1.660877744385974
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-intl-spread": {
+   "sample_markets": 150,
+   "early_markets": 115,
+   "family_markets": 1461,
+   "sample_gamma_volume": 16556944.315361999,
+   "family_gamma_volume": 24041485,
+   "volume_multiplier": 1.4520484300773806,
+   "events": 220,
+   "confirmed": 145,
+   "r1_marked_and_triggered": 214,
+   "r1_filled_orders": 15,
+   "r1_filled_clusters": 14,
+   "r1_total_early": 10.517554571956524,
+   "r1_total_late": -16.845698760218294,
+   "r1_total_ci90": [
+    -47.3,
+    27.2
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 68967.1025319936,
+     "sample_per_week": 5364.107974710613,
+     "family_per_week_volume_scaled": 7788.944563444104
+    },
+    "stale_profit": {
+     "sample_total": 7079.914418308934,
+     "sample_per_week": 550.660010312917,
+     "family_per_week_volume_scaled": 799.5850034812654
+    },
+    "ceiling": {
+     "sample_total": 40.867337974169104,
+     "sample_per_week": 3.1785707313242635,
+     "family_per_week_volume_scaled": 4.615438640309308
+    },
+    "r1": {
+     "sample_total": -6.3281441882617715,
+     "sample_per_week": -0.49218899242035996,
+     "family_per_week_volume_scaled": -0.7146822537453514
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-intl-total": {
+   "sample_markets": 150,
+   "early_markets": 114,
+   "family_markets": 5687,
+   "sample_gamma_volume": 34354090.241604,
+   "family_gamma_volume": 94541597,
+   "volume_multiplier": 2.751974985659985,
+   "events": 300,
+   "confirmed": 223,
+   "r1_marked_and_triggered": 288,
+   "r1_filled_orders": 76,
+   "r1_filled_clusters": 43,
+   "r1_total_early": 99.8207045397325,
+   "r1_total_late": -44.06352764416828,
+   "r1_total_ci90": [
+    -211.6,
+    371.2
+   ],
+   "r1_largest_absolute_cluster_share": 1.7639395725653246,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 318871.19430261693,
+     "sample_per_week": 24801.092890203538,
+     "family_per_week_volume_scaled": 68251.98725086983
+    },
+    "stale_profit": {
+     "sample_total": 117493.55096071112,
+     "sample_per_week": 9138.387296944198,
+     "family_per_week_volume_scaled": 25148.613250463397
+    },
+    "ceiling": {
+     "sample_total": 490.4270227590251,
+     "sample_per_week": 38.14432399236861,
+     "family_per_week_volume_scaled": 104.97222547190843
+    },
+    "r1": {
+     "sample_total": 55.75717689556421,
+     "sample_per_week": 4.336669314099439,
+     "family_per_week_volume_scaled": 11.934405473480899
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-other-futures": {
+   "sample_markets": 150,
+   "early_markets": 58,
+   "family_markets": 258,
+   "sample_gamma_volume": 107376517.79766099,
+   "family_gamma_volume": 107501663,
+   "volume_multiplier": 1.0011654801711378,
+   "events": 171,
+   "confirmed": 83,
+   "r1_marked_and_triggered": 163,
+   "r1_filled_orders": 2,
+   "r1_filled_clusters": 1,
+   "r1_total_early": 0.0,
+   "r1_total_late": 0.08940760289702987,
+   "r1_total_ci90": [
+    0.0,
+    0.3
+   ],
+   "r1_largest_absolute_cluster_share": 1.0,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3174.247517976645,
+     "sample_per_week": 246.8859180648502,
+     "family_per_week_volume_scaled": 247.17365870688792
+    },
+    "stale_profit": {
+     "sample_total": 910.0852520127664,
+     "sample_per_week": 70.78440848988183,
+     "family_per_week_volume_scaled": 70.8669063144025
+    },
+    "ceiling": {
+     "sample_total": 88.5622356287336,
+     "sample_per_week": 6.8881738822348355,
+     "family_per_week_volume_scaled": 6.896201912309929
+    },
+    "r1": {
+     "sample_total": 0.08940760289702987,
+     "sample_per_week": 0.00695392466976899,
+     "family_per_week_volume_scaled": 0.006962029331083192
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-other-ml": {
+   "sample_markets": 150,
+   "early_markets": 56,
+   "family_markets": 20669,
+   "sample_gamma_volume": 100620767.023582,
+   "family_gamma_volume": 489542784,
+   "volume_multiplier": 4.86522612062049,
+   "events": 368,
+   "confirmed": 271,
+   "r1_marked_and_triggered": 350,
+   "r1_filled_orders": 151,
+   "r1_filled_clusters": 90,
+   "r1_total_early": -85.8014847852445,
+   "r1_total_late": 111.7324747579704,
+   "r1_total_ci90": [
+    -224.0,
+    278.4
+   ],
+   "r1_largest_absolute_cluster_share": 2.1609565962525785,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 2335478.636635945,
+     "sample_per_week": 181648.33840501794,
+     "family_per_week_volume_scaled": 883760.2407754035
+    },
+    "stale_profit": {
+     "sample_total": 338674.0801268547,
+     "sample_per_week": 26341.31734319981,
+     "family_per_week_volume_scaled": 128156.46518968926
+    },
+    "ceiling": {
+     "sample_total": 599.2430314983691,
+     "sample_per_week": 46.607791338762034,
+     "family_per_week_volume_scaled": 226.7574438457745
+    },
+    "r1": {
+     "sample_total": 25.930989972725907,
+     "sample_per_week": 2.0168547756564594,
+     "family_per_week_volume_scaled": 9.812454536021985
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-other-prop": {
+   "sample_markets": 150,
+   "early_markets": 39,
+   "family_markets": 24971,
+   "sample_gamma_volume": 16048205.391215,
+   "family_gamma_volume": 81994536,
+   "volume_multiplier": 5.109265117262575,
+   "events": 59,
+   "confirmed": 40,
+   "r1_marked_and_triggered": 57,
+   "r1_filled_orders": 8,
+   "r1_filled_clusters": 7,
+   "r1_total_early": 6.16002579389426,
+   "r1_total_late": 15.9518808,
+   "r1_total_ci90": [
+    -2.0,
+    56.2
+   ],
+   "r1_largest_absolute_cluster_share": 0.7214158911292062,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 76729.10054265044,
+     "sample_per_week": 5967.818931095034,
+     "family_per_week_volume_scaled": 30491.169090783085
+    },
+    "stale_profit": {
+     "sample_total": 23946.65248880465,
+     "sample_per_week": 1862.5174157959173,
+     "family_per_week_volume_scaled": 9516.095262820116
+    },
+    "ceiling": {
+     "sample_total": 45.97008952102377,
+     "sample_per_week": 3.5754514071907377,
+     "family_per_week_volume_scaled": 18.267929153227026
+    },
+    "r1": {
+     "sample_total": 22.11190659389426,
+     "sample_per_week": 1.719814957302887,
+     "family_per_week_volume_scaled": 8.786990569494066
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-other-spread": {
+   "sample_markets": 150,
+   "early_markets": 67,
+   "family_markets": 12783,
+   "sample_gamma_volume": 19177951.406546,
+   "family_gamma_volume": 58387316,
+   "volume_multiplier": 3.044502239174028,
+   "events": 278,
+   "confirmed": 195,
+   "r1_marked_and_triggered": 264,
+   "r1_filled_orders": 17,
+   "r1_filled_clusters": 16,
+   "r1_total_early": 54.03210253595667,
+   "r1_total_late": 19.237455005207018,
+   "r1_total_ci90": [
+    -59.8,
+    233.3
+   ],
+   "r1_largest_absolute_cluster_share": 0.7541020494089646,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 50589.84343795982,
+     "sample_per_week": 3934.765600730208,
+     "family_per_week_volume_scaled": 11979.402682048058
+    },
+    "stale_profit": {
+     "sample_total": 15358.925589018316,
+     "sample_per_week": 1194.583101368091,
+     "family_per_week_volume_scaled": 3636.9109269946084
+    },
+    "ceiling": {
+     "sample_total": 158.8839079700682,
+     "sample_per_week": 12.35763728656086,
+     "family_per_week_volume_scaled": 37.622854389835005
+    },
+    "r1": {
+     "sample_total": 73.26955754116369,
+     "sample_per_week": 5.698743364312731,
+     "family_per_week_volume_scaled": 17.349836933128245
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-other-total": {
+   "sample_markets": 150,
+   "early_markets": 60,
+   "family_markets": 44281,
+   "sample_gamma_volume": 44166862.284228005,
+   "family_gamma_volume": 350239188,
+   "volume_multiplier": 7.929908757069901,
+   "events": 319,
+   "confirmed": 238,
+   "r1_marked_and_triggered": 307,
+   "r1_filled_orders": 57,
+   "r1_filled_clusters": 48,
+   "r1_total_early": -118.28718640299343,
+   "r1_total_late": -58.368283360666844,
+   "r1_total_ci90": [
+    -351.0,
+    -24.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 209816.37586919332,
+     "sample_per_week": 16319.051456492813,
+     "family_per_week_volume_scaled": 129408.58905191669
+    },
+    "stale_profit": {
+     "sample_total": 42108.51585916753,
+     "sample_per_week": 3275.1067890463632,
+     "family_per_week_volume_scaled": 25971.298006797842
+    },
+    "ceiling": {
+     "sample_total": 193.06306257039853,
+     "sample_per_week": 15.016015977697663,
+     "family_per_week_volume_scaled": 119.07563659784626
+    },
+    "r1": {
+     "sample_total": -176.6554697636603,
+     "sample_per_week": -13.739869870506912,
+     "family_per_week_volume_scaled": -108.95591440713365
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-top-ml": {
+   "sample_markets": 150,
+   "early_markets": 68,
+   "family_markets": 1809,
+   "sample_gamma_volume": 389634056.521379,
+   "family_gamma_volume": 741863009,
+   "volume_multiplier": 1.9039993978536998,
+   "events": 309,
+   "confirmed": 223,
+   "r1_marked_and_triggered": 293,
+   "r1_filled_orders": 194,
+   "r1_filled_clusters": 96,
+   "r1_total_early": 202.16326328343914,
+   "r1_total_late": 88.0056826589828,
+   "r1_total_ci90": [
+    -80.3,
+    680.9
+   ],
+   "r1_largest_absolute_cluster_share": 0.46740088708728633,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 5576554.671688179,
+     "sample_per_week": 433732.0300201916,
+     "family_per_week_volume_scaled": 825825.5239883077
+    },
+    "stale_profit": {
+     "sample_total": 663615.1814983313,
+     "sample_per_week": 51614.51411653687,
+     "family_per_week_volume_scaled": 98274.00379839749
+    },
+    "ceiling": {
+     "sample_total": 1161.8454757204902,
+     "sample_per_week": 90.3657592227048,
+     "family_per_week_volume_scaled": 172.05635114662235
+    },
+    "r1": {
+     "sample_total": 290.16894594242194,
+     "sample_per_week": 22.568695795521705,
+     "family_per_week_volume_scaled": 42.97078320501665
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-top-prop": {
+   "sample_markets": 150,
+   "early_markets": 65,
+   "family_markets": 10800,
+   "sample_gamma_volume": 14856331.04315,
+   "family_gamma_volume": 77430997,
+   "volume_multiplier": 5.211986511010207,
+   "events": 155,
+   "confirmed": 97,
+   "r1_marked_and_triggered": 152,
+   "r1_filled_orders": 25,
+   "r1_filled_clusters": 22,
+   "r1_total_early": -62.49413193780093,
+   "r1_total_late": 50.66811095207126,
+   "r1_total_ci90": [
+    -113.5,
+    89.1
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 65353.411020941545,
+     "sample_per_week": 5083.043079406564,
+     "family_per_week_volume_scaled": 26492.751964750798
+    },
+    "stale_profit": {
+     "sample_total": 12335.143620051394,
+     "sample_per_week": 959.4000593373306,
+     "family_per_week_volume_scaled": 5000.38016792856
+    },
+    "ceiling": {
+     "sample_total": 102.13662830081638,
+     "sample_per_week": 7.943959978952385,
+     "family_per_week_volume_scaled": 41.40381225430476
+    },
+    "r1": {
+     "sample_total": -11.826020985729672,
+     "sample_per_week": -0.9198016322234189,
+     "family_per_week_volume_scaled": -4.793993699953631
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-top-spread": {
+   "sample_markets": 150,
+   "early_markets": 68,
+   "family_markets": 2739,
+   "sample_gamma_volume": 47615308.092601,
+   "family_gamma_volume": 86418205,
+   "volume_multiplier": 1.8149248311474986,
+   "events": 314,
+   "confirmed": 192,
+   "r1_marked_and_triggered": 301,
+   "r1_filled_orders": 36,
+   "r1_filled_clusters": 29,
+   "r1_total_early": 13.664697077793278,
+   "r1_total_late": 91.14262557599244,
+   "r1_total_ci90": [
+    -11.9,
+    266.8
+   ],
+   "r1_largest_absolute_cluster_share": 0.6888786317556531,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 211311.23594006457,
+     "sample_per_week": 16435.31835089391,
+     "family_per_week_volume_scaled": 29828.867382851517
+    },
+    "stale_profit": {
+     "sample_total": 33661.90841595043,
+     "sample_per_week": 2618.1484323516997,
+     "family_per_week_volume_scaled": 4751.742601504997
+    },
+    "ceiling": {
+     "sample_total": 175.88715655116653,
+     "sample_per_week": 13.68011217620184,
+     "family_per_week_volume_scaled": 24.828375281471963
+    },
+    "r1": {
+     "sample_total": 104.80732265378569,
+     "sample_per_week": 8.151680650849999,
+     "family_per_week_volume_scaled": 14.794687628812266
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "soccer-top-total": {
+   "sample_markets": 150,
+   "early_markets": 71,
+   "family_markets": 10638,
+   "sample_gamma_volume": 66639631.556885004,
+   "family_gamma_volume": 276500410,
+   "volume_multiplier": 4.1491887566030945,
+   "events": 323,
+   "confirmed": 240,
+   "r1_marked_and_triggered": 313,
+   "r1_filled_orders": 77,
+   "r1_filled_clusters": 54,
+   "r1_total_early": 63.90002498660594,
+   "r1_total_late": 121.67011087709363,
+   "r1_total_ci90": [
+    -46.0,
+    433.4
+   ],
+   "r1_largest_absolute_cluster_share": 0.5028677178459244,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 830108.9237760225,
+     "sample_per_week": 64564.027404801745,
+     "family_per_week_volume_scaled": 267888.3365890175
+    },
+    "stale_profit": {
+     "sample_total": 289027.5154485512,
+     "sample_per_week": 22479.91786822065,
+     "family_per_week_volume_scaled": 93273.42246818214
+    },
+    "ceiling": {
+     "sample_total": 506.2399413337109,
+     "sample_per_week": 39.374217659288625,
+     "family_per_week_volume_scaled": 163.37106121196337
+    },
+    "r1": {
+     "sample_total": 185.57013586369956,
+     "sample_per_week": 14.433232789398854,
+     "family_per_week_volume_scaled": 59.88620721120884
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "sports-other": {
+   "sample_markets": 150,
+   "early_markets": 93,
+   "family_markets": 4574,
+   "sample_gamma_volume": 37520613.00419701,
+   "family_gamma_volume": 73242791,
+   "volume_multiplier": 1.9520680803324602,
+   "events": 256,
+   "confirmed": 142,
+   "r1_marked_and_triggered": 202,
+   "r1_filled_orders": 40,
+   "r1_filled_clusters": 33,
+   "r1_total_early": -29.076682193169056,
+   "r1_total_late": -24.591232986153074,
+   "r1_total_ci90": [
+    -243.9,
+    144.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 810285.1515624898,
+     "sample_per_week": 63022.17845486032,
+     "family_per_week_volume_scaled": 123023.58291474891
+    },
+    "stale_profit": {
+     "sample_total": 113843.98319002822,
+     "sample_per_week": 8854.532025891083,
+     "family_per_week_volume_scaled": 17284.649334023496
+    },
+    "ceiling": {
+     "sample_total": 771.3748113553191,
+     "sample_per_week": 59.99581866096926,
+     "family_per_week_volume_scaled": 117.11592256149265
+    },
+    "r1": {
+     "sample_total": -53.66791517932214,
+     "sample_per_week": -4.174171180613944,
+     "family_per_week_volume_scaled": -8.14826632352014
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "tech-ai": {
+   "sample_markets": 150,
+   "early_markets": 95,
+   "family_markets": 2408,
+   "sample_gamma_volume": 39095874.534978,
+   "family_gamma_volume": 50493142,
+   "volume_multiplier": 1.291520975053907,
+   "events": 445,
+   "confirmed": 235,
+   "r1_marked_and_triggered": 422,
+   "r1_filled_orders": 23,
+   "r1_filled_clusters": 19,
+   "r1_total_early": -1.7830291621623227,
+   "r1_total_late": -21.222310840363757,
+   "r1_total_ci90": [
+    -120.1,
+    69.8
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 235958.25905972105,
+     "sample_per_week": 18352.309037978303,
+     "family_per_week_volume_scaled": 23702.392063220366
+    },
+    "stale_profit": {
+     "sample_total": 31368.755797066464,
+     "sample_per_week": 2439.792117549614,
+     "family_per_week_volume_scaled": 3151.042694586514
+    },
+    "ceiling": {
+     "sample_total": 148.89229723206356,
+     "sample_per_week": 11.580512006938276,
+     "family_per_week_volume_scaled": 14.956474158824399
+    },
+    "r1": {
+     "sample_total": -23.005340002526083,
+     "sample_per_week": -1.7893042224186952,
+     "family_per_week_volume_scaled": -2.310923934006266
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "tennis-futures": {
+   "sample_markets": 150,
+   "early_markets": 140,
+   "family_markets": 235,
+   "sample_gamma_volume": 33810743.576686,
+   "family_gamma_volume": 33883625,
+   "volume_multiplier": 1.0021555699639877,
+   "events": 36,
+   "confirmed": 14,
+   "r1_marked_and_triggered": 31,
+   "r1_filled_orders": 3,
+   "r1_filled_clusters": 2,
+   "r1_total_early": 3.234909042500002,
+   "r1_total_late": 0.09245000000000052,
+   "r1_total_ci90": [
+    0.0,
+    9.7
+   ],
+   "r1_largest_absolute_cluster_share": 0.9722152016601916,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 23316.013095247083,
+     "sample_per_week": 1813.4676851858842,
+     "family_per_week_volume_scaled": 1817.3767416587332
+    },
+    "stale_profit": {
+     "sample_total": 3256.3099099700216,
+     "sample_per_week": 253.2685485532239,
+     "family_per_week_volume_scaled": 253.814486629308
+    },
+    "ceiling": {
+     "sample_total": 3.3273590425000026,
+     "sample_per_week": 0.2587945921944446,
+     "family_per_week_volume_scaled": 0.2593524420442214
+    },
+    "r1": {
+     "sample_total": 3.3273590425000026,
+     "sample_per_week": 0.2587945921944446,
+     "family_per_week_volume_scaled": 0.2593524420442214
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "tennis-ml": {
+   "sample_markets": 150,
+   "early_markets": 85,
+   "family_markets": 20986,
+   "sample_gamma_volume": 249139821.766692,
+   "family_gamma_volume": 1273515322,
+   "volume_multiplier": 5.111649004841099,
+   "events": 323,
+   "confirmed": 198,
+   "r1_marked_and_triggered": 265,
+   "r1_filled_orders": 87,
+   "r1_filled_clusters": 61,
+   "r1_total_early": 262.6417833064463,
+   "r1_total_late": -112.63903654052663,
+   "r1_total_ci90": [
+    -101.2,
+    434.1
+   ],
+   "r1_largest_absolute_cluster_share": 0.5919151036596391,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 3604310.651550202,
+     "sample_per_week": 280335.27289834904,
+     "family_per_week_volume_scaled": 1432975.5187327038
+    },
+    "stale_profit": {
+     "sample_total": 789416.5281031198,
+     "sample_per_week": 61399.06329690931,
+     "family_per_week_volume_scaled": 313850.4607998221
+    },
+    "ceiling": {
+     "sample_total": 995.9709383019122,
+     "sample_per_week": 77.46440631237094,
+     "family_per_week_volume_scaled": 395.97085543723745
+    },
+    "r1": {
+     "sample_total": 150.00274676591968,
+     "sample_per_week": 11.666880304015974,
+     "family_per_week_volume_scaled": 59.63699709562347
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "tennis-prop": {
+   "sample_markets": 150,
+   "early_markets": 63,
+   "family_markets": 1906,
+   "sample_gamma_volume": 3490075.701762,
+   "family_gamma_volume": 7832396,
+   "volume_multiplier": 2.2441908626926734,
+   "events": 182,
+   "confirmed": 102,
+   "r1_marked_and_triggered": 176,
+   "r1_filled_orders": 5,
+   "r1_filled_clusters": 5,
+   "r1_total_early": 38.060216665813485,
+   "r1_total_late": -6.2559438049999985,
+   "r1_total_ci90": [
+    -21.4,
+    103.4
+   ],
+   "r1_largest_absolute_cluster_share": 1.0094253969135687,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 44306.05899599363,
+     "sample_per_week": 3446.026810799505,
+     "family_per_week_volume_scaled": 7733.541881390222
+    },
+    "stale_profit": {
+     "sample_total": 11472.708133335904,
+     "sample_per_week": 892.3217437039036,
+     "family_per_week_volume_scaled": 2002.5403038022941
+    },
+    "ceiling": {
+     "sample_total": 80.29011175791008,
+     "sample_per_week": 6.2447864700596725,
+     "family_per_week_volume_scaled": 14.014492735574752
+    },
+    "r1": {
+     "sample_total": 31.804272860813487,
+     "sample_per_week": 2.47366566695216,
+     "family_per_week_volume_scaled": 5.551377887130616
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "tennis-spread": {
+   "sample_markets": 150,
+   "early_markets": 97,
+   "family_markets": 2143,
+   "sample_gamma_volume": 4600225.1298859995,
+   "family_gamma_volume": 9892390,
+   "volume_multiplier": 2.1504143211889173,
+   "events": 193,
+   "confirmed": 113,
+   "r1_marked_and_triggered": 189,
+   "r1_filled_orders": 9,
+   "r1_filled_clusters": 9,
+   "r1_total_early": 5.36859393169003,
+   "r1_total_late": 1.446449415064006,
+   "r1_total_ci90": [
+    -0.6,
+    17.0
+   ],
+   "r1_largest_absolute_cluster_share": 0.771441852048547,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 22952.07326574819,
+     "sample_per_week": 1785.161254002637,
+     "family_per_week_volume_scaled": 3838.836326238837
+    },
+    "stale_profit": {
+     "sample_total": 2184.125321686971,
+     "sample_per_week": 169.87641390898662,
+     "family_per_week_volume_scaled": 365.30467330210104
+    },
+    "ceiling": {
+     "sample_total": 16.748215243419168,
+     "sample_per_week": 1.3026389633770463,
+     "family_per_week_volume_scaled": 2.801213482184686
+    },
+    "r1": {
+     "sample_total": 6.815043346754036,
+     "sample_per_week": 0.5300589269697583,
+     "family_per_week_volume_scaled": 1.1398463076297987
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "tennis-total": {
+   "sample_markets": 150,
+   "early_markets": 98,
+   "family_markets": 1809,
+   "sample_gamma_volume": 3221446.780848,
+   "family_gamma_volume": 6043904,
+   "volume_multiplier": 1.876145847242284,
+   "events": 114,
+   "confirmed": 68,
+   "r1_marked_and_triggered": 105,
+   "r1_filled_orders": 4,
+   "r1_filled_clusters": 4,
+   "r1_total_early": -6.501599999999999,
+   "r1_total_late": 36.31794315324033,
+   "r1_total_ci90": [
+    -15.3,
+    105.1
+   ],
+   "r1_largest_absolute_cluster_share": 1.2806974379607778,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 13648.964171919111,
+     "sample_per_week": 1061.5861022603754,
+     "family_per_week_volume_scaled": 1991.690357245926
+    },
+    "stale_profit": {
+     "sample_total": 2039.0132865409087,
+     "sample_per_week": 158.5899222865151,
+     "family_per_week_volume_scaled": 297.53782411232186
+    },
+    "ceiling": {
+     "sample_total": 44.62674403032523,
+     "sample_per_week": 3.4709689801364063,
+     "family_per_week_volume_scaled": 6.512044037989704
+    },
+    "r1": {
+     "sample_total": 29.816343153240332,
+     "sample_per_week": 2.3190489119186926,
+     "family_per_week_volume_scaled": 4.3508739856479925
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "weather-other": {
+   "sample_markets": 150,
+   "early_markets": 90,
+   "family_markets": 1057,
+   "sample_gamma_volume": 2299604.879064,
+   "family_gamma_volume": 3556197,
+   "volume_multiplier": 1.5464382739731644,
+   "events": 247,
+   "confirmed": 124,
+   "r1_marked_and_triggered": 242,
+   "r1_filled_orders": 16,
+   "r1_filled_clusters": 14,
+   "r1_total_early": -7.010861900133274,
+   "r1_total_late": -3.9845245911015,
+   "r1_total_ci90": [
+    -38.1,
+    12.9
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 8008.5640799552175,
+     "sample_per_week": 622.8883173298502,
+     "family_per_week_volume_scaled": 963.2583343296222
+    },
+    "stale_profit": {
+     "sample_total": 1656.0008534286242,
+     "sample_per_week": 128.8000663777819,
+     "family_per_week_volume_scaled": 199.18135233688602
+    },
+    "ceiling": {
+     "sample_total": 52.803522262755074,
+     "sample_per_week": 4.1069406204365055,
+     "family_per_week_volume_scaled": 6.351130164378106
+    },
+    "r1": {
+     "sample_total": -10.995386491234774,
+     "sample_per_week": -0.8551967270960379,
+     "family_per_week_volume_scaled": -1.3225089505578962
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  },
+  "weather-temperature": {
+   "sample_markets": 150,
+   "early_markets": 119,
+   "family_markets": 40390,
+   "sample_gamma_volume": 6745578.19953,
+   "family_gamma_volume": 179721123,
+   "volume_multiplier": 26.642804765427243,
+   "events": 527,
+   "confirmed": 266,
+   "r1_marked_and_triggered": 492,
+   "r1_filled_orders": 46,
+   "r1_filled_clusters": 32,
+   "r1_total_early": -12.986049306873786,
+   "r1_total_late": -43.02425223962173,
+   "r1_total_ci90": [
+    -152.5,
+    23.7
+   ],
+   "r1_largest_absolute_cluster_share": null,
+   "weekly_usd": {
+    "stale_turnover": {
+     "sample_total": 42851.931358957285,
+     "sample_per_week": 3332.9279945855665,
+     "family_per_week_volume_scaled": 88798.54985697019
+    },
+    "stale_profit": {
+     "sample_total": 8585.226648997712,
+     "sample_per_week": 667.7398504775998,
+     "family_per_week_volume_scaled": 17790.462470370272
+    },
+    "ceiling": {
+     "sample_total": 200.16391561828965,
+     "sample_per_week": 15.568304548089195,
+     "family_per_week_volume_scaled": 414.78329860345343
+    },
+    "r1": {
+     "sample_total": -56.01030154649551,
+     "sample_per_week": -4.356356786949651,
+     "family_per_week_volume_scaled": -116.06556336324348
+    }
+   },
+   "audit_checks": {
+    "sample_stale_profit_at_least_25_per_week": true,
+    "both_parts_positive_and_ci_positive": false,
+    "largest_absolute_cluster_at_most_30pct_and_10_filled": false
+   },
+   "passes_audit_checks": false
+  }
+ }
+}

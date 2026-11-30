@@ -5,6 +5,8 @@ from pathlib import Path
 
 DAY = 86400000
 VERSION = "1.3.1"
+# Journal 2037Z closed these ticket cohorts. BTC observations still feed C-11.
+CLOSED_TICKET_LEADS = frozenset({1, 2})
 
 
 def snapshot(m):
@@ -144,4 +146,4 @@ class RuleGate:
         tmp.replace(self.state_path)
 
     def allowed(self, lead):
-        return str(lead) not in self.state["paused"]
+        return lead not in CLOSED_TICKET_LEADS and str(lead) not in self.state["paused"]

@@ -36,7 +36,7 @@ from latency.forward_paper.books import Books
 from latency.forward_paper.btc import BtcEngine, decision_delay
 from latency.forward_paper.engine import Engine
 from latency.forward_paper.minute_io import open_minute
-from latency.forward_paper.rules import RuleGate, VERSION
+from latency.forward_paper.rules import CLOSED_TICKET_LEADS, RuleGate, VERSION
 from latency.forward_paper.report import report_loop
 from latency.forward_paper.universe import discover, GAMMA
 
@@ -731,6 +731,7 @@ class Run:
                     minute_codec=self.j.codec,
                     feeds=self.status,
                     counters=dict(self.count),
+                    closed_ticket_leads=sorted(CLOSED_TICKET_LEADS),
                     universe=self.coverage,
                     subscribed=len(self.tokens),
                     total_disk=used,
@@ -782,8 +783,8 @@ class Run:
                 self.clocks(),
                 self.latency(),
                 self.day_windows(),
-                *(self.discovery(n) for n in (1, 2, 3)),
-                *(self.polls(n) for n in (1, 2, 3)),
+                *(self.discovery(n) for n in (1, 3)),
+                self.polls(3),
                 self.monitor(),
                 report_loop(DATA, guarded_request, self.j.emit),
             )

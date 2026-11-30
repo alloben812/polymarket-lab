@@ -16,6 +16,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def arm():
     DATA.mkdir(parents=True, exist_ok=True)
+    if (DATA / "reconciled-stop.json").is_file():
+        print("C-10 stopped after the two-date comparison in journal 2037Z.")
+        return
     pin = "" if ARCHIVE_REVISION == ORIGINAL_REVISION else "-" + ARCHIVE_REVISION[:12]
     domain = f"gui/{os.getuid()}"
     py = str(ROOT / "latency/.venv/bin/python")

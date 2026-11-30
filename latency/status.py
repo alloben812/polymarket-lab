@@ -366,6 +366,9 @@ def snapshot():
         "recording_or_replay_failed_validation": "Нужна проверка записи и независимого повтора.",
         "missing_window_depth_evidence": "Не хватает данных о глубине по сторонам окна.",
     }.get(evidence.get("reason"), "")
+    acceptance = read(DATA / "c4-legacy/coordinator-acceptance.json")
+    if acceptance.get("accepted"):
+        outcome = f"Регистратор принят с {n(acceptance.get('qualified_windows'))} окнами. Запись продолжается для сверки архива."
     if "windows_without_binance_calibration" in evidence:
         outcome += f" Без подтверждения часов Binance — {n(evidence.get('windows_without_binance_calibration'))} окон."
     scheduled_wait = (
@@ -418,7 +421,12 @@ def snapshot():
         "Бумажная торговля",
         "forward-paper",
         f"{n(paper.get('subscribed'))} токенов · {n(counters.get('market'))} кадров рынка",
-        f"Бумажных исполнений в учёте — {n(fills)}. После запуска поздно пришло {late} сделок BTCUSDT. Кадры считаются с последнего запуска.",
+        f"Бумажных исполнений в учёте — {n(fills)}. После запуска поздно пришло {late} сделок BTCUSDT. "
+        + (
+            "Стратегии 1 и 2 закрыты. По дневным крипторынкам идёт предварительный сбор."
+            if paper.get("closed_ticket_leads") == [1, 2]
+            else "Кадры считаются с последнего запуска."
+        ),
         stamp,
         30,
         None
@@ -539,7 +547,8 @@ def snapshot():
         replay = read(lead_dir / "status.json")
         stage = replay.get("stage")
         done = len(list((lead_dir / "days").glob("????-??-??.json")))
-        if stage != "complete":
+        reconciled = (lead_dir / "reconciled-stop.json").is_file()
+        if stage != "complete" and not reconciled:
             tracked.append("c10-replay")
         transfer = replay.get("file") or replay.get("archive_hour") or replay.get("day")
         if replay.get("bytes") is not None:
@@ -549,13 +558,38 @@ def snapshot():
             "Зацепка 3 на архивных стаканах",
             "c10-replay",
             f"Суточных отчётов — {n(done)} из 105",
-            str(replay.get("reason") or transfer or "Ожидается первый архивный час."),
+            "Сверены 20 строк за двое суток. 18 рынков оказались недельными. Результат дневного правила открыт."
+            if reconciled
+            else str(
+                replay.get("reason") or transfer or "Ожидается первый архивный час."
+            ),
             (replay.get("checked_ms") or 0) / 1000,
             30 * 60,
-            phase={"complete": "расчёт завершён", "halted": "расчёт остановлен"}.get(
+            phase="сверка завершена"
+            if reconciled
+            else {"complete": "расчёт завершён", "halted": "расчёт остановлен"}.get(
                 stage
             ),
-            tone={"complete": "finished", "halted": "warn"}.get(stage, "ok"),
+            tone="finished"
+            if reconciled
+            else {"complete": "finished", "halted": "warn"}.get(stage, "ok"),
+        )
+    rewards = read(DATA / "rewards/status.json")
+    if rewards:
+        sample = rewards.get("last", {})
+        active = rewards.get("state") == "recording"
+        if active:
+            tracked.append("rewards")
+        add(
+            "C-12",
+            "Награды за ликвидность",
+            "rewards",
+            f"Стаканы обеих сторон — {n(sample.get('both_books'))} из {n(sample.get('eligible'))} рынков",
+            "Охват последней обработанной минуты. Первая сводка после двух часов записи.",
+            (sample.get("finished_ms") or 0) / 1000,
+            180,
+            phase=None if active else rewards.get("state"),
+            tone="ok" if active else "scheduled",
         )
     comparison = DATA / "archive_compare"
     available = read(comparison / "availability.json")

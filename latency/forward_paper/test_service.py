@@ -77,6 +77,11 @@ def test_registration_absent_and_preregistration_cannot_assign_day_zero(tmp_path
     assert service.Run.staged(receiver, {"lead": 1}, 1)["study_period"] == "preliminary"
 
 
+def test_archive_closures_apply_before_registration(tmp_path):
+    gate = RuleGate(tmp_path, lambda *args, **kwargs: None)
+    assert [n for n in (1, 2, 3) if gate.allowed(n)] == [3]
+
+
 def test_source_for_new_asset_is_remembered_across_restart(tmp_path):
     from latency.forward_paper.rules import DAY
     from latency.forward_paper.test_universe import event, market

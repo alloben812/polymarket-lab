@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -59,6 +60,7 @@ def test_verified_windows_are_unique_and_require_equivalent_clean_replay():
             "matches": matches,
             "validated_and_sealed": valid,
             "full_5m_windows_with_official_resolution": slugs,
+            "clock_evidence": {"windows": {slug: {"binance": True} for slug in slugs}},
         }
 
     assert legacy.qualified_windows(
@@ -96,8 +98,28 @@ def b6_report(count=12, intent=False):
             slug: {"Up": 90, "Down": 95} for slug in slugs
         },
         live_rule_reached_intent=intent,
+        clock_evidence=dict(
+            windows={slug: dict(binance=True, ntp="within") for slug in slugs},
+            observed_intent_with_binance=intent,
+            continuous_no_intent_48h=False,
+            decision_reasons={},
+            decision_seconds=0,
+            recorded_feed_seconds=7200,
+            outcome={},
+        ),
         capture_errors={},
     )
+
+
+def store_report(run, report):
+    report = dict(report)
+    clock = report.pop("clock_evidence")
+    primary = json.dumps(report)
+    (run / "b6-evidence.json").write_text(primary)
+    clock = dict(
+        clock, version=3, b6_sha256=hashlib.sha256(primary.encode()).hexdigest()
+    )
+    (run / "b6-clock-131.json").write_text(json.dumps(clock))
 
 
 def test_prior_reported_without_an_intent_resumes_capture(tmp_path, monkeypatch):
@@ -106,7 +128,7 @@ def test_prior_reported_without_an_intent_resumes_capture(tmp_path, monkeypatch)
     monkeypatch.setattr(legacy, "prepare", lambda: runtime)
     run = tmp_path / "runs" / "runtime" / "old"
     run.mkdir(parents=True)
-    (run / "b6-evidence.json").write_text(json.dumps(b6_report()))
+    store_report(run, b6_report())
     status = tmp_path / "status.json"
     status.write_text(
         json.dumps(
@@ -141,7 +163,7 @@ def test_post_replay_b6_requires_both_sample_and_live_intent(
 
     def offline(cmd, cwd):
         if "_report" in cmd:
-            (run / "b6-evidence.json").write_text(json.dumps(b6_report(intent=intent)))
+            store_report(run, b6_report(intent=intent))
         return "ok"
 
     monkeypatch.setattr(legacy, "run_guarded", offline)
@@ -237,6 +259,16 @@ def test_only_clock_warnings_continue_capture_without_counting_bad_windows_or_in
     assert phase == "collecting_more" and evidence["resolved_windows"] == 0
     assert evidence["observed_windows_including_clock_warnings"] == 12
     assert not evidence["observed_intent"] and not evidence["b6_accepted"]
+    assert evidence["reason"] == "missing_binance_calibration"
+    clock = report["clock_evidence"]
+    for window in clock["windows"].values():
+        window["ntp"] = "over"
+    store_report(run, report)
+    phase, evidence, _ = legacy.save_assessment(runs)
+    assert phase == "reported" and evidence["resolved_windows"] == 12
+    assert evidence["resolved_windows_without_ntp_warnings"] == 0
+    # Revert to the originally uncovered interval for the mixed-run cases below.
+    (run / "b6-clock-131.json").unlink()
     mixed_errors = dict(errors, missing_ordinal=1)
     for reported, validated in ((errors, mixed_errors), (mixed_errors, mixed_errors)):
         (run / "b6-evidence.json").write_text(
@@ -253,13 +285,9 @@ def test_only_clock_warnings_continue_capture_without_counting_bad_windows_or_in
     assert legacy.save_assessment(runs)[0] == "needs_review"
     tail.unlink()
     (runs / "second").mkdir()
-    (runs / "second" / "b6-evidence.json").write_text(
-        json.dumps(b6_report(intent=False))
-    )
+    store_report(runs / "second", b6_report(intent=False))
     assert legacy.save_assessment(runs)[1]["reason"] == "no_observed_live_intent"
-    (runs / "second" / "b6-evidence.json").write_text(
-        json.dumps(b6_report(intent=True))
-    )
+    store_report(runs / "second", b6_report(intent=True))
     assert legacy.save_assessment(runs)[0] == "reported"
     (run / "b6-evidence.json").write_text(json.dumps(dict(report, matches=False)))
     assert legacy.save_assessment(runs)[0] == "needs_review"

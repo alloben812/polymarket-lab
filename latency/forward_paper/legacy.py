@@ -1,6 +1,7 @@
 """Run the reviewed BTC5m recorder and paper engine in an ignored archive of astra/live."""
 
 import argparse
+from collections import Counter
 import asyncio
 import fcntl
 import hashlib
@@ -22,17 +23,20 @@ from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from latency.tape_sweep.fetch import atomic_json, exclusion_until
+from latency.disk_policy import RECORDER_STOP
+from latency.forward_paper import legacy_clock
+from latency.tape_sweep.fetch import BEFORE, RELEASES, atomic_json, exclusion_until
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 DATA = ROOT / "latency/data/c4-legacy"
 BASE = "d47015d457a4e3091000d1dbb4703ac59fdde8fe"
 LABEL = "lab.polymarket.c4-legacy"
-UA = "Mozilla/5.0 (research)"
+UA = "research-probe/1.0"
 REFUSALS = {403, 429, 451}
 RUN_SECONDS = 7200
-SPACE_LIMIT = 18_500_000_000
+SPACE_LIMIT = RECORDER_STOP
+LONG_RUN_SECONDS = 48 * 3600 + 120
 
 
 def prepare():
@@ -298,7 +302,8 @@ def service():
         if candidates:
             run = candidates[0]
         else:
-            stamp("recording", **evidence)
+            seconds = capture_seconds(evidence, time.time())
+            stamp("recording", planned_seconds=seconds, **evidence)
             result = run_guarded(
                 [
                     sys.executable,
@@ -306,7 +311,7 @@ def service():
                     "latency.forward_paper.legacy",
                     "_capture",
                     str(runtime),
-                    str(RUN_SECONDS),
+                    str(seconds),
                 ],
                 ROOT,
                 is_capture=True,
@@ -353,24 +358,70 @@ def service():
         stamp(phase, run=run.name, **evidence)
 
 
+def capture_seconds(evidence, now):
+    # Separate two-hour captures and their offline replays cannot be joined
+    # to certify a continuous 48-hour observation. Use one longer capture
+    # once its sample is large enough, stopping before a scheduled macro window.
+    target = (
+        LONG_RUN_SECONDS
+        if evidence.get("reason") == "no_observed_live_intent"
+        and not evidence.get("continuous_no_intent_48h")
+        else RUN_SECONDS
+    )
+    future = [release - BEFORE for release in RELEASES if release - BEFORE > now]
+    if future:
+        # Leave the guard its 70-second safety interval plus time to seal and
+        # launch replay. A protected gate prevents capture on its own boundary.
+        target = min(target, max(1, int(min(future) - now) - 130))
+    return target
+
+
 def acceptance(reports):
     windows = qualified_windows(reports)
     flagged = [r for r in reports if r.get("sealed_with_clock_warning")]
-    flagged_windows = {
-        slug for r in flagged for slug in r["full_5m_windows_with_official_resolution"]
+    usable = [
+        r
+        for r in reports
+        if r["matches"]
+        and (r["validated_and_sealed"] or r.get("sealed_with_clock_warning"))
+    ]
+    observed = {
+        slug for r in usable for slug in r["full_5m_windows_with_official_resolution"]
+    }
+    clocks = [r["clock_evidence"] for r in usable if r.get("clock_evidence")]
+    within = {
+        slug
+        for c in clocks
+        for slug, checks in c["windows"].items()
+        if checks["binance"] and checks["ntp"] == "within"
     }
     evidence = dict(
         resolved_windows=len(windows),
-        observed_windows_including_clock_warnings=len(windows | flagged_windows),
+        observed_windows_including_clock_warnings=len(observed),
+        windows_without_binance_calibration=len(observed - windows),
+        resolved_windows_without_ntp_warnings=len(within),
+        continuous_no_intent_48h=any(c["continuous_no_intent_48h"] for c in clocks),
+        longest_single_feed_seconds=max(
+            (c["recorded_feed_seconds"] for c in clocks), default=0
+        ),
+        decision_seconds_by_run={
+            r["run_id"]: r["clock_evidence"]["decision_seconds"]
+            for r in usable
+            if r.get("clock_evidence") and r.get("run_id")
+        },
+        decision_reasons=dict(
+            sum((Counter(c["decision_reasons"]) for c in clocks), Counter())
+        ),
+        outcomes_by_run={
+            r["run_id"]: r["clock_evidence"]["outcome"]
+            for r in usable
+            if r.get("clock_evidence") and r.get("run_id")
+        },
         clock_flagged_runs=len(flagged),
         clock_flagged_checks=sum(
             r["capture_errors"]["clock_over_20ms"] for r in flagged
         ),
-        observed_intent=any(
-            r.get("live_rule_reached_intent") is True
-            for r in reports
-            if r["matches"] and r["validated_and_sealed"]
-        ),
+        observed_intent=any(c["observed_intent_with_binance"] for c in clocks),
         b6_accepted=False,
     )
     for r in reports:
@@ -396,8 +447,8 @@ def acceptance(reports):
                 return "needs_review", dict(
                     evidence, reason="missing_window_depth_evidence", window=window
                 )
-    if not windows and flagged_windows:
-        return "collecting_more", dict(evidence, reason="clock_flagged_windows_only")
+    if observed and not windows:
+        return "collecting_more", dict(evidence, reason="missing_binance_calibration")
     if len(windows) < 12:
         return "collecting_more", dict(
             evidence, reason="fewer_than_12_resolved_windows"
@@ -411,8 +462,14 @@ def qualified_windows(reports):
     return {
         slug
         for report in reports
-        if report["matches"] and report["validated_and_sealed"]
+        if report["matches"]
+        and (report["validated_and_sealed"] or report.get("sealed_with_clock_warning"))
         for slug in report["full_5m_windows_with_official_resolution"]
+        if report.get("clock_evidence", {})
+        .get("windows", {})
+        .get(slug, {})
+        .get("binance")
+        is True
     }
 
 
@@ -449,14 +506,40 @@ def save_assessment(runs):
                 )
                 == "duration"
             )
+        report.pop("clock_evidence", None)
+        report["run_id"] = run.name
+        if report["matches"] and (
+            report["validated_and_sealed"] or report["sealed_with_clock_warning"]
+        ):
+            clock_path = run / "b6-clock-131.json"
+            evidence_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+            clock = json.loads(clock_path.read_bytes()) if clock_path.exists() else {}
+            if clock.get("version") == 3 and clock.get("b6_sha256") == evidence_sha:
+                report["clock_evidence"] = clock
+            elif (run / "validation.json").is_file() and (
+                run / "paper/decisions.jsonl"
+            ).is_file():
+                validation = json.loads((run / "validation.json").read_bytes())
+                if validation.get("first_ws_ns") and validation.get("last_ws_ns"):
+                    paper = runs.parent.parent.parent / "forward-paper"
+                    clock = legacy_clock.measure(run, report, validation, paper)
+                    clock["b6_sha256"] = evidence_sha
+                    atomic_json(clock_path, clock)
+                    report["clock_evidence"] = clock
         reports.append(report)
     phase, evidence = acceptance(reports)
     if assessed:
-        destination = runs.parent.parent / "assessments" / (runs.name + ".json")
-        destination.parent.mkdir(exist_ok=True)
         summary = {"runtime": runs.name, "runs": assessed, "phase": phase, **evidence}
-        if not destination.exists() or json.loads(destination.read_bytes()) != summary:
-            atomic_json(destination, summary)
+        # An already-running supervisor may still write its previous policy at
+        # the end of the child capture. Keep the current policy independently.
+        for directory in ("assessments-131", "assessments"):
+            destination = runs.parent.parent / directory / (runs.name + ".json")
+            destination.parent.mkdir(exist_ok=True)
+            if (
+                not destination.exists()
+                or json.loads(destination.read_bytes()) != summary
+            ):
+                atomic_json(destination, summary)
     return phase, evidence, assessed
 
 
@@ -512,7 +595,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "command",
-        choices=["prepare", "arm", "status", "service", "_capture", "_report"],
+        choices=[
+            "prepare",
+            "arm",
+            "status",
+            "assess",
+            "service",
+            "_capture",
+            "_report",
+        ],
     )
     p.add_argument("args", nargs="*")
     a = p.parse_args()
@@ -522,7 +613,27 @@ def main():
         arm()
     elif a.command == "status":
         path = DATA / "status.json"
-        print(path.read_text().strip() if path.exists() else '{"phase":"not_started"}')
+        state = (
+            json.loads(path.read_bytes()) if path.exists() else {"phase": "not_started"}
+        )
+        if state.get("runtime"):
+            assessed = DATA / "assessments-131" / (state["runtime"] + ".json")
+            if not assessed.exists():
+                assessed = DATA / "assessments" / (state["runtime"] + ".json")
+            if assessed.exists():
+                assessment = json.loads(assessed.read_bytes())
+                state.update(
+                    {
+                        k: v
+                        for k, v in assessment.items()
+                        if k not in {"phase", "runs", "runtime"}
+                    }
+                )
+                state["assessed_runs"] = assessment["runs"]
+        print(json.dumps(state))
+    elif a.command == "assess":
+        _, evidence, _ = save_assessment(DATA / "runs" / prepare().name)
+        print(json.dumps(evidence))
     elif a.command == "service":
 
         def shutdown(signum, frame):

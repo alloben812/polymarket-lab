@@ -1,0 +1,185 @@
+{
+  "version": 3,
+  "unreadable_clock_minutes": [
+    "29934223.jsonl.gz"
+  ],
+  "windows": {
+    "btc-updown-5m-1796053500": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796053800": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796054100": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796054400": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796054700": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796055000": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796055300": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796055900": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796056200": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796056500": {
+      "binance": false,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796056800": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796057100": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796057400": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796057700": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796058000": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796058300": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796058600": {
+      "binance": true,
+      "ntp": "over"
+    },
+    "btc-updown-5m-1796059200": {
+      "binance": true,
+      "ntp": "over"
+    }
+  },
+  "observed_intent_with_binance": false,
+  "outcome": {
+    "all": {
+      "decisions": 3335,
+      "intents": 0,
+      "fills": 0,
+      "realized_net_usd": "0"
+    },
+    "without_ntp_warnings": {
+      "decisions": 0,
+      "intents": 0,
+      "fills": 0,
+      "realized_net_usd": "0"
+    }
+  },
+  "first_ws_ms": 1796053235771,
+  "last_ws_ms": 1796060432513,
+  "recorded_feed_seconds": 7196.742,
+  "decision_seconds": 537,
+  "decision_reasons": {
+    "price_below_floor": 1438,
+    "stale_trade": 285,
+    "outside_entry_window": 15,
+    "reference_late": 83,
+    "print_below_minimum": 403,
+    "probability_below_floor": 1062,
+    "print_above_model_ceiling": 9,
+    "market_closed": 3,
+    "unfavored_outcome": 25,
+    "basis_filter": 12
+  },
+  "market_gap_reasons": {
+    "unsubscribed": 24,
+    "rest_book_disagrees": 10
+  },
+  "continuous_no_intent_48h": false,
+  "b6_sha256": "46076db3f695bd64ff5fe48c323f6c38aa5b1af70f78780ce6a54b1e6ddee351",
+  "run": "20261130T154032Z-8a9503",
+  "official_window_count": 18,
+  "accepted_window_count": 8,
+  "accepted_window_count_without_ntp_warnings": 0,
+  "local_supplement_sha256": "1a1d929b0480769ce7684da1957e1feab28df689010bbaf143eca7b1a42dd46b",
+  "batches": [
+    {
+      "valid": false,
+      "available_ms": 1796053380000,
+      "source": "29934223.jsonl.gz"
+    },
+    {
+      "valid": true,
+      "available_ms": 1796056548625,
+      "sampled_ms": 1796056548590,
+      "median_offset_ms": -117.0,
+      "fastest_rtt_ms": 280,
+      "source": "29934275.1796056530233.jsonl.gz"
+    },
+    {
+      "valid": true,
+      "available_ms": 1796057165702,
+      "sampled_ms": 1796057165696,
+      "median_offset_ms": -121.75,
+      "fastest_rtt_ms": 275,
+      "source": "29934286.1796056530233.jsonl.gz"
+    },
+    {
+      "valid": true,
+      "available_ms": 1796057784497,
+      "sampled_ms": 1796057784493,
+      "median_offset_ms": -117.0,
+      "fastest_rtt_ms": 287,
+      "source": "29934296.1796056530233.jsonl.gz"
+    },
+    {
+      "valid": true,
+      "available_ms": 1796058402019,
+      "sampled_ms": 1796058401978,
+      "median_offset_ms": -109.5,
+      "fastest_rtt_ms": 288,
+      "source": "29934306.1796056530233.jsonl.gz"
+    },
+    {
+      "valid": true,
+      "available_ms": 1796059020694,
+      "sampled_ms": 1796059020690,
+      "median_offset_ms": -106.0,
+      "fastest_rtt_ms": 274,
+      "source": "29934317.1796056530233.jsonl.gz"
+    },
+    {
+      "valid": true,
+      "available_ms": 1796059640332,
+      "sampled_ms": 1796059640323,
+      "median_offset_ms": -110.25,
+      "fastest_rtt_ms": 277,
+      "source": "29934327.1796056530233.jsonl.gz"
+    },
+    {
+      "valid": true,
+      "available_ms": 1796060260391,
+      "sampled_ms": 1796060260388,
+      "median_offset_ms": -114.5,
+      "fastest_rtt_ms": 277,
+      "source": "29934337.1796056530233.jsonl.gz"
+    }
+  ]
+}

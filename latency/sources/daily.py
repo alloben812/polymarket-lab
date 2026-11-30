@@ -8,7 +8,7 @@ import random
 import statistics
 import time
 
-from latency.sources import analyze
+from latency.sources import analyze, first_reaction
 from latency.sources.watcher import DATA, END, PROTECTED, ROOT, persist
 from latency.run import JOURNAL, publish_files
 
@@ -43,6 +43,43 @@ ALL_FAMILIES = {
 }
 
 
+def backfill_reactions(folder, obj):
+    # Previously sealed reductions remain byte-for-byte intact. Extinct raw files
+    # leave an explicit unknown in daily(); there is no inference from trade counts.
+    facts = obj.get("facts", [])
+    raw = folder / "book.jsonl.gz"
+    target = DATA / "first_reaction" / (folder.name + ".json")
+    if (
+        obj.get("first_reaction_version")
+        or not facts
+        or target.exists()
+        or not raw.exists()
+    ):
+        return
+    digest = obj.get("files", {}).get(raw.name)
+    manifest = (folder / "manifest.json").read_bytes()
+    if not digest or hashlib.sha256(manifest).hexdigest() != obj.get("manifest_sha256"):
+        return
+    with raw.open("rb") as handle:
+        if hashlib.file_digest(handle, "sha256").hexdigest() != digest:
+            return
+    markets = analyze.market_bindings(json.loads(manifest))
+    tape = analyze.reaction_tape(markets, facts)
+    for row in analyze.read_feed(raw):
+        tape.accept(row)
+    measured = first_reaction.reductions(markets, facts, tape, obj["end"])
+    target.parent.mkdir(exist_ok=True)
+    persist(
+        target,
+        dict(
+            first_reaction_version=1,
+            manifest_sha256=obj["manifest_sha256"],
+            book_sha256=digest,
+            rows=[[*key, value] for key, value in sorted(measured.items())],
+        ),
+    )
+
+
 def reduce_all():
     dest = DATA / "reduced"
     dest.mkdir(exist_ok=True)
@@ -62,6 +99,7 @@ def reduce_all():
             persist(target, obj)
         else:
             obj = json.loads(target.read_text())
+            backfill_reactions(d, obj)
             if "source_counters_status" not in obj and "source_activity" not in obj:
                 # The original reduced format discarded source status before raw deletion.
                 obj["source_counters_status"] = "unavailable_in_legacy_reduction"
@@ -194,7 +232,25 @@ def daily(day):
                 for kind, a in chunk["source_activity"].get(day, {}).items():
                     coverage[kind].update(a["counts"])
                     reasons[kind].update(a["reasons"])
+        supplements = {}
+        if (
+            fmt(chunk["start"]) <= day <= fmt(chunk["end"])
+            and not chunk.get("first_reaction_version")
+            and chunk["facts"]
+        ):
+            add = DATA / "first_reaction" / path.name
+            if add.is_file():
+                sidecar = json.loads(add.read_text())
+                if sidecar["manifest_sha256"] == chunk.get(
+                    "manifest_sha256"
+                ) and sidecar["book_sha256"] == chunk.get("files", {}).get(
+                    "book.jsonl.gz"
+                ):
+                    supplements = {tuple(r[:3]): r[3] for r in sidecar["rows"]}
         for row in chunk["facts"]:
+            evidence = supplements.get(first_reaction.fact_id(row))
+            if evidence is not None:
+                row = {**row, "first_reaction": evidence}
             date = fmt(row["received_ms"])
             key = (row["condition_id"], row["source"], row["key"])
             if date <= day and row["source"] == "Binance Spot closed 1m candle":
@@ -356,6 +412,11 @@ def daily(day):
         today = [r for r in history if fmt(r["received_ms"]) == day]
         for label, sample in ((day, today), (f"С начала записи по {day}", history)):
             table_row(out, [label, *bounded_summary(sample)])
+    out.extend(
+        first_reaction.markdown(
+            [r for rows in groups.values() for r in rows], active_groups
+        )
+    )
     return "\n".join(out) + "\n"
 
 

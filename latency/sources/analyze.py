@@ -6,6 +6,7 @@ from decimal import Decimal
 import gzip
 import json
 from pmlab.fees import taker_fee
+from latency.sources import first_reaction
 
 D = Decimal
 
@@ -286,14 +287,27 @@ def replay(
     return result
 
 
-def reduce_chunk(folder):
-    manifest = json.loads((folder / "manifest.json").read_text())
+def market_bindings(manifest):
     markets = {}
     for base in manifest["markets"]:
         for source in [base, *(base.get("sources") or [])]:
             m = {**base, **source}
             if m.get("source"):
                 markets[(m["condition_id"], m["source"])] = m
+    return markets
+
+
+def reaction_tape(markets, facts):
+    return first_reaction.Tape(
+        token
+        for f in facts
+        for token in markets[(f["condition_id"], f["source"])]["tokens"].values()
+    )
+
+
+def reduce_chunk(folder):
+    manifest = json.loads((folder / "manifest.json").read_text())
+    markets = market_bindings(manifest)
     done = json.loads((folder / "done.json").read_text())
     facts = []
     # Keep daily counters and reasons even in intervals with no transitions.
@@ -326,10 +340,12 @@ def reduce_chunk(folder):
             unique.append(f)
             seen.add(key)
     facts = unique
+    reaction = reaction_tape(markets, facts)
     tapes = {f["token"]: [] for f in facts}
     last = 0
     by_type = defaultdict(int)
     for r in read_feed(folder / "book.jsonl.gz"):
+        reaction.accept(r)
         ts = r["ms"]
         if r["t"] in ("segment", "gap"):
             # Failed heartbeat can be reported seconds after the last confirmed frame.
@@ -349,6 +365,7 @@ def reduce_chunk(folder):
             by_type[e["event_type"]] += 1
             if e["asset_id"] in tapes:
                 tapes[e["asset_id"]].append((ts, e))
+    measured = first_reaction.reductions(markets, facts, reaction, done["end"])
     observations = []
     next_fact = {}
     same_ms = Counter((f["condition_id"], f["source"], f["received_ms"]) for f in facts)
@@ -358,6 +375,7 @@ def reduce_chunk(folder):
         if same_ms[(*key, f["received_ms"])] > 1:
             cutoff = f["received_ms"]
         result = evaluate(markets[key], f, tapes[f["token"]], cutoff, last)
+        result["first_reaction"] = measured[first_reaction.fact_id(f)]
         observations.append(result)
         clock = f["source_ms"]
         at = f["received_ms"]
@@ -371,6 +389,7 @@ def reduce_chunk(folder):
         "markets": len({cid for cid, _ in markets}),
         "source_activity": source_activity,
         "source_counters_status": "recorded",
+        "first_reaction_version": 1,
         "source_kinds": sorted({m["kind"] for m in markets.values()}),
         "source_groups": sorted(
             {(m["family"], m["source"], m["independent"]) for m in markets.values()}

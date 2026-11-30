@@ -330,6 +330,9 @@ def build_report(db, start, end, *, campaign_start, variant="A"):
     prior_fills(db, start, campaign_start, models, resolutions)
     return dict(
         variant=variant,
+        resolution_tracking="open_inventory_or_pending_marks"
+        if variant == "A"
+        else "all_filled_markets",
         start_utc=stamp(start * MINUTE),
         end_exclusive_utc=stamp(end * MINUTE),
         minutes_expected=end - start,
@@ -391,7 +394,14 @@ def render_managed_quotes(data):
             "Торговый итог выше учитывает погашение один раз. Строки таблицы с пометкой «ранее» содержат "
             "только оценки прежних исполнений, поступившие в этом периоде.",
             "",
-            "| Модель | Исполнения | Оценка | Известно / пропуск / ожидание | Известная сумма, $ | Из неё отрицательные, $ |",
+            (
+                "Основной счёт следит за исходами рынков с открытым инвентарём, неопределённым остатком или ожидаемой переоценкой. "
+                "После погашения пары и окончания этих наблюдений исход может остаться неизвестным."
+                if data["resolution_tracking"] == "open_inventory_or_pending_marks"
+                else "По этому варианту отслеживается исход каждого рынка с исполнением, включая полностью погашенные пары."
+            ),
+            "",
+            "| Модель | Исполнения | Оценка | Известно / пропуск / срок впереди / исход не получен | Известная сумма, $ | Из неё отрицательные, $ |",
             "|---|---|---|---:|---:|---:|",
         ]
     )
@@ -404,7 +414,7 @@ def render_managed_quotes(data):
             for basis, name in (("at_120m", "+120 мин"), ("at_resolution", "исход")):
                 total = totals[basis]
                 lines.append(
-                    f"| {model} | {label} | {name} | {total['known']}/{total['missing']}/{total['pending']} | "
+                    f"| {model} | {label} | {name} | {total['known']}/{total['missing']}/{total['pending']}/{total['unobserved']} | "
                     f"{fmt(total['known_pnl_usd'], 4)} | {fmt(total['known_losses_usd'], 4)} |"
                 )
     lines.extend(

@@ -62,6 +62,9 @@ def fill_row(fill, mark, resolution, end_ms):
         mark_status = "pending"
     fee = fill["maker_fee_usd"]
     mark_pnl = mark["pnl_usd"] - fee if mark_status == "known" else None
+    mark_ms = mark.get("mark_observed_ms") if mark else None
+    mid = mark.get("mid") if mark else None
+    marked_price = None if mid is None else mid if fill["outcome"] == 0 else 1 - mid
     terminal = dict(status="unobserved", pnl_usd=None)
     if resolution:
         payout = resolution["yes_payout"]
@@ -84,7 +87,11 @@ def fill_row(fill, mark, resolution, end_ms):
             status=mark_status,
             due_ms=due,
             source=mark["source"] if mark else None,
-            observed_ms=mark.get("mark_observed_ms") if mark else None,
+            observed_ms=mark_ms,
+            elapsed_fill_to_mark_ms=mark_ms - fill["ts_ms"]
+            if mark_ms is not None
+            else None,
+            observed_price_for_bought_side=marked_price,
             pnl_usd=mark_pnl,
         ),
         at_resolution=terminal,
@@ -151,7 +158,8 @@ def valuation_totals(rows, field):
     return dict(
         receipts=len(observations),
         known=len(known),
-        pending=sum(v["status"] in {"pending", "unobserved"} for v in observations),
+        pending=sum(v["status"] == "pending" for v in observations),
+        unobserved=sum(v["status"] == "unobserved" for v in observations),
         missing=sum(v["status"] == "missing" for v in observations),
         known_pnl_usd=sum(known) if known else None,
         known_losses_usd=sum(min(0, value) for value in known) if known else None,

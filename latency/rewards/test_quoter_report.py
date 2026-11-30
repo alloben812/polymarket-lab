@@ -335,6 +335,13 @@ def test_individual_resolution_after_merge_and_late_marks_keep_original_date(tmp
         (f["at_120m"]["status"], f["at_resolution"]["status"]) for f in current
     ] == [("pending", "unobserved"), ("pending", "unobserved")]
     assert before["models"]["O"]["merged_shares"] == 20
+    assert before["resolution_tracking"] == "all_filled_markets"
+    resolution_counts = before["models"]["O"]["fill_valuation_totals"]["current"][
+        "at_resolution"
+    ]
+    assert resolution_counts["unobserved"] == 2 and resolution_counts["pending"] == 0
+    default = build_report(db, T, T + 2, campaign_start=T)
+    assert "исход может остаться неизвестным" in render_markdown(default)
     # First fill matures at +121 on the minute grid; the second fill matures a minute later.
     for t in (T + 121, T + 122):
         minute(db, s, t, [ev("mark", t, cid="a", mid=0.4, book_ms=t * MINUTE)])
@@ -342,6 +349,12 @@ def test_individual_resolution_after_merge_and_late_marks_keep_original_date(tmp
     early = marks["models"]["O"]["fill_valuations"]["matured_prior_fills"]
     assert [f["at_120m"]["pnl_usd"] for f in early] == pytest.approx([-1, 3])
     assert all("at_resolution" not in f for f in early)
+    assert [
+        f["at_120m"]["observed_price_for_bought_side"] for f in early
+    ] == pytest.approx([0.4, 0.6])
+    assert all(
+        f["at_120m"]["elapsed_fill_to_mark_ms"] == 121 * MINUTE - 1000 for f in early
+    )
     assert (
         marks["models"]["P"]["fill_valuation_totals"]["matured_prior_fills"]["at_120m"][
             "known"

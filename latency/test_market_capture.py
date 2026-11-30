@@ -178,7 +178,8 @@ class Clock:
         self.ms += max(1, round(seconds * 1000))
 
 
-def test_full_public_subscription_and_tape(monkeypatch, tmp_path):
+@pytest.mark.parametrize("start_lateness", [0, 2505])
+def test_full_public_subscription_and_tape(monkeypatch, tmp_path, start_lateness):
     clock = Clock()
     subscription = []
     packets = deque([(9901, book()), (10000, trade(ts="10000")), (10101, "PONG")])
@@ -211,12 +212,23 @@ def test_full_public_subscription_and_tape(monkeypatch, tmp_path):
     monkeypatch.setattr(mc, "time", clock)
     monkeypatch.setattr(mc, "connect", lambda url, **kwargs: Wire())
     monkeypatch.setattr(mc, "load_targets", lambda event: (metadata, audit))
-    result = mc._capture({"at": "1970-01-01T00:00:10Z"}, tmp_path, 9900, 10000, 10100)
+    start = 9900 - start_lateness
+    result = mc._capture({"at": "1970-01-01T00:00:10Z"}, tmp_path, start, 10000, 10100)
     assert subscription == [
         {"type": "market", "assets_ids": ["7"], "custom_feature_enabled": True}
     ]
     assert result["tokens"]["7"]["first_old_ask_trade"]["latency_ms"] == 0
-    assert result["gaps"] == [[9900, 9901]]
+    assert result["gaps"] == [[start, 9901]]
+    assert result["startup_late_ms"] == start_lateness
+    assert result["subscriptions"] == [
+        {
+            "connection": 1,
+            "planned_ms": start,
+            "sent_ms": 9900,
+            "completed_ms": 9900,
+            "late_ms": start_lateness,
+        }
+    ]
     assert result["connections"] == 1 and not result["interruptions"]
     assert json.loads((tmp_path / "summary.json").read_text()) == result
     raw = [
@@ -237,5 +249,76 @@ def test_expired_window_never_attempts_network(monkeypatch, tmp_path):
     monkeypatch.setattr(mc, "load_targets", forbidden)
     monkeypatch.setattr(mc, "connect", forbidden)
     result = mc.capture({"at": "1970-01-01T00:00:00Z"}, tmp_path)
+    assert result["startup_late_ms"] is None
+    assert result["subscriptions"] == []
     assert result["status"] == "window_missed"
     assert result["gaps"] == [[-120_000, 300_000]]
+
+
+@pytest.mark.parametrize(
+    "outcome,side,raw_price",
+    [("Yes", "BUY", "0.7"), ("No", "SELL", "0.3")],
+)
+def test_volume_excludes_the_upper_boundary_and_preserves_exchange_window_for_late_receipts(
+    outcome, side, raw_price
+):
+    t = mc.TokenTape(1000, outcome)
+    other_side = "BUY" if side == "SELL" else "SELL"
+    feed(
+        t,
+        [
+            (800, book()),
+            (999, trade(raw_price, side, ts="1001")),
+            (1000, trade(raw_price, side, ts="999")),
+            (1001, trade(raw_price, other_side, ts="1001")),
+            (1002, trade(raw_price, side, size="0", ts="1001")),
+            (1003, trade(raw_price, side, size="2", ts="1000")),
+            (11006, trade(raw_price, side, size="3", ts="10999")),
+            (11010, trade(raw_price, side, size="9", ts="11000")),
+            (11011, trade(raw_price, side, size=None, ts="11000")),
+        ],
+    )
+    t.interrupt(12000)
+    assert t.summarize(800, 12000)["protocol_volume_10s"] == {
+        "messages": 2,
+        "raw_shares": "5",
+        "raw_effective_yes_usd": "3.5",
+        "repeat_signatures": 0,
+        "unclassified_messages": 0,
+        "coverage": "continuous",
+        "unique_fills_verified": False,
+    }
+
+
+def test_volume_marks_ambiguous_fills_across_reconnect_and_unclassified_reports():
+    t = mc.TokenTape(1000)
+    fill = trade("0.3", "BUY", "2", ts="1000")
+    feed(t, [(900, book()), (1001, fill)])
+    t.interrupt(1001)
+    feed(
+        t,
+        [
+            (1007, book()),
+            (1010, fill),
+            (1011, trade(ts=None)),
+            (1012, trade(size=None)),
+        ],
+    )
+    t.interrupt(12000)
+    volume = t.summarize(900, 12000)["protocol_volume_10s"]
+    assert volume["messages"] == 2
+    assert volume["repeat_signatures"] == 1
+    assert volume["raw_shares"] == "4" and volume["raw_effective_yes_usd"] == "1.2"
+    assert volume["unclassified_messages"] == 2
+    assert volume["coverage"] == "incomplete" and not volume["unique_fills_verified"]
+
+
+def test_short_capture_never_claims_continuous_ten_second_coverage():
+    t = mc.TokenTape(1000)
+    feed(t, [(900, book()), (1050, trade("0.95")), (1060, trade("0.99", size=None))])
+    t.interrupt(1100)
+    row = t.summarize(900, 1100)["protocol_volume_10s"]
+    assert (
+        row["coverage"] == "incomplete"
+        and row["messages"] == row["unclassified_messages"] == 0
+    )

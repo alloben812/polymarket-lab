@@ -241,3 +241,57 @@ def test_tape_to_report_winner_old_ask_and_earlier_complementary_print():
     assert "bid +4 мс (0.2 → 0.3)" in summary
     assert "BUY по дорелизному ask +8 мс по 0.4 (размер 3, биржа +3 мс)" in summary
     assert "приём +6 мс, биржа +2 мс, SELL NO, экв. YES 0.88, размер 5" in summary
+    assert "BUY YES — 3 акций, 1.2 USD" in summary
+    assert "SELL NO — 5 акций, 4.40 USD" in summary
+    assert summary.count("неполная запись") == 2  # fixture ends before T+10s
+
+
+def test_utc_milliseconds_for_price_move_and_first_qualifying_trade():
+    market, snap = fixture()
+    rows = winner_sides(market)
+    t = 1796137200000  # 2026-12-01T15:00:00.000Z
+    rows["Yes"]["first_moved_bid"].update(received_ms=t+20, exchange_ms=str(t+11))
+    trade = protocol_trade("SELL", 16, ".22", ".78")
+    trade.update(received_ms=t+16, exchange_ms=str(t+7))
+    rows["No"]["first_protocol_trade"] = trade
+    result = market_text(market, {JOLTS: snap})
+    assert "приём 2026-12-01T15:00:00.020Z, биржа 2026-12-01T15:00:00.011Z" in result
+    assert "цена .22, приём 2026-12-01T15:00:00.016Z, биржа 2026-12-01T15:00:00.007Z" in result
+    del rows["Yes"]["first_moved_bid"]["exchange_ms"]
+    assert "приём 2026-12-01T15:00:00.020Z, биржа нет метки" in market_text(market, {JOLTS: snap})
+
+
+def test_10s_executions_stay_separate_with_coverage_and_ambiguities():
+    market, snap = fixture()
+    rows = winner_sides(market)
+    volume = {"messages": 2, "raw_shares": "21.25", "raw_effective_yes_usd": "17",
+              "unclassified_messages": 0, "repeat_signatures": 0, "coverage": "continuous"}
+    rows["Yes"]["protocol_volume_10s"] = volume
+    rows["No"]["protocol_volume_10s"] = dict(volume, unclassified_messages=3, repeat_signatures=1, coverage="incomplete")
+    text = market_text(market, {JOLTS: snap})
+    for direction in ("BUY YES", "SELL NO"):
+        assert direction + " — 21.25 акций, 17 USD" in text
+    assert "34 USD" not in text and "Общий уникальный объём не установлен" in text
+    assert "неполная запись, неопределённых сообщений 3, совпадений времени, цены и размера 1" in text
+    rows["Yes"].pop("protocol_volume_10s")
+    assert "BUY YES — данных нет" in market_text(market, {JOLTS: snap})
+
+
+@pytest.mark.parametrize("late,warning", [(2001, True), (2000, False), (0, False)])
+def test_subscription_start_separate_from_first_quote_latency_when_winner_pending(late, warning):
+    market, _ = fixture()
+    t = 1796137080000  # planned subscription 2 min before T
+    market.update(subscriptions=[{"planned_ms": t, "sent_ms": t+late}], startup_late_ms=late)
+    text = market_text(market)
+    assert "победитель ожидает подтверждения" in text
+    assert "Подписка запланирована на 2026-12-01T14:58:00.000Z" in text
+    assert ("опоздание старта" in text) is warning
+    assert ("До подписки рынок не наблюдался" in text) is warning
+
+
+def test_legacy_capture_and_missing_subscription_keep_unknowns():
+    from latency.market_report import subscription_note, utc_ms
+
+    assert utc_ms("1e5000") == utc_ms("NaN") == utc_ms(None) == "нет метки"
+    assert subscription_note({}) == ""
+    assert subscription_note({"startup_late_ms": None, "subscriptions": []}) == "Отправка подписки не зафиксирована."

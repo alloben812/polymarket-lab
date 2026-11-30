@@ -5,6 +5,7 @@ settlement_complete() says whether all requested events have a verified winner.
 For example: python -m latency.market_report result.json --gamma-json event.json
 """
 import argparse
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 import json
@@ -133,6 +134,23 @@ MISSING = {
 }
 
 
+def utc_ms(value):
+    """ISO UTC with millisecond precision; leave a missing exchange stamp unknown."""
+    try:
+        stamp = Decimal(str(value))
+        if not stamp.is_finite() or not 0 <= stamp <= 253402300799999 or stamp != stamp.to_integral_value():
+            return "нет метки"
+        seconds, millis = divmod(int(stamp), 1000)
+        when = datetime.fromtimestamp(seconds, timezone.utc)
+        return f"{when:%Y-%m-%dT%H:%M:%S}.{millis:03d}Z"
+    except (InvalidOperation, ValueError, OverflowError, OSError):
+        return "нет метки"
+
+
+def clocks(mark):
+    return f"приём {utc_ms(mark.get('received_ms'))}, биржа {utc_ms(mark.get('exchange_ms'))}"
+
+
 def mark_text(row, key, status):
     mark = row.get(key)
     if not isinstance(mark, dict):
@@ -160,14 +178,14 @@ def mark_text(row, key, status):
                 return "цена исходной покупки не подтверждена"
         except (InvalidOperation, KeyError, TypeError, ValueError):
             return "цена исходной покупки не подтверждена"
-        return f"{details} по {price} (размер {size}, биржа +{exchange} мс)"
+        return f"{details} по {price} (размер {size}, биржа +{exchange} мс), {clocks(mark)}"
     old = mark.get("from_price")
     price = mark.get("price")
     if old is None:
         old = "пусто"
     if price is None:
         price = "пусто"
-    return f"{details} ({old} → {price})"
+    return f"{details} ({old} → {price}), {clocks(mark)}"
 
 
 def protocol_print(rows):
@@ -225,7 +243,54 @@ def protocol_print(rows):
             uncertain_from.append(0)
     quality = f", возможно от +{min(uncertain_from)} мс из-за неполной записи" if uncertain_from else ""
     return (f"приём +{ms} мс, биржа +{exchange} мс, {trade['side']} {side.upper()}, "
-            f"экв. YES {effective}, размер {size}{quality}")
+            f"экв. YES {effective}, размер {size}{quality}, цена {trade['price']}, {clocks(trade)}")
+
+
+def volume_10s(rows):
+    """Separate the directions: the public messages have no unique execution ID."""
+    parts = []
+    for outcome, direction in (("Yes", "BUY YES"), ("No", "SELL NO")):
+        reading = rows[outcome].get("protocol_volume_10s")
+        if not isinstance(reading, dict):
+            parts.append(f"{direction} — данных нет")
+            continue
+        try:
+            count, repeats, unknown = (reading[k] for k in ("messages", "repeat_signatures", "unclassified_messages"))
+            shares = Decimal(str(reading["raw_shares"]))
+            cost = Decimal(str(reading["raw_effective_yes_usd"]))
+            if (not all(type(n) is int and n >= 0 for n in (count, repeats, unknown))
+                    or not all(v.is_finite() and v >= 0 for v in (shares, cost))
+                    or (count == 0) != (shares == 0) or cost > shares):
+                raise ValueError("invalid volume")
+        except (KeyError, TypeError, ValueError, InvalidOperation):
+            parts.append(f"{direction} — данных нет")
+            continue
+        text = f"{direction} — {shares} акций, {cost} USD по экв. цене YES ({count} сообщ.)"
+        if reading.get("coverage") != "continuous":
+            text += ", неполная запись"
+        if unknown:
+            text += f", неопределённых сообщений {unknown}"
+        if repeats:
+            text += f", совпадений времени, цены и размера {repeats}"
+        parts.append(text)
+    return " / ".join(parts) + ". Общий уникальный объём не установлен."
+
+
+def subscription_note(market):
+    """Report planned opening and send separately from subsequent quote timings."""
+    if "startup_late_ms" not in market:
+        return ""
+    subscriptions = market.get("subscriptions") or []
+    if not subscriptions:
+        return "Отправка подписки не зафиксирована."
+    first = subscriptions[0]
+    lateness = market["startup_late_ms"]
+    times = f"Подписка запланирована на {utc_ms(first.get('planned_ms'))}, отправка {utc_ms(first.get('sent_ms'))}"
+    if type(lateness) is not int:
+        return times + ". Смещение старта неизвестно."
+    if lateness > 2000:
+        return times + f", опоздание старта {lateness} мс. До подписки рынок не наблюдался."
+    return times + f", смещение {lateness:+d} мс."
 
 
 def evidence(rows):
@@ -237,6 +302,7 @@ def evidence(rows):
         "ask " + mark_text(yes, "first_moved_ask", "ask_status"),
         "BUY по дорелизному ask " + mark_text(yes, "first_old_ask_trade", "old_ask_trade_status"),
         "сделка по экв. цене YES < 0.95 — " + protocol_print(rows),
+        "за первые 10 с по часам биржи " + volume_10s(rows),
     ))
 
 
@@ -288,6 +354,9 @@ def reports(market, settlements=None, published=None, source=None, detailed=Fals
                         old = [(baseline.get(side) or {}).get("price") for side in ("bid", "ask")]
                         prefix = f"до T bid {old[0] or 'пусто'}, ask {old[1] or 'пусто'}, "
                 result.append(f"- {b['label']} (YES рынка {b['market_id']}) — " + prefix + evidence(pair_rows))
+    startup = subscription_note(market)
+    if startup:
+        result.append(startup)
     return result
 
 

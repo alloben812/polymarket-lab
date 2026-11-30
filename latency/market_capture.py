@@ -27,6 +27,7 @@ WS = "wss://ws-subscriptions-clob.polymarket.com/ws/market"
 GAMMA = "https://gamma-api.polymarket.com/events/slug/"
 MAPPINGS = Path(__file__).resolve().parent / "mapping"
 PRE_MS, POST_MS = 120_000, 300_000
+VOLUME_WINDOW_MS = 10_000
 GROUPS = {
     "events": "primary",
     "conditional_events": "conditional",
@@ -56,7 +57,10 @@ def gamma_event(slug):
         raise ValueError("invalid public Gamma event slug")
     req = Request(
         GAMMA + slug,
-        headers={"User-Agent": "polymarket-lab/1.0", "Accept": "application/json"},
+        headers={
+            "User-Agent": "release-timing-probe/1.0 (market data research)",
+            "Accept": "application/json",
+        },
     )
     with urlopen(req, timeout=5) as response:
         return json.load(response)
@@ -320,6 +324,9 @@ class TokenTape:
         )
         self.old_ask_trade = self.uncertain_old_ask_trade = None
         self.protocol_trade = self.uncertain_protocol_trade = None
+        self.volume_messages = self.volume_unknown = 0
+        self.volume_shares = self.volume_dollars = Decimal(0)
+        self.volume_signatures = set()
         self.counts = Counter()
 
     def interrupt(self, last_confirmed):
@@ -370,6 +377,22 @@ class TokenTape:
                     and trade.get("side") in (None, wanted)
                 ):
                     match = dict(trade, effective_yes_price=format(effective, "f"))
+                    if (
+                        exchange is None
+                        or Decimal(exchange) < self.at + VOLUME_WINDOW_MS
+                    ):
+                        if complete:
+                            shares = Decimal(trade["size"])
+                            self.volume_messages += 1
+                            self.volume_shares += shares
+                            self.volume_dollars += effective * shares
+                            # A repeated signature can be a replay or a different fill.
+                            # The market stream does not identify individual fills.
+                            self.volume_signatures.add(
+                                (Decimal(exchange), effective, shares)
+                            )
+                        else:
+                            self.volume_unknown += 1
                     if complete:
                         self.protocol_trade = self.protocol_trade or match
                     else:
@@ -496,7 +519,20 @@ class TokenTape:
         else:
             old_status = "no_trade_observed"
 
+        volume_end = self.at + VOLUME_WINDOW_MS
+        window_covered = (
+            start <= self.at and end >= volume_end and not since_release(volume_end)
+        )
         result = {
+            "protocol_volume_10s": {
+                "messages": self.volume_messages,
+                "raw_shares": format(self.volume_shares, "f"),
+                "raw_effective_yes_usd": format(self.volume_dollars, "f"),
+                "repeat_signatures": self.volume_messages - len(self.volume_signatures),
+                "unclassified_messages": self.volume_unknown,
+                "coverage": "continuous" if window_covered else "incomplete",
+                "unique_fills_verified": False,
+            },
             "coverage_segments_ms": segments,
             "coverage_gaps_ms": gaps,
             "event_counts": dict(self.counts),
@@ -582,6 +618,8 @@ def merge_gaps(spans):
 def record_stream(tokens, start, at, end, file):
     tapes = {token: TokenTape(at, meta["outcome"]) for token, meta in tokens.items()}
     faults = []
+    subscriptions = []
+    planned = start
     connections = max_delay = 0
     delay = 0.5
     hard_end = time.monotonic() + max(0, (end - now_ms()) / 1000) + 1
@@ -602,6 +640,7 @@ def record_stream(tokens, start, at, end, file):
                 sleep_until(start)
                 if now_ms() >= end:
                     break
+                sent = now_ms()
                 ws.send(
                     json.dumps(
                         {
@@ -612,15 +651,16 @@ def record_stream(tokens, start, at, end, file):
                     )
                 )
                 connections += 1
-                sent = now_ms()
-                emit(
-                    file,
-                    {
-                        "record": "subscription",
-                        "received_ms": sent,
-                        "connection": connections,
-                    },
-                )
+                completed = now_ms()
+                sub = {
+                    "connection": connections,
+                    "planned_ms": planned,
+                    "sent_ms": sent,
+                    "completed_ms": completed,
+                    "late_ms": sent - planned,
+                }
+                subscriptions.append(sub)
+                emit(file, {"record": "subscription", "received_ms": completed, **sub})
                 ping_at = time.monotonic() + 5
                 prev_clock = (time.time_ns(), time.monotonic_ns())
                 while time.monotonic() < hard_end:
@@ -692,6 +732,7 @@ def record_stream(tokens, start, at, end, file):
         ) as err:
             fault = {
                 "record": "interruption",
+                "planned_subscribe_ms": planned,
                 "detected_ms": now_ms(),
                 "last_confirmed_ms": last_confirmed,
                 "reason": type(err).__name__,
@@ -705,6 +746,7 @@ def record_stream(tokens, start, at, end, file):
                         last_confirmed if last_confirmed is not None else start
                     )
         if now_ms() < end:
+            planned = max(start, now_ms() + round(delay * 1000))
             time.sleep(max(0, min(delay, (end - now_ms()) / 1000)))
             delay = min(4.0, delay * 2)
     summaries = {
@@ -720,6 +762,10 @@ def record_stream(tokens, start, at, end, file):
         "gaps": gaps,
         "interruptions": faults,
         "connections": connections,
+        "subscriptions": subscriptions,
+        "startup_late_ms": subscriptions[0]["sent_ms"] - start
+        if subscriptions
+        else None,
         "max_reader_to_writer_delay_ms": max_delay,
     }
 

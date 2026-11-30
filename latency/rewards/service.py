@@ -105,7 +105,6 @@ def maintain(root=ROOT):
         plan = load(root / "campaign.json", {})
         if not plan:
             return
-        trades.run(root=root)
         saved = load(root / "status.json", {})
         for hours in (2, 24):
             start = plan["start_minute"]
@@ -147,14 +146,22 @@ def maintain(root=ROOT):
             )
 
 
-def launch_maintenance(process, root):
+def launch_worker(process, root, *, offline):
     if (process is not None and process.poll() is None) or exclusion_until(
         time.time(), safety=70
     ):
         return process
-    with (root / "maintenance.log").open("ab") as out:
+    if offline:
+        # This process never enters a network queue. A long Data API cooldown or fetch
+        # already in progress must not delay reporting sealed books and available prints.
+        command = [sys.executable, "-m", "latency.rewards.service", "maintain"]
+        logfile = "maintenance.log"
+    else:
+        command = [sys.executable, "-m", "latency.rewards.trades"]
+        logfile = "trades.log"
+    with (root / logfile).open("ab") as out:
         return subprocess.Popen(
-            [sys.executable, "-m", "latency.rewards.service", "maintain"],
+            command,
             cwd=root.parents[2],
             stdout=out,
             stderr=out,
@@ -177,7 +184,8 @@ def run(root=ROOT):
         if saved.get("state") == "completed":
             return
         client = capture.Client(on_refusal=lambda err: respect_refusal(root, err))
-        process = None
+        offline_worker = None
+        trade_worker = None
         tick = max(
             plan["start_minute"],
             saved.get("last_processed_minute", plan["start_minute"] - 1) + 1,
@@ -198,6 +206,8 @@ def run(root=ROOT):
                     write_json(state, dict(state="waiting", **plan))
                 time.sleep(min(left, 2))
                 continue
+            if tick == plan["start_minute"] + 120:
+                offline_worker = launch_worker(offline_worker, root, offline=True)
             rate = load(root / "rate.json", {})
             client.gap = rate.get("gap", capture.DEFAULT_GAP)
             write_json(
@@ -216,12 +226,14 @@ def run(root=ROOT):
                 last=info,
             )
             write_json(state, saved)
-            process = launch_maintenance(process, root)
+            offline_worker = launch_worker(offline_worker, root, offline=True)
+            trade_worker = launch_worker(trade_worker, root, offline=False)
             tick += 1
-        if process is not None:
-            process.wait()
+        if offline_worker is not None:
+            offline_worker.wait()
         while True:
             # The last minute's prints are often indexed several minutes after the scheduled end.
+            trade_worker = launch_worker(trade_worker, root, offline=False)
             maintain(root)
             report = load(root / "report-24h-status.json", {})
             refused = (root / "trades" / "refused.json").exists()

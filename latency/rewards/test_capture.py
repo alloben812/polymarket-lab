@@ -213,3 +213,48 @@ def test_capture_rejects_protected_release(tmp_path, monkeypatch):
     now = datetime(2026, 12, 1, 15, 0, tzinfo=UTC).timestamp()
     info = service.observe(Fake(), tmp_path, int(now // 60), now, {})
     assert info["reason"] == "protected_macro_window"
+
+
+def test_due_offline_report_runs_while_public_tape_is_blocked(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(service, "exclusion_until", lambda *a, **k: 0)
+    monkeypatch.setattr(service.time, "time", lambda: (TICK + 120) * 60)
+    service.write_json(
+        tmp_path / "campaign.json", {"start_minute": TICK, "end_minute": TICK + 1440}
+    )
+    service.write_json(tmp_path / "status.json", {"last_processed_minute": TICK + 119})
+
+    def blocked(*a, **k):
+        raise AssertionError("offline reporting entered the network queue")
+
+    monkeypatch.setattr(trades, "run", blocked)
+    commands = []
+
+    def report(args, **kwargs):
+        commands.append(args)
+        return SimpleNamespace(returncode=0)
+
+    monkeypatch.setattr(service.subprocess, "run", report)
+    service.maintain(tmp_path)
+    assert len(commands) == 1 and commands[0][-3:] == [
+        "latency.rewards.protocol_report",
+        "--hours",
+        "2",
+    ]
+    assert (
+        service.load(tmp_path / "report-2h-status.json", {})["missing_trade_minutes"]
+        == 120
+    )
+    service.maintain(tmp_path)
+    assert len(commands) == 1
+    (tmp_path / "trades").mkdir()
+    for minute in range(TICK, TICK + 120):
+        trades.slot_path(tmp_path, minute).touch()
+    service.maintain(tmp_path)
+    assert (
+        len(commands) == 2
+        and not service.load(tmp_path / "report-2h-status.json", {})[
+            "missing_trade_minutes"
+        ]
+    )

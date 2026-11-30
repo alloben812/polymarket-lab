@@ -1,0 +1,219 @@
+{
+  "checked": "2026-11-30T21:03:33+00:00",
+  "condition_id": "0x342d2adce80ee3e0086888709fbc87770cdee7b7eab8d21d2337320840256b91",
+  "first_depth_updates": {
+    "5778983105262005238372087347778082877814761067766366876407273397257274998408": [
+      "book",
+      1787061682865
+    ]
+  },
+  "points": [
+    {
+      "utc": "2026-08-18T15:14:40+00:00",
+      "event": "signal",
+      "tokens": {
+        "Up": {
+          "standalone": {
+            "pair": [
+              "0.0400",
+              "0.0890"
+            ],
+            "received_ms": 1787066076302,
+            "sequence": 562949964476328,
+            "ordinal": 386509,
+            "source": "native"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066076302
+          ],
+          "saved_depth": [
+            "0.0400",
+            "0.0450"
+          ],
+          "equal": false
+        },
+        "Down": {
+          "standalone": {
+            "pair": [
+              "0.9110",
+              "0.9600"
+            ],
+            "received_ms": 1787066076302,
+            "sequence": 562949964476328,
+            "ordinal": 386509,
+            "source": "publisher_mirror"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066076302
+          ],
+          "saved_depth": [
+            "0.9550",
+            "0.9600"
+          ],
+          "equal": false
+        }
+      },
+      "decision": {
+        "limit": "0.9600",
+        "status": "missed",
+        "shares": "0",
+        "available_shares": "0"
+      }
+    },
+    {
+      "utc": "2026-08-18T15:14:42+00:00",
+      "event": "arrival",
+      "tokens": {
+        "Up": {
+          "standalone": {
+            "pair": [
+              "0.0200",
+              "0.0890"
+            ],
+            "received_ms": 1787066081117,
+            "sequence": 562949964585718,
+            "ordinal": 386510,
+            "source": "native"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066081190
+          ]
+        },
+        "Down": {
+          "standalone": {
+            "pair": [
+              "0.9110",
+              "0.9800"
+            ],
+            "received_ms": 1787066081117,
+            "sequence": 562949964585718,
+            "ordinal": 386510,
+            "source": "publisher_mirror"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066081190
+          ]
+        }
+      },
+      "decision": {
+        "limit": "0.9600",
+        "status": "missed",
+        "shares": "0",
+        "available_shares": "0"
+      }
+    },
+    {
+      "utc": "2026-08-18T15:15:00+00:00",
+      "event": "signal",
+      "tokens": {
+        "Up": {
+          "standalone": {
+            "pair": [
+              "0.0270",
+              "0.0970"
+            ],
+            "received_ms": 1787066097143,
+            "sequence": 562949965023903,
+            "ordinal": 386518,
+            "source": "native"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066097143
+          ],
+          "saved_depth": [
+            "0.0270",
+            "0.0450"
+          ],
+          "equal": false
+        },
+        "Down": {
+          "standalone": {
+            "pair": [
+              "0.9030",
+              "0.9730"
+            ],
+            "received_ms": 1787066097143,
+            "sequence": 562949965023903,
+            "ordinal": 386518,
+            "source": "publisher_mirror"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066097143
+          ],
+          "saved_depth": [
+            "0.9550",
+            "0.9730"
+          ],
+          "equal": false
+        }
+      },
+      "decision": {
+        "limit": "0.9730",
+        "status": "missed",
+        "shares": "0",
+        "available_shares": "0"
+      }
+    },
+    {
+      "utc": "2026-08-18T15:15:02+00:00",
+      "event": "arrival",
+      "tokens": {
+        "Up": {
+          "standalone": {
+            "pair": [
+              "0.0250",
+              "0.0970"
+            ],
+            "received_ms": 1787066100611,
+            "sequence": 562949965108213,
+            "ordinal": 386519,
+            "source": "native"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066100723
+          ]
+        },
+        "Down": {
+          "standalone": {
+            "pair": [
+              "0.9030",
+              "0.9750"
+            ],
+            "received_ms": 1787066100611,
+            "sequence": 562949965108213,
+            "ordinal": 386519,
+            "source": "publisher_mirror"
+          },
+          "last_depth_update": [
+            "price_change",
+            1787066100723
+          ]
+        }
+      },
+      "decision": {
+        "limit": "0.9730",
+        "status": "missed",
+        "shares": "0",
+        "available_shares": "0"
+      }
+    }
+  ],
+  "rows": 9988,
+  "source_hours": [
+    "2026-08-18T14",
+    "2026-08-18T15"
+  ],
+  "requests": 108,
+  "bytes": 13960201,
+  "pinned_manifests": [
+    "ac8635bd4219311104083e1dcdb4620deaf32ec09ec1a000906117079ff8fc92",
+    "d01b07f086fc8577852435f3facd61e0a98b80b8a5162e082b8295233d0db9f9"
+  ]
+}

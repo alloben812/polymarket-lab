@@ -34,12 +34,55 @@ class CausalBook:
         self.asks = {}
         self.initial = False
         self.resolved = False
+        self.native = None
         self.official_bbo = None
         self.openings = Counter()
         self._depth = None
 
     def apply(self, row):
         kind = row["event_type"]
+        if row.get("complementary"):
+            if self.native is None:
+                self.native = CausalBook(self.complement, self.primary)
+            if not self.native.initial and self.initial and kind == "price_change":
+                self.native.bids = {1 - p: q for p, q in self.asks.items()}
+                self.native.asks = {1 - p: q for p, q in self.bids.items()}
+                self.native.initial = True
+            self.native.apply(dict(row, complementary=False, mirror_dropped=False))
+            self._depth = None
+            return
+        if (
+            self.native is not None
+            and row.get("mirror_dropped")
+            and kind in ("book", "price_change", "best_bid_ask")
+        ):
+            twin = dict(row, mirror_dropped=False)
+            if kind == "book":
+                for dst, src in [("bids", "asks"), ("asks", "bids")]:
+                    twin[dst] = (
+                        [
+                            {"price": 1 - amount(x["price"]), "size": x["size"]}
+                            for x in row[src]
+                        ]
+                        if row.get(src) is not None
+                        else None
+                    )
+            elif kind == "price_change":
+                twin["side"] = {"BUY": "SELL", "SELL": "BUY"}[row["side"].upper()]
+                twin["price"] = 1 - amount(row["price"])
+            else:
+                twin["best_bid"] = (
+                    1 - amount(row["best_ask"])
+                    if row.get("best_ask") is not None
+                    else None
+                )
+                twin["best_ask"] = (
+                    1 - amount(row["best_bid"])
+                    if row.get("best_bid") is not None
+                    else None
+                )
+            self.native.apply(twin)
+            self._depth = None
         if kind == "opening":
             if not row["safe"] or row.get("bids") is None or row.get("asks") is None:
                 self.openings["unproven"] += 1
@@ -60,6 +103,7 @@ class CausalBook:
             self.openings["causal_seed"] += 1
             return
         if kind == "gap":
+            self.native = None
             self.initial = False
             self.official_bbo = None
             self._depth = None
@@ -119,6 +163,12 @@ class CausalBook:
                     "asks": [(1 - p, q) for p, q in b],
                 },
             }
+            if self.native is not None and self.native.initial:
+                native = self.native.depth()
+                if native is None:
+                    self._depth = None
+                    return None
+                self._depth[self.complement] = native[self.complement]
         return self._depth
 
     def bbo_match(self):
@@ -128,7 +178,16 @@ class CausalBook:
         top = depth[self.primary]
         if not top["bids"] or not top["asks"]:
             return None
-        return self.official_bbo == (top["bids"][0][0], top["asks"][0][0])
+        match = self.official_bbo == (top["bids"][0][0], top["asks"][0][0])
+        if self.native is not None and self.native.official_bbo is not None:
+            alt = depth[self.complement]
+            if not alt["bids"] or not alt["asks"]:
+                return None
+            match = match and self.native.official_bbo == (
+                alt["bids"][0][0],
+                alt["asks"][0][0],
+            )
+        return match
 
 
 def family(m):
@@ -289,7 +348,7 @@ def run_market(m, primary, rows, missing_hours):
     )
 
 
-def save_day(day, outputs, manifest, excluded, errors):
+def save_day(day, outputs, manifest, excluded, errors, source):
     target = DATA / "days"
     dest = target / f"{day}.decisions.jsonl.gz"
     with tempfile.NamedTemporaryFile(dir=target, suffix=".tmp", delete=False) as f:
@@ -303,6 +362,7 @@ def save_day(day, outputs, manifest, excluded, errors):
                 )
     os.replace(tmp, dest)
     summary = dict(
+        source=source,
         day=str(day),
         markets=len(outputs),
         observations=sum(o["rows_read"] for o in outputs),

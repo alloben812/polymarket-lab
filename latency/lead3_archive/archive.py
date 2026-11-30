@@ -152,7 +152,8 @@ class Archive:
                     # inputs can seed the receipt-clock book at the boundary.
                     rows = events.setdefault(cid, [])
                     touches = any(
-                        r["event_type"] in ("book", "price_change")
+                        not r.get("complementary")
+                        and r["event_type"] in ("book", "price_change")
                         and venue_ms(r["timestamp"]) <= stamp
                         for r in rows
                     )
@@ -222,6 +223,11 @@ class Archive:
                 ) as provenance:
                     for g in groups:
                         batch = select_pair(lean, provenance, [g])[0]
+                        group, ix = g
+                        mirrored = lean.read_row_group(
+                            group, columns=["mirror_dropped"], use_threads=False
+                        )["mirror_dropped"].take(ix)
+                        batch = batch.append_column("mirror_dropped", mirrored)
                         for row in batch.to_pylist():
                             cid = row["market"]
                             when = row["received_ms"]
@@ -247,12 +253,12 @@ class Archive:
                 and token(row["asset_id"]) == other
                 for row in rows
             )
-            result[cid] = [
-                row
-                for row in rows
-                if row["event_type"] == "market_resolved"
-                or token(row["asset_id"]) == primary
-            ]
+            for row in rows:
+                if row["event_type"] != "market_resolved":
+                    aid = token(row["asset_id"])
+                    if aid not in (primary, other):
+                        raise ValueError("unexpected token for market")
+                    row["complementary"] = aid == other
         opening_sha = self.openings(base, doc, stamp, ids, pairs, by_id, result)
         info = dict(
             noncanonical_depth_or_bbo_rows=sum(unmirrored.values()),

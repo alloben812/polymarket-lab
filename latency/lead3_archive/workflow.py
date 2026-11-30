@@ -36,7 +36,26 @@ def identity():
     ):
         if sha256(data).hexdigest() != expected:
             raise ValueError("registered source hash mismatch")
-    return dict(protocol=PROTOCOL, archive_revision=REVISION, fair=FAIR, stats=STATS)
+    files = [
+        "latency/lead3_archive/" + f + ".py"
+        for f in ("archive", "catalog", "market_replay", "workflow", "net")
+    ]
+    files += [
+        "latency/forward_paper/engine.py",
+        "latency/forward_paper/universe.py",
+        "latency/book_gate/frames.py",
+        "latency/book_gate/hours.py",
+        "pmlab/fees.py",
+    ]
+    hashes = {f: sha256((ROOT / f).read_bytes()).hexdigest() for f in files}
+    runtime = sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+    return dict(
+        protocol=PROTOCOL,
+        archive_revision=REVISION,
+        fair=FAIR,
+        stats=STATS,
+        runtime_sha256=runtime,
+    )
 
 
 def eligible(rows):
@@ -68,7 +87,7 @@ def plan(markets):
     return groups
 
 
-def read_day(day, db, archive):
+def read_day(day, db, archive, source):
     start = int(
         datetime.combine(day, datetime.min.time(), tzinfo=UTC).timestamp() * 1000
     )
@@ -129,10 +148,15 @@ def read_day(day, db, archive):
                 missing.get(m["condition_id"], []),
             )
         )
-    save_day(day, outputs, manifest, excluded, errors)
+    save_day(day, outputs, manifest, excluded, errors, source)
 
 
 def run():
+    # Import the scorer before taking the runtime fingerprint. A later checkout
+    # change cannot silently switch the implementation halfway through the series.
+    from . import market_replay
+
+    assert callable(market_replay.run_market)
     db = database()
     DATA.mkdir(exist_ok=True, parents=True)
     (DATA / "days").mkdir(exist_ok=True)
@@ -170,11 +194,16 @@ def run():
                     update(stage="waiting_for_gamma", **catalog_status(db))
                     time.sleep(10)
                     continue
-                if (DATA / "days" / f"{day}.json").is_file():
+                checkpoint = DATA / "days" / f"{day}.json"
+                if checkpoint.is_file():
+                    if json.loads(checkpoint.read_bytes()).get("source") != source:
+                        raise ValueError(
+                            f"checkpoint {day} has a different runtime or archive revision"
+                        )
                     day += timedelta(days=1)
                     continue
                 update(stage="reading")
-                read_day(day, db, arc)
+                read_day(day, db, arc, source)
                 # A seal is durable before scoring. A restart can rebuild a report
                 # without changing the decisions or the protocol fingerprints.
                 if day == FIRST or day == LAST or (day - FIRST).days % 7 == 0:

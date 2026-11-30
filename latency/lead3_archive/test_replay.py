@@ -114,3 +114,31 @@ def test_venue_time_opening_only_seeds_if_proven_causal():
     bad = run_market(META, "101", [dict(row, safe=False)], [])
     assert bad["opening_evidence"] == {"unproven": 1}
     assert bad["grids"][0]["counts"] == {"unmeasured": 2}
+
+
+def test_explicit_complement_depth_has_priority_and_mirrored_delta_updates_it():
+    # The published complement has only two shares at .96, though the price
+    # inferred from the canonical bid has twenty. It cannot trigger the ticket.
+    primary = snap(-10, ".04", ".06")
+    secondary = dict(snap(-9, ".94", ".96"), complementary=True)
+    secondary["asks"][0]["size"] = "2"
+    rows = [
+        primary,
+        secondary,
+        dict(
+            event_type="price_change",
+            received_ms=4999,
+            sequence=3,
+            row_ordinal=3,
+            price=".04",
+            size="30",
+            side="BUY",
+            mirror_dropped=True,
+        ),
+    ]
+    out = run_market(dict(META, close_ms=10000), "101", rows, [])
+    assert out["grids"][0]["rows"][0] == [0, "insufficient_size", 1]
+    assert (
+        out["grids"][0]["rows"][1]["t_d"] == 5000
+        and out["grids"][0]["rows"][1]["status"] == "filled"
+    )

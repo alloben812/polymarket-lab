@@ -78,6 +78,7 @@
       <div class="summary"><span id="count">Читаю состояние служб…</span><span>Проверено в Белграде · <time id="stamp">—</time></span></div>
     </header>
     <p id="error" role="status" hidden></p>
+    <p id="file-link" hidden>Данные поступают с сервера на этом Mac. <a href="http://localhost:8769/">Открыть живую панель</a></p>
     <section class="coord" aria-labelledby="coord-title">
       <div class="coord-head">
         <div class="coord-heading"><h2 id="coord-title">Новое от координатора</h2><span class="coord-window">За 24 часа · время по Белграду</span></div>
@@ -222,7 +223,13 @@
         setTimeout(update,10000);
       }
     }
-    update();
+    if (window.location.protocol === 'file:') {
+      byId('file-link').hidden = false;
+      byId('count').textContent = 'Открываю живую панель…';
+      window.location.replace(byId('file-link').querySelector('a').href);
+    } else {
+      update();
+    }
   </script>
 </body>
 </html>

@@ -11,15 +11,17 @@ mid_<day>.s<j>.npy (+ cis), prints_<day>.s<j>.parquet, md_<day>.s<j>.parquet (ma
 """
 import datetime as dt, json, os, pickle, sys, time
 import numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
+import os as _os
+REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
 
-ROOT = "/home/user/polymarket-lab/data/rewards_yield_map"
-EXT = ROOT + "/ext"; BLD = "/home/user/polymarket-lab/data/r03_empty_band_age/build30"; PREVBLD = ROOT + "/build"
+ROOT = REPO + "/data/rewards_yield_map"
+EXT = ROOT + "/ext"; BLD = REPO + "/data/r03_empty_band_age/build30"; PREVBLD = ROOT + "/build"
 os.makedirs(BLD + "/state", exist_ok=True)
 NL = 1001
 NS = 2880
 PL = ("0", "1", "2", "h")
 
-params = json.load(open("/home/user/polymarket-lab/data/r03_empty_band_age/params30.json"))
+params = json.load(open(REPO + "/data/r03_empty_band_age/params30.json"))
 cands = json.load(open(ROOT + "/candidates.json"))
 CIDS = sorted(cands)
 J = int(sys.argv[1]); NSH = int(sys.argv[2]); DAYS = sys.argv[3:]

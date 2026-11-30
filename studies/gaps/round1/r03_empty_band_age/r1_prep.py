@@ -4,12 +4,14 @@ Writes data/r03_empty_band_age/frame_<day>.parquet (explicit schema), starts.par
 """
 import datetime as dt, json, os, sys
 import numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq
+import os as _os
+REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
 
-D = "/home/user/polymarket-lab/data"
+D = REPO + "/data"
 RYM = D + "/rewards_yield_map"
-OUT = "/home/user/polymarket-lab/data/r03_empty_band_age"
-RES = "/home/user/polymarket-lab/studies/gaps/round1/r03_empty_band_age/out"
-MAINOUT = "/home/user/polymarket-lab/studies/gaps/rewards_yield_map/out"
+OUT = REPO + "/data/r03_empty_band_age"
+RES = REPO + "/studies/gaps/round1/r03_empty_band_age/out"
+MAINOUT = REPO + "/studies/gaps/rewards_yield_map/out"
 DAYS = ["2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29"]
 D30 = "2026-11-30"
 CIDS = sorted(json.load(open(RYM + "/candidates.json")))

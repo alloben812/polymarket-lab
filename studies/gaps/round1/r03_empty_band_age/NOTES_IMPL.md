@@ -104,4 +104,13 @@ how the start dates are distributed. No age class, share, persistence, KM or day
 18. **Stop rule:** 100 minutes from 23:02 UTC; at 00:32 UTC computing stops and the write-up starts.
 
 ## Process notes
-(filled during the run)
+- 23:09-23:11 UTC: `r3_tables.py` first run stopped at T5 on a code error (`A.mod` is a pandas method; fixed to `A["mod"]`), rerun.
+- 23:11 UTC, after the first full run had printed the deciding numbers: the sensitivity `placeable_h` (valid minute = `valid_s`, `comph` not NaN and
+  `in_bothh`, i.e. the minute in which the chosen half-band quote could be placed, with `comph`) was added next to `placeable` (k = 0, written in 3
+  before computing). Reason: `placeable` (k = 0) turned out to cut the empty minutes by 92%, and the protocol's "could place a quote" can also be read for
+  the chosen placement. It is a sensitivity, it does not decide; the base definition of 3 is unchanged. `r3_tables.py` was run again with it (no other change).
+- The liveness filter of 14 removes almost nothing (1,340 of 1.69 M valid minutes on 29 November, 0 on 26-28): the replayed best bid/ask or a print
+  changes within every 120 minutes in nearly every market-minute; it is reported but is not informative.
+- `r0_params30.py` (30 November parameters, first run as an inline command, saved as a script afterwards and re-run with identical output; hard-coded home paths in the scripts were replaced by a path computed from the script location, outputs re-run and identical).
+- `r4_checks.py` (diagnostics, not deciding) was written after the numbers above; its post-hoc conditional KM (configs not contested at the first valid minute) is
+  labelled post hoc in results.md.

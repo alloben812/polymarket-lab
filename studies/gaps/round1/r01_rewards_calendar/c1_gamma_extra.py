@@ -1,8 +1,10 @@
 """Calendar step 1: extra gamma fields (gameStartTime, event start/end/eventDate, description, resolutionSource) for the
 universe markets. UA research-probe/1.0, 0.6 s between requests, 429 -> 90 s pause, 403 final. Output
 data/r01_rewards_calendar/gamma_extra.json. Only gamma fields of markets already in the universe."""
+import os as _os
+LAB = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "../../../.."))
+HERE = _os.path.dirname(_os.path.abspath(__file__))
 import json, time, urllib.request, urllib.parse, sys
-LAB = "/home/user/polymarket-lab"
 D = LAB + "/data/r01_rewards_calendar"
 cands = json.load(open(LAB + "/data/rewards_yield_map/candidates.json"))
 ids = sorted(cands)

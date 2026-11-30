@@ -1,9 +1,11 @@
 """Rows of the classified goal-line markets (RND1-04) of one archive hour, compact numpy form.
-usage: python3 -I extract2.py <raw_hour_dir> <markets_r04.parquet> <out_pkl>
+usage: python3 -I extract2.py <raw_hour_dir> <markets_r04.parquet> <out_npz>
 Keeps (receive time = timestamp + recv_lag_ms, epoch ms): price_change rows (pc), best_bid_ask rows (bba), book snapshots (flattened levels),
 market_resolved rows (res) and the opening_state of the hour, for both tokens of every market whose match can be in play in the hour
 (start <= hour end and start + 3 h >= hour start). Asset code = 2 * row in markets_r04.parquet + token index. No wallet or personal data is in the file."""
 import sys, os, glob, pickle
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import extio
 import numpy as np
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
 import pandas as pd
@@ -103,8 +105,5 @@ cc = lambda L, r: np.concatenate(L, axis=1) if L else np.zeros((r, 0))
 c1 = lambda L, dt: np.concatenate(L) if L else np.zeros(0, dt)
 out = {"tag": tag, "h0": h0, "open": OPEN, "res": R["res"], "pc": cc(R["pc"], 7), "bba": cc(R["bba"], 6), "sn": cc(R["sn"], 4),
        "snl": {k: c1(v, np.int64 if k.endswith("l") else np.float64) for k, v in SNL.items()}, "n_markets": len(MK), "files": [os.path.basename(f) for f in files]}
-tmp = out_path + ".tmp"
-with open(tmp, "wb") as fh:
-    pickle.dump(out, fh, protocol=4)
-os.replace(tmp, out_path)
+extio.save(out_path, out)
 print(tag, "markets", len(MK), "kept rows", nrows, "pc", out["pc"].shape[1], "bba", out["bba"].shape[1], "snapshots", out["sn"].shape[1], "open assets", len(OPEN), flush=True)

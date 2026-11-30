@@ -1,0 +1,502 @@
+{
+ "window": [
+  "2026-09-01",
+  "2026-11-29"
+ ],
+ "markets": 443580,
+ "volume": 13112492777,
+ "families": {
+  "cbb-ml": {
+   "markets": 1040,
+   "volume": 20208165,
+   "sample_markets": 150,
+   "sample_volume": 13583122
+  },
+  "cbb-spread": {
+   "markets": 1286,
+   "volume": 4377949,
+   "sample_markets": 150,
+   "sample_volume": 2196007
+  },
+  "cbb-total": {
+   "markets": 1363,
+   "volume": 3176008,
+   "sample_markets": 150,
+   "sample_volume": 1415203
+  },
+  "cfb-ml": {
+   "markets": 1355,
+   "volume": 254599457,
+   "sample_markets": 150,
+   "sample_volume": 159125618
+  },
+  "cfb-spread": {
+   "markets": 8543,
+   "volume": 108186652,
+   "sample_markets": 150,
+   "sample_volume": 34126497
+  },
+  "cfb-total": {
+   "markets": 4708,
+   "volume": 55784546,
+   "sample_markets": 150,
+   "sample_volume": 19408525
+  },
+  "counters": {
+   "markets": 3487,
+   "volume": 123014922,
+   "sample_markets": 150,
+   "sample_volume": 45385488
+  },
+  "cricket-ml": {
+   "markets": 713,
+   "volume": 37843304,
+   "sample_markets": 150,
+   "sample_volume": 27131636
+  },
+  "crypto-hit": {
+   "markets": 3466,
+   "volume": 179963483,
+   "sample_markets": 150,
+   "sample_volume": 89936385
+  },
+  "crypto-level": {
+   "markets": 5715,
+   "volume": 173055456,
+   "sample_markets": 150,
+   "sample_volume": 44214371
+  },
+  "crypto-other": {
+   "markets": 239,
+   "volume": 17141416,
+   "sample_markets": 150,
+   "sample_volume": 17006067
+  },
+  "crypto-updown-15m-alt": {
+   "markets": 19001,
+   "volume": 22770830,
+   "sample_markets": 150,
+   "sample_volume": 1128897
+  },
+  "crypto-updown-15m-btc": {
+   "markets": 8373,
+   "volume": 279401317,
+   "sample_markets": 150,
+   "sample_volume": 33861019
+  },
+  "crypto-updown-15m-eth": {
+   "markets": 8363,
+   "volume": 35521611,
+   "sample_markets": 150,
+   "sample_volume": 2390859
+  },
+  "crypto-updown-1h": {
+   "markets": 722,
+   "volume": 5131508,
+   "sample_markets": 150,
+   "sample_volume": 3355202
+  },
+  "crypto-updown-4h": {
+   "markets": 1847,
+   "volume": 11013357,
+   "sample_markets": 150,
+   "sample_volume": 3921343
+  },
+  "crypto-updown-5m-alt": {
+   "markets": 23717,
+   "volume": 28847128,
+   "sample_markets": 150,
+   "sample_volume": 1270962
+  },
+  "crypto-updown-5m-btc": {
+   "markets": 23481,
+   "volume": 1101056916,
+   "sample_markets": 150,
+   "sample_volume": 27128539
+  },
+  "crypto-updown-5m-eth": {
+   "markets": 17320,
+   "volume": 62515164,
+   "sample_markets": 150,
+   "sample_volume": 3174986
+  },
+  "crypto-updown-daily": {
+   "markets": 6233,
+   "volume": 78676259,
+   "sample_markets": 150,
+   "sample_volume": 19875234
+  },
+  "culture-awards": {
+   "markets": 512,
+   "volume": 4102566,
+   "sample_markets": 150,
+   "sample_volume": 3253440
+  },
+  "culture-other": {
+   "markets": 1645,
+   "volume": 12214712,
+   "sample_markets": 150,
+   "sample_volume": 8337013
+  },
+  "economics": {
+   "markets": 1409,
+   "volume": 381647992,
+   "sample_markets": 150,
+   "sample_volume": 373465216
+  },
+  "elections": {
+   "markets": 7692,
+   "volume": 924805736,
+   "sample_markets": 150,
+   "sample_volume": 736468127
+  },
+  "esports-cs2-ml": {
+   "markets": 9005,
+   "volume": 780751640,
+   "sample_markets": 150,
+   "sample_volume": 264580650
+  },
+  "esports-cs2-other": {
+   "markets": 2803,
+   "volume": 46756014,
+   "sample_markets": 150,
+   "sample_volume": 29135703
+  },
+  "esports-dota2-ml": {
+   "markets": 2464,
+   "volume": 506784420,
+   "sample_markets": 150,
+   "sample_volume": 193703641
+  },
+  "esports-dota2-other": {
+   "markets": 728,
+   "volume": 6310378,
+   "sample_markets": 150,
+   "sample_volume": 4963749
+  },
+  "esports-lol-ml": {
+   "markets": 1587,
+   "volume": 762948796,
+   "sample_markets": 150,
+   "sample_volume": 442224915
+  },
+  "esports-lol-other": {
+   "markets": 1440,
+   "volume": 57356869,
+   "sample_markets": 150,
+   "sample_volume": 44143588
+  },
+  "esports-other": {
+   "markets": 849,
+   "volume": 3949834,
+   "sample_markets": 150,
+   "sample_volume": 2517391
+  },
+  "esports-valorant": {
+   "markets": 1314,
+   "volume": 59460606,
+   "sample_markets": 150,
+   "sample_volume": 51638079
+  },
+  "f1-prop": {
+   "markets": 304,
+   "volume": 6290005,
+   "sample_markets": 150,
+   "sample_volume": 6034500
+  },
+  "finance-earnings": {
+   "markets": 757,
+   "volume": 1929893,
+   "sample_markets": 150,
+   "sample_volume": 998335
+  },
+  "finance-other": {
+   "markets": 1426,
+   "volume": 30453768,
+   "sample_markets": 150,
+   "sample_volume": 27396191
+  },
+  "finance-prices": {
+   "markets": 6990,
+   "volume": 44003996,
+   "sample_markets": 150,
+   "sample_volume": 23234198
+  },
+  "finance-updown-short": {
+   "markets": 801,
+   "volume": 817061,
+   "sample_markets": 150,
+   "sample_volume": 311234
+  },
+  "geopolitics": {
+   "markets": 1425,
+   "volume": 237845258,
+   "sample_markets": 150,
+   "sample_volume": 203366437
+  },
+  "mentions": {
+   "markets": 1841,
+   "volume": 5060155,
+   "sample_markets": 150,
+   "sample_volume": 2663909
+  },
+  "mlb-futures": {
+   "markets": 719,
+   "volume": 79611045,
+   "sample_markets": 150,
+   "sample_volume": 78016004
+  },
+  "mlb-ml": {
+   "markets": 727,
+   "volume": 222269352,
+   "sample_markets": 150,
+   "sample_volume": 141328899
+  },
+  "mlb-prop": {
+   "markets": 648,
+   "volume": 1062860,
+   "sample_markets": 150,
+   "sample_volume": 662974
+  },
+  "mlb-spread": {
+   "markets": 1779,
+   "volume": 23797306,
+   "sample_markets": 150,
+   "sample_volume": 10635418
+  },
+  "mlb-total": {
+   "markets": 2672,
+   "volume": 70939609,
+   "sample_markets": 150,
+   "sample_volume": 36686909
+  },
+  "mma-ml": {
+   "markets": 247,
+   "volume": 70307950,
+   "sample_markets": 150,
+   "sample_volume": 67702340
+  },
+  "mma-prop": {
+   "markets": 675,
+   "volume": 3689626,
+   "sample_markets": 150,
+   "sample_volume": 2763746
+  },
+  "mma-total": {
+   "markets": 266,
+   "volume": 2739260,
+   "sample_markets": 150,
+   "sample_volume": 2591726
+  },
+  "nba-ml": {
+   "markets": 336,
+   "volume": 515988752,
+   "sample_markets": 150,
+   "sample_volume": 387027508
+  },
+  "nba-prop": {
+   "markets": 1968,
+   "volume": 4268730,
+   "sample_markets": 150,
+   "sample_volume": 1698265
+  },
+  "nba-spread": {
+   "markets": 7026,
+   "volume": 227873832,
+   "sample_markets": 150,
+   "sample_volume": 95209706
+  },
+  "nba-total": {
+   "markets": 7824,
+   "volume": 132967186,
+   "sample_markets": 150,
+   "sample_volume": 38130795
+  },
+  "nfl-futures": {
+   "markets": 310,
+   "volume": 13742380,
+   "sample_markets": 150,
+   "sample_volume": 13626968
+  },
+  "nfl-prop": {
+   "markets": 1638,
+   "volume": 6172568,
+   "sample_markets": 150,
+   "sample_volume": 3937777
+  },
+  "nfl-spread": {
+   "markets": 4863,
+   "volume": 249258331,
+   "sample_markets": 150,
+   "sample_volume": 125595672
+  },
+  "nfl-total": {
+   "markets": 3298,
+   "volume": 115679546,
+   "sample_markets": 150,
+   "sample_volume": 58635627
+  },
+  "nhl-ml": {
+   "markets": 1344,
+   "volume": 90725655,
+   "sample_markets": 150,
+   "sample_volume": 55701724
+  },
+  "nhl-spread": {
+   "markets": 1011,
+   "volume": 10772698,
+   "sample_markets": 150,
+   "sample_volume": 7482634
+  },
+  "nhl-total": {
+   "markets": 1759,
+   "volume": 18530137,
+   "sample_markets": 150,
+   "sample_volume": 9627959
+  },
+  "other": {
+   "markets": 429,
+   "volume": 495512934,
+   "sample_markets": 150,
+   "sample_volume": 479542766
+  },
+  "politics": {
+   "markets": 643,
+   "volume": 19197914,
+   "sample_markets": 150,
+   "sample_volume": 18018548
+  },
+  "soccer-intl-ml": {
+   "markets": 1290,
+   "volume": 210107584,
+   "sample_markets": 150,
+   "sample_volume": 143727299
+  },
+  "soccer-intl-prop": {
+   "markets": 4540,
+   "volume": 24860296,
+   "sample_markets": 150,
+   "sample_volume": 7744938
+  },
+  "soccer-intl-spread": {
+   "markets": 1461,
+   "volume": 24041485,
+   "sample_markets": 150,
+   "sample_volume": 16556944
+  },
+  "soccer-intl-total": {
+   "markets": 5687,
+   "volume": 94541597,
+   "sample_markets": 150,
+   "sample_volume": 34354090
+  },
+  "soccer-other-futures": {
+   "markets": 258,
+   "volume": 107501663,
+   "sample_markets": 150,
+   "sample_volume": 107376518
+  },
+  "soccer-other-ml": {
+   "markets": 20669,
+   "volume": 489542784,
+   "sample_markets": 150,
+   "sample_volume": 100620767
+  },
+  "soccer-other-prop": {
+   "markets": 24971,
+   "volume": 81994536,
+   "sample_markets": 150,
+   "sample_volume": 16048205
+  },
+  "soccer-other-spread": {
+   "markets": 12783,
+   "volume": 58387316,
+   "sample_markets": 150,
+   "sample_volume": 19177951
+  },
+  "soccer-other-total": {
+   "markets": 44281,
+   "volume": 350239188,
+   "sample_markets": 150,
+   "sample_volume": 44166862
+  },
+  "soccer-top-ml": {
+   "markets": 1809,
+   "volume": 741863009,
+   "sample_markets": 150,
+   "sample_volume": 389634057
+  },
+  "soccer-top-prop": {
+   "markets": 10800,
+   "volume": 77430997,
+   "sample_markets": 150,
+   "sample_volume": 14856331
+  },
+  "soccer-top-spread": {
+   "markets": 2739,
+   "volume": 86418205,
+   "sample_markets": 150,
+   "sample_volume": 47615308
+  },
+  "soccer-top-total": {
+   "markets": 10638,
+   "volume": 276500410,
+   "sample_markets": 150,
+   "sample_volume": 66639632
+  },
+  "sports-other": {
+   "markets": 4574,
+   "volume": 73242791,
+   "sample_markets": 150,
+   "sample_volume": 37520613
+  },
+  "tech-ai": {
+   "markets": 2408,
+   "volume": 50493142,
+   "sample_markets": 150,
+   "sample_volume": 39095875
+  },
+  "tennis-futures": {
+   "markets": 235,
+   "volume": 33883625,
+   "sample_markets": 150,
+   "sample_volume": 33810744
+  },
+  "tennis-ml": {
+   "markets": 20986,
+   "volume": 1273515322,
+   "sample_markets": 150,
+   "sample_volume": 249139822
+  },
+  "tennis-prop": {
+   "markets": 1906,
+   "volume": 7832396,
+   "sample_markets": 150,
+   "sample_volume": 3490076
+  },
+  "tennis-spread": {
+   "markets": 2143,
+   "volume": 9892390,
+   "sample_markets": 150,
+   "sample_volume": 4600225
+  },
+  "tennis-total": {
+   "markets": 1809,
+   "volume": 6043904,
+   "sample_markets": 150,
+   "sample_volume": 3221447
+  },
+  "weather-other": {
+   "markets": 1057,
+   "volume": 3556197,
+   "sample_markets": 150,
+   "sample_volume": 2299605
+  },
+  "weather-temperature": {
+   "markets": 40390,
+   "volume": 179721123,
+   "sample_markets": 150,
+   "sample_volume": 6745578
+  }
+ }
+}

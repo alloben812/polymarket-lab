@@ -1,28 +1,22 @@
 # PROGRESS (exchange_sweep_books)
 
-Updated 2026-11-30 13:32 UTC.
+Updated 2026-11-30 15:06 UTC.
 
 ## Done
-- protocol.md saved 13:22 UTC (frozen) + addendum 13:33 (book rows at receive time, no fills after resolution,
-  replay check, exploratory ref60 diagnostic). First launch (13:23-13:28) stopped and deleted.
-- Code: sweep.py (one hour), pilot_run.py, run_main.sh (240 hours, even hours first, 3 workers), meta.py (families,
-  fees, delays, event keys), gamma_meta.py + gamma_loop.sh (gamma metadata, 100 ids/request), analyze.py
-  (families.json, summary.json, deepdive.json), report.py (tables.md), crosscheck.py (20 markets vs Data API).
-- Pilot hour 2026-11-19T20 (outputs in data/exchange_sweep_books/pilot_hours and pilot_out; not used in results).
+- protocol.md (13:22 UTC, frozen) + addendum 13:33.
+- Main run: 240/240 hours of 20-29 Nov, all categories (data/exchange_sweep_books/hours/). 10 split-file hours and
+  one crashed file re-run with the fixed code.
+- meta.py, analyze.py, report.py, crosscheck.py run: out/families.json, out/summary.json, out/deepdive.json,
+  out/quality.json, out/tables.md, out/crosscheck.json. results.md written (extension paragraph last).
 
-## Running (background)
-- Main run restarted 13:29 UTC: `nohup studies/gaps/exchange_sweep_books/run_main.sh &` (pid file
-  data/exchange_sweep_books/run_main.pid). Logs data/exchange_sweep_books/logs/<hour>.log; outputs
-  data/exchange_sweep_books/hours/. Finished when data/exchange_sweep_books/logs/main.done exists. Resume: re-run
-  run_main.sh (hours with <hour>.done.json are skipped).
-- gamma_loop.sh (pid file gamma_loop.pid): metadata to data/exchange_sweep_books/meta/gamma.jsonl.
+## Running
+- Extension (small categories, 2-6 Nov first): run_ext.sh, outputs data/exchange_sweep_books/ext_hours/; stopped by
+  touching data/exchange_sweep_books/ext_logs/STOP after 120 hours.
 
-## After the run
+## To redo the analysis
 ```
 cd studies/gaps/exchange_sweep_books
 python3 -I meta.py /home/user/polymarket-lab/data/exchange_sweep_books/hours
 python3 -I analyze.py /home/user/polymarket-lab/data/exchange_sweep_books/hours out
 python3 -I report.py out
-python3 -I crosscheck.py /home/user/polymarket-lab/data/exchange_sweep_books/hours out/crosscheck.json
 ```
-then results.md.

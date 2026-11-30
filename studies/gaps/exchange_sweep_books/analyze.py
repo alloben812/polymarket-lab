@@ -184,10 +184,20 @@ def main():
         rt[[c for c in rt.columns if not (c.startswith("sh") or c.startswith("cost") or c.startswith("ff"))]].to_parquet(
             f"{D}/analysis/rt_all.parquet")
     # ---------- family table ----------
-    fams = sorted(set(fam_mk.index) | set(ev["family"]) | (set(rt["family"]) if len(rt) else set()))
+    PROTO = ["mentions", "crypto_updown_5m_btc", "crypto_updown_5m_alt", "crypto_updown_15m_btc", "crypto_updown_15m_alt",
+             "crypto_updown_1h", "crypto_updown_4h", "commodity_updown", "crypto_updown_daily", "crypto_above", "crypto_hit",
+             "crypto_range", "crypto_launch", "crypto_other", "esports_cs2", "esports_dota2", "esports_lol", "esports_valorant",
+             "esports_other"] + [f"sports_{lg}_{t}" for lg in ("nba", "nfl", "cfb", "cbb", "nhl", "mlb", "tennis", "soccer_other")
+                                 for t in ("moneyline", "spread", "total", "prop")] + \
+            ["sports_combat", "sports_cricket", "sports_golf_motor", "sports_futures", "weather_temp_high", "weather_temp_low",
+             "weather_other", "economy_fed", "economy_macro", "finance_updown", "finance_levels", "finance_other",
+             "elections_us_midterms", "elections_global", "elections_other", "culture_post_counts", "culture_movies",
+             "culture_music", "culture_awards", "culture_gaming", "culture_other", "politics", "geopolitics", "world", "tech",
+             "ai", "science", "business", "earnings", "other"]
+    fams = sorted(set(PROTO) | set(fam_mk.index) | set(ev["family"]) | (set(rt["family"]) if len(rt) else set()))
     rows = []
     for fam in fams:
-        r = {"family": fam}
+        r = {"family": fam, "markets": 0, "markets_traded": 0, "trade_usd_sample": 0.0}
         if fam in fam_mk.index:
             x = fam_mk.loc[fam]
             r.update({"markets": int(x["markets"]), "markets_traded": int(0 if x["markets_traded"] != x["markets_traded"] else x["markets_traded"]),

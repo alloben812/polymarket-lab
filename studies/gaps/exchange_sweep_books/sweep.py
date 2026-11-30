@@ -541,7 +541,8 @@ def process_file(path, cat, h0, OS_by_asset, meta, qual):
                         k = f"{S}_{dl}_L{Lx:g}"
                         row["sh" + k] = sh_t; row["cost" + k] = cost_t; row["ff" + k] = ff_t
             rt_rows.append(row)
-    # per-market summary
+    # per-market summary (markets seen only in trades were added to the lookup after inv_m was built)
+    inv_m = {v: k for k, v in look_m.items()}
     mk = {}
     for m_, a_ in canon.items():
         mk["0x" + inv_m[m_].hex()] = [tr_count.get(m_, 0), tr_notional.get(m_, 0.0), inv_a[a_].hex(), resol.get(a_, (None, None))[1]]

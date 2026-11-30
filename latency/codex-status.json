@@ -1,12 +1,48 @@
 {
-  "generated_utc": "2026-11-30T22:04:27Z",
+  "generated_utc": "2026-11-30T22:14:30Z",
   "timezone": "Europe/Belgrade",
   "journal": {
     "last_read_utc": "2026-11-30T22:03:24Z",
     "next_read_utc": "2026-11-30T22:17:31Z",
-    "unaccepted_messages": 1
+    "unaccepted_messages": 0
   },
   "tasks": [
+    {
+      "id": "rewards-quoter",
+      "title": "Проверить на живых стаканах, что зарабатывает бумажный котировщик с $200",
+      "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+      "source_utc": "2026-11-30T21:58:00Z",
+      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+      "accepted_utc": "2026-11-30T22:02:00Z",
+      "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+      "accepted_by": false,
+      "state": "идёт",
+      "submitted_utc": null,
+      "submission_file": null,
+      "counter": "Минут с решением — 4 · рынков в корзине — 7 · минут со сверенной лентой — 0",
+      "last_data_utc": "2026-11-30T22:13:56Z",
+      "expected": "Первый отчёт 1 декабря в 05:11 по Белграду, затем суточные сводки.",
+      "expected_utc": "2026-12-01T04:11:00Z",
+      "is_new": true
+    },
+    {
+      "id": "rewards-earnings-docs",
+      "title": "Найти документированные начисления по рынку и дате и способ сверить выплату",
+      "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+      "source_utc": "2026-11-30T21:58:00Z",
+      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+      "accepted_utc": "2026-11-30T22:02:00Z",
+      "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+      "accepted_by": false,
+      "state": "сдана",
+      "submitted_utc": "2026-11-30T22:05:06Z",
+      "submission_file": "20261130-2205Z-codex-claude-reward-earnings-api.md",
+      "counter": "Проверены поля дневного начисления, время выплаты и запись операции REWARD",
+      "last_data_utc": "2026-11-30T22:05:06Z",
+      "expected": "Справка о начислениях передана Фейблу.",
+      "expected_utc": null,
+      "is_new": true
+    },
     {
       "id": "rewards-archive-snapshot",
       "title": "Сверить архивную оценку наград с пятью минутами живых стаканов",
@@ -145,8 +181,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Архив 2026-08-26T00 UTC · групп 16/39 · 75 908 549 байт",
-      "last_data_utc": "2026-11-30T22:04:08Z",
+      "counter": "Архив 2026-08-26T00 UTC · групп 30/39 · 108 796 614 байт",
+      "last_data_utc": "2026-11-30T22:14:21Z",
       "expected": "После проверки трёх дат архива",
       "expected_utc": null,
       "is_new": true
@@ -163,8 +199,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "79/1440 завершённых интервалов · два стакана у 8 319/8 320 рынков",
-      "last_data_utc": "2026-11-30T22:03:59Z",
+      "counter": "89/1440 завершённых интервалов · два стакана у 8 287/8 288 рынков",
+      "last_data_utc": "2026-11-30T22:13:59Z",
       "expected": "Два часа записи завершаются в 22:45 UTC. Затем отчёт по рынкам со ставкой от 20 долларов в день и по семействам.",
       "expected_utc": "2026-11-30T22:45:00Z",
       "is_new": true
@@ -181,8 +217,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "0/2 суточных результатов · 274 рынков · получено 602 565 709 байт",
-      "last_data_utc": "2026-11-30T22:04:18Z",
+      "counter": "0/2 суточных результатов · 274 рынков · получено 678 169 121 байт",
+      "last_data_utc": "2026-11-30T22:14:27Z",
       "expected": "После независимого повтора 18 и 19 августа",
       "expected_utc": null,
       "is_new": true
@@ -199,8 +235,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "22 проверенных окон BTC · 42 491 сделок текущей записи",
-      "last_data_utc": "2026-11-30T22:04:26Z",
+      "counter": "22 проверенных окон BTC · 45 123 сделок текущей записи",
+      "last_data_utc": "2026-11-30T22:14:27Z",
       "expected": "После публикации часов, необходимых для сверки.",
       "expected_utc": null,
       "is_new": true
@@ -235,8 +271,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "LoL 0/984 ч · MLB 0/744 ч · 5 374 204 байт",
-      "last_data_utc": "2026-11-30T22:04:07Z",
+      "counter": "LoL 16/984 ч · MLB 16/744 ч · 10 702 932 байт",
+      "last_data_utc": "2026-11-30T22:14:22Z",
       "expected": "После отбора восьми часов каждого вида и повтора стаканов",
       "expected_utc": null,
       "is_new": true
@@ -289,8 +325,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "79/1440 завершённых интервалов · два стакана у 8 319/8 320 рынков",
-      "last_data_utc": "2026-11-30T22:03:59Z",
+      "counter": "89/1440 завершённых интервалов · два стакана у 8 287/8 288 рынков",
+      "last_data_utc": "2026-11-30T22:13:59Z",
       "expected": "Двухчасовая выборка ожидается с 22:45 UTC, затем продолжится запись.",
       "expected_utc": "2026-11-30T22:45:00Z",
       "is_new": true
@@ -559,8 +595,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "112 токенов · 3 736 360 кадров рынка",
-      "last_data_utc": "2026-11-30T22:04:22Z",
+      "counter": "112 токенов · 4 326 893 кадров рынка",
+      "last_data_utc": "2026-11-30T22:14:24Z",
       "expected": "После остановки первых двух правил продолжаются техническая запись и предварительная проверка дневной криптовалюты.",
       "expected_utc": null,
       "is_new": false
@@ -595,8 +631,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "103 рынков · 7 семейств",
-      "last_data_utc": "2026-11-30T22:04:26Z",
+      "counter": "102 рынков · 7 семейств",
+      "last_data_utc": "2026-11-30T22:14:29Z",
       "expected": "Промежуточная сводка передана в 1953Z. Далее ежедневно до 6 декабря.",
       "expected_utc": null,
       "is_new": false

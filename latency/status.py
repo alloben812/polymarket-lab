@@ -1,0 +1,386 @@
+"""Read the local Mac research services. No requests to the exchange."""
+
+import argparse
+from contextlib import closing
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+import plistlib
+import sqlite3
+import subprocess
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+from latency.tape_sweep.fetch import status as tape_status
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE / "data"
+HOST, PORT = "127.0.0.1", 8769
+LABEL = "lab.polymarket.status"
+ZONE = ZoneInfo("Europe/Belgrade")
+BASE = "lab.polymarket."
+NAMES = (
+    "c8-tapes",
+    "c5-sources",
+    "c5-sources.daily",
+    "c4-legacy",
+    "forward-paper",
+    "release-market",
+)
+JOURNAL = "https://github.com/alloben812/polymarket-lab/tree/journal/journal"
+
+
+def read(path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def db_read(path):
+    db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=0.5)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA query_only=ON")
+    return db
+
+
+def n(value):
+    return "—" if value is None else f"{int(value):,}".replace(",", " ")
+
+
+def local(stamp):
+    return (
+        datetime.fromtimestamp(stamp, ZONE).strftime("%d.%m.%Y %H:%M:%S")
+        if stamp
+        else "—"
+    )
+
+
+def jobs():
+    output = subprocess.run(
+        ["/bin/launchctl", "list"],
+        capture_output=True,
+        text=True,
+        timeout=3,
+        check=True,
+    ).stdout
+    result = {}
+    for line in output.splitlines():
+        bits = line.split()
+        if len(bits) == 3 and bits[2].startswith(BASE):
+            result[bits[2][len(BASE) :]] = int(bits[0]) if bits[0].isdigit() else None
+    return result
+
+
+def modified(path):
+    try:
+        return path.stat().st_mtime if path else 0
+    except OSError:
+        return 0
+
+
+def snapshot():
+    now = time.time()
+    processes = jobs()
+    items = []
+
+    def add(
+        plan,
+        name,
+        job,
+        numbers,
+        detail,
+        stamp=0,
+        tolerance=0,
+        phase=None,
+        tone="ok",
+        progress=None,
+    ):
+        pid = processes.get(job)
+        if phase is None:
+            if not pid:
+                phase, tone = "остановлена", "warn"
+            elif not stamp:
+                phase, tone = "пока нет данных", "idle"
+            elif tolerance and (now - stamp > tolerance or stamp - now > 5):
+                phase, tone = "данные устарели", "warn"
+            else:
+                phase = "работает"
+        elif not pid and tone not in {"finished", "warn"}:
+            phase, tone = "остановлена", "warn"
+        items.append(
+            dict(
+                plan=plan,
+                name=name,
+                state=phase,
+                tone="ok" if tone == "finished" else tone,
+                numbers=numbers,
+                detail=detail,
+                last=local(stamp),
+                proc=f"PID {pid}" if pid else "—",
+                progress=progress,
+            )
+        )
+
+    try:
+        with closing(db_read(DATA / "tape_sweep/state.sqlite")) as db:
+            tape = tape_status(db)
+    except sqlite3.Error:
+        tape = {}
+    done, total = tape.get("complete"), tape.get("markets")
+    phase = None
+    tone = "ok"
+    if tape.get("stop"):
+        phase, tone = "остановлена на проверку", "warn"
+    elif tape.get("analysis") == "complete":
+        phase, tone = "расчёт завершён", "finished"
+    elif total and done == total:
+        phase, tone = "загрузка завершена", "finished"
+    elif tape.get("wait_until", 0) > now:
+        phase, tone = "пауза API", "idle"
+    add(
+        "3.3",
+        "Загрузка лент сделок",
+        "c8-tapes",
+        f"{n(done)} из {n(total)} рынков",
+        f"{n(tape.get('rows_seen'))} строк · {n(tape.get('pages'))} страниц · {n(tape.get('http_429'))} ответов 429",
+        float(tape.get("last") or 0),
+        60,
+        phase,
+        tone,
+        done / total if total and done is not None else None,
+    )
+
+    sources = DATA / "sources"
+    src = read(sources / "worker-status.json")
+    # A ten-minute segment records its start once; use the actual gzip writer for freshness.
+    folders = sorted(
+        (p for p in sources.glob("[0-9]*") if p.name.isdigit()),
+        key=lambda p: int(p.name),
+        reverse=True,
+    )[:2]
+    last = max((modified(folder / "book.jsonl.gz") for folder in folders), default=0)
+    state = src.get("state")
+    add(
+        "4.4",
+        "Источники и стаканы",
+        "c5-sources",
+        f"{n(src.get('markets'))} рынков",
+        f"Семейств в подписке — {n(len(src['families']) if 'families' in src else None)}. Время показывает последнюю запись стакана.",
+        last,
+        90,
+        {
+            "disk_guard": "пауза по диску",
+            "error": "ошибка источника",
+            "no_targets": "ожидает рынков",
+        }.get(state),
+        "warn"
+        if state in {"disk_guard", "error"}
+        else "idle"
+        if state == "no_targets"
+        else "ok",
+    )
+
+    intervals = list((sources / "reduced").glob("*.json"))
+    add(
+        "4.4",
+        "Обработка записи и суточная сводка",
+        "c5-sources.daily",
+        f"Обработано интервалов — {n(len(intervals))}",
+        "Каждый интервал длится 10 минут. Сводка публикуется раз в сутки.",
+        modified(max(intervals, key=lambda f: f.name, default=None)),
+        25 * 60,
+    )
+
+    legacy = DATA / "c4-legacy"
+    operation = read(legacy / "status.json")
+    run_dir = legacy / "runs" / operation.get("runtime", "_")
+    runs = sorted(run_dir.glob("*/status.json"), key=lambda f: f.parent.name)
+    active = read(runs[-1]) if runs else {}
+    seen = active.get("ws_events", {})
+    since = active.get("start_ns", 0) / 1e9
+    phase = operation.get("phase")
+    friendly = {
+        "replay": "сверка повтора",
+        "needs_review": "требует проверки",
+        "reported": "проверка завершена",
+        "protected_window": "окно макрорелиза",
+        "disk_guard": "пауза по диску",
+        "refused": "источник отказал",
+        "failed": "ошибка",
+        "collecting_more": "сбор следующих окон",
+    }
+    add(
+        "5.2",
+        "Проверка регистратора BTC 5 мин",
+        "c4-legacy",
+        f"{n(seen.get('book'))} снимков · {n(seen.get('last_trade_price'))} сделок рынка",
+        f"Старт {local(since)} · отмечено разрывов {n(active.get('counts', {}).get('gap', 0) if active else None)}",
+        active.get("updated_ns", 0) / 1e9,
+        30,
+        None if phase == "recording" else friendly.get(phase, phase),
+        "finished"
+        if phase == "reported"
+        else "warn"
+        if phase in {"needs_review", "disk_guard", "refused", "failed"}
+        else "idle"
+        if phase != "recording"
+        else "ok",
+    )
+
+    forward = DATA / "forward-paper"
+    paper = read(forward / "status.json")
+    counters = paper.get("counters", {})
+    fills = None
+    try:
+        with closing(db_read(forward / "reports.sqlite")) as db:
+            fills = db.execute(
+                "SELECT count(*) FROM records WHERE status='filled'"
+            ).fetchone()[0]
+    except sqlite3.Error:
+        pass
+    stamp = paper.get("feeds", {}).get("market", 0) / 1000
+    state = paper.get("state")
+    add(
+        "5.3",
+        "Бумажная торговля",
+        "forward-paper",
+        f"{n(paper.get('subscribed'))} токенов · {n(counters.get('market'))} кадров рынка",
+        f"Опубликовано в локальном учёте — {n(fills)} бумажных исполнений. Кадры считаются с последнего запуска.",
+        stamp,
+        30,
+        None
+        if state == "recording"
+        else {"protected": "окно макрорелиза", "disk": "пауза по диску"}.get(
+            state, state
+        ),
+        "warn" if state == "disk" else "idle" if state != "recording" else "ok",
+    )
+
+    release_names = {
+        "jolts": "Вакансии США",
+        "employment": "Занятость США",
+        "fomc": "ФРС",
+        "cpi": "Инфляция США",
+    }
+    upcoming = []
+    for event in read(HERE / "calendar.json").get("events", []):
+        if event["id"] in release_names and event["sides"] == ["market"]:
+            event_time = datetime.fromisoformat(
+                event["at"].replace("Z", "+00:00")
+            ).timestamp()
+            if event_time + 300 > now:
+                upcoming.append((event_time, event["id"]))
+    if upcoming:
+        t, key = min(upcoming)
+        active_window = t - 120 <= now < t + 300
+        add(
+            "4.2 / 4.3",
+            "Рыночная сторона макрорелизов",
+            "release-market",
+            release_names[key] + " · " + local(t)[:16],
+            f"Окно записи {local(t - 120)[11:16]}–{local(t + 300)[11:16]} по Белграду.",
+            phase="по расписанию сейчас окно" if active_window else "ждёт окна",
+            tone="idle",
+        )
+    else:
+        add(
+            "4.2 / 4.3",
+            "Рыночная сторона макрорелизов",
+            "release-market",
+            "Окна в календаре закончились",
+            "Результаты — в журнале проекта.",
+            phase="вне окна",
+            tone="idle",
+        )
+
+    return dict(
+        checked=local(now),
+        running=sum(bool(processes.get(k)) for k in NAMES),
+        total=len(NAMES),
+        items=items,
+        journal=JOURNAL,
+    )
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.headers.get("Host") not in (f"localhost:{PORT}", f"{HOST}:{PORT}"):
+            self.send_error(403)
+            return
+        path = self.path.split("?", 1)[0]
+        if path == "/":
+            data = (HERE / "status.html").read_bytes()
+            mime = "text/html"
+        elif path == "/status.json":
+            try:
+                data = json.dumps(
+                    snapshot(), ensure_ascii=False, allow_nan=False
+                ).encode()
+            except (OSError, ValueError, subprocess.SubprocessError):
+                self.send_error(503)
+                return
+            mime = "application/json"
+        else:
+            self.send_error(404)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", mime + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def log_message(self, *args):
+        pass
+
+
+def arm():
+    domain = f"gui/{os.getuid()}"
+    if (
+        subprocess.run(
+            ["/bin/launchctl", "print", domain + "/" + LABEL], capture_output=True
+        ).returncode
+        == 0
+    ):
+        return
+    home = DATA / "status"
+    home.mkdir(parents=True, exist_ok=True)
+    job = home / "status.plist"
+    config = dict(
+        Label=LABEL,
+        ProgramArguments=[sys.executable, "-m", "latency.status", "serve"],
+        WorkingDirectory=str(HERE.parent),
+        RunAtLoad=True,
+        KeepAlive=True,
+        ThrottleInterval=30,
+        StandardErrorPath=str(home / "server.err"),
+    )
+    job.write_bytes(plistlib.dumps(config))
+    subprocess.run(["/bin/launchctl", "bootstrap", domain, str(job)], check=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "command", nargs="?", default="show", choices=["show", "serve", "arm"]
+    )
+    cmd = parser.parse_args().command
+    if cmd == "serve":
+        with ThreadingHTTPServer((HOST, PORT), Handler) as server:
+            server.serve_forever()
+    elif cmd == "arm":
+        arm()
+    else:
+        info = snapshot()
+        print(
+            f"{info['checked']} · Белград · служб с PID {info['running']}/{info['total']}"
+        )
+        for r in info["items"]:
+            print(
+                f"{r['plan']:10s} {r['name']} · {r['state']} · {r['numbers']} · {r['proc']} · {r['last']}"
+            )

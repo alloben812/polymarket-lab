@@ -40,7 +40,7 @@ def dig(doc):
     return sha256(doc.encode()).hexdigest()
 
 
-def best(db, hours):
+def best(db, hours, *, exhaustive=False):
     rows = {}
     for r in db.execute("SELECT * FROM ranked ORDER BY hour"):
         if dig(r["doc"]) != r["digest"]:
@@ -57,12 +57,15 @@ def best(db, hours):
         ranked = sorted(observed, key=lambda x: (-Decimal(x[1]["usd"][family]), x[0]))
         unresolved = sum(Decimal(r["usd"]["unknown"]) for h, r in observed)
         families[family] = dict(
+            scope="all_archive_trades" if exhaustive else "archive_family_tags",
             hours_expected=len(expected),
             hours_read=len(observed),
             hours_missing=missing,
             hours_pending=len(expected) - len(observed) - len(missing),
             unresolved_candidate_usd=str(unresolved),
-            selection_complete=len(observed) == len(expected) and unresolved == 0,
+            selection_complete=exhaustive
+            and len(observed) == len(expected)
+            and unresolved == 0,
             top=[
                 dict(
                     hour=h,
@@ -85,6 +88,9 @@ def resources():
         int(subprocess.check_output(["du", "-sk", str(DATA)], text=True).split()[0])
         * 1024
         >= RECORDER_STOP
+        or int(subprocess.check_output(["du", "-sk", str(OUT)], text=True).split()[0])
+        * 1024
+        >= 20_000_000_000
         or shutil.disk_usage(DATA).free < 1_000_000_000
     ):
         time.sleep(30)
@@ -104,6 +110,10 @@ def run():
             revision=REVISION,
             protocol_commit=PROTO,
             pid=os.getpid(),
+            worker_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
+            rank_sha256=sha256(
+                Path(__file__).with_name("part_b_source.py").read_bytes()
+            ).hexdigest(),
             started_utc=stamp(),
             stage="starting",
         )
@@ -115,39 +125,68 @@ def run():
         reader = Reader("c6b")
         reader.progress = lambda **kw: update(**kw)
 
-        def checkpoint():
-            report = best(db, hours())
-            write_json(OUT / "selection.json", dict(as_of=stamp(), families=report))
-            return report
+        def sweep(session, folder, exhaustive):
+            from .part_b_replay import run_selected
 
-        update()
-        try:
+            scope = "all_archive_trades" if exhaustive else "archive_family_tags"
+
+            def checkpoint():
+                report = best(session, hours(), exhaustive=exhaustive)
+                write_json(
+                    folder / "selection.json",
+                    dict(as_of=stamp(), scope=scope, families=report),
+                )
+                return report
+
+            checkpoint()
             for hour, active in hours():
-                if db.execute("SELECT 1 FROM ranked WHERE hour=?", (hour,)).fetchone():
+                if session.execute(
+                    "SELECT 1 FROM ranked WHERE hour=?", (hour,)
+                ).fetchone():
                     continue
                 resources()
-                update(hour=hour, stage="reading_manifest", file=None)
+                update(scope=scope, hour=hour, stage="reading_manifest", file=None)
                 try:
-                    result = rank_hour(db, reader, hour, active, update)
+                    result = rank_hour(
+                        session, reader, hour, active, update, all_categories=exhaustive
+                    )
                     state = "ok"
                 except HTTPError as e:
                     if e.code != 404:
                         raise
                     state = "missing"
                     result = dict(
-                        hour=hour, active=active, error="HTTP 404 on required resource"
+                        hour=hour,
+                        active=active,
+                        error="HTTP 404 on required archive resource",
                     )
                 blob = json.dumps(result, sort_keys=True, separators=(",", ":"))
-                with db:
-                    db.execute(
+                with session:
+                    session.execute(
                         "INSERT INTO ranked VALUES(?,?,?,?)",
                         (hour, state, dig(blob), blob),
                     )
                 checkpoint()
-            selected = checkpoint()
-            from .part_b_replay import run_selected
+            run_selected(
+                session, reader, checkpoint(), folder, update, exhaustive=exhaustive
+            )
 
-            run_selected(db, reader, selected, OUT, update)
+        update()
+        try:
+            sweep(db, OUT, False)
+            absolute = OUT / "all-trades"
+            with init(absolute) as exhaustive:
+                with exhaustive:
+                    exhaustive.executemany(
+                        "INSERT OR IGNORE INTO metadata VALUES (?,?,?,?,?)",
+                        (
+                            tuple(r)
+                            for r in db.execute(
+                                "SELECT * FROM metadata WHERE family!='unknown'"
+                            )
+                        ),
+                    )
+                sweep(exhaustive, absolute, True)
             update(stage="finished", bytes=reader.bytes, requests=reader.requests)
         except (PermissionError, ValueError, KeyError, TypeError, HTTPError) as e:
             update(

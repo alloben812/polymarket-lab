@@ -85,9 +85,20 @@ def family_for(row):
     return next((family for family in TAG if slug.startswith(family + "-")), "other")
 
 
+def known_metadata(db, cids):
+    wanted = sorted(set(cids))
+    out = {}
+    for pos in range(0, len(wanted), 300):
+        batch = wanted[pos : pos + 300]
+        cols = ",".join("?" for _ in batch)
+        for r in db.execute(f"SELECT * FROM metadata WHERE cid IN ({cols})", batch):
+            out[r["cid"]] = dict(r)
+    return out
+
+
 def lookup(db, reader, cids):
-    known = {r[0] for r in db.execute("SELECT cid FROM metadata")}
-    want = sorted(set(cids) - known)
+    known = known_metadata(db, cids)
+    want = sorted(set(cids) - known.keys())
     for pos in range(0, len(want), 30):
         pending = set(want[pos : pos + 30])
         for closed in ["true", "false"]:
@@ -196,7 +207,17 @@ def get_trade_totals(
         files.append(dict(name=f["file"], sha256=f["sha256"], trade_groups=groups))
     if categories - set(f["category"] for f in m["files"] if f["role"] == "lean"):
         raise ValueError("missing a category named in archive tag counts")
+    published_trades = (
+        m["products"]["last_trade_price"]["row_count"]
+        if "last_trade_price" in m["products"]
+        else 0
+    )
+    if all_categories and sum(n for _, n in data.values()) != published_trades:
+        raise ValueError(
+            "cross-category trade prints do not reconcile with the hour manifest"
+        )
     return data, dict(
+        archive_trade_rows=published_trades,
         manifest_sha256=manifest,
         files=files,
         categories=sorted(categories),
@@ -210,11 +231,11 @@ def rank_hour(db, reader, hour, active, update, *, all_categories=False):
     )
     update(stage="classifying_trade_markets")
     lookup(db, reader, rows)
-    metadata = {r[0]: r[1] for r in db.execute("SELECT cid,family FROM metadata")}
+    metadata = known_metadata(db, rows)
     dollars = Counter()
     trades = Counter()
     for cid, (usd, n) in rows.items():
-        fam = metadata[cid]
+        fam = metadata[cid]["family"]
         dollars[fam] += usd
         trades[fam] += n
     result = dict(

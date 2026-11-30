@@ -7,9 +7,18 @@ import pyarrow as pa
 import pyarrow.compute as pc
 from latency.run import write_json
 from .frames import venue_ms
+from .part_b_net import protect
 from .one_market import Remote, FIELDS
 from .opening_history import validate_book
-from .part_b_source import TAG, index, descriptor, lookup, utc_ms, hash_json
+from .part_b_source import (
+    TAG,
+    index,
+    descriptor,
+    lookup,
+    utc_ms,
+    hash_json,
+    known_metadata,
+)
 
 KINDS = {"book", "price_change", "best_bid_ask", "last_trade_price", "market_resolved"}
 
@@ -34,7 +43,7 @@ def _eligible_specs(doc, tags):
     ]
 
 
-def roster(reader, hour, family, base, doc, sig, tree):
+def roster(reader, hour, family, base, doc, sig, tree, *, exhaustive=False):
     tags = host_tags(family)
     idx = hour + ".x_market_index." + doc["generation"][:8] + ".parquet"
     if idx in tree:
@@ -42,28 +51,40 @@ def roster(reader, hour, family, base, doc, sig, tree):
         if json.loads(remote.meta.metadata.get(b"manifest_sha256", b'""')) == sig:
             members = defaultdict(set)
             for i in range(remote.meta.num_row_groups):
-                t = remote.group(i, ["market", "files", "sub_tag"])
-                for row in t.filter(
-                    pc.is_in(t["sub_tag"], value_set=pa.array(sorted(tags)))
-                ).to_pylist():
+                t = remote.group(
+                    i,
+                    ["market", "files"]
+                    if exhaustive
+                    else ["market", "files", "sub_tag"],
+                )
+                if not exhaustive:
+                    t = t.filter(
+                        pc.is_in(t["sub_tag"], value_set=pa.array(sorted(tags)))
+                    )
+                for row in t.to_pylist():
                     members[row["market"]].update(row["files"])
             return dict(members), "matched_hour_index"
     members = set()
-    for f in _eligible_specs(doc, tags):
+    for f in (
+        [x for x in doc["files"] if x["role"] == "lean"]
+        if exhaustive
+        else _eligible_specs(doc, tags)
+    ):
         descriptor(f, tree)
         rem = Remote(reader, base + f["file"], f["size"])
         for i in range(rem.meta.num_row_groups):
             st = rem.limits(i).get("sub_tag")
-            if st and st.has_min_max and not any(st.min <= k <= st.max for k in tags):
+            if (
+                not exhaustive
+                and st
+                and st.has_min_max
+                and not any(st.min <= k <= st.max for k in tags)
+            ):
                 continue
-            t = rem.group(i, ["market", "sub_tag"])
-            members.update(
-                pc.unique(
-                    t["market"].filter(
-                        pc.is_in(t["sub_tag"], value_set=pa.array(sorted(tags)))
-                    )
-                ).to_pylist()
-            )
+            t = rem.group(i, ["market"] if exhaustive else ["market", "sub_tag"])
+            if not exhaustive:
+                t = t.filter(pc.is_in(t["sub_tag"], value_set=pa.array(sorted(tags))))
+            members.update(pc.unique(t["market"]).to_pylist())
     # The mismatched index is never used to prune shards. An identified market
     # may have changed category inside the same hour.
     return {cid: None for cid in members}, "direct_lean_scan"
@@ -188,13 +209,15 @@ def causal_open(openings, rows, asset, start):
     return dict(bids=r["bids"], asks=r["asks"], best_bid=bid, best_ask=ask)
 
 
-def run_selected(db, reader, selected, out, update):
+def run_selected(db, reader, selected, out, update, *, exhaustive=False):
     from .part_b_metrics import score_market, summarize
 
     db.execute(
         """CREATE TABLE IF NOT EXISTS measures(family TEXT,hour TEXT,cid TEXT,digest TEXT NOT NULL,doc TEXT NOT NULL,PRIMARY KEY(family,hour,cid))"""
     )
     total = []
+    diagnostic = []
+    diagnostic_hours = defaultdict(list)
     all_hours = defaultdict(list)
     coverage = []
     for family, sel in selected.items():
@@ -207,17 +230,21 @@ def run_selected(db, reader, selected, out, update):
             ).fetchone()
             if not rank or json.loads(rank[0])["proof"]["manifest_sha256"] != sig:
                 raise ValueError("ranking and replay manifests differ")
-            all_members, mode = roster(reader, hour, family, base, doc, sig, tree)
+            all_members, mode = roster(
+                reader, hour, family, base, doc, sig, tree, exhaustive=exhaustive
+            )
             lookup(db, reader, ["0x" + v.hex() for v in all_members])
             meta = {
                 bytes.fromhex(r["cid"][2:]): dict(r)
-                for r in db.execute("SELECT * FROM metadata")
-                if bytes.fromhex(r["cid"][2:]) in all_members
+                for r in known_metadata(
+                    db, ["0x" + v.hex() for v in all_members]
+                ).values()
             }
             unresolved = [k for k, v in meta.items() if v["family"] == "unknown"]
             keys = sorted(k for k, v in meta.items() if v["family"] == family)
             start = utc_ms(hour)
             for pos in range(0, len(keys), 8):
+                protect()
                 batch = {
                     k: all_members[k]
                     for k in keys[pos : pos + 8]
@@ -236,6 +263,8 @@ def run_selected(db, reader, selected, out, update):
                         result = dict(
                             cid=meta[cid]["cid"],
                             event_slug=meta[cid]["event"],
+                            slug=meta[cid]["slug"],
+                            category="esports" if family == "lol" else "sports",
                             family=family,
                             start_ms=start,
                             hour=hour,
@@ -258,6 +287,16 @@ def run_selected(db, reader, selected, out, update):
                                 )
                             )
                             result["opening_proven"] = opening is not None
+                            early = {
+                                r["event_type"]
+                                for r in stream
+                                if r["asset_id"] == c
+                                and venue_ms(r["timestamp"]) + r["recv_lag_ms"]
+                                <= start + 5000
+                            }
+                            result["history_available_by_first_quiet_window"] = (
+                                opening is not None or {"book", "best_bid_ask"} <= early
+                            )
                         blob = json.dumps(
                             result,
                             sort_keys=True,
@@ -285,12 +324,21 @@ def run_selected(db, reader, selected, out, update):
             if len(outputs) != len(keys):
                 raise ValueError("score checkpoint roster changed")
             covered = [r for r in outputs if not r.get("missing")]
-            total.extend(covered)
-            all_hours[family].append(start)
+            diagnostic.extend(covered)
+            diagnostic_hours[family].append(start)
+            whole = (
+                not unresolved
+                and len(covered) == len(outputs)
+                and all(r["history_available_by_first_quiet_window"] for r in covered)
+            )
+            if whole:
+                total.extend(covered)
+                all_hours[family].append(start)
             coverage.append(
                 dict(
                     family=family,
                     hour=hour,
+                    whole_hour=whole,
                     unidentified=len(unresolved),
                     markets=len(keys),
                     canonical_unavailable=len(outputs) - len(covered),
@@ -310,7 +358,14 @@ def run_selected(db, reader, selected, out, update):
     write_json(
         out / "results.json",
         dict(
-            complete=True,
+            processing_finished=True,
+            complete=exhaustive
+            and all(x["selection_complete"] for x in selected.values())
+            and all(x["whole_hour"] for x in coverage),
+            diagnostic_on_measured_markets=summarize(
+                diagnostic, hours_by_family=diagnostic_hours
+            ),
+            exhaustive_archive_scope=exhaustive,
             selection=selected,
             coverage=coverage,
             summary=summarize(total, hours_by_family=all_hours),

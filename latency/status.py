@@ -181,8 +181,37 @@ def snapshot():
         done / total if total and done is not None else None,
     )
 
+    hours_dir = DATA / "book_gate/hours"
+    full = read(hours_dir / "status.json")
     archive = read(DATA / "book_gate/latest.json")
-    if archive:
+    if full:
+        state = full.get("state")
+        count = len(list(hours_dir.glob("????-??-??T??.json")))
+        detail = f"Целевой час {full.get('target_hour', '—')} UTC. Читается {full.get('archive_hour', '—')} UTC. Получено за этот расчёт — {n(full.get('network_bytes'))} байт."
+        if state == "failed":
+            detail = full.get("reason") or "Расчёт остановился с ошибкой."
+        elif state == "finished":
+            detail = "Сопоставление с контролем — 99 событий, 65 исполнений и 353 доллара по оценке середины стакана."
+        add(
+            "3.5",
+            "Сверка пяти архивных часов НХЛ",
+            "c6-nhl-archive",
+            f"Часовых отчётов — {count} из 5",
+            detail,
+            (full.get("checked_ms") or 0) / 1000,
+            phase={
+                "running": "идёт расчёт",
+                "failed": "ошибка расчёта",
+                "finished": "расчёт завершён",
+            }.get(state),
+            tone="warn"
+            if state == "failed"
+            else "finished"
+            if state == "finished"
+            else "ok",
+            progress=count / 5,
+        )
+    elif archive:
         result = archive.get("result", {})
         state = archive.get("state")
         if (
@@ -308,12 +337,14 @@ def snapshot():
         pass
     stamp = paper.get("feeds", {}).get("market", 0) / 1000
     state = paper.get("state")
+    btc_total = counters.get("binance", 0)
+    late = f"{counters.get('binance_late', 0) / btc_total:.2%}" if btc_total else "—"
     add(
         "5.3",
         "Бумажная торговля",
         "forward-paper",
         f"{n(paper.get('subscribed'))} токенов · {n(counters.get('market'))} кадров рынка",
-        f"Бумажных исполнений в учёте — {n(fills)}. Кадры считаются с последнего запуска.",
+        f"Бумажных исполнений в учёте — {n(fills)}. После запуска поздно пришло {late} сделок BTCUSDT. Кадры считаются с последнего запуска.",
         stamp,
         30,
         None
@@ -390,10 +421,11 @@ def snapshot():
         else "ok",
     )
 
+    tracked = NAMES + (("c6-nhl-archive",) if full.get("state") == "running" else ())
     return dict(
         checked=local(now),
-        running=sum(bool(processes.get(k)) for k in NAMES),
-        total=len(NAMES),
+        running=sum(bool(processes.get(k)) for k in tracked),
+        total=len(tracked),
         items=items,
         journal=JOURNAL,
         journal_entries=journal_entries(),

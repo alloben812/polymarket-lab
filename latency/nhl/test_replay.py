@@ -385,3 +385,24 @@ def test_foreign_resolution_does_not_close_this_market():
         e["resolution_ns"] is None
         and e["events"][0]["cells"][DECISION]["entry"] == "filled"
     )
+
+
+def test_ntp_subset_keeps_registered_risk_and_excludes_bad_clocks():
+    from latency.clock_quality import ClockSeries
+    from latency.test_clock_quality import sample as ntp_sample
+
+    g = replay_game(META, sample())
+    within = ClockSeries(
+        [ntp_sample(0, 19), ntp_sample(599000, 18), ntp_sample(800000, 19)]
+    )
+    over = ClockSeries(
+        [ntp_sample(0, 19), ntp_sample(599000, 21), ntp_sample(800000, 19)]
+    )
+    good = stage_report([g], clock=within)
+    bad = stage_report([g], clock=over)
+    assert good["risk"] == bad["risk"]
+    assert good["clock_quality"]["clean_exit"] == good["decision"]["net_exit"]
+    assert (
+        bad["clock_quality"]["over"] == bad["decision"]["filled"] > 0
+        and bad["clock_quality"]["clean_exit"]["valued"] == 0
+    )

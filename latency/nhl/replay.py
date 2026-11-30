@@ -15,6 +15,7 @@ import time
 
 from pmlab.fees import fee_per_share
 from pmlab.stats import bootstrap_sum_ci
+from latency.clock_quality import ClockSeries
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "nhl"
 S = 1_000_000_000
@@ -505,7 +506,7 @@ def latency_stats(games):
     return {"samples": total, **quantiles}
 
 
-def stage_report(games, day=None):
+def stage_report(games, day=None, clock=None):
     eligible = [g for g in games if g["qualifying"]]
     # A fast game cannot trigger a permanent stop while an overlapping game still
     # has an unsealed minute whose cash flows might change that same instant.
@@ -575,6 +576,31 @@ def stage_report(games, day=None):
             for b in BUDGETS
         }
     main = cells["primary"][DECISION]
+    timing = None
+    if clock is not None:
+        resolutions = {g["game_id"]: g["resolution_ns"] for g in games}
+        clean = []
+        counts = Counter()
+        for gid, event in rows:
+            cell = event["cells"][DECISION]
+            if cell["entry"] != "filled":
+                continue
+            # The entry and book exit share the same market delay: 600 minus 5 seconds.
+            end_ns = cell["entry_ns"] + 595 * S
+            if resolutions[gid] is not None:
+                end_ns = min(end_ns, resolutions[gid])
+            grade = clock.classify(
+                event["det_ns"] // 1_000_000, (end_ns + 999_999) // 1_000_000
+            )
+            counts[grade] += 1
+            if grade == "within":
+                clean.append(cell)
+        timing = dict(
+            within=counts["within"],
+            over=counts["over"],
+            unknown=counts["unknown"],
+            clean_exit=valuation(clean)["net_exit"],
+        )
     by_start = sorted(
         recorded,
         key=lambda gid: (min(g["start_ms"] for g in games if g["game_id"] == gid), gid),
@@ -627,6 +653,7 @@ def stage_report(games, day=None):
         "games_finished": len(finished),
         "games_with_fills": games_with_fills,
         "decision": main,
+        "clock_quality": timing,
         "cells": cells,
         "per_game": per_game,
         "best_game_share": best_share,
@@ -750,10 +777,15 @@ class Scorer:
                 due += timedelta(days=1)
             if due <= last_day:
                 day = due.isoformat()
-                daily = stage_report(games, day)
+                daily = stage_report(games, day, clock_for_day(day))
                 daily["read_errors"] = errors
                 publish_daily(self.data, day, daily)
         return report
+
+
+def clock_for_day(day):
+    start = int(datetime.fromisoformat(day).replace(tzinfo=UTC).timestamp() * 1000)
+    return ClockSeries.read(start, start + 2 * 86_400_000)
 
 
 def daily_text(day, result):
@@ -772,6 +804,16 @@ def daily_text(day, result):
 
     share = result["best_game_share"]
     lag = result["receive_minus_venue"]
+    timing = result.get("clock_quality")
+    sensitivity = ""
+    if timing is not None:
+        clean = timing["clean_exit"]
+        sensitivity = (
+            f"Исполнения по границе времени Mac: до 20 мс — {timing['within']}, "
+            f"превышение — {timing['over']}, без достаточного измерения — {timing['unknown']}. "
+            f"По {clean['valued']} оценённым исполнениям с подтверждёнными часами "
+            f"сумма после выхода — {clean['total_usd']:+.2f} USD.\n"
+        )
     return (
         f"от: Codex · кому: Claude · нужно: к сведению\n\n"
         f"Пункт 5.5. Бумажная запись НХЛ по дате начала матча в UTC, {day}. "
@@ -786,6 +828,7 @@ def daily_text(day, result):
         f"95-й процентиль {fmt(lag['p95_ms'])} мс. Разрывов {result['gaps']}. "
         f"Сигналов с совпавшим контрольным стаканом {result['bbo']['matched']}/{decision['events']}. "
         f"Исполнений с неизвестным входом {decision['unknown_entry']}, ошибок чтения {len(result.get('read_errors', {}))}.\n"
+        + sensitivity
     )
 
 
@@ -844,6 +887,8 @@ if __name__ == "__main__":
             report = scorer.update()
         else:
             games, errors = scorer.collect()
-            report = stage_report(games, args.day)
+            report = stage_report(
+                games, args.day, clock_for_day(args.day) if args.day else None
+            )
             report["read_errors"] = errors
         print(json.dumps(report, ensure_ascii=False, allow_nan=False))

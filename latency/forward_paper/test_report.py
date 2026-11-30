@@ -266,3 +266,43 @@ def test_existing_records_migrate_to_preliminary_and_formal_pnl_is_separate(tmp_
         f"formal-{DAY}",
         f"formal-{DAY + 1}",
     }
+
+
+def test_clock_sensitivity_uses_decision_through_execution_and_resolved_net(tmp_path):
+    from latency.clock_quality import ClockSeries
+    from latency.test_clock_quality import sample
+
+    db = r.database(tmp_path)
+    m = market()
+    base = dict(
+        type="decision",
+        lane="paper",
+        lead=1,
+        status="filled",
+        market=CID,
+        slug="slug",
+        event_slug="slug",
+        tokens=TOK,
+        end_ms=m["end_ms"],
+        token="200",
+        shares="11",
+        cost_usd="10.02",
+        fee_usd=".02",
+    )
+    for ix, (at, end) in enumerate([(5, 10), (25000, 30000), (55, None)]):
+        r.index_record(
+            db,
+            dict(
+                base, id=str(ix), t_d=DAY + at, execution_ms=DAY + end if end else None
+            ),
+        )
+    db.execute(
+        "UPDATE markets SET outcome=?",
+        (json.dumps(dict(winner_token="200", known_at_ms=DAY + 99000)),),
+    )
+    clock = ClockSeries(
+        [sample(DAY, 15), sample(DAY + 11000, 20), sample(DAY + 36000, 21)]
+    )
+    text = r.daily_text(db, DAY, DAY + r.DAY, clock)
+    assert "в пределах 20 мс 1, превышение 1, без достаточного замера 1" in text
+    assert "все 3 дали +2.94 $, из них с подтверждёнными часами 1 дали +0.98 $" in text

@@ -15,6 +15,7 @@ from urllib.parse import quote
 import zlib
 
 from latency.run import JOURNAL, publish_files
+from latency.clock_quality import ClockSeries, sample_if_due
 from latency.sources.watcher import PROTECTED
 
 DAY = 86400000
@@ -51,6 +52,9 @@ def database(data):
             "ALTER TABLE records ADD COLUMN period TEXT NOT NULL DEFAULT 'preliminary'"
         )
     db.execute("CREATE INDEX IF NOT EXISTS record_period_td ON records(period,td)")
+    if "execution_ms" not in {r[1] for r in db.execute("PRAGMA table_info(records)")}:
+        db.execute("ALTER TABLE records ADD COLUMN execution_ms INTEGER")
+        db.execute("DELETE FROM cursors WHERE name='engine'")
     return db
 
 
@@ -72,7 +76,9 @@ def index_record(db, r):
     if r.get("type") not in ("decision", "gap", "paper_observation"):
         return
     db.execute(
-        "INSERT OR IGNORE INTO records(id,td,lead,status,cid,token,shares,cost,fee,period) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        """INSERT INTO records(id,td,lead,status,cid,token,shares,cost,fee,period,execution_ms)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET execution_ms=excluded.execution_ms
+        WHERE records.execution_ms IS NULL AND excluded.execution_ms IS NOT NULL""",
         (
             r["id"],
             r["t_d"],
@@ -84,6 +90,7 @@ def index_record(db, r):
             float(r.get("cost_usd") or 0),
             float(r.get("fee_usd") or 0),
             r.get("study_period", "preliminary"),
+            r.get("execution_ms"),
         ),
     )
     if r.get("status") == "filled" or r["lead"] == 1:
@@ -329,7 +336,9 @@ def utc_day(t):
     return datetime.fromtimestamp(t / 1000, timezone.utc).date().isoformat()
 
 
-def daily_text(db, start, now):
+def daily_text(db, start, now, clock=None):
+    if clock is None:
+        clock = ClockSeries.read(start, start + DAY + 60000)
     day = utc_day(start)
     minutes = list(
         db.execute(
@@ -348,15 +357,21 @@ def daily_text(db, start, now):
     ).fetchone()[0]
     starts = coverage["startup"]
     n_restart = max(0, starts - (0 if restarts else 1))
+    late_share = (
+        f"{coverage['binance_late'] / coverage['binance']:.1%}"
+        if coverage["binance"]
+        else "нет сделок"
+    )
     lines = [
         "от: Codex · кому: Claude · нужно: к сведению",
         "",
         f"## Пункты 5.2 и 5.3, бумажная торговля за {day} UTC",
         "",
         f"Данные прочитаны из неповреждённых файлов за {len(complete - damaged)} из 1 440 минут. Минут с повреждённым окончанием {len(damaged)}. Перезапусков {n_restart}, зарегистрированных разрывов {coverage['gap']}, отключений {coverage['disconnect']}. Интервалы разрывов в разных потоках могут совпадать. Сумма длительностей {coverage['gap_ms_sum'] / 1000:.3f} с.",
-        f"Получено кадров рынка {coverage['market']}, сделок BTCUSDT {coverage['binance']}, поздних сделок {coverage['binance_late']}, закрытий секунд таймером {coverage['timer_close']} из {coverage['second']}. Опросов стакана {coverage['poll']}, пропусков ответа по отдельному рынку {coverage['missing_poll_book']}, ошибок опроса {coverage['poll_error']}, ошибок поиска рынков {coverage['discovery_error']}.",
+        f"Получено кадров рынка {coverage['market']}, сделок BTCUSDT {coverage['binance']}, поздних сделок {coverage['binance_late']} ({late_share}), закрытий секунд таймером {coverage['timer_close']} из {coverage['second']}. Опросов стакана {coverage['poll']}, пропусков ответа по отдельному рынку {coverage['missing_poll_book']}, ошибок опроса {coverage['poll_error']}, ошибок поиска рынков {coverage['discovery_error']}.",
         "",
     ]
+    lines.append(clock.summary(start, start + DAY))
     periods = [
         r[0]
         for r in db.execute(
@@ -380,6 +395,7 @@ def daily_text(db, start, now):
             ]
         )
         cumulative = []
+        timing_notes = []
         for lead in (1, 2, 3):
             status = Counter(
                 dict(
@@ -391,8 +407,11 @@ def daily_text(db, start, now):
             )
             costs = fees = gain = all_gain = 0.0
             known = loss = all_known = all_open = 0
-            for td, token, shares, cost, fee, outcome in db.execute(
-                """SELECT r.td,r.token,r.shares,r.cost,r.fee,m.outcome FROM records r
+            quality = Counter()
+            clean_known = 0
+            clean_pnl = 0.0
+            for td, token, shares, cost, fee, executed, outcome in db.execute(
+                """SELECT r.td,r.token,r.shares,r.cost,r.fee,r.execution_ms,m.outcome FROM records r
                     LEFT JOIN markets m ON r.cid=m.cid WHERE r.lead=? AND r.period=? AND r.td<? AND r.status='filled'""",
                 (lead, period, start + DAY),
             ):
@@ -400,6 +419,8 @@ def daily_text(db, start, now):
                 if same_day:
                     costs += cost
                     fees += fee
+                    timing = clock.classify(td, executed)
+                    quality[timing] += 1
                 outcome = json.loads(outcome) if outcome else None
                 if not outcome or outcome["known_at_ms"] > now:
                     all_open += 1
@@ -412,6 +433,9 @@ def daily_text(db, start, now):
                     gain += pnl
                     known += 1
                     loss += not won
+                    if timing == "within":
+                        clean_pnl += pnl
+                        clean_known += 1
             signals = (
                 status["filled"]
                 + status["missed"]
@@ -424,12 +448,19 @@ def daily_text(db, start, now):
             cumulative.append(
                 f"{lead} — {all_gain:+.2f} $ по {all_known}, ожидают исхода {all_open}"
             )
+            timing_notes.append(
+                f"Зацепка {lead}: в пределах 20 мс {quality['within']}, превышение {quality['over']}, "
+                f"без достаточного замера {quality['unknown']}. По известным исходам все {known} дали {gain:+.2f} $, "
+                f"из них с подтверждёнными часами {clean_known} дали {clean_pnl:+.2f} $."
+            )
         lines.extend(
             [
                 "",
                 "С начала этой серии, по билетам до конца суток с известным к составлению сводки исходом: "
                 + "; ".join(cumulative)
                 + ".",
+                "",
+                *timing_notes,
             ]
         )
     refs = db.execute(
@@ -507,6 +538,7 @@ def cycle(data, fetch, emit):
     now = stamp()
     db = database(data)
     try:
+        sample_if_due()
         flush_outcomes(db, emit)
         with db:
             engine_index(data, db)

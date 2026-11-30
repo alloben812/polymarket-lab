@@ -189,7 +189,12 @@ def summarize(hours, order, *, frozen_scope=False):
     overlapped = sum(h.get("fresh_global") is False for h in good)
     unverified_catalog = sum(h.get("catalog_complete") is not True for h in good)
     freshness_ok = frozen_scope or bool(good) and verified == len(good)
-    qualified = [r for r in rows if r.get("entry_attempted", True)]
+    missing_outcomes = {cid for h in good for cid in h.get("missing_outcomes", [])}
+    qualified = [
+        r
+        for r in rows
+        if r.get("entry_attempted", True) and r["market_id"] not in missing_outcomes
+    ]
     core = [
         r
         for r in qualified
@@ -282,12 +287,14 @@ def summarize(hours, order, *, frozen_scope=False):
         )
         for m in match_order
     ]
-    markets = {cid for h in good for cid in h["markets"]}
+    markets = {cid for h in good for cid in h["markets"] if cid not in missing_outcomes}
     dates = {h["hour"][:10] for h in good}
-    market_days = {(cid, h["hour"][:10]) for h in good for cid in h["markets"]}
-    missing_outcomes = sorted(
-        {cid for h in good for cid in h.get("missing_outcomes", [])}
-    )
+    market_days = {
+        (cid, h["hour"][:10])
+        for h in good
+        for cid in h["markets"]
+        if cid not in missing_outcomes
+    }
     return (
         dict(
             decision=decision,
@@ -308,7 +315,7 @@ def summarize(hours, order, *, frozen_scope=False):
             distinct_market_starts=len({(m, t) for m, t, d in events}),
             events_by_delay=dict(Counter(d for m, t, d in events)),
             dropped_by_liveness_by_delay=dict(Counter(d for m, t, d in dropped)),
-            missing_outcomes=missing_outcomes,
+            missing_outcomes=sorted(missing_outcomes),
             **evidence,
             cells=cells,
         ),

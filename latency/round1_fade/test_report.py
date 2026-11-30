@@ -139,3 +139,17 @@ def test_bounded_csv_parts_retain_all_rows_and_repeat_header(tmp_path):
         assert len(raw) < 50 and hashlib.sha256(raw).hexdigest() == page["sha256"]
         actual.extend(csv.DictReader(raw.decode().splitlines()))
     assert len(pages) > 1 and [x["match"] for x in actual] == [r["match"] for r in rows]
+
+
+def test_confirmed_nonbinary_market_is_outside_all_cells():
+    first = row()
+    other = {**row("n", net=None), "market_id": "unresolved-market"}
+    h = hour([first, other])
+    h["markets"].append(other["market_id"])
+    h["missing_outcomes"] = [other["market_id"]]
+    s, _, _, _ = summarize([h], [HOUR])
+    assert s["markets"] == 1 and s["market_days"] == 1
+    assert s["cells"][0]["orders"] == 1 and s["missing_outcomes"] == [
+        "unresolved-market"
+    ]
+    assert "unknown_filled_hold_value" not in s["decision"]["evidence_gaps"]

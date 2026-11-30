@@ -155,10 +155,10 @@ for a in range(0, len(cis), 8):
                         c = (min(cb, ca) + (max(cb, ca) - min(cb, ca)) / 3) if inner else min(cb, ca)
                         cadj = c
                         share = Q / (Q + c) if Q > 0 else 0.0
-                out.append((w.ci, w.date, m, tq, w.lab, tick, bb, ba, qb, qa, int(plb), int(pla), share, cadj, w.R / 1440 * share, fb, fa))
+                out.append((w.ci, w.date, m, tq, w.lab, tick, bb, ba, float(Aq[ba]) if ba < N else 0.0, float(Bq[bb]) if bb >= 0 else 0.0, qb, qa, int(plb), int(pla), share, cadj, w.R / 1440 * share, fb, fa))
                 m += 1
         print(ci, len(Wc), flush=True)
     del E, K
-cols = ["ci", "date", "k", "tq", "lab", "tick", "bb", "ba", "qb", "qa", "pl_b", "pl_a", "share", "c_adj", "rew", "fill_b", "fill_a"]
+cols = ["ci", "date", "k", "tq", "lab", "tick", "bb", "ba", "ba_sz", "bb_sz", "qb", "qa", "pl_b", "pl_a", "share", "c_adj", "rew", "fill_b", "fill_a"]
 pd.DataFrame(out, columns=cols).to_csv(HERE + "/a_minutes%s.csv" % ("_sample" if len(sys.argv) > 1 and sys.argv[1] == "sample" else ""), index=False)
 print("done", len(out))

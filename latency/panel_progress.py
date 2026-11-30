@@ -12,7 +12,7 @@ TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
-signal-buyers signal-audit signal-prize signal-participants rewards-quoter""".split()
+signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade""".split()
 LIMIT = 256 * 1024
 
 
@@ -225,6 +225,16 @@ def tape_progress(data, result):
 
 
 def research_progress(data, result):
+    fade = read(data / "round1_fade/status.json")
+    if fade:
+        stamp = utc(fade.get("updated_utc"))
+        state = fade.get("stage")
+        count = f"Обработано часов — {num(fade.get('processed_hours'))}/1 048 · пропущено — {num(fade.get('skipped_hours'))}"
+        if fade.get("current_hour"):
+            count += f" · текущий час UTC {fade['current_hour']}"
+        if state == "archive_download" and fade.get("object_size"):
+            count += f" · файл — {num(fade.get('object_bytes'))} из {num(fade['object_size'])} байт"
+        result["round1-fade"] = item(count, stamp, running(state, stamp, 15))
     r = data / "rewards"
     plan = read(r / "campaign.json")
     worker = read(r / "status.json")

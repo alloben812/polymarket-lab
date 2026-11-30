@@ -719,6 +719,32 @@ def snapshot():
             else None,
             tone="scheduled" if waiting else "ok",
         )
+    sample = read(DATA / "rewards/quoter/sample-status.json")
+    if sample:
+        tracked.append("rewards-quoter-sample")
+        add(
+            "5.10",
+            "Стаканы выбранных рынков к 30-й секунде",
+            "rewards-quoter-sample",
+            f"Проверено пар — {n(sample.get('valid_pairs'))} из {n(sample.get('requested_markets'))}",
+            "Используется только ответ, полученный к сроку. Опоздания остаются в журнале.",
+            (sample.get("finished_ms") or 0) / 1000,
+            190,
+        )
+    settlement = read(DATA / "rewards/quoter/settlements/status.json")
+    if settlement:
+        add(
+            "5.10",
+            "Подтверждение исходов открытых бумажных позиций",
+            None,
+            f"Позиций под наблюдением — {n(settlement.get('tracked'))}",
+            "Служба проверяет необходимость публичного запроса каждые 15 минут.",
+            settlement.get("at") or 0,
+            phase="ожидает закрытия рынков"
+            if settlement.get("state") == "waiting"
+            else settlement.get("state"),
+            tone="scheduled",
+        )
     comparison = DATA / "archive_compare"
     available = read(comparison / "availability.json")
     if available:

@@ -11,11 +11,13 @@ from .quoter import MINUTE, now_ms, read, stamp
 from .quoter_engine import initial_state, step, summary, watched
 from .quoter_selection import read_snapshot
 from .quoter_store import coverage, get, pack, put, unpack, period_coverage
+from .quoter_probe import read_sample
+from .quoter_settlement import record_interest, sealed_events
 
 GRACE = 20 * MINUTE
 
 
-def source(root, tick, watch, *, next_slot=False):
+def source(root, tick, watch):
     path = root / "minutes" / f"{tick}.jsonl.zst"
     receipt = read(root / "slots" / f"{tick}.json", {})
     if not path.exists() or not receipt.get("finished_ms"):
@@ -23,9 +25,7 @@ def source(root, tick, watch, *, next_slot=False):
     return read_snapshot(
         path,
         tick,
-        max(
-            receipt["finished_ms"], (tick + 1) * MINUTE if next_slot else tick * MINUTE
-        ),
+        receipt["finished_ms"],
         watch=watch,
     )
 
@@ -159,7 +159,14 @@ def advance(db, root, plan):
     watch = watched(state) | {r["cid"] for r in plan_row["rows"]}
     prev = source(root, tick - 1, watch)
     current = source(root, tick, watch)
-    events, audit = events_for(tick, plan_row, tokens, watch, [prev, current], prints)
+    home = root / "quoter"
+    targeted = read_sample(home, tick)
+    events, audit = events_for(
+        tick, plan_row, tokens, watch, [prev, current], prints, targeted
+    )
+    events.extend(sealed_events(home, state, tick, tokens))
+    events.sort(key=lambda e: (e["ts_ms"], e["kind"] != "settle"))
+    audit["targeted_pairs_before_cutoff"] = len(targeted)
     logs = []
     for event in events:
         logs.extend(step(state, event))
@@ -171,6 +178,7 @@ def advance(db, root, plan):
         )
         put(db, "account", state)
         put(db, "tokens", tokens)
+        record_interest(db, tick, current, plan_row["rows"], state, tokens)
     return True
 
 
@@ -182,10 +190,13 @@ def verify(db):
     ):
         info = unpack(audit)
         records = [r for event in info["inputs"] for r in step(state, event)]
-        if (
-            records != unpack(raw)
-            or summary(state, (tick + 1) * MINUTE - 1) != info["summary"]
-        ):
+        replayed = summary(state, (tick + 1) * MINUTE - 1)
+        for model in replayed:
+            # The initial receipts predate this inventory breakdown; all their original
+            # fields, including the aggregate inventory cost, are still compared exactly.
+            if "open_inventory" not in info["summary"][model]:
+                replayed[model].pop("open_inventory", None)
+        if records != unpack(raw) or replayed != info["summary"]:
             raise ValueError(f"paper replay differs in minute {tick}")
         n += 1
     return dict(

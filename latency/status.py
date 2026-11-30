@@ -558,7 +558,7 @@ def snapshot():
             "Зацепка 3 на архивных стаканах",
             "c10-replay",
             f"Суточных отчётов — {n(done)} из 105",
-            "Сверены 20 строк за двое суток. 18 рынков оказались недельными. Результат дневного правила открыт."
+            "Сверены 20 строк. У 18 рынков с вопросом на одну дату есть тег weekly. Новый расчёт учитывает дату в вопросе."
             if reconciled
             else str(
                 replay.get("reason") or transfer or "Ожидается первый архивный час."
@@ -574,10 +574,97 @@ def snapshot():
             if reconciled
             else {"complete": "finished", "halted": "warn"}.get(stage, "ok"),
         )
+    if tape.get("analysis") == "complete":
+        tracked = [job for job in tracked if job != "c8-tapes"]
+    full_db = DATA / "tape_sweep/full.sqlite"
+    if full_db.is_file():
+        try:
+            with closing(db_read(full_db)) as db:
+                verified = db.execute("SELECT COUNT(*) FROM verified").fetchone()[0]
+        except sqlite3.Error:
+            verified = None
+        completed = total and verified == total
+        if not completed:
+            tracked.append("c8-full-tapes")
+        add(
+            "3.3",
+            "Проверка и сохранение полных лент",
+            "c8-full-tapes",
+            f"Полностью сверено рынков — {n(verified)} из {n(total)}",
+            "Основной результат по 82 семействам опубликован. Дополнительный расчёт использует строки и за пределом 4 000."
+            if tape.get("analysis") == "complete"
+            else "Сверка публичных страниц с сохранёнными лентами.",
+            max(modified(full_db), modified(Path(str(full_db) + "-wal"))),
+            900,
+            phase="полные ленты сохранены" if completed else None,
+            tone="finished" if completed else "ok",
+        )
+    selection = read(DATA / "book_gate/part-b/selection.json").get("families", {})
+    season_path = DATA / "book_gate/part-b/status.json"
+    season = read(season_path)
+    stale_path = DATA / "archive_compare/stale/scan-status.json"
+    stale = read(stale_path)
+    revised_path = lead_dir / "semantic-2051/status.json"
+    revised = read(revised_path)
+    extras = [
+        (
+            "3.5б",
+            "Отбор восьми часов по обороту",
+            "c6b-season",
+            season_path,
+            season,
+            " · ".join(
+                f"{key.upper()} — {n(v.get('hours_read'))}/{n(v.get('hours_expected'))} ч"
+                for key, v in selection.items()
+            ),
+            "Текущий час UTC — " + str(season.get("hour", "—")),
+        ),
+        (
+            "3.7",
+            "Полнота архива по минутам",
+            "c11-archive-coverage",
+            stale_path,
+            stale,
+            f"Час UTC — {stale.get('hour', '—')} · групп строк {n(stale.get('row_group'))} из {n(stale.get('groups'))}",
+            "Проверяются 26 и 31 августа и 3 сентября, отдельно по рынкам и категориям.",
+        ),
+        (
+            "5.6",
+            "Крипторынки с вопросом на одну дату",
+            "c10-semantic-2051",
+            revised_path,
+            revised,
+            f"Этап — {revised.get('stage', '—')} · запросов — {n(revised.get('requests'))}",
+            f"Повтор за 18 и 19 августа. Дата или час UTC — {revised.get('hour') or revised.get('day') or '—'}.",
+        ),
+    ]
+    for plan, title, job, path, state, numbers, detail in extras:
+        if not state:
+            continue
+        phase = state.get("stage") or state.get("state")
+        done = phase in {"complete", "finished"}
+        blocked = phase in {"halted", "failed", "needs_review", "refused"}
+        if not done and not blocked:
+            tracked.append(job)
+        add(
+            plan,
+            title,
+            job,
+            numbers,
+            detail,
+            modified(path),
+            1800,
+            phase="расчёт завершён"
+            if done
+            else "требует проверки"
+            if blocked
+            else None,
+            tone="finished" if done else "warn" if blocked else "ok",
+        )
     rewards = read(DATA / "rewards/status.json")
     if rewards:
         sample = rewards.get("last", {})
-        active = rewards.get("state") == "recording"
+        active = rewards.get("state") in {"capturing", "recording"}
         if active:
             tracked.append("rewards")
         add(

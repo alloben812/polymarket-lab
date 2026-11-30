@@ -91,7 +91,10 @@ def main():
     md += ["","Проверка использует собственные границы каждого исторического месяца и окончательные цены обеих сторон. Исходные тексты, condition ID и токены каждой корзины есть в [jolts.json](jolts.json).",
            "", "Воспроизведение из корня проекта: `python3 -I latency/jolts.py`. Команда обновляет снимок открытых рынков. После закрытия рынка она останавливается до записи.", ""]
     (OUT/"jolts.md").write_text("\n".join(md))
-    print(f"{len(current['markets'])} current buckets; {sum(h['match'] for h in history)}/{len(history)} historical matches")
+    matched = sum(item["match"] for item in history)
+    print(f"{len(current['markets'])} current buckets; {matched}/{len(history)} historical matches")
+    if matched != len(history):
+        raise SystemExit(1)
 
 if __name__ == "__main__":
     main()

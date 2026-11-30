@@ -1,0 +1,2126 @@
+{
+  "release": "fomc",
+  "release_at_utc": "2026-12-09T19:00:00Z",
+  "snapshot_utc": "2026-11-30T11:33:00+00:00",
+  "source_statement": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+  "resolution_source_calendar": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+  "bounds_convention": "Null means unbounded. Inclusivity applies to finite bounds. For decision and annual level, bounds use the rounded statistic; for paths and conditional yes/no, the signed raw change. Selection on unsupported, missing or contradictory inputs is undefined.",
+  "events": [
+    {
+      "slug": "fed-decision-in-december-20260729232808632",
+      "event_id": "770450",
+      "title": "Fed Decision in December?",
+      "series": "fomc_change_bps",
+      "gamma_series_slug": "fomc",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=fed-decision-in-december-20260729232808632",
+      "unit": "bp",
+      "statistic": "Signed change in the upper bound versus the upper bound immediately before this meeting, in basis points. Normalize before comparing displayed bracket bounds.",
+      "seasonal_adjustment": "not applicable",
+      "rounding": "Gamma says rounded up to the nearest 25 and gives ±12.5 → ±25. Normal 25-bp grid values resolve directly. An off-grid move in an unambiguous 50+ tail belongs to that tail. For other off-grid changes where rounding magnitude up and nearest-25 with half away from zero differ, the map returns no selection.",
+      "fallback": "No statement by end date of next scheduled meeting → No change.",
+      "publication": "Scheduled FOMC statement; may resolve when sufficiently specified in source.",
+      "revision_policy": "No explicit revision rule or lockout period in the market text. Use the first published statement for this forward observation. An official correction or source conflict requires review.",
+      "markets": [
+        {
+          "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808633",
+          "market_id": "3215005",
+          "condition_id": "0xb9aee520bf51ac5f00b5c43e54ef9245bc9fcdef866ce8a33025f9a441cc651d",
+          "label": "50+ bps decrease",
+          "yes_token": "17640596861394454242836532536014033416733783473450136742726948856144855149507",
+          "no_token": "104236736263775307891497202874191911203963566711959725788584750440530976742193",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "17640596861394454242836532536014033416733783473450136742726948856144855149507",
+            "104236736263775307891497202874191911203963566711959725788584750440530976742193"
+          ],
+          "question": "Will the Fed decrease interest rates by 50+ bps after the December 2026 meeting?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "lower": null,
+          "upper": -50,
+          "lower_inclusive": false,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808634",
+          "market_id": "3215006",
+          "condition_id": "0xf17ad24eb4ad57926495b114149c765b9b95bc286eadc91cbbfa901ceb10d0b8",
+          "label": "25 bps decrease",
+          "yes_token": "77367448845023382525249480243608609306658725883285195065573683809293972009019",
+          "no_token": "23677896678650147625251750117853328843601853501710889530409633595389256242910",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "77367448845023382525249480243608609306658725883285195065573683809293972009019",
+            "23677896678650147625251750117853328843601853501710889530409633595389256242910"
+          ],
+          "question": "Will the Fed decrease interest rates by 25 bps after the December 2026 meeting?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "lower": -25,
+          "upper": -25,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-there-be-no-change-in-fed-interest-rates-after-the-december-2026-meeting-20260729232808635",
+          "market_id": "3215007",
+          "condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0",
+          "label": "No change",
+          "yes_token": "42865728742506860386768556888821101266630139112044622335353850919229585308601",
+          "no_token": "8077351031134730167836761678618167504307708651130165095377248922919635337796",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "42865728742506860386768556888821101266630139112044622335353850919229585308601",
+            "8077351031134730167836761678618167504307708651130165095377248922919635337796"
+          ],
+          "question": "Will there be no change in Fed interest rates after the December 2026 meeting?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "lower": 0,
+          "upper": 0,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808636",
+          "market_id": "3215008",
+          "condition_id": "0x8a4196617dcb703e49d9bb36d3847bf6a75fd364dbd19f8d408ac944bf1a03d8",
+          "label": "25 bps increase",
+          "yes_token": "111662129652828266889360374468657435151479595863413519836161861837506140152890",
+          "no_token": "94483965432909797688470702512207472940215538148754820061518518664128018848687",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "111662129652828266889360374468657435151479595863413519836161861837506140152890",
+            "94483965432909797688470702512207472940215538148754820061518518664128018848687"
+          ],
+          "question": "Will the Fed increase interest rates by 25 bps after the December 2026 meeting?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "lower": 25,
+          "upper": 25,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808637",
+          "market_id": "3215009",
+          "condition_id": "0xa5f8a44504de30fa36fff2406b2b27b3d15476ed50448e4fc3ead4861d8a5e3e",
+          "label": "50+ bps increase",
+          "yes_token": "35090254409399344650860070211816464534198960801264823587796928404808383727584",
+          "no_token": "17037715451587457598270390992151934195448806241696976473961259598235638233970",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "35090254409399344650860070211816464534198960801264823587796928404808383727584",
+            "17037715451587457598270390992151934195448806241696976473961259598235638233970"
+          ],
+          "question": "Will the Fed increase interest rates by 50+ bps after the December 2026 meeting?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+          "lower": 50,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false
+        }
+      ],
+      "baseline": "Upper bound immediately before the December meeting. The October 28 statement and subsequent rate history through November 30 show 4.00%. Recheck before the December meeting."
+    },
+    {
+      "slug": "how-many-dissent-at-the-december-fed-meeting-20260730000304473",
+      "event_id": "770454",
+      "title": "How many dissent at the December Fed meeting?",
+      "series": "fomc_rate_dissents",
+      "gamma_series_slug": "dissent-at-fed-meeting",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=how-many-dissent-at-the-december-fed-meeting-20260730000304473",
+      "unit": "votes",
+      "statistic": "Count distinct votes against the funds-rate decision in the statement vote paragraph. Count both tighter and easier alternatives. Abstentions and dissents solely on non-rate issues do not qualify.",
+      "seasonal_adjustment": "not applicable",
+      "rounding": "Exact nonnegative integer. No rounding. Unanimity must be established by the vote text; a missing paragraph is unknown.",
+      "fallback": "Statement primary; consensus of credible reporting can also be used. No timeout or default zero in the contract.",
+      "publication": "Scheduled FOMC statement; may resolve when sufficiently specified in source.",
+      "revision_policy": "No explicit revision rule or lockout period in the market text. Use the first published statement for this forward observation. An official correction or source conflict requires review.",
+      "markets": [
+        {
+          "slug": "will-no-one-dissent-the-december-fed-decision-20260730000304474",
+          "market_id": "3215054",
+          "condition_id": "0x6a57f797374375cc63db50ef8bba44c8581c6b5b9ae93110d84bdebadcabac85",
+          "label": "0",
+          "yes_token": "13134579510499246276339499133610682986894436673109113893814960984717743140594",
+          "no_token": "22315982299077697156105776706554246661838117294236577543396990667140881813833",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "13134579510499246276339499133610682986894436673109113893814960984717743140594",
+            "22315982299077697156105776706554246661838117294236577543396990667140881813833"
+          ],
+          "question": "Will no one dissent the December Fed decision?",
+          "description": "The December Federal Open Market Committee (FOMC) meeting is scheduled for December 8-9, 2026. The policy decision will be announced at 2:00 PM Eastern Time on December 9, followed by the Fed Chair’s press conference at around 2:30 PM ET.\n\nThis market will resolve according to the number of dissenting votes recorded at the December Federal Open Market Committee monetary policy meeting, specifically those dissenting on the Fed Funds Rate decision.\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026, according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued; however, a consensus of credible reporting will also be used.",
+          "lower": 0,
+          "upper": 0,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-one-person-dissent-the-december-fed-decision-20260730000304475",
+          "market_id": "3215055",
+          "condition_id": "0xe651df7472d91f1579c24c4bbb039dd1f4239feb46ba40103c0463e49da831da",
+          "label": "1",
+          "yes_token": "4326968514854391827842280123276210433944013278432975390669188376384697420611",
+          "no_token": "68889984417557260690738970606009202992501988853925909988971846179095648030409",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "4326968514854391827842280123276210433944013278432975390669188376384697420611",
+            "68889984417557260690738970606009202992501988853925909988971846179095648030409"
+          ],
+          "question": "Will one person dissent the December Fed decision?",
+          "description": "The December Federal Open Market Committee (FOMC) meeting is scheduled for December 8-9, 2026. The policy decision will be announced at 2:00 PM Eastern Time on December 9, followed by the Fed Chair’s press conference at around 2:30 PM ET.\n\nThis market will resolve according to the number of dissenting votes recorded at the December Federal Open Market Committee monetary policy meeting, specifically those dissenting on the Fed Funds Rate decision.\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026, according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued; however, a consensus of credible reporting will also be used.",
+          "lower": 1,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-two-people-dissent-the-december-fed-decision-20260730000304476",
+          "market_id": "3215056",
+          "condition_id": "0x4bf025ada858c82d3f96af533cf407097bc2c34c91a56d06c4e4cfadf9729eb3",
+          "label": "2",
+          "yes_token": "59660989930380381938422621555545485079702620753706702151876113192505945928018",
+          "no_token": "9137955058526973018916476625796585128382803256385139895547151238455184776101",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "59660989930380381938422621555545485079702620753706702151876113192505945928018",
+            "9137955058526973018916476625796585128382803256385139895547151238455184776101"
+          ],
+          "question": "Will two people dissent the December Fed decision?",
+          "description": "The December Federal Open Market Committee (FOMC) meeting is scheduled for December 8-9, 2026. The policy decision will be announced at 2:00 PM Eastern Time on December 9, followed by the Fed Chair’s press conference at around 2:30 PM ET.\n\nThis market will resolve according to the number of dissenting votes recorded at the December Federal Open Market Committee monetary policy meeting, specifically those dissenting on the Fed Funds Rate decision.\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026, according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued; however, a consensus of credible reporting will also be used.",
+          "lower": 2,
+          "upper": 2,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-three-people-dissent-the-december-fed-decision-20260730000304477",
+          "market_id": "3215057",
+          "condition_id": "0xe43c3d2b64ead284cb903280d5d4156954d8c682174c35ad20e732d2f9f2c50e",
+          "label": "3",
+          "yes_token": "111507960925525270994926027703100307454760388565837337124822856979198514054315",
+          "no_token": "71172329644199256613113670116037017710125816935158791587133036046681136721410",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "111507960925525270994926027703100307454760388565837337124822856979198514054315",
+            "71172329644199256613113670116037017710125816935158791587133036046681136721410"
+          ],
+          "question": "Will three people dissent the December Fed decision?",
+          "description": "The December Federal Open Market Committee (FOMC) meeting is scheduled for December 8-9, 2026. The policy decision will be announced at 2:00 PM Eastern Time on December 9, followed by the Fed Chair’s press conference at around 2:30 PM ET.\n\nThis market will resolve according to the number of dissenting votes recorded at the December Federal Open Market Committee monetary policy meeting, specifically those dissenting on the Fed Funds Rate decision.\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026, according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued; however, a consensus of credible reporting will also be used.",
+          "lower": 3,
+          "upper": 3,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-four-or-more-people-dissent-the-december-fed-decision-20260730000304478",
+          "market_id": "3215058",
+          "condition_id": "0x7138629cde18720f1577b5028056939e05058036cc189a2c4f34145bf95d800e",
+          "label": "4+",
+          "yes_token": "6478989352230224833021809542738226625605044118763819779280879709165429014368",
+          "no_token": "46501692029246087602764522581360302581186280980822089758083324160573952935966",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "6478989352230224833021809542738226625605044118763819779280879709165429014368",
+            "46501692029246087602764522581360302581186280980822089758083324160573952935966"
+          ],
+          "question": "Will four or more people dissent the December Fed decision?",
+          "description": "The December Federal Open Market Committee (FOMC) meeting is scheduled for December 8-9, 2026. The policy decision will be announced at 2:00 PM Eastern Time on December 9, followed by the Fed Chair’s press conference at around 2:30 PM ET.\n\nThis market will resolve according to the number of dissenting votes recorded at the December Federal Open Market Committee monetary policy meeting, specifically those dissenting on the Fed Funds Rate decision.\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026, according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued; however, a consensus of credible reporting will also be used.",
+          "lower": 4,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false
+        }
+      ]
+    },
+    {
+      "slug": "what-will-the-fed-rate-be-at-the-end-of-2026",
+      "event_id": "159954",
+      "title": "What will the Fed rate be at the end of 2026?",
+      "series": "fomc_upper_percent",
+      "gamma_series_slug": null,
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=what-will-the-fed-rate-be-at-the-end-of-2026",
+      "unit": "percent",
+      "statistic": "Level of the upper bound of the federal funds target range after the December meeting, in percent. Compare bounds after rounding.",
+      "seasonal_adjustment": "not applicable",
+      "rounding": "Round to nearest 0.25 percentage point; exact ties away from zero. For example 2.875 → 3.00.",
+      "fallback": "If the December decision has not been issued by December 31 at 11:59 pm ET, use the upper bound then in effect (2027-01-01 04:59 UTC).",
+      "publication": "Scheduled FOMC statement; may resolve when sufficiently specified in source.",
+      "revision_policy": "No explicit revision rule or lockout period in the market text. Use the first published statement for this forward observation. An official correction or source conflict requires review.",
+      "markets": [
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-2pt25-at-the-end-of-2026-971",
+          "market_id": "1168133",
+          "condition_id": "0xcefba5a5ca20b0fee51103c05388828b138cc2199a36fe5a7702049dbc9e5222",
+          "label": "2.25%",
+          "yes_token": "22041816684222995832827286579718756449177525604552575185729167841575371811511",
+          "no_token": "30722923551251377760935076967830403176200756460207968800542652410814932643112",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "22041816684222995832827286579718756449177525604552575185729167841575371811511",
+            "30722923551251377760935076967830403176200756460207968800542652410814932643112"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 2.25% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 2.25,
+          "upper": 2.25,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-2pt5-at-the-end-of-2026-876",
+          "market_id": "1168134",
+          "condition_id": "0xed67f6f9c7c20366b5e608062ada2b8bcb2f667f96d9acdbfc945bd1e5dfdaea",
+          "label": "2.5%",
+          "yes_token": "74366238780126511156198005038700786940884582649388457649794697077780927240575",
+          "no_token": "73111932040759725999696984609269224705760896374161152252423768299058178483816",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "74366238780126511156198005038700786940884582649388457649794697077780927240575",
+            "73111932040759725999696984609269224705760896374161152252423768299058178483816"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 2.5% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 2.5,
+          "upper": 2.5,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-2pt75-at-the-end-of-2026-218",
+          "market_id": "1168135",
+          "condition_id": "0x0fe6bc20ffff1a1f3c0b076f2c512fc582fb82be1cf5836b59bbafa17151fb32",
+          "label": "2.75%",
+          "yes_token": "10021099765479877880206130084102113471770375449510519368096296649508325006675",
+          "no_token": "43741673772979840608427729723619432164896600165987192499903280534638952977639",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "10021099765479877880206130084102113471770375449510519368096296649508325006675",
+            "43741673772979840608427729723619432164896600165987192499903280534638952977639"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 2.75% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 2.75,
+          "upper": 2.75,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-3pt0-at-the-end-of-2026-593",
+          "market_id": "1168136",
+          "condition_id": "0xf9ca1f6608ee282342a6c8d108dda15b91fc9cc1cf9e90a548c3ae5f825b425f",
+          "label": "3.0%",
+          "yes_token": "22030816399818413560467152256926658656366292051273475071688151582132139764281",
+          "no_token": "25727124709156563745313136619789212129028607048433410847650871425435693217078",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "22030816399818413560467152256926658656366292051273475071688151582132139764281",
+            "25727124709156563745313136619789212129028607048433410847650871425435693217078"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 3.0% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 3.0,
+          "upper": 3.0,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-3pt25-at-the-end-of-2026-282",
+          "market_id": "1168137",
+          "condition_id": "0xaf3a3a07512f3123098b5901a8c4ed2a8320cc7c8e011c831ce4af3c17324260",
+          "label": "3.25%",
+          "yes_token": "30366180262779010808139929063676071042343089991674577710986189846984779742371",
+          "no_token": "85677146697569934787475823154714326727658905985619546396571251691878626416300",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "30366180262779010808139929063676071042343089991674577710986189846984779742371",
+            "85677146697569934787475823154714326727658905985619546396571251691878626416300"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 3.25% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 3.25,
+          "upper": 3.25,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-3pt5-at-the-end-of-2026-352",
+          "market_id": "1168138",
+          "condition_id": "0xfdf784c55879c70a90eab563dde386b6c5965e41be15fa74424f1db623282312",
+          "label": "3.5%",
+          "yes_token": "76542734491881647384543632699602825265030157099252760960463268833056461102034",
+          "no_token": "53986214156874056289716055834359990128615286284879588756681565739744095952761",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "76542734491881647384543632699602825265030157099252760960463268833056461102034",
+            "53986214156874056289716055834359990128615286284879588756681565739744095952761"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 3.5% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 3.5,
+          "upper": 3.5,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-3pt75-at-the-end-of-2026-166",
+          "market_id": "1168139",
+          "condition_id": "0xf88da08f18b2026d986d67508141ec7c13614d87a6ff0f5315edfce4df643165",
+          "label": "3.75%",
+          "yes_token": "77981338513262421050195407227805423999001074679019211738787029756025412233520",
+          "no_token": "67538289943759516608015485329281824073862511746412848500581938783863030221584",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "77981338513262421050195407227805423999001074679019211738787029756025412233520",
+            "67538289943759516608015485329281824073862511746412848500581938783863030221584"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 3.75% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 3.75,
+          "upper": 3.75,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-4pt0-at-the-end-of-2026-386",
+          "market_id": "1168140",
+          "condition_id": "0xb6abfbc465b88c6085503b3280872545c99c43fc979674bb47b9df1f7c170fd3",
+          "label": "4.0%",
+          "yes_token": "45298643302120067019009097483686644753682404593036519073434032964867401216713",
+          "no_token": "91978458915370945988908089539242949184649677903154230672720974787942861020433",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "45298643302120067019009097483686644753682404593036519073434032964867401216713",
+            "91978458915370945988908089539242949184649677903154230672720974787942861020433"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 4.0% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 4.0,
+          "upper": 4.0,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-4pt25-at-the-end-of-2026-984",
+          "market_id": "1168141",
+          "condition_id": "0x16dd5e4c4bfa3f3095c3ff0def4bed556eba411e3cdbf7b463b3b9a74c1d93a4",
+          "label": "4.25%",
+          "yes_token": "89500673908097597906591339142232589618046825453146074245854666302243957916021",
+          "no_token": "85375547246839457656540637130161240130803028993782681477831906794644854814586",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "89500673908097597906591339142232589618046825453146074245854666302243957916021",
+            "85375547246839457656540637130161240130803028993782681477831906794644854814586"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 4.25% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 4.25,
+          "upper": 4.25,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-4pt5-at-the-end-of-2026-139",
+          "market_id": "1168142",
+          "condition_id": "0x3d20f26deb9b9cc7e24e5e06c10234a722d93bac095ce1105c59b44b503078d7",
+          "label": "≥ 4.5%",
+          "yes_token": "44956651579513700220045051729687627381715616102744183825397331989105273067709",
+          "no_token": "51964039038586437622048402090827247539716151648632162816759306830645640049347",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "44956651579513700220045051729687627381715616102744183825397331989105273067709",
+            "51964039038586437622048402090827247539716151648632162816759306830645640049347"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be ≥ 4.5% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 4.5,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-1pt0-at-the-end-of-2026-434",
+          "market_id": "1168832",
+          "condition_id": "0x857a2ae8088bc256184d6684adfdc7832d072e526c1e8f0d218c1160770c20e9",
+          "label": "≤1.0%",
+          "yes_token": "8428905054197455020031495106070658435380642200638989046327033285092773824082",
+          "no_token": "22604101464619399037934071193108562587384510554998098062934337462216758346318",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "8428905054197455020031495106070658435380642200638989046327033285092773824082",
+            "22604101464619399037934071193108562587384510554998098062934337462216758346318"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be ≤1.0% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": null,
+          "upper": 1.0,
+          "lower_inclusive": false,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-1pt25-at-the-end-of-2026-681",
+          "market_id": "1168833",
+          "condition_id": "0x7a4ddd066c01025c1f97739238a872546c73ac4a32f75f8045f526a8eb27d1a0",
+          "label": "1.25",
+          "yes_token": "1157443684511006167585906406655380617190907150100754776816041475587243788670",
+          "no_token": "36635807580806452971261964327469928791107377411152635707398563290409311103680",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "1157443684511006167585906406655380617190907150100754776816041475587243788670",
+            "36635807580806452971261964327469928791107377411152635707398563290409311103680"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 1.25% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 1.25,
+          "upper": 1.25,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-1pt5-at-the-end-of-2026-a8ms-587",
+          "market_id": "1168834",
+          "condition_id": "0xb81fde30f892e09596d26670fd93da5a113451e197d059b434c2b27bb5c27b09",
+          "label": "1.5%",
+          "yes_token": "24200688643010489802979414720922485726083898678543840432899131608248835588689",
+          "no_token": "10493822129702334789388374785987041030471657186882590140214131671825963087414",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "24200688643010489802979414720922485726083898678543840432899131608248835588689",
+            "10493822129702334789388374785987041030471657186882590140214131671825963087414"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 1.5% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 1.5,
+          "upper": 1.5,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-1pt75-at-the-end-of-2026-739",
+          "market_id": "1168843",
+          "condition_id": "0x98283dd207781ce8b3e2bf9890b6e9f7d36fc3eb1a24ac0080833f04fb06f2d6",
+          "label": "1.75%",
+          "yes_token": "16142510462137475227869367321456992291659620114580902972224851745847257441642",
+          "no_token": "82921925725133085615492926617722730351047520691655198023254751825520835743867",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "16142510462137475227869367321456992291659620114580902972224851745847257441642",
+            "82921925725133085615492926617722730351047520691655198023254751825520835743867"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 1.75% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 1.75,
+          "upper": 1.75,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-upper-bound-of-the-target-federal-funds-rate-be-2pt0-at-the-end-of-2026-736",
+          "market_id": "1168844",
+          "condition_id": "0x75ad781e57ad5ef7d8e279c838da39ab60351fdc056492375af4e35247d5af25",
+          "label": "2.0%",
+          "yes_token": "101115517952714930508586870711049128767846487814601539730559627760869397372071",
+          "no_token": "4393318305486155700766279997920105641637607574286427145226154728192777990304",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "101115517952714930508586870711049128767846487814601539730559627760869397372071",
+            "4393318305486155700766279997920105641637607574286427145226154728192777990304"
+          ],
+          "question": "Will the upper bound of the target federal funds rate be 2.0% at the end of 2026?",
+          "description": "The FED rate is defined in this market by the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the upper bound of the Federal Reserve’s target federal funds range after the December 2026 Federal Open Market Committee (FOMC) meeting, currently scheduled for December 8-9, 2026.\n\nThis market may resolve immediately after the statement for the FOMC’s December meeting, with relevant information about the FOMC’s decision on the target federal funds range, has been issued. If no FOMC decision on the target federal funds range for their December meeting has been issued by December 31, 2026, 11:59 PM ET, this market will resolve according to the upper bound of the target federal funds range at that time.\n\nThe upper bound of the target federal funds range will be rounded to the nearest 25 basis points for resolution of this market. If the upper bound of the target federal funds range falls exactly between two listed options, it will be rounded away from zero (e.g. if the upper bound is 2.875, with listed options of 3.0 & 2.75, this market will resolve to 3.0).\n\nThe primary resolution source for this market will be official information from the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm).",
+          "lower": 2.0,
+          "upper": 2.0,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        }
+      ]
+    },
+    {
+      "slug": "fed-decisions-sepdec",
+      "event_id": "955999",
+      "title": "Fed decisions (Sep–Dec)",
+      "series": "fomc_unrounded_change_bps",
+      "gamma_series_slug": "fed-3-parlay",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=fed-decisions-sepdec",
+      "unit": "bp",
+      "statistic": "Sign of unrounded upper-bound change at the December scheduled meeting. September hike and October pause fix the first two legs.",
+      "seasonal_adjustment": "not applicable",
+      "rounding": "Exact sign. Any cut is Other; *any* positive move is Hike regardless of size. Exclude emergency moves as separate legs; compare with the level immediately before each scheduled meeting.",
+      "fallback": "FOMC statements and official target-range information. No explicit no-statement default.",
+      "publication": "Scheduled FOMC statement; may resolve when sufficiently specified in source.",
+      "revision_policy": "No explicit revision rule or lockout period in the market text. Use the first published statement for this forward observation. An official correction or source conflict requires review.",
+      "markets": [
+        {
+          "slug": "will-the-fed-hikepausehike-in-the-next-three-decisions-sepoctdec",
+          "market_id": "4170752",
+          "condition_id": "0x19383006e0698d09c73ce34cd933f10a4ac4fb51555d23b220969d1590828365",
+          "label": "Hike–Pause–Hike",
+          "yes_token": "44519917187614201324840344754587313130089468376066341616659963109992104660897",
+          "no_token": "93224758975778995437432635475194584726397487088421435993429724655982309504086",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "44519917187614201324840344754587313130089468376066341616659963109992104660897",
+            "93224758975778995437432635475194584726397487088421435993429724655982309504086"
+          ],
+          "question": "Will the Fed Hike–Pause–Hike in the next three decisions (Sep–Oct–Dec)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: September 15-16; October 27-28; and December 8-9.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "lower": 0,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false
+        },
+        {
+          "slug": "will-the-fed-hikepausepause-in-the-next-three-decisions-sepoctdec",
+          "market_id": "4170753",
+          "condition_id": "0x0803a58234321c233638a03d046447ed6915a5b94ca2e5ff01b215fd2ada868b",
+          "label": "Hike–Pause–Pause",
+          "yes_token": "9720646829681455297823220431941113273278912758358369078729260586520528831479",
+          "no_token": "21445209190500759632700769776144041401555955331312127781018960601065111617199",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "9720646829681455297823220431941113273278912758358369078729260586520528831479",
+            "21445209190500759632700769776144041401555955331312127781018960601065111617199"
+          ],
+          "question": "Will the Fed Hike–Pause–Pause in the next three decisions (Sep–Oct–Dec)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: September 15-16; October 27-28; and December 8-9.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "lower": 0,
+          "upper": 0,
+          "lower_inclusive": true,
+          "upper_inclusive": true
+        },
+        {
+          "slug": "will-the-fed-decide-differently-in-the-next-three-decisions-sepoctdec",
+          "market_id": "4170760",
+          "condition_id": "0x36511fb29c3775d1822da8973744ab264334a1fced738b3af390dadc0136b50c",
+          "label": "Other",
+          "yes_token": "31175473935814723265701109747270066913208899162677041393612245983856160819005",
+          "no_token": "37234425324752430255448445141390698891925156468799394270403888811735184694958",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "31175473935814723265701109747270066913208899162677041393612245983856160819005",
+            "37234425324752430255448445141390698891925156468799394270403888811735184694958"
+          ],
+          "question": "Will the Fed decide differently in the next three decisions (Sep–Oct–Dec)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: September 15-16; October 27-28; and December 8-9.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "lower": null,
+          "upper": 0,
+          "lower_inclusive": false,
+          "upper_inclusive": false
+        }
+      ],
+      "baseline": "Upper bound immediately before the December meeting. The October 28 statement and subsequent rate history through November 30 show 4.00%. Recheck before the December meeting.",
+      "fixed_legs": [
+        {
+          "date": "2026-09-16",
+          "result": "Hike",
+          "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"
+        },
+        {
+          "date": "2026-10-28",
+          "result": "Pause",
+          "source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+        }
+      ],
+      "already_closed": [
+        "will-the-fed-hikehikehike-in-the-next-three-decisions-sepoctdec",
+        "will-the-fed-hikehikepause-in-the-next-three-decisions-sepoctdec",
+        "will-the-fed-pausepausehike-in-the-next-three-decisions-sepoctdec",
+        "will-the-fed-pausepausepause-in-the-next-three-decisions-sepoctdec",
+        "will-the-fed-pausehikehike-in-the-next-three-decisions-sepoctdec",
+        "will-the-fed-pausehikepause-in-the-next-three-decisions-sepoctdec"
+      ]
+    }
+  ],
+  "conditional_events": [
+    {
+      "slug": "another-fed-rate-hike-in-2026",
+      "event_id": "1034268",
+      "title": "Another Fed rate hike in 2026?",
+      "series": "fomc_unrounded_change_bps",
+      "gamma_series_slug": "fed-rate-hike",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=another-fed-rate-hike-in-2026",
+      "unit": "bp",
+      "statistic": "Only with a verified absence of an earlier qualifying increase between September 17 and the December decision: positive unrounded December upper-bound change.",
+      "seasonal_adjustment": "not applicable",
+      "rounding": "Exact sign. Count qualifying emergency increases from September 17; exclude the September meeting itself.",
+      "fallback": "Official Fed information primary, credible reporting consensus may also be used. No cannot resolve before the December decision.",
+      "publication": "Scheduled FOMC statement; may resolve when sufficiently specified in source.",
+      "revision_policy": "No explicit revision rule or lockout period in the market text. Use the first published statement for this forward observation. An official correction or source conflict requires review.",
+      "markets": [
+        {
+          "slug": "another-fed-rate-hike-in-2026",
+          "market_id": "4620900",
+          "condition_id": "0x9b1a03b41a1a68c209e9c3caf3d8af3f878420d6dbe8cb8afffd66049e73b114",
+          "label": "Another Fed rate hike in 2026?",
+          "yes_token": "834988939366537589681339435844742816680296103724655311351481456389958777625",
+          "no_token": "51699731593220798404378104978434018325263546766663573208722653674626387696963",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "834988939366537589681339435844742816680296103724655311351481456389958777625",
+            "51699731593220798404378104978434018325263546766663573208722653674626387696963"
+          ],
+          "question": "Another Fed rate hike in 2026?",
+          "description": "This market will resolve to “Yes” if the upper bound of the target federal funds rate is increased at any point between September 17, 2026 and the completion of the Fed's December 2026 meeting, currently scheduled for December 8 to 9, 2026, inclusive of any rate hike announced as a result of the December meeting. Otherwise, this market will resolve to “No”.\n\nAny change to the target federal funds rate announced at the conclusion of the September 15 to 16, 2026 FOMC meeting will not count toward this market. Emergency rate hikes announced on or after September 17, 2026 will qualify.\n\nThis market may not resolve to \"No\" until the Fed has released its rate change decision following its December meeting.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+          "lower": 0,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false
+        }
+      ],
+      "baseline": "Upper bound immediately before the December meeting. The October 28 statement and subsequent rate history through November 30 show 4.00%. Recheck before the December meeting.",
+      "eligibility": "conditional_history_required",
+      "history_checked_through": "2026-11-30",
+      "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm"
+    },
+    {
+      "slug": "fed-rate-cut-by-629",
+      "event_id": "106884",
+      "title": "Fed rate cut by...?",
+      "series": "fomc_unrounded_change_bps",
+      "gamma_series_slug": null,
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=fed-rate-cut-by-629",
+      "unit": "bp",
+      "statistic": "Only with a verified absence of an earlier qualifying cut since December 16, 2025: negative unrounded December upper-bound change.",
+      "seasonal_adjustment": "not applicable",
+      "rounding": "Exact sign. Count qualifying emergency cuts since December 16, 2025.",
+      "fallback": "Official Fed information primary, credible reporting consensus may also be used. If no December meeting by January 7, 2027 11:59 pm ET (January 8 04:59 UTC), and no qualifying cut, resolves No.",
+      "publication": "Scheduled FOMC statement; may resolve when sufficiently specified in source.",
+      "revision_policy": "No explicit revision rule or lockout period in the market text. Use the first published statement for this forward observation. An official correction or source conflict requires review.",
+      "markets": [
+        {
+          "slug": "fed-rate-cut-by-december-2026-meeting",
+          "market_id": "1439555",
+          "condition_id": "0xc60022fe066abd6f96c375adb09f38d92c4931f09c10b805354581b4e5465e93",
+          "label": "December 2026 Meeting",
+          "yes_token": "85002355202646770038788297383084634166875614093071220064343011133051368772502",
+          "no_token": "55388042878106612984650771012856953294835512286392194574801105901687237873381",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "85002355202646770038788297383084634166875614093071220064343011133051368772502",
+            "55388042878106612984650771012856953294835512286392194574801105901687237873381"
+          ],
+          "question": "Fed rate cut by December 2026 meeting?",
+          "description": "This market will resolve to “Yes” if the upper bound of the target federal funds rate is decreased at any point between December 16, 2025 and the completion of the Federal Open Market Committee (FOMC) meeting for December 2026, currently scheduled for December 8-9. Otherwise, this market will resolve to “No”.\n\nIf no December meeting takes place by January 7, 2027, 11:59 PM ET, and no qualifying rate cut has been announced, this market will resolve to \"No\". \n\nEmergency rate cuts will qualify.\n\nThe primary resolution source for this market will be the official website of the Federal Reserve (https://www.federalreserve.gov/monetarypolicy/openmarket.htm), however a consensus of credible reporting may also be used.",
+          "lower": null,
+          "upper": 0,
+          "lower_inclusive": false,
+          "upper_inclusive": false
+        }
+      ],
+      "baseline": "Upper bound immediately before the December meeting. The October 28 statement and subsequent rate history through November 30 show 4.00%. Recheck before the December meeting.",
+      "eligibility": "conditional_history_required",
+      "history_checked_through": "2026-11-30",
+      "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm"
+    }
+  ],
+  "historical_validation": [
+    {
+      "date": "2026-07-29",
+      "agency_source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm",
+      "agency_previous_upper_percent": 3.75,
+      "agency_lower_percent": 3.5,
+      "agency_upper_percent": 3.75,
+      "agency_change_bps": 0,
+      "agency_supporting_votes": 9,
+      "agency_rate_dissents": 3,
+      "agency_dissenters": [
+        "Hammack",
+        "Kashkari",
+        "Logan"
+      ],
+      "decision": {
+        "event": "fed-decision-in-july-181",
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-decision-in-july-181",
+        "expected_label": "No change",
+        "gamma_label": "No change",
+        "match": true,
+        "yes_market": "will-there-be-no-change-in-fed-interest-rates-after-the-july-2026-meeting",
+        "outcomes": [
+          {
+            "market_id": "1654956",
+            "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-july-2026-meeting",
+            "label": "50+ bps decrease",
+            "condition_id": "0x3d675f1c88099a57c12abca632cf926be1bf430125168321de06234e9930fe1a",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 20:01:42+00"
+          },
+          {
+            "market_id": "1654957",
+            "slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-july-2026-meeting",
+            "label": "25 bps decrease",
+            "condition_id": "0x4ede078cae84a5877ac32d7fb48811e5c23549a1904b7df06ff7935c6d79d831",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 20:01:42+00"
+          },
+          {
+            "market_id": "1654958",
+            "slug": "will-there-be-no-change-in-fed-interest-rates-after-the-july-2026-meeting",
+            "label": "No change",
+            "condition_id": "0x8bf1c1536ecb1c08fe13c6b71e8ab1f58bf3461c4cb79f5f1679f869a06aef86",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-07-29 20:06:41+00"
+          },
+          {
+            "market_id": "1654959",
+            "slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-july-2026-meeting",
+            "label": "25 bps increase",
+            "condition_id": "0xb5c0abeecb5502e6e8d83155c27819174d8317af3c425c3afc5a8c45257a3793",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 20:01:42+00"
+          },
+          {
+            "market_id": "1654960",
+            "slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-july-2026-meeting",
+            "label": "50+ bps increase",
+            "condition_id": "0x2a28cc33492516116690a20d290f9922acbe0ed367ff52a6082154474c7f2971",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 20:01:42+00"
+          }
+        ]
+      },
+      "dissents": {
+        "event": "how-many-dissent-at-the-july-fed-meeting-20260616001900143",
+        "source": "https://gamma-api.polymarket.com/events?slug=how-many-dissent-at-the-july-fed-meeting-20260616001900143",
+        "expected_label": "3",
+        "gamma_label": "3",
+        "match": true,
+        "yes_market": "will-three-people-dissent-the-july-fed-decision-20260616001928669",
+        "outcomes": [
+          {
+            "market_id": "2570645",
+            "slug": "will-no-one-dissent-the-july-fed-decision-20260616001928666",
+            "label": "0",
+            "condition_id": "0x50ba17676588be35303b9d046d3de9f50a2d054b68090bf6e764197c4ba17967",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:56:15+00"
+          },
+          {
+            "market_id": "2570646",
+            "slug": "will-one-person-dissent-the-july-fed-decision-20260616001928667",
+            "label": "1",
+            "condition_id": "0x8b263be6696f05f2f16135031ddc1632a7209fc11ce41af5409f60fe797080fb",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:56:23+00"
+          },
+          {
+            "market_id": "2570647",
+            "slug": "will-two-people-dissent-the-july-fed-decision-20260616001928668",
+            "label": "2",
+            "condition_id": "0xecd69819be0d09646b4007ee1981a9e2af84897240ea75267d52f62a58e1c312",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:55:59+00"
+          },
+          {
+            "market_id": "2570648",
+            "slug": "will-three-people-dissent-the-july-fed-decision-20260616001928669",
+            "label": "3",
+            "condition_id": "0xdd64b7781093e21b1659bafc7ee4d1710dc3ef947fcafb78df11b2f90a6b2a47",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-07-29 22:20:14+00"
+          },
+          {
+            "market_id": "2570649",
+            "slug": "will-four-or-more-people-dissent-the-july-fed-decision-20260616001928670",
+            "label": "4+",
+            "condition_id": "0xc96479ad432494bbfc7624912f5f6d5a6a2a440101f2df7999cd050cedc3d3f3",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:56:23+00"
+          }
+        ]
+      },
+      "three_meeting_path": {
+        "agency_sources": [
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260429a.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm"
+        ],
+        "meeting_changes_bps": [
+          0,
+          0,
+          0
+        ],
+        "event": "fed-decisions-apr-jul",
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-decisions-apr-jul",
+        "expected_label": "Pause–Pause–Pause",
+        "gamma_label": "Pause–Pause–Pause",
+        "match": true,
+        "yes_market": "will-the-fed-pausepausepause-in-the-next-three-decisions-aprjunjul",
+        "outcomes": [
+          {
+            "market_id": "1697030",
+            "slug": "will-the-fed-cutpausepause-in-the-next-three-decisions-aprjunjul",
+            "label": "Cut–Pause–Pause",
+            "condition_id": "0x61133f1fd3957b316afa2f8c172878fc7933d2c7d62ceda06843162b50bbe134",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-04-29 21:47:34+00"
+          },
+          {
+            "market_id": "1697031",
+            "slug": "will-the-fed-cutpausecut-in-the-next-three-decisions-aprjunjul",
+            "label": "Cut–Pause–Cut",
+            "condition_id": "0x63fa88e1141a284ab4e78b321f0d6a772416e1766ab23c241e0b0809946883bb",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-04-29 21:46:36+00"
+          },
+          {
+            "market_id": "1697032",
+            "slug": "will-the-fed-cutcutpause-in-the-next-three-decisions-aprjunjul",
+            "label": "Cut–Cut–Pause",
+            "condition_id": "0xe1d008c0a97787f6146fd65c368c9a127a94ce6c97f202a9619afa33e8e6e027",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-04-29 21:46:34+00"
+          },
+          {
+            "market_id": "1697033",
+            "slug": "will-the-fed-cutcutcut-in-the-next-three-decisions-aprjunjul",
+            "label": "Cut–Cut–Cut",
+            "condition_id": "0xedfcb448b21d1896bd8eb45aa97b2ed828e61bef831c5926380b5326931b554e",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-04-29 21:46:36+00"
+          },
+          {
+            "market_id": "1697034",
+            "slug": "will-the-fed-pausepausepause-in-the-next-three-decisions-aprjunjul",
+            "label": "Pause–Pause–Pause",
+            "condition_id": "0x647fe897e10ecde7f5bf00b420cd00b76634b7de8830ae683136c9d3102c5532",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-07-29 21:58:30+00"
+          },
+          {
+            "market_id": "1697035",
+            "slug": "will-the-fed-pausepausecut-in-the-next-three-decisions-aprjunjul",
+            "label": "Pause–Pause–Cut",
+            "condition_id": "0xcc4d677ee6e9ccf49ef775ff434ee1e3075a006a81e1d5032f0343964a00bdac",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:56:45+00"
+          },
+          {
+            "market_id": "1697036",
+            "slug": "will-the-fed-pausecutpause-in-the-next-three-decisions-aprjunjul",
+            "label": "Pause–Cut–Pause",
+            "condition_id": "0x67e026765defb5e87a8f4523401bb1aabdcb66dd326ed80c09152776604771aa",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-06-17 20:06:17+00"
+          },
+          {
+            "market_id": "1697037",
+            "slug": "will-the-fed-pausecutcut-in-the-next-three-decisions-aprjunjul",
+            "label": "Pause–Cut–Cut",
+            "condition_id": "0x750e64d6e78ef869d2b410094bfec47969b584e152a6e3b90733039c58b3e6e8",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-06-17 20:06:17+00"
+          },
+          {
+            "market_id": "1697038",
+            "slug": "will-the-fed-decide-differently-in-the-next-three-decisions-aprjunjul",
+            "label": "Other",
+            "condition_id": "0x7618e80c410d107b9929455007e4ccf649630ac6aec6a76ebcd04ae9946dd514",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:56:45+00"
+          }
+        ]
+      },
+      "cumulative_cut": {
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-rate-cut-by-629",
+        "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "expected": "No",
+        "match": true,
+        "market_id": "1439536",
+        "slug": "fed-rate-cut-by-july-2026-meeting-577",
+        "label": "July Meeting",
+        "condition_id": "0x02507350fc2b81c3af36c659a805adbda9b0a81e63a27b29cb273cdd7dbc072e",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-07-29 20:11:59+00"
+      },
+      "cumulative_hike": {
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-rate-hike-by",
+        "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "expected": "No",
+        "match": true,
+        "market_id": "1808546",
+        "slug": "fed-rate-hike-by-july-2026-meeting",
+        "label": "July Meeting",
+        "condition_id": "0xac550c316d635e7f2dc810de6d6afd531e254b3c9c7d56d32d14337e7c3979e4",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-07-29 20:01:59+00"
+      },
+      "annual_level_crosscheck": {
+        "agency_upper_percent": 3.75,
+        "december_table_label": "3.75%",
+        "settlement_checked": false,
+        "reason": "Annual event ends with the December decision. No monthly payout on this annual contract for these dates."
+      }
+    },
+    {
+      "date": "2026-09-16",
+      "agency_source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+      "agency_previous_upper_percent": 3.75,
+      "agency_lower_percent": 3.75,
+      "agency_upper_percent": 4,
+      "agency_change_bps": 25,
+      "agency_supporting_votes": 12,
+      "agency_rate_dissents": 0,
+      "agency_dissenters": [],
+      "decision": {
+        "event": "fed-decision-in-september-762",
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-decision-in-september-762",
+        "expected_label": "25 bps increase",
+        "gamma_label": "25 bps increase",
+        "match": true,
+        "yes_market": "will-the-fed-increase-interest-rates-by-25-bps-after-the-september-2026-meeting-649",
+        "outcomes": [
+          {
+            "market_id": "2252242",
+            "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-september-2026-meeting-863",
+            "label": "50+ bps decrease",
+            "condition_id": "0x5e464d85eb49f22d876f3ed6168a7db5e2288e9ae1eb91effd2758e994676f86",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2252243",
+            "slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-september-2026-meeting-586",
+            "label": "25 bps decrease",
+            "condition_id": "0xac02cbb049e46d6a3627c0fdf52fa554982a9025d45968207b362acb6ca4b830",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2252244",
+            "slug": "will-there-be-no-change-in-fed-interest-rates-after-the-september-2026-meeting-615",
+            "label": "No change",
+            "condition_id": "0xa3b36b2d6104d34af4e6c6215fc818e43352e78a748fbfb0b85e3a35f71dec9a",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2252245",
+            "slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-september-2026-meeting-649",
+            "label": "25 bps increase",
+            "condition_id": "0x876506d8b2bd7a0d3fa4fe18c024eee6e1dd81ee24c26795dadd6cfe4a7b5d0d",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-09-16 21:40:27+00"
+          },
+          {
+            "market_id": "2252246",
+            "slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-september-2026-meeting-664",
+            "label": "50+ bps increase",
+            "condition_id": "0x2e4b58fc18dbffd74d5275d89fb076943f21992763c45dcadd81391b83bde13c",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          }
+        ]
+      },
+      "dissents": {
+        "event": "how-many-dissent-at-the-september-fed-meeting",
+        "source": "https://gamma-api.polymarket.com/events?slug=how-many-dissent-at-the-september-fed-meeting",
+        "expected_label": "0",
+        "gamma_label": "0",
+        "match": true,
+        "yes_market": "will-no-one-dissent-the-september-fed-decision-2026",
+        "outcomes": [
+          {
+            "market_id": "3940906",
+            "slug": "will-no-one-dissent-the-september-fed-decision-2026",
+            "label": "0",
+            "condition_id": "0xdcadca8c742932d243cd06a28480fe00c82f94da204597e0c03d81c9d3ec7c8d",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-09-16 20:05:42+00"
+          },
+          {
+            "market_id": "3940907",
+            "slug": "will-one-person-dissent-the-september-fed-decision-2026",
+            "label": "1",
+            "condition_id": "0x56015776d016a12067a36849372674221f7f47fde68a12db99c1fd147441e6ef",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:05:42+00"
+          },
+          {
+            "market_id": "3940908",
+            "slug": "will-two-people-dissent-the-september-fed-decision-2026",
+            "label": "2",
+            "condition_id": "0xcf288e68b54045df280baa4296b3413de40f2269e1e8d5b8531fe845b1f59551",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:05:42+00"
+          },
+          {
+            "market_id": "3940909",
+            "slug": "will-three-people-dissent-the-september-fed-decision-2026",
+            "label": "3",
+            "condition_id": "0x621de5095be11d3c4216a8b4dcf0ea20ba317d380bc090d6dfca39e8f2abbef7",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:05:42+00"
+          },
+          {
+            "market_id": "3940910",
+            "slug": "will-four-or-more-people-dissent-the-september-fed-decision-2026",
+            "label": "4+",
+            "condition_id": "0xdcae8f5c9f50e9dc1f1de0526bb28aa97de85ad4aa3fd73759b72ce76fd9e6f6",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:05:42+00"
+          }
+        ]
+      },
+      "three_meeting_path": {
+        "agency_sources": [
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260617a.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"
+        ],
+        "meeting_changes_bps": [
+          0,
+          0,
+          25
+        ],
+        "event": "fed-decisions-jun-sep",
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-decisions-jun-sep",
+        "expected_label": "Other",
+        "gamma_label": "Other",
+        "match": true,
+        "yes_market": "will-the-fed-decide-differently-in-the-next-three-decisions-junjulsep",
+        "outcomes": [
+          {
+            "market_id": "2118797",
+            "slug": "will-the-fed-cutpausepause-in-the-next-three-decisions-junjulsep",
+            "label": "Cut–Pause–Pause",
+            "condition_id": "0x939991996943dc503bf17a76ec71cd68c6eccc8a67f0bc56389259722dffd8fd",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-06-17 20:06:17+00"
+          },
+          {
+            "market_id": "2118798",
+            "slug": "will-the-fed-cutpausecut-in-the-next-three-decisions-junjulsep",
+            "label": "Cut–Pause–Cut",
+            "condition_id": "0xe96aaa3201601142ed4ae92f086b42ad717c822bc84f59ffc2c98077c2b7a1b4",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-06-17 20:06:17+00"
+          },
+          {
+            "market_id": "2118799",
+            "slug": "will-the-fed-cutcutpause-in-the-next-three-decisions-junjulsep",
+            "label": "Cut–Cut–Pause",
+            "condition_id": "0x0db535388174e80feca135f1f09120239ea3b82a21f4c25ab8c2f9d3e402f08d",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-06-17 20:05:16+00"
+          },
+          {
+            "market_id": "2118800",
+            "slug": "will-the-fed-cutcutcut-in-the-next-three-decisions-junjulsep",
+            "label": "Cut–Cut–Cut",
+            "condition_id": "0x8ce59af7975a10eaf038ea88181f20cdf50e9b08f58bb7705a765c6e1338894f",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-06-17 20:05:16+00"
+          },
+          {
+            "market_id": "2118801",
+            "slug": "will-the-fed-pausepausepause-in-the-next-three-decisions-junjulsep",
+            "label": "Pause–Pause–Pause",
+            "condition_id": "0xd17e44ec063959238b3e4587475977a584618f7e18892d7b13b47051dbaa9a35",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:48+00"
+          },
+          {
+            "market_id": "2118802",
+            "slug": "will-the-fed-pausepausecut-in-the-next-three-decisions-junjulsep",
+            "label": "Pause–Pause–Cut",
+            "condition_id": "0x3d58efa61842054779ee3541eb4394024172a4a111ee0606e6ec535f27bb7082",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2118803",
+            "slug": "will-the-fed-pausecutpause-in-the-next-three-decisions-junjulsep",
+            "label": "Pause–Cut–Pause",
+            "condition_id": "0x2c027dcabf04d8aafebe86337180f6959f6341adeb2dcc22f590992dd0d9978e",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:55:59+00"
+          },
+          {
+            "market_id": "2118804",
+            "slug": "will-the-fed-pausecutcut-in-the-next-three-decisions-junjulsep",
+            "label": "Pause–Cut–Cut",
+            "condition_id": "0x9288e07cc3a716cad898081de864f2fffad42e5f48bf923aad42a36403d2ae9a",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:56:15+00"
+          },
+          {
+            "market_id": "2118805",
+            "slug": "will-the-fed-decide-differently-in-the-next-three-decisions-junjulsep",
+            "label": "Other",
+            "condition_id": "0x1b56e46dba9e7b2bf93db18e7a79de3f97037314a46f8ebc93b541ae5f396200",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-09-16 20:02:43+00"
+          }
+        ]
+      },
+      "cumulative_cut": {
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-rate-cut-by-629",
+        "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "expected": "No",
+        "match": true,
+        "market_id": "1439549",
+        "slug": "fed-rate-cut-by-september-2026-meeting-264-382",
+        "label": "September 2026 Meeting",
+        "condition_id": "0xb4022c0b2718eca7ad27195f2d48f06527fa000269d188e1d3001ff8bbc16956",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-09-16 20:09:40+00"
+      },
+      "cumulative_hike": {
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-rate-hike-by",
+        "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "expected": "Yes",
+        "match": true,
+        "market_id": "1808547",
+        "slug": "fed-rate-hike-by-september-2026-meeting",
+        "label": "September Meeting",
+        "condition_id": "0x73d8a8208d23a74937d114a713d6a56cd4161a1068056c52ac74c8419c99da7c",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "1",
+          "0"
+        ],
+        "winning_side": "Yes",
+        "closed_at": "2026-09-16 20:02:27+00"
+      },
+      "annual_level_crosscheck": {
+        "agency_upper_percent": 4,
+        "december_table_label": "4.0%",
+        "settlement_checked": false,
+        "reason": "Annual event ends with the December decision. No monthly payout on this annual contract for these dates."
+      }
+    },
+    {
+      "date": "2026-10-28",
+      "agency_source": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm",
+      "agency_previous_upper_percent": 4,
+      "agency_lower_percent": 3.75,
+      "agency_upper_percent": 4,
+      "agency_change_bps": 0,
+      "agency_supporting_votes": 10,
+      "agency_rate_dissents": 2,
+      "agency_dissenters": [
+        "Cook",
+        "Hammack"
+      ],
+      "decision": {
+        "event": "fed-decision-in-october-20260617190323537",
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-decision-in-october-20260617190323537",
+        "expected_label": "No change",
+        "gamma_label": "No change",
+        "match": true,
+        "yes_market": "will-there-be-no-change-in-fed-interest-rates-after-the-october-2026-meeting-20260617190324031",
+        "outcomes": [
+          {
+            "market_id": "2589810",
+            "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-october-2026-meeting-20260617190324029",
+            "label": "50+ bps decrease",
+            "condition_id": "0xa69ef420d8b4075ad8ba8611d02c63cb2ece46f5c8c643af223c272689b0c96f",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:01:40.279893+00"
+          },
+          {
+            "market_id": "2589811",
+            "slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-october-2026-meeting-20260617190324030",
+            "label": "25 bps decrease",
+            "condition_id": "0x9cf563d7b55aa9aa876d5d7e55126347eee473f0ae56d799e325fdef2bf25297",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:01:40.284977+00"
+          },
+          {
+            "market_id": "2589812",
+            "slug": "will-there-be-no-change-in-fed-interest-rates-after-the-october-2026-meeting-20260617190324031",
+            "label": "No change",
+            "condition_id": "0xdf9bf27ee5757c55b44b8b9826ddc9ec3a8809aa3278634c45edbb7fc8f1a3e3",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-10-28 20:01:40.290246+00"
+          },
+          {
+            "market_id": "2589813",
+            "slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-october-2026-meeting-20260617190324032",
+            "label": "25 bps increase",
+            "condition_id": "0x12aa13b3da17ceae1b0a59b5d5b77121e91bb79b4bb0b52bf6543ed3f8d0953b",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:01:40.296061+00"
+          },
+          {
+            "market_id": "2589814",
+            "slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-october-2026-meeting-20260617190324033",
+            "label": "50+ bps increase",
+            "condition_id": "0xde5d75ab7702875623ba509bc923241e1211da74a113521b3b70ddac930d7316",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:01:40.301339+00"
+          }
+        ]
+      },
+      "dissents": {
+        "event": "how-many-dissent-at-the-october-fed-meeting",
+        "source": "https://gamma-api.polymarket.com/events?slug=how-many-dissent-at-the-october-fed-meeting",
+        "expected_label": "2",
+        "gamma_label": "2",
+        "match": true,
+        "yes_market": "will-two-people-dissent-the-october-fed-decision-2026",
+        "outcomes": [
+          {
+            "market_id": "4386085",
+            "slug": "will-no-one-dissent-the-october-fed-decision-2026",
+            "label": "0",
+            "condition_id": "0x11ebfae2a842151dc4a9c36a595d13747f7fb5f5f2c0a21f330f8001d0b2c8ae",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:05:22+00"
+          },
+          {
+            "market_id": "4386086",
+            "slug": "will-one-person-dissent-the-october-fed-decision-2026",
+            "label": "1",
+            "condition_id": "0x078aeb1ec3b25e4a230d57cafd055ba6b9d0d52c431d8aed9c210f011e528666",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:05:22+00"
+          },
+          {
+            "market_id": "4386087",
+            "slug": "will-two-people-dissent-the-october-fed-decision-2026",
+            "label": "2",
+            "condition_id": "0x6ea68ca7c29391d5aab46db8247a8709e10a79b0951242c9863fe41f6b9455cd",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-10-28 20:05:22+00"
+          },
+          {
+            "market_id": "4386088",
+            "slug": "will-three-people-dissent-the-october-fed-decision-2026",
+            "label": "3",
+            "condition_id": "0x76359a4c3b4845933a9b02d895f1e005ef1d383b6f4aac3861e545b9f8a932d9",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:05:22+00"
+          },
+          {
+            "market_id": "4386089",
+            "slug": "will-four-or-more-people-dissent-the-october-fed-decision-2026",
+            "label": "4+",
+            "condition_id": "0x16697a4d27f11072a4d4261672fcd16fffa0e9023579a5de8fee47de2af0d253",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-10-28 20:05:22+00"
+          }
+        ]
+      },
+      "three_meeting_path": {
+        "agency_sources": [
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260729a.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+          "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm"
+        ],
+        "meeting_changes_bps": [
+          0,
+          25,
+          0
+        ],
+        "event": "fed-decisions-juloct-20260617191209856",
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-decisions-juloct-20260617191209856",
+        "expected_label": "Other",
+        "gamma_label": "Other",
+        "match": true,
+        "yes_market": "will-the-fed-decide-differently-in-the-next-three-decisions-julsepoct-20260617191211945",
+        "outcomes": [
+          {
+            "market_id": "2589829",
+            "slug": "will-the-fed-cutpausepause-in-the-next-three-decisions-julsepoct-20260617191211937",
+            "label": "Cut–Pause–Pause",
+            "condition_id": "0x41b2cb841d4e8e9bf44f8cea3085c0fdf9d695814c8d8dcf3f40cae7eeb41d8b",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:55:47+00"
+          },
+          {
+            "market_id": "2589830",
+            "slug": "will-the-fed-cutpausecut-in-the-next-three-decisions-julsepoct-20260617191211938",
+            "label": "Cut–Pause–Cut",
+            "condition_id": "0x5a8bf9c072ab30a9a1290542b8e3da697e86acecda3c86a047ce6348095c40f6",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:55:47+00"
+          },
+          {
+            "market_id": "2589831",
+            "slug": "will-the-fed-cutcutpause-in-the-next-three-decisions-julsepoct-20260617191211939",
+            "label": "Cut–Cut–Pause",
+            "condition_id": "0x6bab20ac0b40e6a1e1821998a1500748b34d7139333e102dfb186c7a524fa2f3",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:55:59+00"
+          },
+          {
+            "market_id": "2589832",
+            "slug": "will-the-fed-cutcutcut-in-the-next-three-decisions-julsepoct-20260617191211940",
+            "label": "Cut–Cut–Cut",
+            "condition_id": "0x7f5dae35ef2fe02bedb4293d3303c51db28060bc738f38483a86acca0d7a6645",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-07-29 21:55:59+00"
+          },
+          {
+            "market_id": "2589833",
+            "slug": "will-the-fed-pausepausepause-in-the-next-three-decisions-julsepoct-20260617191211941",
+            "label": "Pause–Pause–Pause",
+            "condition_id": "0x372ab700cf01a9411d79dbfe13bf952c29f3be870d498313510f6c2aec360b13",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2589834",
+            "slug": "will-the-fed-pausepausecut-in-the-next-three-decisions-julsepoct-20260617191211942",
+            "label": "Pause–Pause–Cut",
+            "condition_id": "0x12b3c8b27d00011e11fa342e2b0be4800d2f2744aff2b76ee73b337c05e3a0bb",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2589835",
+            "slug": "will-the-fed-pausecutpause-in-the-next-three-decisions-julsepoct-20260617191211943",
+            "label": "Pause–Cut–Pause",
+            "condition_id": "0x52ae9de59f90d759f4770663d5867afcda9a5fd69d82c8a86d4c817e9b44c317",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2589836",
+            "slug": "will-the-fed-pausecutcut-in-the-next-three-decisions-julsepoct-20260617191211944",
+            "label": "Pause–Cut–Cut",
+            "condition_id": "0xd1798ab3998100183e7f78d85f515a37fc58372278b7ff339dea548af56baee2",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "0",
+              "1"
+            ],
+            "winning_side": "No",
+            "closed_at": "2026-09-16 20:02:43+00"
+          },
+          {
+            "market_id": "2589837",
+            "slug": "will-the-fed-decide-differently-in-the-next-three-decisions-julsepoct-20260617191211945",
+            "label": "Other",
+            "condition_id": "0xd32ac3b2db228eb03d6385b5f0747b7013e0ff717a20e63c75fc74824b91d6b2",
+            "outcomes": [
+              "Yes",
+              "No"
+            ],
+            "outcome_prices": [
+              "1",
+              "0"
+            ],
+            "winning_side": "Yes",
+            "closed_at": "2026-09-16 20:02:43+00"
+          }
+        ]
+      },
+      "cumulative_cut": {
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-rate-cut-by-629",
+        "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "expected": "No",
+        "match": true,
+        "market_id": "1439550",
+        "slug": "fed-rate-cut-by-october-2026-meeting-199-747",
+        "label": "October 2026 Meeting",
+        "condition_id": "0x4092815fea8f91e60586882d45fa2f61bfca8a36d595f47fdea9eec5d2893025",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-10-28 20:09:12.382668+00"
+      },
+      "cumulative_hike": {
+        "source": "https://gamma-api.polymarket.com/events?slug=fed-rate-hike-by",
+        "history_url": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+        "expected": "Yes",
+        "match": true,
+        "market_id": "1808548",
+        "slug": "fed-rate-hike-by-october-2026-meeting",
+        "label": "October Meeting",
+        "condition_id": "0x059db22dae2d735516017d47d1def0ea43e5d7221259c3aaa60c090d32566d4e",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "1",
+          "0"
+        ],
+        "winning_side": "Yes",
+        "closed_at": "2026-09-16 20:02:27+00"
+      },
+      "annual_level_crosscheck": {
+        "agency_upper_percent": 4,
+        "december_table_label": "4.0%",
+        "settlement_checked": false,
+        "reason": "Annual event ends with the December decision. No monthly payout on this annual contract for these dates."
+      }
+    }
+  ],
+  "excluded_historical_duplicate": {
+    "event": "fed-decision-in-september-568",
+    "source": "https://gamma-api.polymarket.com/events?slug=fed-decision-in-september-568",
+    "expected_label": "25 bps increase",
+    "gamma_label": "No change",
+    "match": false,
+    "yes_market": "will-there-be-no-change-in-fed-interest-rates-after-the-september-2026-meeting",
+    "outcomes": [
+      {
+        "market_id": "2118742",
+        "slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-september-2026-meeting",
+        "label": "50+ bps decrease",
+        "condition_id": "0x2b0997b89f7dafe78edbc0741eec98d39b8ce0cbe400479c4566b7166aa1f97d",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-05-19 20:35:17+00"
+      },
+      {
+        "market_id": "2118743",
+        "slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-september-2026-meeting",
+        "label": "25 bps decrease",
+        "condition_id": "0x29519bf9c3008a29bf901188f0f6dc6067e1f0ea1079fcd4e2c8c908a1f8d3d2",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-05-20 14:37:17+00"
+      },
+      {
+        "market_id": "2118744",
+        "slug": "will-there-be-no-change-in-fed-interest-rates-after-the-september-2026-meeting",
+        "label": "No change",
+        "condition_id": "0x5c0eb0be1b96f688bbd700259c9fd4a96ebb66454d3db63e57457539a5351d01",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "1",
+          "0"
+        ],
+        "winning_side": "Yes",
+        "closed_at": "2026-05-19 02:58:08+00"
+      },
+      {
+        "market_id": "2118745",
+        "slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-september-2026-meeting",
+        "label": "25 bps increase",
+        "condition_id": "0x7391c2d015ebdd64f130eedd010321ceaea0390bc66ecfa4e199702e301c15f5",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-05-20 08:37:50+00"
+      },
+      {
+        "market_id": "2118746",
+        "slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-september-2026-meeting",
+        "label": "50+ bps increase",
+        "condition_id": "0x62150fd8ca78766e3eceb060cbc6eae939edfb3e28f61b536e96eacb6fa2f5b2",
+        "outcomes": [
+          "Yes",
+          "No"
+        ],
+        "outcome_prices": [
+          "0",
+          "1"
+        ],
+        "winning_side": "No",
+        "closed_at": "2026-05-20 14:36:22+00"
+      }
+    ],
+    "event_id": "432066",
+    "closed_at": "2026-05-20T14:37:17Z",
+    "classification": "Pre-release closure in May, outside the September release sample. Same question text, different event ID. Retained as an observed mismatch."
+  },
+  "qualifying_history": {
+    "source": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+    "checked_through": "2026-11-30",
+    "change_rows_since_2025_12_16": [
+      {
+        "effective_date": "2026-09-17",
+        "announcement_date": "2026-09-16",
+        "change_bps": 25
+      }
+    ],
+    "prior_change": {
+      "effective_date": "2025-12-11",
+      "change_bps": -25
+    },
+    "hike_window": "September 17, 2026 onward; the increase decided at the September 16 meeting is explicitly excluded.",
+    "cut_window": "December 16, 2025 onward."
+  }
+}

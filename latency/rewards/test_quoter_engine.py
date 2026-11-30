@@ -202,3 +202,21 @@ def test_causal_book_age_and_new_minimum_do_not_overpay_old_quotes():
     )
     # Querying a far-future calendar date cannot finalize an unfinished morning of evidence.
     assert summary(s, T + 1440 * MINUTE)["O"]["reward_final_usd"] is None
+
+
+def test_boundary_inventory_lists_actual_quantity_and_valuation_timestamp():
+    s = initial_state()
+    refresh(s, T, row())
+    trade(s, T + 1000, "one", 0, "SELL", 0.4)
+    emit(s, "mark", T + MINUTE, cid="a", mid=0.5, book_ms=T + MINUTE - 100)
+    (position,) = summary(s)["P"]["open_inventory"]
+    assert position == dict(
+        cid="a",
+        yes_shares=20,
+        no_shares=0,
+        cost_usd=9,
+        uncertain=False,
+        mark_yes=0.5,
+        mark_ms=T + MINUTE - 100,
+        open_pnl_usd=1,
+    )

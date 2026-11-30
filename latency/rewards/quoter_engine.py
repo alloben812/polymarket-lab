@@ -562,25 +562,37 @@ def summary(state, as_of_ms=None):
             daily[day] = day_rows
         pnl = 0.0
         uncertain = []
+        positions = []
         for cid, m in ms.items():
-            if m["uncertain"]:
-                uncertain.append(cid)
-                continue
-            if not any(m["qty"]):
+            if not m["uncertain"] and not any(m["qty"]):
                 continue
             recent = max(
                 (x for x in state["mids"].get(cid, []) if t - 10 * MINUTE <= x[0] <= t),
                 default=None,
                 key=lambda x: x[0],
             )
-            if not recent:
+            basis = sum(m["cost"])
+            value = None
+            if m["uncertain"]:
+                uncertain.append(cid)
+            elif recent:
+                value = m["qty"][0] * recent[1] + m["qty"][1] * (1 - recent[1]) - basis
+            if value is None:
                 pnl = None
             elif pnl is not None:
-                pnl += (
-                    m["qty"][0] * recent[1]
-                    + m["qty"][1] * (1 - recent[1])
-                    - sum(m["cost"])
+                pnl += value
+            positions.append(
+                dict(
+                    cid=cid,
+                    yes_shares=m["qty"][0],
+                    no_shares=m["qty"][1],
+                    cost_usd=basis,
+                    uncertain=m["uncertain"],
+                    mark_yes=recent[1] if recent else None,
+                    mark_ms=recent[0] if recent else None,
+                    open_pnl_usd=value,
                 )
+            )
         out[model] = dict(
             fills=acc["fills"],
             pairs_merged_shares=acc["pairs_merged_shares"],
@@ -598,6 +610,7 @@ def summary(state, as_of_ms=None):
             known_samples=known,
             missing_samples=miss,
             uncertain_markets=uncertain,
+            open_inventory=positions,
             markouts={
                 h: dict(
                     s,

@@ -39,6 +39,28 @@
     footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:18px;font-size:.85rem;color:var(--muted)}
     #notes{margin-top:10px}
     nav{display:flex;gap:18px;flex-wrap:wrap} a{color:var(--ok);text-underline-offset:3px}
+    .coord{margin:0 0 24px;border:1px solid var(--border);border-radius:14px;background:var(--panel);overflow:hidden}
+    .coord-head{padding:16px 18px 12px;background:var(--bg)}
+    .coord-heading,.task-title,.task-tags,.journal-line{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+    .coord-heading{justify-content:space-between}
+    .coord h2{font-size:1.25rem;letter-spacing:-.025em;line-height:1.25;margin:0}
+    .coord-window,.journal-line,.task-meta,.coord-empty{color:var(--muted);font-size:.84rem}
+    .journal-line{margin:6px 0 0;gap:1px 14px;font-variant-numeric:tabular-nums}
+    .task-list{list-style:none;margin:0;padding:0}
+    .task-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr) minmax(0,1fr);gap:8px 18px;padding:12px 18px;border-top:1px solid var(--border);overflow-wrap:anywhere}
+    .task-row.fresh{box-shadow:inset 3px 0 var(--ok);background:color-mix(in srgb,var(--ok-bg) 30%,var(--panel))}
+    .task-title{gap:3px 7px;line-height:1.3}.task-title h3{margin:0;font-size:.98rem}
+    .task-tags{gap:4px}.task-tags .badge{margin:0}.task-tags .badge::before{content:none}
+    .task-meta{display:block;margin-top:4px;line-height:1.4}
+    .task-meta time,.task-result{font-variant-numeric:tabular-nums}
+    .task-result{font-size:.88rem;line-height:1.4;margin-top:2px}
+    .task-field{font-size:.74rem;font-weight:650;color:var(--muted)}
+    .coord-empty{padding:12px 18px;border-top:1px solid var(--border)}
+    @media(max-width:720px){
+      .coord-head,.coord-empty{padding:12px}.task-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px;gap:8px 12px}
+      .task-main{grid-column:1/-1}.coord-window{font-size:.78rem}
+    }
+    @media(max-width:390px){.task-row{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:720px){
       main{padding-top:28px}.frame{border:none;background:none;border-radius:0}
       table,tbody{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -56,6 +78,13 @@
       <div class="summary"><span id="count">Читаю состояние служб…</span><span>Проверено в Белграде · <time id="stamp">—</time></span></div>
     </header>
     <p id="error" role="status" hidden></p>
+    <section class="coord" aria-labelledby="coord-title">
+      <div class="coord-head">
+        <div class="coord-heading"><h2 id="coord-title">Новое от координатора</h2><span class="coord-window">За 24 часа · время по Белграду</span></div>
+        <p class="journal-line" id="coord-journal">Время проверки журнала неизвестно</p>
+      </div>
+      <ul class="task-list" id="coord-list"><li class="coord-empty">Загружаю задачи…</li></ul>
+    </section>
     <div class="frame">
       <table aria-label="Пункты плана и последние данные">
         <thead><tr><th scope="col">План</th><th scope="col">Работа</th><th scope="col">Результат</th><th scope="col">Последние данные</th><th scope="col">Процесс</th></tr></thead>
@@ -90,6 +119,77 @@
       row.append(node('td','plan',item.plan),work,values,node('td','last',item.last || '—'),node('td','pid',item.proc || '—'));
       return row;
     }
+    const belgrade = new Intl.DateTimeFormat('ru-RU', {
+      timeZone:'Europe/Belgrade', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+    });
+    const unknown = 'неизвестно';
+    const taskStates = new Set(['взята','идёт','ждёт данных','сдана']);
+    function shown(value) {
+      if (typeof value === 'string' && value.trim()) return value.trim();
+      if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+      return unknown;
+    }
+    function utcMillis(value) {
+      if (typeof value !== 'string' || !/(?:Z|[+-]00:00)$/i.test(value)) return NaN;
+      return Date.parse(value);
+    }
+    function localTime(value) {
+      const ms = utcMillis(value);
+      if (!Number.isFinite(ms)) return node('span','',unknown);
+      const time = node('time','',belgrade.format(ms));
+      time.dateTime = new Date(ms).toISOString();
+      return time;
+    }
+    function dated(label,value) {
+      const line = node('span','task-meta');
+      line.append(label+' · ',localTime(value));
+      return line;
+    }
+    function taskRow(task,fresh) {
+      const li = node('li','task-row'+(fresh?' fresh':''));
+      const main = node('div','task-main'), title = node('div','task-title'), tags = node('span','task-tags');
+      title.append(node('h3','',shown(task.title)));
+      if (fresh) tags.append(node('span','badge ok','новое'));
+      if (task.state === 'сдана') tags.append(node('span','badge ok','сдано'));
+      else tags.append(node('span','badge '+(task.state === 'ждёт данных'?'warn':'idle'),taskStates.has(task.state)?task.state:'Состояние неизвестно'));
+      title.append(tags);
+      const source = dated('Из журнала',task.source_utc);
+      const safe = typeof task.source_url === 'string' && task.source_url.startsWith('https://github.com/alloben812/polymarket-lab/blob/journal/journal/');
+      const link = node(safe?'a':'span','',shown(task.source_file));
+      if (safe) { link.href=task.source_url; link.target='_blank'; link.rel='noopener noreferrer'; }
+      source.append(' · ',link);
+      const dates = dated('Взята',task.accepted_utc);
+      if (task.state === 'сдана' || task.submitted_utc) dates.append(' · Сдана · ',localTime(task.submitted_utc));
+      main.append(title,source,dates);
+      const progress = node('div');
+      progress.append(node('div','task-field','Счётчик'),node('div','task-result',shown(task.counter)),dated('Последние данные',task.last_data_utc));
+      const expected = node('div');
+      expected.append(node('div','task-field','Когда ждать результат'),node('div','task-result',shown(task.expected)));
+      if (task.expected_utc || task.state !== 'сдана') expected.append(dated('Срок',task.expected_utc));
+      li.append(main,progress,expected);
+      return li;
+    }
+    let taskSignature;
+    function showCoordinator(data) {
+      const now = Date.now();
+      const tasks = Array.isArray(data?.tasks) ? data.tasks.filter(task => task && typeof task === 'object') : null;
+      const fresh = (tasks || []).map(task => {
+        const age = now - utcMillis(task.accepted_utc);
+        return age >= 0 && age < 2*60*60*1000;
+      });
+      const signature = JSON.stringify([data ?? null,fresh]);
+      if (taskSignature === signature) return;
+      const journal = data?.journal;
+      const count = journal?.unaccepted_messages;
+      const unread = Number.isInteger(count) && count >= 0 ? String(count) : unknown;
+      byId('coord-journal').replaceChildren(dated('Журнал прочитан',journal?.last_read_utc),dated('Следующее чтение',journal?.next_read_utc),node('span','task-meta','Непринятых сообщений · '+unread));
+      const list = byId('coord-list');
+      const focused = list.contains(document.activeElement) ? document.activeElement.href : null;
+      if (tasks && tasks.length) list.replaceChildren(...tasks.map((task,i) => taskRow(task,fresh[i])));
+      else list.replaceChildren(node('li','coord-empty',tasks?'За последние 24 часа принятых задач нет.':'Какие задачи приняты, пока неизвестно.'));
+      if (focused) Array.from(list.querySelectorAll('a')).find(link => link.href === focused)?.focus({preventScroll:true});
+      taskSignature = signature;
+    }
     let received = false;
     async function update() {
       const controller = new AbortController();
@@ -99,6 +199,7 @@
         if (!response.ok) throw Error('network');
         const data = await response.json();
         if (!Array.isArray(data.items) || !Number.isInteger(data.running) || !Number.isInteger(data.total) || !data.checked) throw Error('format');
+        showCoordinator(data.coordinator);
         byId('rows').replaceChildren(...data.items.map(card));
         byId('count').textContent = 'Фоновых служб с PID · '+data.running+' из '+data.total;
         byId('stamp').textContent = data.checked;
@@ -111,6 +212,7 @@
         byId('notes').replaceChildren(...notes);
         byId('error').hidden = true; received = true;
       } catch {
+        showCoordinator(null);
         byId('error').textContent = received ? 'Связь с Mac прервана. На экране последнее полученное состояние.' : 'Страница пока не получила данные с Mac. Повторная проверка запустится автоматически.';
         byId('error').hidden = false;
         if (!received) byId('count').textContent = 'Состояние служб неизвестно';

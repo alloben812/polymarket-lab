@@ -1,0 +1,719 @@
+{
+ "variants": {
+  "k0P_choice": {
+   "mean": -0.5357,
+   "se": 0.2558,
+   "t": -2.09,
+   "md": 2098,
+   "ev": 437,
+   "reward": 1.922,
+   "pnl": -2.457
+  },
+  "k0O_choice": {
+   "mean": 0.6945,
+   "se": 0.3519,
+   "t": 1.97,
+   "md": 2098,
+   "ev": 437,
+   "reward": 1.696,
+   "pnl": -1.001
+  },
+  "k1P_choice": {
+   "mean": -0.2795,
+   "se": 0.1957,
+   "t": -1.43,
+   "md": 2098,
+   "ev": 437,
+   "reward": 0.935,
+   "pnl": -1.215
+  },
+  "k1O_choice": {
+   "mean": -0.4164,
+   "se": 0.1915,
+   "t": -2.17,
+   "md": 2098,
+   "ev": 437,
+   "reward": 0.88,
+   "pnl": -1.296
+  },
+  "k2P_choice": {
+   "mean": -0.277,
+   "se": 0.1287,
+   "t": -2.15,
+   "md": 2098,
+   "ev": 437,
+   "reward": 0.384,
+   "pnl": -0.661
+  },
+  "k2O_choice": {
+   "mean": -0.0797,
+   "se": 0.1805,
+   "t": -0.44,
+   "md": 2098,
+   "ev": 437,
+   "reward": 0.361,
+   "pnl": -0.441
+  },
+  "halfP_choice": {
+   "mean": 2.7136,
+   "se": 0.923,
+   "t": 2.94,
+   "md": 2098,
+   "ev": 437,
+   "reward": 3.376,
+   "pnl": -0.662
+  },
+  "halfO_choice": {
+   "mean": 2.7618,
+   "se": 0.879,
+   "t": 3.14,
+   "md": 2098,
+   "ev": 437,
+   "reward": 3.303,
+   "pnl": -0.542
+  },
+  "k0P_report": {
+   "mean": -0.3045,
+   "se": 0.2262,
+   "t": -1.35,
+   "md": 2539,
+   "ev": 427,
+   "reward": 1.796,
+   "pnl": -2.101
+  },
+  "k0O_report": {
+   "mean": 1.4143,
+   "se": 0.4827,
+   "t": 2.93,
+   "md": 2539,
+   "ev": 427,
+   "reward": 1.494,
+   "pnl": -0.08
+  },
+  "k1P_report": {
+   "mean": -0.2807,
+   "se": 0.1796,
+   "t": -1.56,
+   "md": 2539,
+   "ev": 427,
+   "reward": 0.963,
+   "pnl": -1.243
+  },
+  "k1O_report": {
+   "mean": 0.1544,
+   "se": 0.1951,
+   "t": 0.79,
+   "md": 2539,
+   "ev": 427,
+   "reward": 0.887,
+   "pnl": -0.733
+  },
+  "k2P_report": {
+   "mean": -0.22,
+   "se": 0.1201,
+   "t": -1.83,
+   "md": 2539,
+   "ev": 427,
+   "reward": 0.496,
+   "pnl": -0.716
+  },
+  "k2O_report": {
+   "mean": -0.1668,
+   "se": 0.16,
+   "t": -1.04,
+   "md": 2539,
+   "ev": 427,
+   "reward": 0.446,
+   "pnl": -0.613
+  },
+  "halfP_report": {
+   "mean": 0.7793,
+   "se": 0.2132,
+   "t": 3.65,
+   "md": 2539,
+   "ev": 427,
+   "reward": 1.629,
+   "pnl": -0.85
+  },
+  "halfO_report": {
+   "mean": 0.9799,
+   "se": 0.2088,
+   "t": 4.69,
+   "md": 2539,
+   "ev": 427,
+   "reward": 1.541,
+   "pnl": -0.561
+  }
+ },
+ "chosen": "halfP",
+ "choice_net": {
+  "k0P": -0.5357,
+  "k1P": -0.2795,
+  "k2P": -0.277,
+  "halfP": 2.7136
+ },
+ "excluded_families": [
+  "mentions",
+  "ornn-gpu",
+  "soccer-other-futures"
+ ],
+ "one_usd_rule_violations": 0,
+ "net_identity_violations": 0,
+ "universe_report_net_total": 1978.59,
+ "universe_report_comp0": {
+  "md": 185,
+  "net": 1271.33
+ },
+ "universe_report_without_comp0": {
+  "mean": 0.3,
+  "se": 0.187,
+  "t": 1.611,
+  "md": 2354,
+  "ev": 405
+ },
+ "universe_report_comp_ge10": {
+  "mean": 0.037,
+  "se": 0.152,
+  "t": 0.245,
+  "md": 2210,
+  "ev": 379
+ },
+ "universe_report_halfP_fill_only_mean": -0.85,
+ "universe_report_top_events": [
+  [
+   "1266253",
+   225.67
+  ],
+  [
+   "1467596",
+   137.09
+  ],
+  [
+   "1460803",
+   117.54
+  ],
+  [
+   "1467598",
+   107.83
+  ],
+  [
+   "1448376",
+   99.47
+  ]
+ ],
+ "universe_report_drop_top1_events": {
+  "mean": 0.693,
+  "se": 0.195,
+  "t": 3.562,
+  "md": 2529,
+  "ev": 426
+ },
+ "universe_report_drop_top3_events": {
+  "mean": 0.602,
+  "se": 0.185,
+  "t": 3.25,
+  "md": 2487,
+  "ev": 424
+ },
+ "universe_report_drop_top5_events": {
+  "mean": 0.522,
+  "se": 0.176,
+  "t": 2.961,
+  "md": 2471,
+  "ev": 422
+ },
+ "choice_without_comp0": {
+  "k0P": -0.651,
+  "k1P": -0.342,
+  "k2P": -0.333,
+  "halfP": 1.001
+ },
+ "account": {
+  "choice_P": {
+   "reward_day": 108.32,
+   "raw_day": 109.03,
+   "fills_day": -5.19,
+   "net_day": 103.12,
+   "n_fills": 7,
+   "n_md": 16,
+   "markets": 8,
+   "top_market": [
+    "0xa9e9260e25",
+    "Will Doublelift be inducted into the Hall of Legends in 2027?",
+    22.88
+   ],
+   "net_day_without_top_market": 80.24,
+   "net_day_without_top_event": 61.72,
+   "top_event_net_day": 41.4,
+   "reward_day_comp0": 100.93,
+   "reward_day_comp_lt10": 103.46,
+   "net_day_without_comp_lt10_reward": -0.34,
+   "net_day_all_fills_adverse": 99.94,
+   "fill_sources": {
+    "settle": 3,
+    "end_mark": 4
+   },
+   "per_market": [
+    [
+     943,
+     "Will Doublelift be inducted into the Hall of Legends in 2027",
+     42.81,
+     2.96
+    ],
+    [
+     317,
+     "Will s1mple retire from professional Counter-Strike in 2026?",
+     40.0,
+     0.0
+    ],
+    [
+     1201,
+     "Will TheShy be inducted into the Hall of Legends in 2027?",
+     39.72,
+     -2.7
+    ],
+    [
+     139,
+     "Will the Republican Party candidate win the 2026 PA-13 House",
+     43.99,
+     -7.25
+    ],
+    [
+     840,
+     "Will Twistzz record a 1v5 clutch at the PGL Major Singapore ",
+     24.58,
+     0.0
+    ],
+    [
+     185,
+     "Will Trump's approval rating be at least 38.0 on November 27",
+     15.82,
+     -2.8
+    ],
+    [
+     346,
+     "Will NVIDIA close below its pre-Jensen return closing low by",
+     6.21,
+     -0.0
+    ],
+    [
+     461,
+     "Will a balloon be removed from the 2026 Macy\u2019s Thanksgiving ",
+     3.5,
+     -0.6
+    ]
+   ]
+  },
+  "choice_O": {
+   "reward_day": 108.32,
+   "raw_day": 108.79,
+   "fills_day": -6.99,
+   "net_day": 101.32,
+   "n_fills": 8,
+   "n_md": 16,
+   "markets": 8,
+   "top_market": [
+    "0xa9e9260e25",
+    "Will Doublelift be inducted into the Hall of Legends in 2027?",
+    22.88
+   ],
+   "net_day_without_top_market": 78.44,
+   "net_day_without_top_event": 59.92,
+   "top_event_net_day": 41.4,
+   "reward_day_comp0": 100.93,
+   "reward_day_comp_lt10": 103.46,
+   "net_day_without_comp_lt10_reward": -2.14,
+   "net_day_all_fills_adverse": 98.14,
+   "fill_sources": {
+    "settle": 4,
+    "end_mark": 4
+   },
+   "per_market": [
+    [
+     943,
+     "Will Doublelift be inducted into the Hall of Legends in 2027",
+     42.81,
+     2.96
+    ],
+    [
+     317,
+     "Will s1mple retire from professional Counter-Strike in 2026?",
+     40.0,
+     0.0
+    ],
+    [
+     1201,
+     "Will TheShy be inducted into the Hall of Legends in 2027?",
+     39.72,
+     -2.7
+    ],
+    [
+     139,
+     "Will the Republican Party candidate win the 2026 PA-13 House",
+     43.99,
+     -7.25
+    ],
+    [
+     840,
+     "Will Twistzz record a 1v5 clutch at the PGL Major Singapore ",
+     24.58,
+     0.0
+    ],
+    [
+     185,
+     "Will Trump's approval rating be at least 38.0 on November 27",
+     15.82,
+     -2.8
+    ],
+    [
+     346,
+     "Will NVIDIA close below its pre-Jensen return closing low by",
+     6.21,
+     -0.0
+    ],
+    [
+     461,
+     "Will a balloon be removed from the 2026 Macy\u2019s Thanksgiving ",
+     3.5,
+     -4.2
+    ]
+   ]
+  },
+  "report_P": {
+   "reward_day": 189.59,
+   "raw_day": 189.8,
+   "fills_day": -25.95,
+   "net_day": 163.65,
+   "n_fills": 48,
+   "n_md": 16,
+   "markets": 10,
+   "top_market": [
+    "0x1c7c96f7eb",
+    "Will PSOE win the second-most seats in Toledo in the 2026 Spanish gene",
+    60.96
+   ],
+   "net_day_without_top_market": 102.69,
+   "net_day_without_top_event": 102.69,
+   "top_event_net_day": 60.96,
+   "reward_day_comp0": 44.99,
+   "reward_day_comp_lt10": 153.24,
+   "net_day_without_comp_lt10_reward": 10.4,
+   "net_day_all_fills_adverse": 96.93,
+   "fill_sources": {
+    "settle": 36,
+    "end_mark": 12
+   },
+   "per_market": [
+    [
+     167,
+     "Will PSOE win the second-most seats in Toledo in the 2026 Sp",
+     117.32,
+     4.6
+    ],
+    [
+     144,
+     "Will US gas hit $3.60 (High) in November?",
+     86.64,
+     0.0
+    ],
+    [
+     405,
+     "Will Canada\u2019s November 2026 unemployment rate be 6.6%?",
+     29.39,
+     0.0
+    ],
+    [
+     1204,
+     "Democratic 2028 presidential odds 68-70% on December 4?",
+     25.84,
+     0.48
+    ],
+    [
+     781,
+     "Will the Fear & Greed Index be 24 or below on November 27?",
+     61.51,
+     -36.15
+    ],
+    [
+     1346,
+     "Will the US national average gas price be between $3.5300 an",
+     24.56,
+     -1.64
+    ],
+    [
+     803,
+     "Will the lowest temperature in Hong Kong be 20\u00b0C on November",
+     16.08,
+     0.32
+    ],
+    [
+     1340,
+     "Will UKMTO publish 8-11 notices between November 23-November",
+     3.91,
+     3.0
+    ],
+    [
+     1375,
+     "Democratic 2028 presidential odds 66-68% on December 4?",
+     3.45,
+     -4.3
+    ],
+    [
+     133,
+     "Will the lowest temperature in Hong Kong be 19\u00b0C on November",
+     10.48,
+     -18.2
+    ]
+   ]
+  },
+  "report_O": {
+   "reward_day": 190.58,
+   "raw_day": 190.79,
+   "fills_day": -28.54,
+   "net_day": 162.05,
+   "n_fills": 61,
+   "n_md": 16,
+   "markets": 10,
+   "top_market": [
+    "0x1c7c96f7eb",
+    "Will PSOE win the second-most seats in Toledo in the 2026 Spanish gene",
+    59.74
+   ],
+   "net_day_without_top_market": 102.31,
+   "net_day_without_top_event": 102.31,
+   "top_event_net_day": 59.74,
+   "reward_day_comp0": 43.57,
+   "reward_day_comp_lt10": 153.69,
+   "net_day_without_comp_lt10_reward": 8.35,
+   "net_day_all_fills_adverse": 90.62,
+   "fill_sources": {
+    "settle": 47,
+    "end_mark": 14
+   },
+   "per_market": [
+    [
+     167,
+     "Will PSOE win the second-most seats in Toledo in the 2026 Sp",
+     120.68,
+     -1.2
+    ],
+    [
+     144,
+     "Will US gas hit $3.60 (High) in November?",
+     86.64,
+     0.0
+    ],
+    [
+     405,
+     "Will Canada\u2019s November 2026 unemployment rate be 6.6%?",
+     29.39,
+     0.0
+    ],
+    [
+     781,
+     "Will the Fear & Greed Index be 24 or below on November 27?",
+     61.51,
+     -36.15
+    ],
+    [
+     1204,
+     "Democratic 2028 presidential odds 68-70% on December 4?",
+     26.55,
+     -1.34
+    ],
+    [
+     1346,
+     "Will the US national average gas price be between $3.5300 an",
+     24.56,
+     -1.64
+    ],
+    [
+     803,
+     "Will the lowest temperature in Hong Kong be 20\u00b0C on November",
+     16.1,
+     -0.88
+    ],
+    [
+     1340,
+     "Will UKMTO publish 8-11 notices between November 23-November",
+     1.08,
+     3.1
+    ],
+    [
+     1375,
+     "Democratic 2028 presidential odds 66-68% on December 4?",
+     3.83,
+     -3.7
+    ],
+    [
+     133,
+     "Will the lowest temperature in Hong Kong be 19\u00b0C on November",
+     10.82,
+     -15.26
+    ]
+   ]
+  }
+ },
+ "account_vs_universe_report_P": [
+  [
+   1346,
+   "2026-11-28",
+   24.56,
+   0.56,
+   0.0,
+   187.0,
+   20.0,
+   4.5
+  ],
+  [
+   1375,
+   "2026-11-28",
+   3.45,
+   2.72,
+   222.61465454101562,
+   168.0,
+   20.0,
+   4.5
+  ],
+  [
+   803,
+   "2026-11-28",
+   16.08,
+   16.08,
+   3.8716049194335938,
+   106.0,
+   20.0,
+   4.5
+  ],
+  [
+   144,
+   "2026-11-28",
+   48.1,
+   48.1,
+   8.562129974365234,
+   100.0,
+   20.0,
+   6.5
+  ],
+  [
+   167,
+   "2026-11-28",
+   74.1,
+   15.75,
+   1.744063138961792,
+   116.0,
+   20.0,
+   6.5
+  ],
+  [
+   133,
+   "2026-11-28",
+   10.48,
+   10.54,
+   2.6028807163238525,
+   96.0,
+   20.0,
+   4.5
+  ],
+  [
+   781,
+   "2026-11-28",
+   61.51,
+   5.62,
+   0.0,
+   200.0,
+   50.0,
+   4.5
+  ],
+  [
+   1204,
+   "2026-11-28",
+   24.53,
+   5.42,
+   8.548148155212402,
+   79.0,
+   20.0,
+   4.5
+  ],
+  [
+   1375,
+   "2026-11-29",
+   0.37,
+   0.37,
+   1331.1937255859375,
+   168.0,
+   20.0,
+   4.5
+  ],
+  [
+   144,
+   "2026-11-29",
+   38.54,
+   38.54,
+   28.06798553466797,
+   100.0,
+   20.0,
+   6.5
+  ],
+  [
+   167,
+   "2026-11-29",
+   43.23,
+   25.12,
+   3.23084819316864,
+   116.0,
+   20.0,
+   6.5
+  ],
+  [
+   133,
+   "2026-11-29",
+   0.0,
+   0.0,
+   31.786788940429688,
+   96.0,
+   20.0,
+   4.5
+  ],
+  [
+   1204,
+   "2026-11-29",
+   1.32,
+   1.32,
+   252.1565170288086,
+   79.0,
+   20.0,
+   4.5
+  ],
+  [
+   405,
+   "2026-11-29",
+   29.39,
+   29.39,
+   72.03292083740234,
+   102.0,
+   20.0,
+   4.5
+  ],
+  [
+   1340,
+   "2026-11-29",
+   3.91,
+   0.13,
+   0.0,
+   59.0,
+   20.0,
+   3.5
+  ],
+  [
+   781,
+   "2026-11-29",
+   0.04,
+   26.09,
+   42.91465759277344,
+   200.0,
+   50.0,
+   4.5
+  ]
+ ]
+}

@@ -20,7 +20,9 @@ def source_dir(tmp_path, monkeypatch):
 
 def source_row():
     return next(
-        row for row in status.snapshot()["items"] if row["name"] == "Источники и стаканы"
+        row
+        for row in status.snapshot()["items"]
+        if row["name"] == "Источники и стаканы"
     )
 
 
@@ -64,3 +66,42 @@ def test_long_rotation_is_stale_and_preserves_worker_error(source_dir):
 
     (source_dir / "worker-status.json").write_text('{"state":"error"}')
     assert source_row()["state"] == "ошибка источника"
+
+
+def test_sealed_assessment_survives_older_recorder_phase_and_new_collection(
+    tmp_path, monkeypatch
+):
+    import json
+
+    monkeypatch.setattr(status, "DATA", tmp_path)
+    monkeypatch.setattr(status, "jobs", lambda: {"c4-legacy": None})
+    legacy = tmp_path / "c4-legacy"
+    assessments = legacy / "assessments"
+    assessments.mkdir(parents=True)
+    info = legacy / "status.json"
+    info.write_text(json.dumps(dict(phase="reported", runtime="r1", run="first")))
+    assessment = dict(
+        runtime="r1",
+        runs=["first"],
+        phase="collecting_more",
+        b6_accepted=False,
+        resolved_windows=12,
+        reason="no_observed_live_intent",
+    )
+    (assessments / "r1.json").write_text(json.dumps(assessment))
+
+    def row():
+        return next(r for r in status.snapshot()["items"] if r["plan"] == "5.2")
+
+    assert row()["state"] == "ждёт следующего запуска"
+    assert (
+        "полных окон по отчёту 12" in row()["detail"] and "намерение" in row()["detail"]
+    )
+    monkeypatch.setattr(status, "jobs", lambda: {})
+    assert row()["state"] == "остановлена"
+    (assessments / "r1.json").write_text(
+        json.dumps(dict(assessment, phase="reported", b6_accepted=True))
+    )
+    assert row()["state"] == "проверка завершена"
+    info.write_text(json.dumps(dict(phase="reported", runtime="r1", run="second")))
+    assert row()["state"] == "ожидает проверки критериев"

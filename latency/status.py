@@ -136,14 +136,14 @@ def snapshot():
                 phase, tone = "данные устарели", "warn"
             else:
                 phase = "работает"
-        elif not pid and tone not in {"finished", "warn"}:
+        elif not pid and tone not in {"finished", "warn", "scheduled"}:
             phase, tone = "остановлена", "warn"
         items.append(
             dict(
                 plan=plan,
                 name=name,
                 state=phase,
-                tone="ok" if tone == "finished" else tone,
+                tone={"finished": "ok", "scheduled": "idle"}.get(tone, tone),
                 numbers=numbers,
                 detail=detail,
                 last=local(stamp),
@@ -312,7 +312,24 @@ def snapshot():
     seen = active.get("ws_events", {})
     since = active.get("start_ns", 0) / 1e9
     phase = operation.get("phase")
-    if phase == "reported" and operation.get("b6_accepted") is not True:
+    assessment = read(legacy / "assessments" / (run_dir.name + ".json"))
+    if assessment.get("runtime") != run_dir.name:
+        assessment = {}
+    evidence = assessment or operation
+    if (
+        phase in {"reported", "needs_review", "collecting_more"}
+        and assessment
+        and (not operation.get("run") or operation["run"] in assessment.get("runs", []))
+    ):
+        phase = assessment["phase"]
+    if phase == "reported" and (
+        evidence.get("b6_accepted") is not True
+        or (
+            assessment
+            and operation.get("run")
+            and operation["run"] not in assessment.get("runs", [])
+        )
+    ):
         phase = "verify_evidence"
     friendly = {
         "replay": "сверка повтора",
@@ -325,17 +342,34 @@ def snapshot():
         "failed": "ошибка",
         "collecting_more": "сбор следующих окон",
     }
+    outcome = {
+        "no_observed_live_intent": "В проверенной записи правило ещё не выдало намерение.",
+        "fewer_than_12_resolved_windows": "Для приёмки нужны 12 полных окон с исходом.",
+        "recording_or_replay_failed_validation": "Нужна проверка записи и независимого повтора.",
+        "missing_window_depth_evidence": "Не хватает данных о глубине по сторонам окна.",
+    }.get(evidence.get("reason"), "")
+    scheduled_wait = (
+        phase == "collecting_more"
+        and "c4-legacy" in processes
+        and not processes["c4-legacy"]
+    )
+    if scheduled_wait:
+        friendly["collecting_more"] = "ждёт следующего запуска"
     add(
         "5.2",
         "Проверка регистратора BTC 5 мин",
         "c4-legacy",
         f"{n(seen.get('book'))} снимков · {n(seen.get('last_trade_price'))} сделок рынка",
-        f"Старт {local(since)} · разрывов {n(active.get('counts', {}).get('gap', 0) if active else None)} · сообщений об исходах {n(active.get('counts', {}).get('resolution', 0) if active else None)} · окон с проверенным повтором {n(operation.get('resolved_windows'))}.",
+        (
+            f"Старт {local(since)} · разрывов {n(active.get('counts', {}).get('gap', 0) if active else None)} · сообщений об исходах {n(active.get('counts', {}).get('resolution', 0) if active else None)} · полных окон по отчёту {n(evidence.get('resolved_windows'))}. {outcome}"
+        ).strip(),
         active.get("updated_ns", 0) / 1e9,
         30,
         None if phase == "recording" else friendly.get(phase, phase),
         "finished"
         if phase == "reported"
+        else "scheduled"
+        if scheduled_wait
         else "warn"
         if phase
         in {"needs_review", "disk_guard", "refused", "failed", "verify_evidence"}

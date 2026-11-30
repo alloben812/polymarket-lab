@@ -1,0 +1,190 @@
+{
+ "lead": 2,
+ "decision": "ARCHIVE-FAIL",
+ "reason": "checkpoint at 210 tickets: mean <= 0",
+ "hours_planned": 911,
+ "hours_processed": 911,
+ "hours_skipped_no_active_market": 38,
+ "hours_failed": [],
+ "last_processed_hour": "2026-11-19T12",
+ "markets": 2743,
+ "events": 235,
+ "status_counts_grid0": {
+  "not_by_price": 982,
+  "filled": 1550,
+  "no_book": 198,
+  "below_min": 3,
+  "missed": 3,
+  "resolved_before": 7
+ },
+ "status_counts_grid30": {
+  "not_by_price": 983,
+  "filled": 1547,
+  "no_book": 198,
+  "missed": 6,
+  "below_min": 2,
+  "resolved_before": 7
+ },
+ "filled_without_01_outcome": [
+  [
+   "0x1bc09e2b267ff72397169dcf855695433f16c725a99d1802d1c0bde382e650d4",
+   "Will Caedrel say \"My ace\" on stream?"
+  ]
+ ],
+ "markets_without_01_outcome": 1,
+ "replay_match_rate": 0.996,
+ "replay_match_rate_markets_with_rows": 0.996,
+ "replay_checked": 745,
+ "replay_gate_pass": true,
+ "replay_match_rate_all_decisions": 0.9968,
+ "replay_checked_all": 1556,
+ "replay_match_no_ask_side_rows": 1.0,
+ "replay_match_no_ask_side_all": 1.0,
+ "replay_ref_sources": {
+  "row(proxy)": 88,
+  "start_state": 811,
+  "row": 657
+ },
+ "checkpoint_210": {
+  "at_ticket": 210,
+  "t_d": "2026-08-28T09:00:00",
+  "mean": -3.2752,
+  "fired": true
+ },
+ "pause_rule_60_days": {
+  "tickets_first_60_days": 1133,
+  "threshold": 150,
+  "fired": false
+ },
+ "volume_conditions": {
+  "filled": 210,
+  "filled_need": 420,
+  "events": 29,
+  "events_need": 100,
+  "calendar_days": 11,
+  "days_need": 42,
+  "reached": true
+ },
+ "pass_conditions": {
+  "mean": -3.2752,
+  "mean_need": 0.344,
+  "mean_ok": false,
+  "lower90": -3.9905,
+  "lower90_ok": false
+ },
+ "verdict_sample": {
+  "n": 210,
+  "clusters": 29,
+  "total": -687.79,
+  "mean": -3.2752,
+  "se": 0.5581,
+  "lower90": -3.9905,
+  "t": -5.868,
+  "losing": 99,
+  "win_share": 0.5286,
+  "mean_entry": 0.7915,
+  "mean_trigger": 0.7899,
+  "ticket_days": 11,
+  "cal_days": 11
+ },
+ "whole_archive": {
+  "n": 1549,
+  "clusters": 217,
+  "total": -2911.6,
+  "mean": -1.8797,
+  "se": 0.2103,
+  "lower90": -2.1492,
+  "t": -8.937,
+  "losing": 602,
+  "win_share": 0.6114,
+  "mean_entry": 0.764,
+  "mean_trigger": 0.765,
+  "ticket_days": 82,
+  "cal_days": 94
+ },
+ "verdict_sample_without_best3_events": {
+  "n": 178,
+  "clusters": 26,
+  "total": -722.86,
+  "mean": -4.061,
+  "se": 0.4476,
+  "lower90": -4.6347,
+  "t": -9.073,
+  "losing": 93,
+  "win_share": 0.4775,
+  "mean_entry": 0.8027,
+  "mean_trigger": 0.8014,
+  "ticket_days": 10,
+  "cal_days": 11
+ },
+ "top_events_by_abs_result": [
+  [
+   "what-will-zoom-say-during-their-next-earnings-call",
+   -68.55374
+  ],
+  [
+   "what-will-scott-bessent-say-during-press-conference",
+   -54.40223999999999
+  ],
+  [
+   "what-will-be-said-during-the-fifth-episode-of-president-curtis-season-1",
+   -52.3258
+  ],
+  [
+   "what-will-be-said-during-episode-25-of-big-brother-20260827",
+   -48.023720000000004
+  ],
+  [
+   "what-will-be-said-during-episode-24-of-big-brother-20260826",
+   -46.45816
+  ]
+ ],
+ "tickets_per_day": 16.479,
+ "fill_rate": 0.9961,
+ "decisions": 1556,
+ "missed": 3,
+ "below_min": 3,
+ "missed_assumed_fill_at_limit": {
+  "n": 3,
+  "total": -19.49
+ },
+ "fill_rate_by_outcome": {
+  "yes_won": {
+   "decisions": 604,
+   "filled": 602
+  },
+  "no_won": {
+   "decisions": 951,
+   "filled": 947
+  }
+ },
+ "grid30": {
+  "n": 1546,
+  "clusters": 217,
+  "total": -2817.93,
+  "mean": -1.8227,
+  "se": 0.2067,
+  "lower90": -2.0876,
+  "t": -8.82,
+  "losing": 596,
+  "win_share": 0.6145,
+  "mean_entry": 0.763,
+  "mean_trigger": 0.7641,
+  "ticket_days": 82,
+  "cal_days": 94
+ },
+ "grid30_status": {
+  "not_by_price": 983,
+  "filled": 1547,
+  "no_book": 198,
+  "missed": 6,
+  "below_min": 2,
+  "resolved_before": 7
+ },
+ "gamma_fee_variant": {
+  "n": 1549,
+  "total": -2909.23,
+  "mean": -1.8781
+ },
+ "discovery_period": "event start 2026-08-01..2026-11-27 (studies/gaps/mentions_model/protocol.md line 36; audit/timing.py run2 uses the same tapes)"
+}

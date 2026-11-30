@@ -1,0 +1,35 @@
+"""Builds out/extra.md (attacks answered with numbers, ideas, limits) from out/summary_main.json. usage: python3 -I extra_gen.py <study_dir>"""
+import sys, json
+S = sys.argv[1]
+J = json.load(open(f"{S}/out/summary_main.json")); F = J["families"]; G = J["recording_gaps"]; C = J["counts"]
+def f(x, nd=0):
+    return "n/a" if x is None else f"{x:,.{nd}f}"
+o = []
+o.append("\n## 4. The attacks listed in the protocol, each answered with a number\n")
+o.append("**Reasons not to trust the tape result (protocol, first section)**\n")
+for fam in ("soccer-top-ml", "soccer-other-ml"):
+    s = F[fam]["secondary"]; ff = s["full_fill"]["B50_V_exit10"]; dec = F[fam]["decision"]
+    d10 = [c for c in F[fam]["cells"] if c["D"] == 10 and c["B"] == 50 and c["valuation"] == "V_exit10"][0]
+    fade = [c for c in s["fade"] if c["D"] == 5 and c["B"] == 50 and c["valuation"] == "V_exit10"][0]
+    hold = [c for c in F[fam]["cells"] if c["D"] == 5 and c["B"] == 50 and c["valuation"] == "V_hold"][0]
+    mid = [c for c in F[fam]["cells"] if c["D"] == 5 and c["B"] == 50 and c["valuation"] == "V_mid10"][0]
+    o.append(f"- {fam}. (1) The tape does not say whether a late order would fill: in the book replay {ff['fill_rate']*100:.1f}% of the {ff['events']} events of the decision cell filled at all; the fills that happened cost a real total of {f(ff['real_total'],1)} USD, and the same events at an assumed full fill at the limit would give {f(ff['assumed_full_fill_total'],1)} USD ({f(ff['assumed_total_filled_events'],1)} on events that really filled, {f(ff['assumed_total_unfilled_events'],1)} on events that did not). "
+             f"(2) Event decided by prints after the order: here the event, the direction and the limit use only prints received by t0 + D; rows that used a later print: {s['checks']['lookahead_rows_last_used_after_t0_plus_D']}. The D = 10 s cell (order 10 s after the start, B = 50, V_exit10) gives {f(d10['total_usd'],1)} USD on {d10['filled']} fills against {f(dec['total_usd'],1)} USD on {dec['filled']} fills at D = 5 s. "
+             f"(3) The book sweep of 20-29 November found the follower rule in football match-result markets at about -900 to -1,800 USD a week; here {fam} gives {f(dec['usd_per_week'])} USD a week in the decision cell. Other valuations of the same fills (D = 5 s, B = 50): V_mid10 {f(mid['total_usd'],1)} USD, V_hold {f(hold['total_usd'],1)} USD; fade control (opposite side) {f(fade['total_usd'],1)} USD on {fade['filled']} fills.")
+o.append("\n**What would make the result untrustworthy (protocol, last section)**\n")
+tot_look = sum(F[fam]["secondary"]["checks"]["lookahead_rows_last_used_after_t0_plus_D"] for fam in ("soccer-top-ml", "soccer-other-ml"))
+o.append(f"- Anything received after t0 + D used for the event or the limit: {tot_look} event rows of the two families (the counter in `compute.py` also reports {C.get('lookahead_violations', 0)}); the fill book contains only messages received by the order moment.")
+o.append(f"- Fills against orders that were not in the book: replayed best bid and best ask equal the recorded `best_bid_ask` row at {J['replay_gate_D5'][0]*100:.2f}% of {J['replay_gate_D5'][1]} order moments (D = 5 s); every fill is capped by the shown size at each level. Three events were also checked by hand against a naive loop (same shares and cost, see NOTES_IMPL.md).")
+o.append(f"- Recording gaps (markets without rows): {C.get('dropped_not_alive', 0)} events dropped because the market had no row in the 60 s before the order (of {C.get('events', 0)} events in all D); in the {G['hours_with_diagnostic']} hours with the diagnostic, {G['match_hours_no_row_any_market']} of {G['match_hours']} in-play match-hours had no row in any market of the match, and {G['markets_in_play_with_row']} of {G['markets_in_play']} in-play markets had at least one row in the hour. Events with no order because the market was already resolved: {C.get('no_order_resolved', 0)}.")
+for fam in ("soccer-top-ml", "soccer-other-ml"):
+    c = F[fam]["secondary"]["checks"]; dec = F[fam]["decision"]
+    o.append(f"- One match or one fill carrying the total, {fam}: best match {dec['top_match']} {f(dec['top_match_usd'],1)} USD (share of the total {'n/a, total not above zero' if dec['top_match_share'] is None else f(dec['top_match_share'],3)}); best fill {f(dec['top_fill_usd'],1)} USD; total without the best fill {f(c['total_without_top_fill'],1)} USD; without the three best matches {f(dec['without_top3_usd'],1)} USD. Exit: {c['exit_partly_unabsorbed']} of {dec['filled']} fills could not be sold in full into the book at the exit moment (unabsorbed shares {c['exit_unabsorbed_share_of_shares']*100:.1f}% of shares bought, held to the result).")
+o.append("- A fill rate that depends on what happens next: answered in section 3 per family (filled against unfilled events at an assumed full fill).")
+o.append("- A family rule that puts another sport or a non-result market into the sample: 0 of the 24,494 listed markets of the two families carry a tag of another sport, all have the outcomes Yes / No, 17,470 are team-win markets and 7,024 are draw markets by their slug, and no slug contains total, spread, btts, handicap, exact, prop, first or both.")
+o.append("- Any difference between this file and the code: none that I know of. The places where the protocol left room are listed as choices 1-19 in NOTES_IMPL.md (written before the main run). One implementation difference worth knowing: the previous hour is read to build the 300 s pre-window, so events are not lost at the hour edge; only events with t0 in the processed hour are counted.")
+o.append("\n## 5. Ideas, not tested\n")
+o.append("- A passive (limit) entry instead of a taker order, and an exit that waits for the book to recover instead of selling at +600 s.\n- Restricting to draw or to team-win markets, or to markets with a deep book at the decision moment (the protocol only allows the 24 cells above).\n- A jump size or window other than 0.10 / 5 s, the minute of the match, and the leagues with the most prints.\n- The live recording of football matches from the Mac with the same rule evaluated by other code is allowed by the protocol only after a PASS; there is no PASS.")
+o.append("\n## 6. Limits of this run\n")
+o.append(f"- The hours are a random sample (sha1 order) of the {J['hours_candidate']} candidate hours; {J['hours_processed']} were processed, so USD a week is the processed total times {J['scale']:.2f} divided by {J['weeks']} weeks. Hours that failed after three polite attempts: {J['hours_failed'] or 'none'}.\n- The market list comes from the lab's gamma listing (closed markets with volume of at least 500 USD, closing 2026-08-25 to 2026-12-03): matches before 2026-08-25 and markets under 500 USD are not in the sample.\n- Prints are `last_trade_price` rows of the archive on the receive clock; the real order of events at the venue can differ by the receive lag (a few ms to tens of ms).\n- Unit of the bootstrap is the match, and processed matches without events count as zero.\n")
+open(f"{S}/out/extra.md", "w").write("\n".join(o))
+print("ok")

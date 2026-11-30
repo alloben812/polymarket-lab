@@ -1,0 +1,72 @@
+== data
+hours planned 2520; status lines 433 ok 432 processed (with Binance) 432 hours without Binance 0 [] not in archive 1 failed 0 []
+sha1-order position of the last hour touched 433 ; hours before it without a status line 0 []
+calendar days touched by processed hours 104 ['2026-08-18'] ['2026-11-30']
+windows in processed hours 5184 by status {'ok': 5171, 'no_gamma': 12, 'no_book': 1}
+markets without a 0/1 result 0 []
+stored token in the archive {'Up': 5171}
+windows with some model NaN seconds 0
+replay match at decision moments 195576 / 195600 = 0.9999 ; no record yet 45
+diagnostic: replay match at fill moments (hours after 19:16 UTC only) 96 / 100
+recv_lag_ms of price changes, per-hour quantiles (median over hours): p50 8.0 p90 28.0 p99 182.0 max over hours 96741.0
+
+== decisions (main variant)
+decisions by status {'filled': 115, 'missed': 46}
+windows with conditions 1-3 on some second 4004 ; of them not by price (condition 4 never) 3849 ; with >= 1 decision 155
+filled tickets 115 with 0/1 outcome 115
+
+== decision
+stop A, 3rd losing ticket in time order: True (at ticket 94 of 115 )
+stop B, hours >= 150: True (432); upper 90% Poisson bound of filled tickets a day < 1.0: False (n=115, L90=129.999 in 432 h -> 7.2222 a day)
+replay gate >= 97%: True (0.9999)
+DECISION ARCHIVE-FAIL
+
+== verdict sample {"label": "verdict sample", "filled": 94, "clusters": 94, "calendar_days": 26, "losing": 3, "total_usd": 491.1034456391556, "mean_usd_per_ticket": 5.2245047408420815, "se": 0.5263237542812815, "lower90": 4.549968217355191, "t": 9.92640878992128, "losing_tickets": ["btc-updown-5m-1788026100 2026-08-29", "btc-updown-5m-1788696600 2026-09-06", "btc-updown-5m-1790626800 2026-09-28"], "mean_avg_price": 0.6968024570702784, "max_share_one_market": 0.01985325105449155}
+== all processed tickets {"label": "all processed tickets", "filled": 115, "clusters": 115, "calendar_days": 41, "losing": 4, "total_usd": 491.774995215647, "mean_usd_per_ticket": 4.276304306223017, "se": 0.4781496276251917, "lower90": 3.6635077434585717, "t": 8.943443765630398, "losing_tickets": ["btc-updown-5m-1788026100 2026-08-29", "btc-updown-5m-1788696600 2026-09-06", "btc-updown-5m-1790626800 2026-09-28", "btc-updown-5m-1793058300 2026-10-26"], "mean_avg_price": 0.7426573580708039, "max_share_one_market": 0.019826140195933616}
+tickets a day 6.388888888888889 (filled 115 in 432 processed hours = 18.00 days)
+
+== fills
+markets with >= 1 decision 155 filled 115 fill rate 0.742
+decisions per filled market (mean) 1.0347826086956522
+missed markets at an assumed fill at the first limit: 40 markets, total 9.519 mean 0.238 losing 0
+fill dependence on outcome: decisions whose favourite won 157 filled share 0.707 ; favourite lost 4 filled share 1.0
+mean entry price 0.74266 vs best ask at the trigger 0.74053 difference 0.00213 ; mean limit 0.97522 ; mean shares 14.772 ; levels walked mean 1.07
+for information, fee at gamma's rate of each market ( {0.01: 115} ): total 503.613 mean 4.3792
+
+== concentration: days with tickets 41 ; top 5 days by total {'2026-08-26': {'sum': 201.653, 'size': 21}, '2026-08-31': {'sum': 170.943, 'size': 18}, '2026-09-03': {'sum': 95.278, 'size': 11}, '2026-08-20': {'sum': 18.577, 'size': 4}, '2026-08-21': {'sum': 13.823, 'size': 5}}
+total without the best day 290.122 ; without the best 3 days 23.902 ; largest single ticket 9.75
+entry price [0.50,0.80): tickets 54, losing 0, total 497.272
+entry price [0.80,0.90): tickets 7, losing 0, total 11.742
+entry price [0.90,0.95): tickets 15, losing 2, total -10.463
+entry price [0.95,1.00): tickets 39, losing 2, total -6.775
+
+== information variants of the mapping (each a full re-run)
+main {"label": "main", "filled": 115, "clusters": 115, "calendar_days": 41, "losing": 4, "total_usd": 491.774995215647, "mean_usd_per_ticket": 4.276304306223017, "se": 0.4781496276251917, "lower90": 3.6635077434585717, "t": 8.943443765630398, "mean_avg_price": 0.7426573580708039, "max_share_one_market": 0.019826140195933616, "decisions": 161, "by_status": {"filled": 115, "missed": 46}, "markets_with_decision": 155}
+fd0.5 {"label": "fd0.5", "filled": 127, "clusters": 127, "calendar_days": 45, "losing": 4, "total_usd": 501.2698744990809, "mean_usd_per_ticket": 3.947006885819535, "se": 0.4451219041502392, "lower90": 3.3765386534605883, "t": 8.867249283889041, "mean_avg_price": 0.7613994815492122, "max_share_one_market": 0.01945060035722908, "decisions": 159, "by_status": {"filled": 127, "missed": 32}, "markets_with_decision": 155}
+fd2.0 {"label": "fd2.0", "filled": 106, "clusters": 106, "calendar_days": 38, "losing": 3, "total_usd": 498.24743301281626, "mean_usd_per_ticket": 4.700447481252984, "se": 0.48828219413625995, "lower90": 4.074665021247953, "t": 9.626497827895967, "mean_avg_price": 0.7216609454584366, "max_share_one_market": 0.019568590531502453, "decisions": 176, "by_status": {"filled": 106, "missed": 69, "below_min": 1}, "markets_with_decision": 155}
+dl0.05 {"label": "dl0.05", "filled": 116, "clusters": 116, "calendar_days": 41, "losing": 4, "total_usd": 491.0879097608982, "mean_usd_per_ticket": 4.233516463456019, "se": 0.475018108883641, "lower90": 3.624733255110745, "t": 8.912326465627542, "mean_avg_price": 0.7448966137025418, "max_share_one_market": 0.019853879124711295, "decisions": 159, "by_status": {"filled": 116, "missed": 43}, "markets_with_decision": 154}
+dl0.30 {"label": "dl0.30", "filled": 115, "clusters": 115, "calendar_days": 41, "losing": 3, "total_usd": 501.524655869847, "mean_usd_per_ticket": 4.361083964085626, "se": 0.4624707867151181, "lower90": 3.7683814038315306, "t": 9.429966366225967, "mean_avg_price": 0.7427520607334847, "max_share_one_market": 0.01944071918675573, "decisions": 154, "by_status": {"filled": 115, "missed": 39}, "markets_with_decision": 146}
+
+== table by month
+  month  hours  windows  c123_windows  not_by_price  decisions  missed  below_min  filled  losing  total_usd  mean_usd  tickets_per_day
+2026-08     60      720           578           512         66       5          0      61       1    401.263    6.5781           24.400
+2026-09    125     1500          1164          1118         50      15          0      35       2     90.531    2.5866            6.720
+2026-10    127     1524          1102          1073         30      15          0      15       1     -3.981   -0.2654            2.835
+2026-11    120     1440          1160          1146         15      11          0       4       0      3.962    0.9905            0.800
+
+== table by weekday/weekend
+weekday/weekend  hours  windows  c123_windows  not_by_price  decisions  missed  below_min  filled  losing  total_usd  mean_usd  tickets_per_day
+        weekday    302     3624          2990          2873        123      29          0      94       2    501.799    5.3383            7.470
+        weekend    130     1560          1014           976         38      17          0      21       2    -10.024   -0.4774            3.877
+
+== table by discovery period
+discovery period  hours  windows  c123_windows  not_by_price  decisions  missed  below_min  filled  losing  total_usd  mean_usd  tickets_per_day
+        1 before    393     4716          3633          3481        158      43          0     115       4    491.775    4.2763            7.023
+        2 inside     22      264           226           223          3       3          0       0       0      0.000       NaN            0.000
+         3 after     17      204           145           145          0       0          0       0       0      0.000       NaN            0.000
+
+== losing tickets
+{"slug": "btc-updown-5m-1788026100", "day": "2026-08-29", "s_to_end": 57, "fav": "Down", "f_s": 0.9989782287115913, "f_s2": 0.9999880836010224, "K_binance": 78035.67666664123, "EA_s": 78013.69383331935, "EA_s2": 78004.81999999493, "ask_td": 0.97, "limit": 0.9789782287115912, "avg": 0.93, "shares": 10.75268817204301, "result": -10.035, "binance_twap_end": 78056.70016759237, "priceToBeat": 78032.44325968268, "finalPrice": 78048.18574740514, "binance_path_5s": [78004.82, 78014.0, 78013.99, 78049.34, 78049.34, 78049.35, 78048.09, 78048.08, 78094.67, 78094.66, 78100.0, 78099.99]}
+{"slug": "btc-updown-5m-1788696600", "day": "2026-09-06", "s_to_end": 59, "fav": "Down", "f_s": 0.9999987552074064, "f_s2": 0.9999962868015534, "K_binance": 79899.36066700617, "EA_s": 79877.98999999619, "EA_s2": 79877.99, "ask_td": 0.97, "limit": 0.9799962868015534, "avg": 0.97, "shares": 10.309278350515465, "result": -10.015, "binance_twap_end": 79922.45666707357, "priceToBeat": 79900.69892209693, "finalPrice": 79920.55728273, "binance_path_5s": [79877.99, 79894.55, 79894.54, 79903.02, 79933.76, 79927.14, 79930.94, 79939.26, 79931.27, 79942.0, 79920.52, 79928.19, 79930.0]}
+{"slug": "btc-updown-5m-1790626800", "day": "2026-09-28", "s_to_end": 47, "fav": "Down", "f_s": 0.9970181527940352, "f_s2": 0.9984612991879862, "K_binance": 83505.88216667176, "EA_s": 83483.54883331807, "EA_s2": 83480.34883331045, "ask_td": 0.97, "limit": 0.9770181527940351, "avg": 0.97, "shares": 10.309278350515465, "result": -10.015, "binance_twap_end": 83509.18433837891, "priceToBeat": 83463.846896697, "finalPrice": 83465.43353587568, "binance_path_5s": [83480.01, 83484.01, 83484.01, 83486.01, 83516.0, 83518.01, 83526.01, 83529.32, 83545.44, 83552.01]}
+{"slug": "btc-updown-5m-1793058300", "day": "2026-10-26", "s_to_end": 61, "fav": "Up", "f_s": 0.9926593454256576, "f_s2": 0.9941994963682983, "K_binance": 80142.81516625086, "EA_s": 80162.4, "EA_s2": 80164.0, "ask_td": 0.89, "limit": 0.9726593454256576, "avg": 0.9199999999999999, "shares": 10.869565217391305, "result": -10.04, "binance_twap_end": 80126.47915445964, "priceToBeat": 80005.53180707576, "finalPrice": 79991.92702476644, "binance_path_5s": [80164.0, 80162.39, 80156.86, 80149.59, 80118.91, 80118.91, 80118.92, 80118.91, 80115.79, 80115.8, 80115.8, 80115.8, 80115.8]}

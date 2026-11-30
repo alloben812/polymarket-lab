@@ -390,6 +390,7 @@ def reduce_chunk(folder):
         "source_activity": source_activity,
         "source_counters_status": "recorded",
         "first_reaction_version": 1,
+        "first_reaction_counts": first_reaction.coverage_counts(observations),
         "source_kinds": sorted({m["kind"] for m in markets.values()}),
         "source_groups": sorted(
             {(m["family"], m["source"], m["independent"]) for m in markets.values()}

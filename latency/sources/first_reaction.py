@@ -231,7 +231,7 @@ def observe(m, f, tape, bound, end):
             if trade is None:
                 trade = (
                     missing("print_inside_anchor_bounds")
-                    if lo < hi and ts <= hi and basis == "verified_clock"
+                    if ts <= hi and basis == "verified_clock"
                     else {**found(ts, token), "aggressor": side}
                 )
             elif trade["received_ms"] == ts and trade["aggressor"] != side:
@@ -240,7 +240,7 @@ def observe(m, f, tape, bound, end):
             new = orient(value, token == mirror)
             if new is None:
                 quote = missing("unavailable_bbo")
-            elif lo < hi and ts <= hi and basis == "verified_clock" and new != initial:
+            elif ts <= hi and basis == "verified_clock" and new != initial:
                 quote = missing("bbo_changed_inside_anchor_bounds")
             else:
                 old = states[token]
@@ -363,6 +363,19 @@ def event_rows(facts):
             row[kind] = outcome
         out.append(row)
     return out
+
+
+def coverage_counts(facts):
+    rows = event_rows(facts)
+    totals = dict(fact_rows=len(facts), source_moments=len(rows))
+    for k in ("quote", "trade"):
+        known = [r for r in rows if r[k]["lag_ms"] is not None]
+        totals[k] = dict(
+            observed=len(known),
+            verified=sum(r["basis"] == "verified_clock" for r in known),
+            missing=len(rows) - len(known),
+        )
+    return totals
 
 
 def distributions(rows, kind):
@@ -497,6 +510,11 @@ def markdown(facts, active_groups):
             else "—",
             delta(r["quote"]),
             delta(r["trade"]),
-            r["trade"].get("aggressor", "—"),
+            {
+                "toward": "к исходу",
+                "against": "против исхода",
+                "unknown": "неизвестна",
+                "ambiguous_same_ms": "разные в одну мс",
+            }.get(r["trade"].get("aggressor"), "—"),
         )
     return lines

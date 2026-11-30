@@ -185,6 +185,10 @@ def test_daily_entry_and_verified_backfill_preserve_original_artifacts(
     )
     text = daily.daily("1970-01-01")
     assert "-4.960" in text and "-3.960" in text and "1/1 (100.0%)" in text
+    assert (
+        full["first_reaction_counts"]["source_moments"] == 1
+        and full["first_reaction_counts"]["quote"]["verified"] == 1
+    )
     del full["first_reaction_version"]
     del full["facts"][0]["first_reaction"]
     dest.write_text(json.dumps(full))

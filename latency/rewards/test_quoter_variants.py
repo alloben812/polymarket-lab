@@ -206,3 +206,58 @@ def test_late_decision_cannot_open_variant(tmp_path):
         db.execute("SELECT reason FROM decisions").fetchone()[0]
         == "missed_live_deadline"
     )
+
+
+def test_variant_seals_after_durable_write_and_rejects_slow_or_changed_intent(tmp_path):
+    from . import quoter
+    from .quoter_store import database, pack
+
+    t = variants.START
+    boundary = t * 60000
+    row = dict(
+        cid="x",
+        mid=0.1,
+        eligible=True,
+        rank_score=0.1,
+        collateral=20,
+        book_ms=boundary - 5000,
+    )
+    snapshot = {"list_complete": True, "markets": {"x": row}}
+    db = database(":memory:")
+    times = iter([boundary - 500, boundary + 1])
+    result = quoter.decision(
+        db,
+        t,
+        tmp_path,
+        clock=lambda: next(times),
+        shared=(snapshot, t - 1, "sealed"),
+        strategy="V",
+    )
+    assert (
+        not result["rows"]
+        and not result["roster"]
+        and "intent_persisted_ms" not in result
+    )
+    assert (
+        db.execute("SELECT reason FROM decisions").fetchone()[0]
+        == "unconfirmed_before_boundary"
+    )
+    db = database(":memory:")
+    times = iter([boundary - 500, boundary - 493])
+    result = quoter.decision(
+        db,
+        t,
+        tmp_path,
+        clock=lambda: next(times),
+        shared=(snapshot, t - 1, "sealed"),
+        strategy="V",
+    )
+    assert (
+        result["intent_persisted_ms"] == boundary - 493
+        and len(result["intent_sha256"]) == 64
+    )
+    variants.verify_intents(db)
+    with db:
+        db.execute("UPDATE decisions SET payload=?", (pack({**result, "roster": []}),))
+    with pytest.raises(ValueError, match="acknowledgement"):
+        variants.verify_intents(db)

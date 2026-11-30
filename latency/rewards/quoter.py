@@ -17,7 +17,13 @@ from latency.run import write_json
 from .capture import ROOT
 from .quoter_selection import read_snapshot, select_portfolio
 from .quoter_store import database, get, pack, put, unpack
-from .quoter_variants import STRATEGIES, account_home, campaigns, qualifies
+from .quoter_variants import (
+    STRATEGIES,
+    account_home,
+    campaigns,
+    qualifies,
+    commit_intent,
+)
 
 HOME = ROOT / "quoter"
 LABEL = "lab.polymarket.rewards-quoter"
@@ -110,6 +116,16 @@ def decision(db, tick, root, *, clock=now_ms, shared=None, strategy="A"):
     )
     if strategy != "A":
         payload.update(strategy=strategy, selection_inputs=roster["selection_inputs"])
+        if reason == "sealed":
+            proof = commit_intent(db, tick, payload, clock)
+            if proof:
+                payload.update(proof)
+            else:
+                reason = "unconfirmed_before_boundary"
+                payload["rows"] = []
+                if roster["ranked_minute"] == tick:
+                    roster.update(cids=[], selection_inputs={})
+                    payload.update(roster=[], selection_inputs={})
     with db:
         put(db, "roster", roster)
         db.execute(
@@ -142,6 +158,8 @@ def public_status(db, home, plan):
     )
     if "strategy" in plan:
         status["strategy"] = plan["strategy"]
+        status["intent_persisted_ms"] = payload.get("intent_persisted_ms")
+        status["intent_sha256"] = payload.get("intent_sha256")
     write_json(home / "status.json", status)
 
 

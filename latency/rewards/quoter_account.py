@@ -12,6 +12,7 @@ from .quoter_engine import initial_state, step, summary, watched
 from .quoter_selection import read_snapshot
 from .quoter_store import coverage, get, pack, put, unpack, period_coverage
 from .quoter_probe import read_sample
+from .quoter_variants import verify_intents
 from .quoter_settlement import record_interest, sealed_events
 
 GRACE = 20 * MINUTE
@@ -147,12 +148,16 @@ def pending(db, plan):
     raw = db.execute("SELECT payload FROM decisions WHERE minute=?", (tick,)).fetchone()
     if not raw:
         return None
-    plan_row = unpack(raw[0])
+    return tick, raw[0]
+
+
+def work_for(db, raw):
+    plan_row = unpack(raw)
     state = get(db, "account", None) or initial_state(200)
     tokens = get(db, "tokens", {})
     tokens.update({r["cid"]: r["tokens"] for r in plan_row["rows"]})
     watch = watched(state) | {r["cid"] for r in plan_row["rows"]}
-    return tick, (plan_row, state, tokens, watch)
+    return plan_row, state, tokens, watch
 
 
 def advance_accounts(root, conns, accounts):
@@ -169,6 +174,7 @@ def advance_accounts(root, conns, accounts):
             prints is None or not (root / "slots" / f"{tick}.json").exists()
         ) and now_ms() < end + GRACE:
             continue
+        group = {name: work_for(conns[name], blob) for name, blob in group.items()}
         watch = set().union(*(work[3] for work in group.values()))
         prev = source(root, tick - 1, watch)
         current = source(root, tick, watch)
@@ -236,6 +242,7 @@ def commit_minute(db, home, strategy, tick, work, prev, current, prints, targete
 
 
 def verify(db):
+    verify_intents(db)
     state = initial_state(200)
     n = 0
     for tick, raw, audit in db.execute(

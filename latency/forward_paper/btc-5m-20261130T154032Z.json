@@ -1,0 +1,199 @@
+{
+  "run": "20261130T154032Z-8a9503",
+  "runtime_sha256": "c9fc535483462d9707a462d4dba4936e658bf9d5d80aec1247e8d0861b3b9e27",
+  "start_ns": 1796053232312909000,
+  "updated_ns": 1796060442117357000,
+  "elapsed_seconds": 7209.89,
+  "capture_counts": {
+    "clock": 13,
+    "market": 25,
+    "reference": 6740,
+    "connected": 24,
+    "ws": 4096108,
+    "heartbeat": 896,
+    "audit": 587,
+    "gap": 34,
+    "resolution": 22,
+    "reference_error": 1,
+    "stop": 1
+  },
+  "market_event_types": {
+    "book": 82419,
+    "price_change": 3861125,
+    "last_trade_price": 41184,
+    "best_bid_ask": 111340,
+    "tick_size_change": 40
+  },
+  "recorded_rows": 4104451,
+  "gap_reasons": {
+    "unsubscribed": 24,
+    "rest_book_disagrees": 10
+  },
+  "capture_errors": {
+    "clock_over_20ms": 13
+  },
+  "observed_5m_windows_with_official_resolution": [
+    "btc-updown-5m-1796053500",
+    "btc-updown-5m-1796053800",
+    "btc-updown-5m-1796054100",
+    "btc-updown-5m-1796054400",
+    "btc-updown-5m-1796054700",
+    "btc-updown-5m-1796055000",
+    "btc-updown-5m-1796055300",
+    "btc-updown-5m-1796055900",
+    "btc-updown-5m-1796056200",
+    "btc-updown-5m-1796056500",
+    "btc-updown-5m-1796056800",
+    "btc-updown-5m-1796057100",
+    "btc-updown-5m-1796057400",
+    "btc-updown-5m-1796057700",
+    "btc-updown-5m-1796058000",
+    "btc-updown-5m-1796058300",
+    "btc-updown-5m-1796058600",
+    "btc-updown-5m-1796059200"
+  ],
+  "known_depth_percent_by_outcome": {
+    "btc-updown-5m-1796053500": {
+      "Up": 70.36,
+      "Down": 70.906
+    },
+    "btc-updown-5m-1796053800": {
+      "Up": 78.326,
+      "Down": 78.711
+    },
+    "btc-updown-5m-1796054100": {
+      "Up": 77.306,
+      "Down": 82.124
+    },
+    "btc-updown-5m-1796054400": {
+      "Up": 74.056,
+      "Down": 74.806
+    },
+    "btc-updown-5m-1796054700": {
+      "Up": 77.377,
+      "Down": 78.048
+    },
+    "btc-updown-5m-1796055000": {
+      "Up": 76.757,
+      "Down": 77.392
+    },
+    "btc-updown-5m-1796055300": {
+      "Up": 74.699,
+      "Down": 75.079
+    },
+    "btc-updown-5m-1796055900": {
+      "Up": 87.728,
+      "Down": 88.164
+    },
+    "btc-updown-5m-1796056200": {
+      "Up": 72.455,
+      "Down": 73.842
+    },
+    "btc-updown-5m-1796056500": {
+      "Up": 75.187,
+      "Down": 75.382
+    },
+    "btc-updown-5m-1796056800": {
+      "Up": 72.794,
+      "Down": 73.539
+    },
+    "btc-updown-5m-1796057100": {
+      "Up": 76.016,
+      "Down": 77.234
+    },
+    "btc-updown-5m-1796057400": {
+      "Up": 80.964,
+      "Down": 81.075
+    },
+    "btc-updown-5m-1796057700": {
+      "Up": 84.829,
+      "Down": 84.859
+    },
+    "btc-updown-5m-1796058000": {
+      "Up": 73.469,
+      "Down": 73.521
+    },
+    "btc-updown-5m-1796058300": {
+      "Up": 74.366,
+      "Down": 74.145
+    },
+    "btc-updown-5m-1796058600": {
+      "Up": 85.403,
+      "Down": 85.3
+    },
+    "btc-updown-5m-1796059200": {
+      "Up": 90.992,
+      "Down": 90.947
+    }
+  },
+  "known_depth_percent_range": [
+    70.36,
+    90.992
+  ],
+  "decision_counts": {
+    "decisions": 3335,
+    "intents": 0,
+    "fills": 0
+  },
+  "decision_reasons": {
+    "basis_filter": 12,
+    "market_closed": 3,
+    "outside_entry_window": 15,
+    "price_below_floor": 1438,
+    "print_above_model_ceiling": 9,
+    "print_below_minimum": 403,
+    "probability_below_floor": 1062,
+    "reference_late": 83,
+    "stale_trade": 285,
+    "unfavored_outcome": 25
+  },
+  "replay_hashes": {
+    "decisions.jsonl": {
+      "live_sha256": "2ac8faeaabfb36566e10092fc50da01d193518ab233e0e677bd0cde7dd565a03",
+      "replay_sha256": "2ac8faeaabfb36566e10092fc50da01d193518ab233e0e677bd0cde7dd565a03",
+      "equal": true
+    },
+    "daily.json": {
+      "live_sha256": "10f12f9dfdbb1c01defdee6c2d6b4e213493d9da7511deb20d5ae463b77d2161",
+      "replay_sha256": "10f12f9dfdbb1c01defdee6c2d6b4e213493d9da7511deb20d5ae463b77d2161",
+      "equal": true
+    }
+  },
+  "observed_last_minutes": {
+    "full": 24,
+    "with_model_at_print": 11,
+    "observed_intent_markets": 0,
+    "observed_fill_markets": 0,
+    "officially_resolved": 22,
+    "historical_expectations": {
+      "study": {
+        "historical_qualifying_markets": 39,
+        "historical_windows": 1728,
+        "expected_qualifying_markets": 0.5416666666666666,
+        "poisson_probability_zero": 0.5817778142098083
+      },
+      "audit_still_cheap_at_match": {
+        "historical_qualifying_markets": 15,
+        "historical_windows": 1728,
+        "expected_qualifying_markets": 0.20833333333333334,
+        "poisson_probability_zero": 0.8119363461506349
+      }
+    }
+  },
+  "local_validation_sha256": "e3cb0553556cc13d56794a7de78d12f3681ed1da7ecdf009e6a76c66ba8ce795",
+  "local_report_sha256": "46076db3f695bd64ff5fe48c323f6c38aa5b1af70f78780ce6a54b1e6ddee351",
+  "clock_qualified_windows": 0,
+  "b6_accepted": false,
+  "clock_abs_offset_plus_uncertainty_ms_by_server": {
+    "time.apple.com": {
+      "checks": 13,
+      "min": 41.15,
+      "max": 155.57
+    },
+    "time.cloudflare.com": {
+      "checks": 13,
+      "min": 36.56,
+      "max": 150.73
+    }
+  }
+}

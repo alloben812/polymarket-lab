@@ -2,6 +2,7 @@
 import json
 import re
 import urllib.request
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 
@@ -70,7 +71,7 @@ def main():
                             winner_label=winner["label"], match=settled and chosen["market_id"] == winner["market_id"],
                             event=e))
     data = dict(release="jolts", release_at_utc="2026-12-01T15:00:00Z", reference_period="2026-10",
-                inspected_utc="2026-11-30", events=[current],history=history,
+                inspected_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"), events=[current],history=history,
                 fallback="If delayed, wait until the scheduled time of the next JOLTS release; only then use the most recent earlier month available.",
                 rounding="Use the published integer thousands in Table 1, Total, latest reference month. Never round the headline in millions.",
                 discovery=dict(search=["JOLTS","job openings","job vacancies"], unique_applicable_open_events=1))

@@ -1,0 +1,2594 @@
+{
+  "release": "employment",
+  "release_at_utc": "2026-12-04T13:30:00Z",
+  "reference_month": "2026-11",
+  "gamma_observed_at_utc": "2026-11-30T11:31:21Z",
+  "events": [
+    {
+      "slug": "how-many-jobs-added-in-november-2026",
+      "series": "nonfarm_payroll_change",
+      "event_id": "1357781",
+      "title": "How many jobs added in November?",
+      "gamma_series_slug": "jobs-added",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/how-many-jobs-added-in-november-2026",
+      "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026",
+      "active": true,
+      "closed": false,
+      "gamma_updated_at": "2026-11-30T11:25:31.474137Z",
+      "mapping": {
+        "official_series_id": "CES0000000001",
+        "units": "jobs",
+        "seasonal_adjustment": "SA",
+        "source_field": "Employment Situation Summary: headline change in total nonfarm payroll employment, establishment survey. If reading table B-1 (in thousands), multiply the monthly change by 1000. Use prior-month level from the same release vintage if differencing.",
+        "seasonal_adjustment_basis": "The BLS headline is seasonally adjusted; the market text specifies the total nonfarm change in the Employment Situation Summary without an explicit SA clause.",
+        "initial_or_revised": "Change for the reference month in the scheduled release. Raw market rules have no express exclusion of later revisions. Read the first headline for the new month; never substitute the revisions paragraph or a current-vintage historical time series.",
+        "rounding": "Use published precision in jobs; no further rounding. Shared boundary belongs to higher bracket.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-us-add-less-than-25k-jobs-in-november-2026",
+          "question": "Will the US add less than 25k jobs in November?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for November 2026, scheduled to be released on December 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "<25k",
+          "lower": null,
+          "upper": 25000,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "yes_token": "93796659722176635609799195091380235306867017559419845090152165110337847761820",
+          "no_token": "85536364353865980463980824388844673033447736399581820815955805538715659798518",
+          "conditionId": "0xbd94fce097c7ee12fbfefa832249abfdd586e616d3e8c44b23939b78b19cce77",
+          "market_id": "6937523",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026/will-the-us-add-less-than-25k-jobs-in-november-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.115",
+            "0.885"
+          ],
+          "clob_token_ids": [
+            "93796659722176635609799195091380235306867017559419845090152165110337847761820",
+            "85536364353865980463980824388844673033447736399581820815955805538715659798518"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm"
+        },
+        {
+          "slug": "will-the-us-add-between-25k-and-50k-jobs-in-november-2026",
+          "question": "Will the US add between 25k and 50k jobs in November?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for November 2026, scheduled to be released on December 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "25k to 50k",
+          "lower": 25000,
+          "upper": 50000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "48669066434858533527874447278924297037397511570251266626607546196220282297280",
+          "no_token": "94744886085811013407684976868412922973770450266558687748941343660321063222037",
+          "conditionId": "0xc01c4504aac8bb5b14cc4661a7eebd92608e2cff73faf69e356b04d8afe91b6d",
+          "market_id": "6937526",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026/will-the-us-add-between-25k-and-50k-jobs-in-november-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.055",
+            "0.945"
+          ],
+          "clob_token_ids": [
+            "48669066434858533527874447278924297037397511570251266626607546196220282297280",
+            "94744886085811013407684976868412922973770450266558687748941343660321063222037"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm"
+        },
+        {
+          "slug": "will-the-us-add-between-50k-and-75k-jobs-in-november-2026",
+          "question": "Will the US add between 50k and 75k jobs in November?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for November 2026, scheduled to be released on December 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "50k to 75k",
+          "lower": 50000,
+          "upper": 75000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "71540445855297141819467110945646063188483691259428846165601302631180238937659",
+          "no_token": "35333613667357774013559818451335699511993737065333167159582526136031949212852",
+          "conditionId": "0xa3b2a8c69c142de29a606590247f0a6ad12302934933741fb0048c5b143f95dd",
+          "market_id": "6937529",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026/will-the-us-add-between-50k-and-75k-jobs-in-november-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.205",
+            "0.795"
+          ],
+          "clob_token_ids": [
+            "71540445855297141819467110945646063188483691259428846165601302631180238937659",
+            "35333613667357774013559818451335699511993737065333167159582526136031949212852"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm"
+        },
+        {
+          "slug": "will-the-us-add-between-75k-and-100k-jobs-in-november-2026",
+          "question": "Will the US add between 75k and 100k jobs in November?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for November 2026, scheduled to be released on December 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "75k to 100k",
+          "lower": 75000,
+          "upper": 100000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "22391406944124430129075900015216285539784310917163271121800954205168386449689",
+          "no_token": "46345987880172821657953191079530741985380645731024257238341414784130771103311",
+          "conditionId": "0xec51b6730baaaac687d73850511f541e6b495cd4e9c32fd98a469b8ca06640a6",
+          "market_id": "6937533",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026/will-the-us-add-between-75k-and-100k-jobs-in-november-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.205",
+            "0.795"
+          ],
+          "clob_token_ids": [
+            "22391406944124430129075900015216285539784310917163271121800954205168386449689",
+            "46345987880172821657953191079530741985380645731024257238341414784130771103311"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm"
+        },
+        {
+          "slug": "will-the-us-add-between-100k-and-125k-jobs-in-november-2026",
+          "question": "Will the US add between 100k and 125k jobs in November?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for November 2026, scheduled to be released on December 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "100k to 125k",
+          "lower": 100000,
+          "upper": 125000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "106638710702773619438936615268673989573687267481555338086524306208573994456891",
+          "no_token": "107166713174490314181858780860939207072596508908501056371999493177500147729872",
+          "conditionId": "0xfc6fec7ad8386ea16a2a55e7bec0a5be59daa37f784bcb450ee687437abdd120",
+          "market_id": "6937537",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026/will-the-us-add-between-100k-and-125k-jobs-in-november-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.105",
+            "0.895"
+          ],
+          "clob_token_ids": [
+            "106638710702773619438936615268673989573687267481555338086524306208573994456891",
+            "107166713174490314181858780860939207072596508908501056371999493177500147729872"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm"
+        },
+        {
+          "slug": "will-the-us-add-between-125k-and-150k-jobs-in-november-2026",
+          "question": "Will the US add between 125k and 150k jobs in November?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for November 2026, scheduled to be released on December 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "125k to 150k",
+          "lower": 125000,
+          "upper": 150000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "3614948007937059471719755730308322647120616403313198343128679882186304557797",
+          "no_token": "83953078650745485846268242062922894615918694387120844894810151297344802804032",
+          "conditionId": "0xe505d8ef60fa98600f504967f67cea2f650e440fae7cca3a4dfa8f853666f17f",
+          "market_id": "6937543",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026/will-the-us-add-between-125k-and-150k-jobs-in-november-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.105",
+            "0.895"
+          ],
+          "clob_token_ids": [
+            "3614948007937059471719755730308322647120616403313198343128679882186304557797",
+            "83953078650745485846268242062922894615918694387120844894810151297344802804032"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm"
+        },
+        {
+          "slug": "will-the-us-add-at-least-150k-jobs-in-november-2026",
+          "question": "Will the US add at least 150k jobs in November?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for November 2026, scheduled to be released on December 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "150k+",
+          "lower": 150000,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "42000379868164033957985464284537855152988431229764114579985338498707501888755",
+          "no_token": "113740345858437246917963491752948503939294802356249469523640700735717504678356",
+          "conditionId": "0xd1c3097702a0ff54e12c5edbaa232d63212982c9f495e797ab699e46d7be5618",
+          "market_id": "6937546",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-november-2026/will-the-us-add-at-least-150k-jobs-in-november-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.2",
+            "0.8"
+          ],
+          "clob_token_ids": [
+            "42000379868164033957985464284537855152988431229764114579985338498707501888755",
+            "113740345858437246917963491752948503939294802356249469523640700735717504678356"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm"
+        }
+      ]
+    },
+    {
+      "slug": "november-unemployment-rate-2026",
+      "series": "unemployment_rate",
+      "event_id": "1357780",
+      "title": "November Unemployment Rate",
+      "gamma_series_slug": "unemployment",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/november-unemployment-rate-2026",
+      "url": "https://polymarket.com/event/november-unemployment-rate-2026",
+      "active": true,
+      "closed": false,
+      "gamma_updated_at": "2026-11-30T11:25:31.474137Z",
+      "mapping": {
+        "official_series_id": "LNS14000000",
+        "units": "percent",
+        "seasonal_adjustment": "SA",
+        "source_field": "Table A-15, U-3 total unemployed as a percent of the civilian labor force, seasonally adjusted, reference-month column.",
+        "seasonal_adjustment_basis": "Explicit market rule",
+        "initial_or_revised": "First release only. All subsequent revisions excluded explicitly.",
+        "rounding": "Use the published one-decimal percent; 4.1 means 4.1 percent. No secondary rounding of an unrounded reconstruction.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-3pt8",
+          "question": "Will the November 2026 unemployment rate be ≤3.8%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≤3.8%",
+          "lower": null,
+          "upper": 3.8,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "yes_token": "16892811207851052043580172189214901406359027284725130305499062034369997604912",
+          "no_token": "21903028294757543327245942592057205272979233917018942694864810217325089983706",
+          "conditionId": "0x05c8f1a8220b850db592a4bedc6424f704096fd624d5fbee86beda78becb9e73",
+          "market_id": "6937472",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-3pt8",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.0215",
+            "0.9785"
+          ],
+          "clob_token_ids": [
+            "16892811207851052043580172189214901406359027284725130305499062034369997604912",
+            "21903028294757543327245942592057205272979233917018942694864810217325089983706"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-3pt9",
+          "question": "Will the November 2026 unemployment rate be 3.9%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "3.9%",
+          "lower": 3.9,
+          "upper": 3.9,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "79965659454306497278722214302185581399978341866276841815519593996886449753642",
+          "no_token": "2228003672466343340179244518402368085533390790054391975681706424690528359705",
+          "conditionId": "0xfa28e9c07f844911ed58c3ea4b3692d096b6e5c1fafd110834446632c97f3155",
+          "market_id": "6937474",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-3pt9",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.049",
+            "0.951"
+          ],
+          "clob_token_ids": [
+            "79965659454306497278722214302185581399978341866276841815519593996886449753642",
+            "2228003672466343340179244518402368085533390790054391975681706424690528359705"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-4pt0",
+          "question": "Will the November 2026 unemployment rate be 4.0%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.0%",
+          "lower": 4.0,
+          "upper": 4.0,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "3086128405278034381402813583260167113933694760502082697121571164145458761522",
+          "no_token": "367225405670290336138270218746086328546551620005424640815820836065933807604",
+          "conditionId": "0x713610a71586c9dba818aef380e3117f85af27554c2970adbd6b270f90dd1bfc",
+          "market_id": "6937478",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-4pt0",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.18",
+            "0.82"
+          ],
+          "clob_token_ids": [
+            "3086128405278034381402813583260167113933694760502082697121571164145458761522",
+            "367225405670290336138270218746086328546551620005424640815820836065933807604"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-4pt1",
+          "question": "Will the November 2026 unemployment rate be 4.1%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.1%",
+          "lower": 4.1,
+          "upper": 4.1,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "457088272067192627138906590219593028517487059224097117020458775449940487385",
+          "no_token": "74733604230674680964074260598201341824999301648970044302300676336312963521866",
+          "conditionId": "0x6acd7a1aebcf7ad09b340cce7e5ba301422cd4135713a0ba3cb630fa1086741d",
+          "market_id": "6937481",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-4pt1",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.36",
+            "0.64"
+          ],
+          "clob_token_ids": [
+            "457088272067192627138906590219593028517487059224097117020458775449940487385",
+            "74733604230674680964074260598201341824999301648970044302300676336312963521866"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-4pt2",
+          "question": "Will the November 2026 unemployment rate be 4.2%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.2%",
+          "lower": 4.2,
+          "upper": 4.2,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "74682717102871422038975028162145587416932798923682237529245365273898593962624",
+          "no_token": "61149987231207587938372832126871592479142731128655261838698816313969877204380",
+          "conditionId": "0x1d66c7f73d2308b1ab3db77e1ca5769052c9fab01f607720732955b33893076d",
+          "market_id": "6937485",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-4pt2",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.305",
+            "0.695"
+          ],
+          "clob_token_ids": [
+            "74682717102871422038975028162145587416932798923682237529245365273898593962624",
+            "61149987231207587938372832126871592479142731128655261838698816313969877204380"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-4pt3",
+          "question": "Will the November 2026 unemployment rate be 4.3%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.3%",
+          "lower": 4.3,
+          "upper": 4.3,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "54036356756049081372306238217262467682183235845256183802300815021278952183295",
+          "no_token": "27839314007477141313518368120484073439903070631913418519009964958004622503073",
+          "conditionId": "0x1f06eb358a4478071d5ff5bed7b261de3fb0c417eab545eee561646db328b44d",
+          "market_id": "6937488",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-4pt3",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.11",
+            "0.89"
+          ],
+          "clob_token_ids": [
+            "54036356756049081372306238217262467682183235845256183802300815021278952183295",
+            "27839314007477141313518368120484073439903070631913418519009964958004622503073"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-4pt4",
+          "question": "Will the November 2026 unemployment rate be 4.4%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.4%",
+          "lower": 4.4,
+          "upper": 4.4,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "22529980324317742852605921930414051648787089888954604037192637101095356851447",
+          "no_token": "65037948239396410355945627358077064610932510098416989561809013125174944444818",
+          "conditionId": "0xe152d22cf93ccdf5b13e4a4ad25ef7a454376330e16e5d9d2901e3ab665e5013",
+          "market_id": "6937494",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-4pt4",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.0085",
+            "0.9915"
+          ],
+          "clob_token_ids": [
+            "22529980324317742852605921930414051648787089888954604037192637101095356851447",
+            "65037948239396410355945627358077064610932510098416989561809013125174944444818"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-4pt5",
+          "question": "Will the November 2026 unemployment rate be 4.5%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.5%",
+          "lower": 4.5,
+          "upper": 4.5,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "114539291049044797523148658386348940067310738716219055156505297029745430657768",
+          "no_token": "89674686711986938628715611955408843954237738987921016125862883892832625697385",
+          "conditionId": "0x2bdbdcbdce4654252fd9ba645b16fb46f5496cd6983b85bc4b50225b5125472c",
+          "market_id": "6937499",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-4pt5",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.0025",
+            "0.9975"
+          ],
+          "clob_token_ids": [
+            "114539291049044797523148658386348940067310738716219055156505297029745430657768",
+            "89674686711986938628715611955408843954237738987921016125862883892832625697385"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-the-november-2026-unemployment-rate-be-4pt6",
+          "question": "Will the November 2026 unemployment rate be ≥4.6%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for November 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for December 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≥4.6%",
+          "lower": 4.6,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "51237916473358386006895102978580948028155383500983340386648939052284306881293",
+          "no_token": "40213431359850428947454159440746394734662840510853964690804718202605336115536",
+          "conditionId": "0xb198f68d01327a02f2b2afb5e67b93c4cd7da34955912faf4efff2e1ae25b987",
+          "market_id": "6937503",
+          "url": "https://polymarket.com/event/november-unemployment-rate-2026/will-the-november-2026-unemployment-rate-be-4pt6",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.002",
+            "0.998"
+          ],
+          "clob_token_ids": [
+            "51237916473358386006895102978580948028155383500983340386648939052284306881293",
+            "40213431359850428947454159440746394734662840510853964690804718202605336115536"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "reference_month": "2026-08",
+      "release_at_utc": "2026-09-04T12:30:00Z",
+      "official_value": 162000,
+      "official_source": "https://www.bls.gov/news.release/archives/empsit_09042026.htm",
+      "matched_market_id": "3403945",
+      "matched_yes_token": "25144161123772321728608515410584255445074874295621141046272470571020754318371",
+      "resolved_market_id": "3403945",
+      "resolved_yes_token": "25144161123772321728608515410584255445074874295621141046272470571020754318371",
+      "resolved_label": "150k+",
+      "unique_match": true,
+      "agreement": true,
+      "slug": "how-many-jobs-added-in-august-1786116586124",
+      "series": "nonfarm_payroll_change",
+      "event_id": "811650",
+      "title": "How many jobs added in August?",
+      "gamma_series_slug": "jobs-added",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/how-many-jobs-added-in-august-1786116586124",
+      "url": "https://polymarket.com/event/how-many-jobs-added-in-august-1786116586124",
+      "active": true,
+      "closed": true,
+      "gamma_updated_at": "2026-09-05T14:33:01.172Z",
+      "mapping": {
+        "official_series_id": "CES0000000001",
+        "units": "jobs",
+        "seasonal_adjustment": "SA",
+        "source_field": "Employment Situation Summary: headline change in total nonfarm payroll employment, establishment survey. If reading table B-1 (in thousands), multiply the monthly change by 1000. Use prior-month level from the same release vintage if differencing.",
+        "seasonal_adjustment_basis": "The BLS headline is seasonally adjusted; the market text specifies the total nonfarm change in the Employment Situation Summary without an explicit SA clause.",
+        "initial_or_revised": "Change for the reference month in the scheduled release. Raw market rules have no express exclusion of later revisions. Read the first headline for the new month; never substitute the revisions paragraph or a current-vintage historical time series.",
+        "rounding": "Use published precision in jobs; no further rounding. Shared boundary belongs to higher bracket.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-us-lose-more-than-50k-jobs-in-august-1786116586224",
+          "question": "Will the US lose more than 50k jobs in August?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for August 2026, scheduled to be released on September 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "<-50k",
+          "lower": null,
+          "upper": -50000,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "yes_token": "101025655407289889741081537501094223489837766173524117933552571322319843440018",
+          "no_token": "68373528377191378023924092110766700019033869356252356281907202807637861998479",
+          "conditionId": "0xb72571fb88a793a38be9a5104e3adb19a5ff886e339e1e5cb14e98fc2ae44e59",
+          "market_id": "3403940",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-august-1786116586124/will-the-us-lose-more-than-50k-jobs-in-august-1786116586224",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "101025655407289889741081537501094223489837766173524117933552571322319843440018",
+            "68373528377191378023924092110766700019033869356252356281907202807637861998479"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-lose-between-0-and-50k-jobs-in-august-1786116586225",
+          "question": "Will the US lose between 0 and 50k jobs in August?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for August 2026, scheduled to be released on September 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "-50k – 0",
+          "lower": -50000,
+          "upper": 0,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "45364529839130429706738186884250697955428573209238557467668893299098819952877",
+          "no_token": "65302489208500567481097703700392698748319838720834536039593740878118447077849",
+          "conditionId": "0x614024b1a6d15770be9175faac4cdf1fface7604a2f12781d57a0b59610255e8",
+          "market_id": "3403941",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-august-1786116586124/will-the-us-lose-between-0-and-50k-jobs-in-august-1786116586225",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "45364529839130429706738186884250697955428573209238557467668893299098819952877",
+            "65302489208500567481097703700392698748319838720834536039593740878118447077849"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-0-and-50k-jobs-in-august-1786116586226",
+          "question": "Will the US add between 0 and 50k jobs in August?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for August 2026, scheduled to be released on September 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "0 – 50k",
+          "lower": 0,
+          "upper": 50000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "112467554334102533905176806989216299433682415067626464952882856802282907865249",
+          "no_token": "9167978813074870601109515666466281518104010651513110588547894306322068140414",
+          "conditionId": "0xf28af1088867e20bae54ed5947edfba3fcd893e4a899eac3d117196ccec65670",
+          "market_id": "3403942",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-august-1786116586124/will-the-us-add-between-0-and-50k-jobs-in-august-1786116586226",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "112467554334102533905176806989216299433682415067626464952882856802282907865249",
+            "9167978813074870601109515666466281518104010651513110588547894306322068140414"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-50k-and-100k-jobs-in-august-1786116586227",
+          "question": "Will the US add between 50k and 100k jobs in August?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for August 2026, scheduled to be released on September 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "50k – 100k",
+          "lower": 50000,
+          "upper": 100000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "82963922026951103335748876159139422512171987788362053183532265805621970400682",
+          "no_token": "36367575372585519407109440932040329178895467638351186255072911353510399740279",
+          "conditionId": "0x1a56203a923fa5546a56959432348d073456611692069e0920d9352ea6945dbd",
+          "market_id": "3403943",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-august-1786116586124/will-the-us-add-between-50k-and-100k-jobs-in-august-1786116586227",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "82963922026951103335748876159139422512171987788362053183532265805621970400682",
+            "36367575372585519407109440932040329178895467638351186255072911353510399740279"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-100k-and-150k-jobs-in-august-1786116586228",
+          "question": "Will the US add between 100k and 150k jobs in August?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for August 2026, scheduled to be released on September 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "100k – 150k",
+          "lower": 100000,
+          "upper": 150000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "97350848981477796584562992026786320705853605951000831256177123923220704574237",
+          "no_token": "35915938827697497316126761090118084513537637286380955543083196891195947761493",
+          "conditionId": "0x0bc329ebbce7ecea6a09f96f6aed0cf9d3210d16ef436fbc8d24669985f7e60f",
+          "market_id": "3403944",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-august-1786116586124/will-the-us-add-between-100k-and-150k-jobs-in-august-1786116586228",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "97350848981477796584562992026786320705853605951000831256177123923220704574237",
+            "35915938827697497316126761090118084513537637286380955543083196891195947761493"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-at-least-150k-jobs-in-august-1786116586229",
+          "question": "Will the US add at least 150k jobs in August?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for August 2026, scheduled to be released on September 4, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "150k+",
+          "lower": 150000,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "25144161123772321728608515410584255445074874295621141046272470571020754318371",
+          "no_token": "28321995542026001572470531041288504018604293620032880272735946078420624206676",
+          "conditionId": "0x75dac2c6bcf2a0aabb25436620730e3bd93b461bb1faef28f84e708b2802b12f",
+          "market_id": "3403945",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-august-1786116586124/will-the-us-add-at-least-150k-jobs-in-august-1786116586229",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "1",
+            "0"
+          ],
+          "clob_token_ids": [
+            "25144161123772321728608515410584255445074874295621141046272470571020754318371",
+            "28321995542026001572470531041288504018604293620032880272735946078420624206676"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "Yes"
+        }
+      ]
+    },
+    {
+      "reference_month": "2026-08",
+      "release_at_utc": "2026-09-04T12:30:00Z",
+      "official_value": 4.1,
+      "official_source": "https://www.bls.gov/news.release/archives/empsit_09042026.htm",
+      "matched_market_id": "3402366",
+      "matched_yes_token": "41178078014084522418083402452946840753521408889902407952421308196583788378708",
+      "resolved_market_id": "3402366",
+      "resolved_yes_token": "41178078014084522418083402452946840753521408889902407952421308196583788378708",
+      "resolved_label": "4.1%",
+      "unique_match": true,
+      "agreement": true,
+      "slug": "august-unemployment-rate-1786116586124",
+      "series": "unemployment_rate",
+      "event_id": "811515",
+      "title": "August Unemployment Rate",
+      "gamma_series_slug": "unemployment",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/august-unemployment-rate-1786116586124",
+      "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124",
+      "active": true,
+      "closed": true,
+      "gamma_updated_at": "2026-09-05T13:28:58.204498Z",
+      "mapping": {
+        "official_series_id": "LNS14000000",
+        "units": "percent",
+        "seasonal_adjustment": "SA",
+        "source_field": "Table A-15, U-3 total unemployed as a percent of the civilian labor force, seasonally adjusted, reference-month column.",
+        "seasonal_adjustment_basis": "Explicit market rule",
+        "initial_or_revised": "First release only. All subsequent revisions excluded explicitly.",
+        "rounding": "Use the published one-decimal percent; 4.1 means 4.1 percent. No secondary rounding of an unrounded reconstruction.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-3pt8-1786116586124",
+          "question": "Will the August 2026 unemployment rate be ≤3.8%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≤3.8%",
+          "lower": null,
+          "upper": 3.8,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "yes_token": "100623663424990757032337540684321884263399602175111998493656631362936408205852",
+          "no_token": "3554636708115668443874835074202925697071308769087187951043507542154018930441",
+          "conditionId": "0x170f66c481857addc5309013a5410ce9147893e27f0d33475e69fe6728039cce",
+          "market_id": "3402363",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-3pt8-1786116586124",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "100623663424990757032337540684321884263399602175111998493656631362936408205852",
+            "3554636708115668443874835074202925697071308769087187951043507542154018930441"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-3pt9-1786116586125",
+          "question": "Will the August 2026 unemployment rate be 3.9%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "3.9%",
+          "lower": 3.9,
+          "upper": 3.9,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "59590249331588939958198983004010126295899414955564978471411245588485936691778",
+          "no_token": "55841761522566620412438017070255858070229160933380232491978560810638492380015",
+          "conditionId": "0x42e2976c56dd273b83f9cfa1ef3726d7f80460029e9f764286b3bb86bc0408e8",
+          "market_id": "3402364",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-3pt9-1786116586125",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "59590249331588939958198983004010126295899414955564978471411245588485936691778",
+            "55841761522566620412438017070255858070229160933380232491978560810638492380015"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-4pt0-1786116586126",
+          "question": "Will the August 2026 unemployment rate be 4.0%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.0%",
+          "lower": 4.0,
+          "upper": 4.0,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "90835642126933464382204934019763877398282653903893696306453993204995205540680",
+          "no_token": "93255889744937228405347579122476860669716538974233914937032777885366840295630",
+          "conditionId": "0x4b7e9e33881adaf393b53b4ae833183ec3625770679de0b19a95f7506693e246",
+          "market_id": "3402365",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-4pt0-1786116586126",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "90835642126933464382204934019763877398282653903893696306453993204995205540680",
+            "93255889744937228405347579122476860669716538974233914937032777885366840295630"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-4pt1-1786116586127",
+          "question": "Will the August 2026 unemployment rate be 4.1%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.1%",
+          "lower": 4.1,
+          "upper": 4.1,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "41178078014084522418083402452946840753521408889902407952421308196583788378708",
+          "no_token": "37315917915348602744507638982581776671335852447105837082097255079091957687026",
+          "conditionId": "0xd3065aef8b81dd41394e459bd8610654cf121ef3d905e5bdfcbaf1ab5ec35179",
+          "market_id": "3402366",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-4pt1-1786116586127",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "1",
+            "0"
+          ],
+          "clob_token_ids": [
+            "41178078014084522418083402452946840753521408889902407952421308196583788378708",
+            "37315917915348602744507638982581776671335852447105837082097255079091957687026"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "Yes"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-4pt2-1786116586128",
+          "question": "Will the August 2026 unemployment rate be 4.2%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.2%",
+          "lower": 4.2,
+          "upper": 4.2,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "9893568629435677009025864554536342544157366952838397933595584015777457764372",
+          "no_token": "6728398108656683206353700940510225731421510108519541685845213174267115004186",
+          "conditionId": "0x8bb26fef3577df7479ae841ca37bafdeafbf2371c8024fb2c3b6705a6ce078a5",
+          "market_id": "3402367",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-4pt2-1786116586128",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "9893568629435677009025864554536342544157366952838397933595584015777457764372",
+            "6728398108656683206353700940510225731421510108519541685845213174267115004186"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-4pt3-1786116586129",
+          "question": "Will the August 2026 unemployment rate be 4.3%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.3%",
+          "lower": 4.3,
+          "upper": 4.3,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "109756136919900731451299010518341006930036402295658244691365874796996224568616",
+          "no_token": "106812377546859400884955562703972560214915539126107833713934097510432900131929",
+          "conditionId": "0x3af1bf95cd7a68b9d1e1cf1a495702bfe47d2d78f34676f21eded8529f7d89a2",
+          "market_id": "3402368",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-4pt3-1786116586129",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "109756136919900731451299010518341006930036402295658244691365874796996224568616",
+            "106812377546859400884955562703972560214915539126107833713934097510432900131929"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-4pt4-1786116586130",
+          "question": "Will the August 2026 unemployment rate be 4.4%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.4%",
+          "lower": 4.4,
+          "upper": 4.4,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "76868179732154571870414338086779207439720104823947177152778158433119598898227",
+          "no_token": "6482809325501602492761705798130073150745978951724588283709748636080095059157",
+          "conditionId": "0xd86edd16ed0e9992f98367d8f0603912ae26c7e275b064aa22f504fbb94dd213",
+          "market_id": "3402369",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-4pt4-1786116586130",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "76868179732154571870414338086779207439720104823947177152778158433119598898227",
+            "6482809325501602492761705798130073150745978951724588283709748636080095059157"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-4pt5-1786116586131",
+          "question": "Will the August 2026 unemployment rate be 4.5%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.5%",
+          "lower": 4.5,
+          "upper": 4.5,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "79837936939801075758786668981851585653648182626606018751745353419210826166315",
+          "no_token": "98246876995225895252253139707420480454109167722233101350766967185690557972638",
+          "conditionId": "0x40eada85ba4febbde1b74c15de5cb0f9eaad80d4dfb2ecd56a61e4bfcf8a335e",
+          "market_id": "3402370",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-4pt5-1786116586131",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "79837936939801075758786668981851585653648182626606018751745353419210826166315",
+            "98246876995225895252253139707420480454109167722233101350766967185690557972638"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-august-2026-unemployment-rate-be-4pt6-1786116586132",
+          "question": "Will the August 2026 unemployment rate be ≥4.6%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for August 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for September 4, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≥4.6%",
+          "lower": 4.6,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "12185793400117129291009140588842292921008408604730797111958032328787534499259",
+          "no_token": "86737467035367262338460284468343658751355069989611513250216322084025884595763",
+          "conditionId": "0x4d2db8dc4cdc481c07dcb456c8423d50b5158fe2757f3a1be57008bbe3ddfdd1",
+          "market_id": "3402371",
+          "url": "https://polymarket.com/event/august-unemployment-rate-1786116586124/will-the-august-2026-unemployment-rate-be-4pt6-1786116586132",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "12185793400117129291009140588842292921008408604730797111958032328787534499259",
+            "86737467035367262338460284468343658751355069989611513250216322084025884595763"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        }
+      ]
+    },
+    {
+      "reference_month": "2026-09",
+      "release_at_utc": "2026-10-02T12:30:00Z",
+      "official_value": 29000,
+      "official_source": "https://www.bls.gov/news.release/archives/empsit_10022026.htm",
+      "matched_market_id": "4217186",
+      "matched_yes_token": "60707158021765638989589711198991022994934719702225634858467130117596465930232",
+      "resolved_market_id": "4217186",
+      "resolved_yes_token": "60707158021765638989589711198991022994934719702225634858467130117596465930232",
+      "resolved_label": "0 to 50k",
+      "unique_match": true,
+      "agreement": true,
+      "slug": "how-many-jobs-added-in-september-2026",
+      "series": "nonfarm_payroll_change",
+      "event_id": "964994",
+      "title": "How many jobs added in September?",
+      "gamma_series_slug": "jobs-added",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/how-many-jobs-added-in-september-2026",
+      "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026",
+      "active": true,
+      "closed": true,
+      "gamma_updated_at": "2026-10-03T12:37:21.379223Z",
+      "mapping": {
+        "official_series_id": "CES0000000001",
+        "units": "jobs",
+        "seasonal_adjustment": "SA",
+        "source_field": "Employment Situation Summary: headline change in total nonfarm payroll employment, establishment survey. If reading table B-1 (in thousands), multiply the monthly change by 1000. Use prior-month level from the same release vintage if differencing.",
+        "seasonal_adjustment_basis": "The BLS headline is seasonally adjusted; the market text specifies the total nonfarm change in the Employment Situation Summary without an explicit SA clause.",
+        "initial_or_revised": "Change for the reference month in the scheduled release. Raw market rules have no express exclusion of later revisions. Read the first headline for the new month; never substitute the revisions paragraph or a current-vintage historical time series.",
+        "rounding": "Use published precision in jobs; no further rounding. Shared boundary belongs to higher bracket.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-us-lose-more-than-50k-jobs-in-september-2026",
+          "question": "Will the US lose more than 50k jobs in September?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for September 2026, scheduled to be released on October 2, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "<-50k",
+          "lower": null,
+          "upper": -50000,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "yes_token": "106792452834146474115145736055329715794218589273913189378023160229151985199957",
+          "no_token": "18963485850248920611265862719819714490401716529660620549788799870323683126315",
+          "conditionId": "0x174531c4a049f6d0cf156a8d0d33a596992f5192e819beb591c377ed7d8cacad",
+          "market_id": "4217184",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026/will-the-us-lose-more-than-50k-jobs-in-september-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "106792452834146474115145736055329715794218589273913189378023160229151985199957",
+            "18963485850248920611265862719819714490401716529660620549788799870323683126315"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-lose-between-0-and-50k-jobs-in-september-2026",
+          "question": "Will the US lose between 0 and 50k jobs in September?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for September 2026, scheduled to be released on October 2, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "-50k to 0",
+          "lower": -50000,
+          "upper": 0,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "16613766627088167512930918313085362282493372592019984630493866363491573345492",
+          "no_token": "24681947833357882931837188264373556853344718732658204949468492336273897237225",
+          "conditionId": "0x71cd2a5cfb1d65856ee930799593e23a2f00a4831c5619654bf7a198df64c0fe",
+          "market_id": "4217185",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026/will-the-us-lose-between-0-and-50k-jobs-in-september-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "16613766627088167512930918313085362282493372592019984630493866363491573345492",
+            "24681947833357882931837188264373556853344718732658204949468492336273897237225"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-0-and-50k-jobs-in-september-2026",
+          "question": "Will the US add between 0 and 50k jobs in September?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for September 2026, scheduled to be released on October 2, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "0 to 50k",
+          "lower": 0,
+          "upper": 50000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "60707158021765638989589711198991022994934719702225634858467130117596465930232",
+          "no_token": "96150330004054723157346345041933583714534857906446856234196286653739571296965",
+          "conditionId": "0x6d7aca416a245175042e1fd625e554f89a058d8110681232ba0337d718b6d0c7",
+          "market_id": "4217186",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026/will-the-us-add-between-0-and-50k-jobs-in-september-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "1",
+            "0"
+          ],
+          "clob_token_ids": [
+            "60707158021765638989589711198991022994934719702225634858467130117596465930232",
+            "96150330004054723157346345041933583714534857906446856234196286653739571296965"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "Yes"
+        },
+        {
+          "slug": "will-the-us-add-between-50k-and-100k-jobs-in-september-2026",
+          "question": "Will the US add between 50k and 100k jobs in September?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for September 2026, scheduled to be released on October 2, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "50k to 100k",
+          "lower": 50000,
+          "upper": 100000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "49502318214740379190876127803368496181469027835575187292693890340712757386291",
+          "no_token": "26521245904274058034704310587759882608506093892439264455306805187841733220208",
+          "conditionId": "0x0819754e16d1dcc285c51e9f76adcb1bacd18ef2b4c8c462edd7597a54e6bc8c",
+          "market_id": "4217187",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026/will-the-us-add-between-50k-and-100k-jobs-in-september-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "49502318214740379190876127803368496181469027835575187292693890340712757386291",
+            "26521245904274058034704310587759882608506093892439264455306805187841733220208"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-100k-and-150k-jobs-in-september-2026",
+          "question": "Will the US add between 100k and 150k jobs in September?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for September 2026, scheduled to be released on October 2, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "100k to 150k",
+          "lower": 100000,
+          "upper": 150000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "69849603045845704328689372123812438020369143688995996823488932560834240598018",
+          "no_token": "85102724429264951306472982930042632474547484754127735702526392687116456822145",
+          "conditionId": "0x8b924891bd7936a9759aa90bba433c88b124ec38190eb151c97836b75421cde8",
+          "market_id": "4217188",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026/will-the-us-add-between-100k-and-150k-jobs-in-september-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "69849603045845704328689372123812438020369143688995996823488932560834240598018",
+            "85102724429264951306472982930042632474547484754127735702526392687116456822145"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-at-least-150k-jobs-in-september-2026",
+          "question": "Will the US add between 150k and 200k jobs in September?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for September 2026, scheduled to be released on October 2, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "150k to 200k",
+          "lower": 150000,
+          "upper": 200000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "87005514532496801502213289185320257218771678688595340057069390541999896624773",
+          "no_token": "78687753602863383239752072906294157714746210605628365597126293005390798453805",
+          "conditionId": "0x0f96d89771fb26be1bf7fcb7c2032b1d6df362ae031d18bac76e19b57fb19298",
+          "market_id": "4217189",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026/will-the-us-add-at-least-150k-jobs-in-september-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "87005514532496801502213289185320257218771678688595340057069390541999896624773",
+            "78687753602863383239752072906294157714746210605628365597126293005390798453805"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-at-least-200k-jobs-in-september",
+          "question": "Will the US add at least 200k jobs in September?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for September 2026, scheduled to be released on October 2, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket. \n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "200k+",
+          "lower": 200000,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "94852621005093018432934681669572637234411476726797846947582081598687210870488",
+          "no_token": "20741892543213054335844557321928378068371506307281461691462418543749486886110",
+          "conditionId": "0xb90c49345abb416bb7e810aa6d629b7cfe07f76664b4d161af2df29148f39517",
+          "market_id": "4217190",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-september-2026/will-the-us-add-at-least-200k-jobs-in-september",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "94852621005093018432934681669572637234411476726797846947582081598687210870488",
+            "20741892543213054335844557321928378068371506307281461691462418543749486886110"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/newsrels.htm",
+          "resolved_outcome": "No"
+        }
+      ]
+    },
+    {
+      "reference_month": "2026-09",
+      "release_at_utc": "2026-10-02T12:30:00Z",
+      "official_value": 4.2,
+      "official_source": "https://www.bls.gov/news.release/archives/empsit_10022026.htm",
+      "matched_market_id": "4217157",
+      "matched_yes_token": "75255408388690499895865140816190828881833032241788035292798015680567808215352",
+      "resolved_market_id": "4217157",
+      "resolved_yes_token": "75255408388690499895865140816190828881833032241788035292798015680567808215352",
+      "resolved_label": "4.2%",
+      "unique_match": true,
+      "agreement": true,
+      "slug": "september-unemployment-rate-2026",
+      "series": "unemployment_rate",
+      "event_id": "964993",
+      "title": "September Unemployment Rate",
+      "gamma_series_slug": "unemployment",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/september-unemployment-rate-2026",
+      "url": "https://polymarket.com/event/september-unemployment-rate-2026",
+      "active": true,
+      "closed": true,
+      "gamma_updated_at": "2026-10-03T12:41:18.57045Z",
+      "mapping": {
+        "official_series_id": "LNS14000000",
+        "units": "percent",
+        "seasonal_adjustment": "SA",
+        "source_field": "Table A-15, U-3 total unemployed as a percent of the civilian labor force, seasonally adjusted, reference-month column.",
+        "seasonal_adjustment_basis": "Explicit market rule",
+        "initial_or_revised": "First release only. All subsequent revisions excluded explicitly.",
+        "rounding": "Use the published one-decimal percent; 4.1 means 4.1 percent. No secondary rounding of an unrounded reconstruction.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-3pt8",
+          "question": "Will the September 2026 unemployment rate be ≤3.8%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≤3.8%",
+          "lower": null,
+          "upper": 3.8,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "yes_token": "2125882592832183320724694568276599452225589851799304770116419832059881056637",
+          "no_token": "102901726307447763468384331445481791118733749957728717643470892146574458413501",
+          "conditionId": "0x87d0333f751273cddfe4eb203255d79e431003b86e2b7560d66c5f60d10aa861",
+          "market_id": "4217153",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-3pt8",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "2125882592832183320724694568276599452225589851799304770116419832059881056637",
+            "102901726307447763468384331445481791118733749957728717643470892146574458413501"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-3pt9",
+          "question": "Will the September 2026 unemployment rate be 3.9%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "3.9%",
+          "lower": 3.9,
+          "upper": 3.9,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "34632528860756816786880366661299884114276684590214060905019302027756330833664",
+          "no_token": "33338105639684059375490197330230102878347092955885115388228810055192714707083",
+          "conditionId": "0xde7c302a32c3ce78570f2aa01ec4d20faf00ba5152ea8b79b43bb441a1aca122",
+          "market_id": "4217154",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-3pt9",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "34632528860756816786880366661299884114276684590214060905019302027756330833664",
+            "33338105639684059375490197330230102878347092955885115388228810055192714707083"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-4pt0",
+          "question": "Will the September 2026 unemployment rate be 4.0%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.0%",
+          "lower": 4.0,
+          "upper": 4.0,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "6692889365855285522836212368286492316203881023950252157662557189506696893387",
+          "no_token": "31265682423996026524477357573791441422042826077223566182451303184611417575584",
+          "conditionId": "0x2f96f15783b511b0739cc358b195b49dc34e2c582ea8785eaeb0fe049dd4773b",
+          "market_id": "4217155",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-4pt0",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "6692889365855285522836212368286492316203881023950252157662557189506696893387",
+            "31265682423996026524477357573791441422042826077223566182451303184611417575584"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-4pt1",
+          "question": "Will the September 2026 unemployment rate be 4.1%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.1%",
+          "lower": 4.1,
+          "upper": 4.1,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "3130435767803780616169748133393995783118140774302750614179447460004673317476",
+          "no_token": "39385734324734722187511948411589267683102961276541843363121410246320828487363",
+          "conditionId": "0xc2d4bed04c058f7653cac37656dd613057b5b24404d43f8645b1e6236a85d6c4",
+          "market_id": "4217156",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-4pt1",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "3130435767803780616169748133393995783118140774302750614179447460004673317476",
+            "39385734324734722187511948411589267683102961276541843363121410246320828487363"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-4pt2",
+          "question": "Will the September 2026 unemployment rate be 4.2%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.2%",
+          "lower": 4.2,
+          "upper": 4.2,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "75255408388690499895865140816190828881833032241788035292798015680567808215352",
+          "no_token": "106335081919112106924273985224223448440785067648486433030023312180806983638790",
+          "conditionId": "0xbfdde6b19c0565c129154c712ffe296d697eb74f3ae2bcd7f9728d35a4d24e17",
+          "market_id": "4217157",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-4pt2",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "1",
+            "0"
+          ],
+          "clob_token_ids": [
+            "75255408388690499895865140816190828881833032241788035292798015680567808215352",
+            "106335081919112106924273985224223448440785067648486433030023312180806983638790"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "Yes"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-4pt3",
+          "question": "Will the September 2026 unemployment rate be 4.3%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.3%",
+          "lower": 4.3,
+          "upper": 4.3,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "68447120348760100901752962629024743844260160756878150016880543098743228803187",
+          "no_token": "76011510361170669265553040811806094940765893178640998902094021797160652050107",
+          "conditionId": "0x253b7f524aef4d5ab7132b5bdc2e6c0a65c7214741962c7f60588382569567af",
+          "market_id": "4217158",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-4pt3",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "68447120348760100901752962629024743844260160756878150016880543098743228803187",
+            "76011510361170669265553040811806094940765893178640998902094021797160652050107"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-4pt4",
+          "question": "Will the September 2026 unemployment rate be 4.4%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.4%",
+          "lower": 4.4,
+          "upper": 4.4,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "48305848321724002665035198710350436273640695938274138403698133540350745396745",
+          "no_token": "4603616285136307868179579371617174785651490820910633033309576537680943904165",
+          "conditionId": "0xd36814fc9dd6093ba949e8a719673ef91bcac223abd48a755845cd5ef434bd30",
+          "market_id": "4217159",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-4pt4",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "48305848321724002665035198710350436273640695938274138403698133540350745396745",
+            "4603616285136307868179579371617174785651490820910633033309576537680943904165"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-4pt5",
+          "question": "Will the September 2026 unemployment rate be 4.5%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.5%",
+          "lower": 4.5,
+          "upper": 4.5,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "6126502480733743953881186716194488121215139030131533176169781600254519131213",
+          "no_token": "2219254287937949533438753379102233867922115626300378309955286410186157343113",
+          "conditionId": "0x99985644cc1be525d952f3fa32b8d4a9099ad2d5921280c920201b7f45866ff1",
+          "market_id": "4217160",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-4pt5",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "6126502480733743953881186716194488121215139030131533176169781600254519131213",
+            "2219254287937949533438753379102233867922115626300378309955286410186157343113"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-september-2026-unemployment-rate-be-4pt6",
+          "question": "Will the September 2026 unemployment rate be ≥4.6%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for September 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for October 2, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≥4.6%",
+          "lower": 4.6,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "201906131097362155576721764851134341848607432714590457881359523945090214643",
+          "no_token": "52009913249254773923787926348541378323460665358584125631406238984272267001466",
+          "conditionId": "0x274cd68053d8c116bf6734ef81e7cf6f8f053c923470ec89f5044b1ead758f3d",
+          "market_id": "4217161",
+          "url": "https://polymarket.com/event/september-unemployment-rate-2026/will-the-september-2026-unemployment-rate-be-4pt6",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "201906131097362155576721764851134341848607432714590457881359523945090214643",
+            "52009913249254773923787926348541378323460665358584125631406238984272267001466"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm",
+          "resolved_outcome": "No"
+        }
+      ]
+    },
+    {
+      "reference_month": "2026-10",
+      "release_at_utc": "2026-11-06T13:30:00Z",
+      "official_value": 165000,
+      "official_source": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+      "matched_market_id": "5211630",
+      "matched_yes_token": "30970751221156289545917767044786871592299627925057784021252894839510493562848",
+      "resolved_market_id": "5211630",
+      "resolved_yes_token": "30970751221156289545917767044786871592299627925057784021252894839510493562848",
+      "resolved_label": "100k+",
+      "unique_match": true,
+      "agreement": true,
+      "slug": "how-many-jobs-added-in-october-2026",
+      "series": "nonfarm_payroll_change",
+      "event_id": "1120074",
+      "title": "How many jobs added in October?",
+      "gamma_series_slug": "jobs-added",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/how-many-jobs-added-in-october-2026",
+      "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026",
+      "active": true,
+      "closed": true,
+      "gamma_updated_at": "2026-11-07T14:45:01.162334Z",
+      "mapping": {
+        "official_series_id": "CES0000000001",
+        "units": "jobs",
+        "seasonal_adjustment": "SA",
+        "source_field": "Employment Situation Summary: headline change in total nonfarm payroll employment, establishment survey. If reading table B-1 (in thousands), multiply the monthly change by 1000. Use prior-month level from the same release vintage if differencing.",
+        "seasonal_adjustment_basis": "The BLS headline is seasonally adjusted; the market text specifies the total nonfarm change in the Employment Situation Summary without an explicit SA clause.",
+        "initial_or_revised": "Change for the reference month in the scheduled release. Raw market rules have no express exclusion of later revisions. Read the first headline for the new month; never substitute the revisions paragraph or a current-vintage historical time series.",
+        "rounding": "Use published precision in jobs; no further rounding. Shared boundary belongs to higher bracket.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-us-lose-more-than-25k-jobs-in-october-2026",
+          "question": "Will the US lose more than 25k jobs in October?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for October 2026, scheduled to be released on November 6, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "<-25k",
+          "lower": null,
+          "upper": -25000,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "yes_token": "70027036708813367189816383885344552226694999611319827996867988334368213127066",
+          "no_token": "48699449657284447581573280153688461863639558581270884249258560891256670156051",
+          "conditionId": "0x81ff1edbcbe8b2453afb4cac6dafba23cf6661f73d5f5539b2e925b2a700fca5",
+          "market_id": "5211624",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026/will-the-us-lose-more-than-25k-jobs-in-october-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "70027036708813367189816383885344552226694999611319827996867988334368213127066",
+            "48699449657284447581573280153688461863639558581270884249258560891256670156051"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-lose-between-0-and-25k-jobs-in-october-2026",
+          "question": "Will the US lose between 0 and 25k jobs in October?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for October 2026, scheduled to be released on November 6, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "-25k to 0",
+          "lower": -25000,
+          "upper": 0,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "39345015824099475049558496528494533116326883681086042952590994869756084353193",
+          "no_token": "73088688561050028318597991587529015708658847798359647985628306440226653738145",
+          "conditionId": "0xb3a8b9b8d7e52f7a0fe7e7e807e11c74fa50bb34aa17707b3f9ce61ddc029ce7",
+          "market_id": "5211625",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026/will-the-us-lose-between-0-and-25k-jobs-in-october-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "39345015824099475049558496528494533116326883681086042952590994869756084353193",
+            "73088688561050028318597991587529015708658847798359647985628306440226653738145"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-0-and-25k-jobs-in-october-2026",
+          "question": "Will the US add between 0 and 25k jobs in October?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for October 2026, scheduled to be released on November 6, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "0 to 25k",
+          "lower": 0,
+          "upper": 25000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "40178675523991419221172756529315821757212131810619871942500452855602934769009",
+          "no_token": "10074262023706511220936293738901723325823668284235922025861845545905923222043",
+          "conditionId": "0x63d33c15a4a2dc520e990ba99ac02af6c7175c9db0b681aec53261eb24d44e59",
+          "market_id": "5211626",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026/will-the-us-add-between-0-and-25k-jobs-in-october-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "40178675523991419221172756529315821757212131810619871942500452855602934769009",
+            "10074262023706511220936293738901723325823668284235922025861845545905923222043"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-25k-and-50k-jobs-in-october-2026",
+          "question": "Will the US add between 25k and 50k jobs in October?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for October 2026, scheduled to be released on November 6, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "25k to 50k",
+          "lower": 25000,
+          "upper": 50000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "50393334106733988012391386458831935004329581746386074010011043609195342450695",
+          "no_token": "13610322062912609759909761750495471597018622704836789067551116502898216996293",
+          "conditionId": "0x6d970eaeee98c74f24302ab8c12bff421d196c10948185614cf6bb8fed36d46f",
+          "market_id": "5211627",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026/will-the-us-add-between-25k-and-50k-jobs-in-october-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "50393334106733988012391386458831935004329581746386074010011043609195342450695",
+            "13610322062912609759909761750495471597018622704836789067551116502898216996293"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-50k-and-75k-jobs-in-october-2026",
+          "question": "Will the US add between 50k and 75k jobs in October?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for October 2026, scheduled to be released on November 6, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "50k to 75k",
+          "lower": 50000,
+          "upper": 75000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "17165722166763751634327708802510517908301751801740904424515509100822516747701",
+          "no_token": "15433459311266154600630205271405901520192476375381098735252337426225142076516",
+          "conditionId": "0x06617a9ffacb27063103f45e1e074584361157d66f6b9c349d7f9819fa93c46c",
+          "market_id": "5211628",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026/will-the-us-add-between-50k-and-75k-jobs-in-october-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "17165722166763751634327708802510517908301751801740904424515509100822516747701",
+            "15433459311266154600630205271405901520192476375381098735252337426225142076516"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-between-75k-and-100k-jobs-in-october-2026",
+          "question": "Will the US add between 75k and 100k jobs in October?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for October 2026, scheduled to be released on November 6, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "75k to 100k",
+          "lower": 75000,
+          "upper": 100000,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "69790962041210534934526913928805860437014532708693723794108980096882422076823",
+          "no_token": "38300363075161746517017861691860139031814996915019927805244097912099263406696",
+          "conditionId": "0xae86d395a9369fa3eca1dd1df68dbeb5696fd534499f833d9dc68166d4a257d6",
+          "market_id": "5211629",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026/will-the-us-add-between-75k-and-100k-jobs-in-october-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "69790962041210534934526913928805860437014532708693723794108980096882422076823",
+            "38300363075161746517017861691860139031814996915019927805244097912099263406696"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-us-add-at-least-100k-jobs-in-october-2026",
+          "question": "Will the US add at least 100k jobs in October?",
+          "description": "This market will resolve according to the change in the total nonfarm payroll employment reported by the BLS \"Employment Situation Summary\" for October 2026, scheduled to be released on November 6, 2026, at 8:30 AM ET.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nThe BLS \"Employment Situation Summary\" may be found here: https://www.bls.gov/bls/newsrels.htm",
+          "label": "100k+",
+          "lower": 100000,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "30970751221156289545917767044786871592299627925057784021252894839510493562848",
+          "no_token": "70826510418150115111353292496614848790727759050038378224242910996119140629314",
+          "conditionId": "0x314cc7078ca031e596700f6cca6f24c736f95a2ac17e07496c8cf8a3eeb4c573",
+          "market_id": "5211630",
+          "url": "https://polymarket.com/event/how-many-jobs-added-in-october-2026/will-the-us-add-at-least-100k-jobs-in-october-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "1",
+            "0"
+          ],
+          "clob_token_ids": [
+            "30970751221156289545917767044786871592299627925057784021252894839510493562848",
+            "70826510418150115111353292496614848790727759050038378224242910996119140629314"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "Yes"
+        }
+      ]
+    },
+    {
+      "reference_month": "2026-10",
+      "release_at_utc": "2026-11-06T13:30:00Z",
+      "official_value": 4.1,
+      "official_source": "https://www.bls.gov/news.release/archives/empsit_11062026.htm",
+      "matched_market_id": "5211634",
+      "matched_yes_token": "28968236953658041724927035672966667976619300866079998557369062553221344374023",
+      "resolved_market_id": "5211634",
+      "resolved_yes_token": "28968236953658041724927035672966667976619300866079998557369062553221344374023",
+      "resolved_label": "4.1%",
+      "unique_match": true,
+      "agreement": true,
+      "slug": "october-unemployment-rate-2026",
+      "series": "unemployment_rate",
+      "event_id": "1120075",
+      "title": "October Unemployment Rate",
+      "gamma_series_slug": "unemployment",
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/october-unemployment-rate-2026",
+      "url": "https://polymarket.com/event/october-unemployment-rate-2026",
+      "active": true,
+      "closed": true,
+      "gamma_updated_at": "2026-11-07T14:45:01.162334Z",
+      "mapping": {
+        "official_series_id": "LNS14000000",
+        "units": "percent",
+        "seasonal_adjustment": "SA",
+        "source_field": "Table A-15, U-3 total unemployed as a percent of the civilian labor force, seasonally adjusted, reference-month column.",
+        "seasonal_adjustment_basis": "Explicit market rule",
+        "initial_or_revised": "First release only. All subsequent revisions excluded explicitly.",
+        "rounding": "Use the published one-decimal percent; 4.1 means 4.1 percent. No secondary rounding of an unrounded reconstruction.",
+        "missing_release_rule": "If data still absent by the scheduled date of the next month’s release, use the last available month."
+      },
+      "markets": [
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-3pt8",
+          "question": "Will the October 2026 unemployment rate be ≤3.8%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≤3.8%",
+          "lower": null,
+          "upper": 3.8,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "yes_token": "39456208757489523207132577891719948571406728747001677369380739035562025903257",
+          "no_token": "45898057901531297885444566494321576373159033670770236778371275209027227837708",
+          "conditionId": "0xb2eec2e405a8c8d7e27da6e869d1a049813c9a841f21ce35db49106ac310205b",
+          "market_id": "5211631",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-3pt8",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "39456208757489523207132577891719948571406728747001677369380739035562025903257",
+            "45898057901531297885444566494321576373159033670770236778371275209027227837708"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-3pt9",
+          "question": "Will the October 2026 unemployment rate be 3.9%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "3.9%",
+          "lower": 3.9,
+          "upper": 3.9,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "25442218917811887654538115239906014899397472853211063350380333069338950621103",
+          "no_token": "21630962538341118493656972844763737898708751626392584238782586187491434427761",
+          "conditionId": "0x333fa724d7e37de42f05b8ea26e84c3fdfceb9bef45c9474ad3f259c50108d3a",
+          "market_id": "5211632",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-3pt9",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "25442218917811887654538115239906014899397472853211063350380333069338950621103",
+            "21630962538341118493656972844763737898708751626392584238782586187491434427761"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-4pt0",
+          "question": "Will the October 2026 unemployment rate be 4.0%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.0%",
+          "lower": 4.0,
+          "upper": 4.0,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "77062846341525991949874516181674015274083541146234304519786421104069134203188",
+          "no_token": "62177217787616829432156615195406982338812848583152700638482118006965344029585",
+          "conditionId": "0x5ab345bd3ca4cc4d100f20ab061a26536dddaee82c7084ce339e3c6fb0620d15",
+          "market_id": "5211633",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-4pt0",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "77062846341525991949874516181674015274083541146234304519786421104069134203188",
+            "62177217787616829432156615195406982338812848583152700638482118006965344029585"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-4pt1",
+          "question": "Will the October 2026 unemployment rate be 4.1%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.1%",
+          "lower": 4.1,
+          "upper": 4.1,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "28968236953658041724927035672966667976619300866079998557369062553221344374023",
+          "no_token": "80576364592678894165476990317349549582967565236561780936136627887482827093339",
+          "conditionId": "0x38d97ef7e0204b5fadd4970e932bd495384d1b5513cefd840f78035aadf9d9af",
+          "market_id": "5211634",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-4pt1",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "1",
+            "0"
+          ],
+          "clob_token_ids": [
+            "28968236953658041724927035672966667976619300866079998557369062553221344374023",
+            "80576364592678894165476990317349549582967565236561780936136627887482827093339"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "Yes"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-4pt2",
+          "question": "Will the October 2026 unemployment rate be 4.2%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.2%",
+          "lower": 4.2,
+          "upper": 4.2,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "14002939885060320660132708210125898843357183534116075352919784214783439425013",
+          "no_token": "77772738012334498906981054960063375160388835264572827120921747864333062389856",
+          "conditionId": "0x5661913d58d1ab6efcdd8ad3de389ae065328b8e7fa94df300b1b00df8117cf7",
+          "market_id": "5211635",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-4pt2",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "14002939885060320660132708210125898843357183534116075352919784214783439425013",
+            "77772738012334498906981054960063375160388835264572827120921747864333062389856"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-4pt3",
+          "question": "Will the October 2026 unemployment rate be 4.3%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.3%",
+          "lower": 4.3,
+          "upper": 4.3,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "114846900005719790124371761381580072311567965217757975570902785354253017393238",
+          "no_token": "21787281392734063113909033201070395218854750495118883020356525385098483127405",
+          "conditionId": "0x2cf6225b65b8234a4b39c71285b18c5f81a5db25d50b8085d8ba0c6dbffd64ec",
+          "market_id": "5211637",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-4pt3",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "114846900005719790124371761381580072311567965217757975570902785354253017393238",
+            "21787281392734063113909033201070395218854750495118883020356525385098483127405"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-4pt4",
+          "question": "Will the October 2026 unemployment rate be 4.4%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.4%",
+          "lower": 4.4,
+          "upper": 4.4,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "85513013476272681900324407749222388066387847788217102408958603778323427273114",
+          "no_token": "89122926768274899474330298154589064636241843767456709641441005525654871443042",
+          "conditionId": "0x3bf5790d561ad924d7bd64aea7a0914f7a06bce258b6caebc0b8c17791b1bae5",
+          "market_id": "5211638",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-4pt4",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "85513013476272681900324407749222388066387847788217102408958603778323427273114",
+            "89122926768274899474330298154589064636241843767456709641441005525654871443042"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-4pt5",
+          "question": "Will the October 2026 unemployment rate be 4.5%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "4.5%",
+          "lower": 4.5,
+          "upper": 4.5,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "yes_token": "93794503797608078415328195710490378846410056124165190327183078263038456262066",
+          "no_token": "81247947185930824632041141130771891008986456510076284988872943970027554617703",
+          "conditionId": "0x430f70345353a34753ca33b8528b0e6b4f07c04fff11694db64353bca51bc894",
+          "market_id": "5211639",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-4pt5",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "93794503797608078415328195710490378846410056124165190327183078263038456262066",
+            "81247947185930824632041141130771891008986456510076284988872943970027554617703"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        },
+        {
+          "slug": "will-the-october-2026-unemployment-rate-be-4pt6",
+          "question": "Will the October 2026 unemployment rate be ≥4.6%?",
+          "description": "This market will resolve according to the seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in the Employment Situation Report for October 2026.\n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for the month in question.\n\nThe relevant data release is scheduled for November 6, 2026, at 8:30 AM ET. This market will resolve as soon as the relevant data is issued. Any revisions to the data after the first release will not count toward this market's resolution.\n\nIf no data for the specified month is released by the date the next month's data is scheduled to be released, this market will resolve based on data from the last available month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "≥4.6%",
+          "lower": 4.6,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "18221746997077958273195547800368619985873217247986045635507821944334918368530",
+          "no_token": "98610076313032553483696058353080193566863374309258836303106859977082330011594",
+          "conditionId": "0x4ab1431385e018723ae17cb478dc8fde8f5a4abb8080d68ff5134e14662dffd2",
+          "market_id": "5211640",
+          "url": "https://polymarket.com/event/october-unemployment-rate-2026/will-the-october-2026-unemployment-rate-be-4pt6",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ],
+          "clob_token_ids": [
+            "18221746997077958273195547800368619985873217247986045635507821944334918368530",
+            "98610076313032553483696058353080193566863374309258836303106859977082330011594"
+          ],
+          "closed": true,
+          "active": true,
+          "accepting_orders": false,
+          "resolution_status": "resolved",
+          "resolution_source": "",
+          "resolved_outcome": "No"
+        }
+      ]
+    }
+  ],
+  "related_events": [
+    {
+      "slug": "how-high-will-us-unemployment-go-in-2026",
+      "series": "annual_unemployment_rate_threshold",
+      "event_id": "138976",
+      "title": "How high will US unemployment go in 2026?",
+      "gamma_series_slug": null,
+      "gamma_url": "https://gamma-api.polymarket.com/events/slug/how-high-will-us-unemployment-go-in-2026",
+      "url": "https://polymarket.com/event/how-high-will-us-unemployment-go-in-2026",
+      "active": true,
+      "closed": false,
+      "gamma_updated_at": "2026-11-30T11:23:32.210025Z",
+      "mapping": {
+        "official_series_id": "LNS14000000",
+        "units": "percent",
+        "seasonal_adjustment": "SA",
+        "source_field": "Employment Situation Report Table A-15 U-3, any month Jan–Dec 2026.",
+        "seasonal_adjustment_basis": "Explicit market rule",
+        "initial_or_revised": "Annual rules specify rates reported in 2026 reference-month Employment Situation Reports and do not expressly exclude revisions.",
+        "rounding": "Use published one-decimal percent and inclusive listed threshold.",
+        "missing_release_rule": "If the December report is absent by March 31, 2027 at 11:59 PM ET, use data published by the deadline."
+      },
+      "markets": [
+        {
+          "slug": "will-us-unemployment-reach-at-least-5pt0-in-2026",
+          "question": "Will US unemployment reach at least 5.0% in 2026?",
+          "description": "This market will resolve to “Yes” if any seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in an “Employment Situation Report” for a reference month in 2026 is greater than or equal to the listed percentage. Otherwise, this market will resolve to “No”.\n\nThe relevant reports for this market are the Employment Situation Reports for January-December, 2026. This market may not resolve to “No” until the Employment Situation report for December 2026 is released. If no Employment Situation Report for December 2026 is released by March 31, 2027, 11:59 PM ET, however, this market will resolve based on all previously published data up to that time. \n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for each month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "5.0%",
+          "lower": 5.0,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "108683340244272797423903928139400863604636305580987691842877673995933500284505",
+          "no_token": "31610604163245612527039147654126910320994564874113102346338822825545391109073",
+          "conditionId": "0xf7cb64502151bde17648b90f53abc3e5338b4193d14a636e225dffcb245b5c16",
+          "market_id": "1087309",
+          "url": "https://polymarket.com/event/how-high-will-us-unemployment-go-in-2026/will-us-unemployment-reach-at-least-5pt0-in-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.016",
+            "0.984"
+          ],
+          "clob_token_ids": [
+            "108683340244272797423903928139400863604636305580987691842877673995933500284505",
+            "31610604163245612527039147654126910320994564874113102346338822825545391109073"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-us-unemployment-reach-at-least-5pt5-in-2026",
+          "question": "Will US unemployment reach at least 5.5% in 2026?",
+          "description": "This market will resolve to “Yes” if any seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in an “Employment Situation Report” for a reference month in 2026 is greater than or equal to the listed percentage. Otherwise, this market will resolve to “No”.\n\nThe relevant reports for this market are the Employment Situation Reports for January-December, 2026. This market may not resolve to “No” until the Employment Situation report for December 2026 is released. If no Employment Situation Report for December 2026 is released by March 31, 2027, 11:59 PM ET, however, this market will resolve based on all previously published data up to that time. \n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for each month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "5.5%",
+          "lower": 5.5,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "58884144594580042563372198820497497192697631032016162775180171730944301040415",
+          "no_token": "49030575490204403337716900150388944829796963524171519474187553365617680688108",
+          "conditionId": "0x21a83ad85d5579df54f4659abf1a4e7722156b0b04204e77ecfa6c3533ceb5e5",
+          "market_id": "1087310",
+          "url": "https://polymarket.com/event/how-high-will-us-unemployment-go-in-2026/will-us-unemployment-reach-at-least-5pt5-in-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.0135",
+            "0.9865"
+          ],
+          "clob_token_ids": [
+            "58884144594580042563372198820497497192697631032016162775180171730944301040415",
+            "49030575490204403337716900150388944829796963524171519474187553365617680688108"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-us-unemployment-reach-at-least-6pt0-in-2026",
+          "question": "Will US unemployment reach at least 6.0% in 2026?",
+          "description": "This market will resolve to “Yes” if any seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in an “Employment Situation Report” for a reference month in 2026 is greater than or equal to the listed percentage. Otherwise, this market will resolve to “No”.\n\nThe relevant reports for this market are the Employment Situation Reports for January-December, 2026. This market may not resolve to “No” until the Employment Situation report for December 2026 is released. If no Employment Situation Report for December 2026 is released by March 31, 2027, 11:59 PM ET, however, this market will resolve based on all previously published data up to that time. \n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for each month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "6.0%",
+          "lower": 6.0,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "108018091346802760465812775595296174303353396224301843350580443613286618815662",
+          "no_token": "96642366744342985490084449360899727131798386706388378322762704898800180852422",
+          "conditionId": "0x1b0a4870cd50bdf9e9e5bc9f8ad42b011fadd554610f99699db34dca6d09fde1",
+          "market_id": "1087311",
+          "url": "https://polymarket.com/event/how-high-will-us-unemployment-go-in-2026/will-us-unemployment-reach-at-least-6pt0-in-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.009",
+            "0.991"
+          ],
+          "clob_token_ids": [
+            "108018091346802760465812775595296174303353396224301843350580443613286618815662",
+            "96642366744342985490084449360899727131798386706388378322762704898800180852422"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-us-unemployment-reach-at-least-7pt0-in-2026",
+          "question": "Will US unemployment reach at least 7.0% in 2026?",
+          "description": "This market will resolve to “Yes” if any seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in an “Employment Situation Report” for a reference month in 2026 is greater than or equal to the listed percentage. Otherwise, this market will resolve to “No”.\n\nThe relevant reports for this market are the Employment Situation Reports for January-December, 2026. This market may not resolve to “No” until the Employment Situation report for December 2026 is released. If no Employment Situation Report for December 2026 is released by March 31, 2027, 11:59 PM ET, however, this market will resolve based on all previously published data up to that time. \n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for each month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "7.0%",
+          "lower": 7.0,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "68119694430506374917095643876147104955272369137258737380364271877393537133648",
+          "no_token": "90730065346491050423466890731523173031297529748126652187514109911538674088578",
+          "conditionId": "0x109e5e08aee879d79a67aa1f22a3bb4684165a64b3fd9c85abecdbb28bf24cf5",
+          "market_id": "1087312",
+          "url": "https://polymarket.com/event/how-high-will-us-unemployment-go-in-2026/will-us-unemployment-reach-at-least-7pt0-in-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.0115",
+            "0.9885"
+          ],
+          "clob_token_ids": [
+            "68119694430506374917095643876147104955272369137258737380364271877393537133648",
+            "90730065346491050423466890731523173031297529748126652187514109911538674088578"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        },
+        {
+          "slug": "will-us-unemployment-reach-at-least-10pt0-in-2026",
+          "question": "Will US unemployment reach at least 10.0% in 2026?",
+          "description": "This market will resolve to “Yes” if any seasonally adjusted unemployment rate (total unemployed, as a percent of the civilian labor force, official unemployment rate denoted as U-3) reported by the Bureau of Labor Statistics in an “Employment Situation Report” for a reference month in 2026 is greater than or equal to the listed percentage. Otherwise, this market will resolve to “No”.\n\nThe relevant reports for this market are the Employment Situation Reports for January-December, 2026. This market may not resolve to “No” until the Employment Situation report for December 2026 is released. If no Employment Situation Report for December 2026 is released by March 31, 2027, 11:59 PM ET, however, this market will resolve based on all previously published data up to that time. \n\nThe resolution source for this market is the Monthly Employment Situation Report, published by the BLS every month at https://www.bls.gov/bls/news-release/empsit.htm, specifically the U-3 measure in Table A-15 for each month.\n\nNote: the resolution source for this market reports unemployment to one decimal point. Thus, this is the level of precision that will be used when resolving the market.",
+          "label": "10.0%",
+          "lower": 10.0,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "110104517594305701703368847857137645764627692040793896777571821383476400421969",
+          "no_token": "47660382248323806616898656816056360359404116768505110471179908058200918754601",
+          "conditionId": "0x086ffc767cb5b55cedc4a98f7c2e4b279f5f805ed93929493054334ebc74af1f",
+          "market_id": "1087313",
+          "url": "https://polymarket.com/event/how-high-will-us-unemployment-go-in-2026/will-us-unemployment-reach-at-least-10pt0-in-2026",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0.01",
+            "0.99"
+          ],
+          "clob_token_ids": [
+            "110104517594305701703368847857137645764627692040793896777571821383476400421969",
+            "47660382248323806616898656816056360359404116768505110471179908058200918754601"
+          ],
+          "closed": false,
+          "active": true,
+          "accepting_orders": true,
+          "resolution_status": null,
+          "resolution_source": "https://www.bls.gov/bls/news-release/empsit.htm"
+        }
+      ],
+      "decision_rule": "Nested annual thresholds. If a November reading meets an outstanding threshold, that threshold satisfies Yes. Below it, December can still qualify; there is no November-only No. Do not pass this event to single-winner monthly mapping."
+    }
+  ],
+  "discovery": {
+    "source": "Public Gamma /public-search, /events, /events/slug/{slug}. No orderbook or account data.",
+    "search_terms": [
+      "jobs added",
+      "nonfarm payrolls",
+      "unemployment rate",
+      "employment report",
+      "average hourly earnings",
+      "labor force participation",
+      "November jobs",
+      "payroll revision",
+      "ADP jobs",
+      "change in employment",
+      "unemployment",
+      "payrolls",
+      "employment situation",
+      "US lose jobs",
+      "wages November",
+      "hourly earnings November"
+    ],
+    "active_tag_counts": {
+      "economy": 275,
+      "macro-indicators": 77,
+      "jobs-report": 2,
+      "unemployment": 6,
+      "nonfarm-payroll": 2,
+      "nfp": 2,
+      "jobs": 3,
+      "bls": 1
+    },
+    "tag_query_example": "https://gamma-api.polymarket.com/events?active=true&closed=false&tag_id=102548&limit=50",
+    "exclusion_candidates": [
+      {
+        "slug": "november-2026-unemployment-rate-canada",
+        "gamma_url": "https://gamma-api.polymarket.com/events/slug/november-2026-unemployment-rate-canada",
+        "reason": "Same calendar date. Source is Statistics Canada Labour Force Survey, age 15+, not US BLS."
+      },
+      {
+        "slug": "will-canada-have-the-highest-unemployment-rate-since-2016-this-year",
+        "gamma_url": "https://gamma-api.polymarket.com/events/slug/will-canada-have-the-highest-unemployment-rate-since-2016-this-year",
+        "reason": "Annual Canadian Labour Force Survey maximum."
+      },
+      {
+        "slug": "south-korean-sa-unemployment-updown-in-november",
+        "gamma_url": "https://gamma-api.polymarket.com/events/slug/south-korean-sa-unemployment-updown-in-november",
+        "reason": "South Korean EAPS release on Dec 16, November change versus October."
+      },
+      {
+        "slug": "jolts-job-openings-october-2026",
+        "gamma_url": "https://gamma-api.polymarket.com/events/slug/jolts-job-openings-october-2026",
+        "reason": "US JOLTS October job openings, Dec 1 at 15:00 UTC; different report and measure."
+      },
+      {
+        "slug": "us-economic-state-at-the-end-of-2026",
+        "gamma_url": "https://gamma-api.polymarket.com/events/slug/us-economic-state-at-the-end-of-2026",
+        "reason": "Requires December 2026 U-3 AND December CPI. Has prior-month fallback only at Jan 31 deadline."
+      },
+      {
+        "slug": "tech-layoffs-up-or-down-in-2026",
+        "gamma_url": "https://gamma-api.polymarket.com/events/slug/tech-layoffs-up-or-down-in-2026",
+        "reason": "FRED/JOLTS annual information-sector layoffs, unadjusted, not Employment Situation payroll growth."
+      }
+    ]
+  },
+  "bound_checks": {
+    "nonfarm_payroll_change": {
+      "check_count": 20,
+      "method": "Below, at, above every finite edge (1000-job published step), plus signed tails.",
+      "result": "pass"
+    },
+    "unemployment_rate": {
+      "check_count": 1001,
+      "method": "Every published 0.1-point value in [0.0, 100.0].",
+      "result": "pass"
+    }
+  }
+}

@@ -7,8 +7,6 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-import tempfile
-import os
 import pyarrow as pa
 import pyarrow.compute as pc
 
@@ -18,14 +16,22 @@ from latency.book_gate.frames import token
 from latency.run import write_json
 from . import archive, workflow, market_replay
 from .semantic import DAYS, OUT
+from .semantic_store import (
+    RangeCache,
+    checkpoint_hour,
+    object_sha,
+    write_gzip,
+    file_sha,
+)
 from .archive import HOUR
 
 
 class Trace:
     """Record a bounded digest of all immutable byte ranges without keeping raw pages."""
 
-    def __init__(self, reader):
+    def __init__(self, reader, cache):
         self.reader = reader
+        self.cache = cache
         self.proof = sha256()
         self.ranges = 0
 
@@ -41,7 +47,12 @@ class Trace:
                 )
                 for s in range(lo, hi + 1, 4 * 1024**2)
             )
-        data = self.reader.fetch(url, limit, byte_range)
+        if byte_range:
+            data = self.cache.get(
+                url, byte_range, lambda: self.reader.fetch(url, limit, byte_range)
+            )
+        else:
+            data = self.reader.fetch(url, limit, byte_range)
         if byte_range:
             self.proof.update(
                 json.dumps(
@@ -105,9 +116,10 @@ class View:
 
 class SparseArchive(archive.Archive):
     def __init__(self, r, update):
-        super().__init__(Trace(r), update)
+        super().__init__(Trace(r, RangeCache(OUT / "ranges")), update)
         self.pointers = {}
         self.token_maps = {}
+        self.map_receipts = {}
         self.all_ids = set()
         self.current = set()
 
@@ -145,44 +157,90 @@ class SparseArchive(archive.Archive):
         digest = cfg["sha256"]
         if digest not in self.token_maps:
             self.update(stage="canonical_map", file=cfg["object"].split("/")[-1])
-            remote = Remote(self.reader, url, self.immutable_size(url, digest))
-            # Bind all discovery ids at once. Reading only one column interval per candidate
-            # group avoids hashing half a gigabyte of unrelated tokens on each date.
-            wanted = pa.array(sorted(self.all_ids), type=pa.binary(32))
-            pairs = {}
-            for i in range(remote.meta.num_row_groups):
-                st = remote.limits(i).get("market")
+            scope = object_sha(
+                [REVISION, digest, sorted(cid.hex() for cid in self.all_ids)]
+            )
+            f = OUT / "maps" / (scope + ".json")
+            if f.exists():
+                note = json.loads(f.read_bytes())
+                expected = note.pop("receipt_sha256")
                 if (
-                    st
-                    and st.has_min_max
-                    and not any(st.min <= v <= st.max for v in self.all_ids)
+                    note["scope"] != scope
+                    or object_sha(note) != expected
+                    or note["map_sha256"] != digest
                 ):
-                    continue
-                selected = remote.group(
-                    i, ["market", "canonical_token", "complement_token"]
-                )
-                for row in selected.filter(
-                    pc.is_in(selected["market"], value_set=wanted)
-                ).to_pylist():
-                    if row["market"] in pairs:
-                        raise ValueError("duplicate canonical token pair")
-                    pairs[row["market"]] = (
-                        token(row["canonical_token"]),
-                        token(row["complement_token"]),
+                    raise ValueError("saved canonical token selection changed")
+                self.token_maps[digest] = {
+                    bytes.fromhex(cid): tuple(pair)
+                    for cid, pair in note["pairs"].items()
+                }
+            else:
+                old_proof, old_n = self.reader.proof, self.reader.ranges
+                self.reader.proof, self.reader.ranges = sha256(), 0
+                try:
+                    pairs = self.read_map(url, digest)
+                    note = dict(
+                        scope=scope,
+                        map_sha256=digest,
+                        pairs={c.hex(): v for c, v in pairs.items()},
+                        requested=len(self.all_ids),
+                        missing=len(self.all_ids) - len(pairs),
+                        input_ranges=self.reader.ranges,
+                        input_range_sha256=self.reader.proof.hexdigest(),
                     )
-            self.token_maps[digest] = pairs
+                finally:
+                    self.reader.proof, self.reader.ranges = old_proof, old_n
+                expected = object_sha(note)
+                f.parent.mkdir(exist_ok=True, parents=True)
+                write_json(f, {**note, "receipt_sha256": expected})
+                self.token_maps[digest] = pairs
+            self.map_receipts[digest] = expected
         return {
             k: v
             for k, v in self.token_maps[digest].items()
             if k in set(ids.to_pylist())
         }
 
+    def read_map(self, url, digest):
+        remote = Remote(self.reader, url, self.immutable_size(url, digest))
+        # Bind all discovery ids at once. Reading only one column interval per candidate
+        # group avoids hashing half a gigabyte of unrelated tokens on each date.
+        wanted = pa.array(sorted(self.all_ids), type=pa.binary(32))
+        pairs = {}
+        for i in range(remote.meta.num_row_groups):
+            st = remote.limits(i).get("market")
+            if (
+                st
+                and st.has_min_max
+                and not any(st.min <= v <= st.max for v in self.all_ids)
+            ):
+                continue
+            selected = remote.group(
+                i, ["market", "canonical_token", "complement_token"]
+            )
+            for row in selected.filter(
+                pc.is_in(selected["market"], value_set=wanted)
+            ).to_pylist():
+                if row["market"] in pairs:
+                    raise ValueError("duplicate canonical token pair")
+                pairs[row["market"]] = (
+                    token(row["canonical_token"]),
+                    token(row["complement_token"]),
+                )
+        return pairs
+
     def hour(self, stamp, markets):
         self.current = {bytes.fromhex(m["condition_id"][2:]) for m in markets}
-        return super().hour(stamp, markets)
+        events, pairs, info = super().hour(stamp, markets)
+        info["canonical_selection_sha256"] = self.map_receipts[info["canonical_sha256"]]
+        return events, pairs, info
 
 
 def bounds(r):
+    if archive.ARCHIVE_REVISION != REVISION:
+        raise ValueError(
+            "semantic archive revision does not match its directory listing"
+        )
     edges = []
     for day in DAYS:
         raw = r.fetch(
@@ -211,6 +269,7 @@ def sources():
     files = [
         "latency/lead3_archive/semantic.py",
         "latency/lead3_archive/semantic_replay.py",
+        "latency/lead3_archive/semantic_store.py",
         "latency/book_gate/part_b_net.py",
         "latency/book_gate/one_market.py",
     ]
@@ -220,20 +279,14 @@ def sources():
     return res
 
 
-def seal(day, outputs, manifest, excluded, missing, identity):
+def seal(day, outputs, manifest, excluded, missing, identity, scope):
     root = OUT / "days"
     dest = root / (str(day) + ".decisions.jsonl.gz")
-    with tempfile.NamedTemporaryFile(dir=root, delete=False) as t:
-        with gzip.GzipFile(fileobj=t, mtime=0, filename="") as z:
-            for obj in outputs:
-                z.write(
-                    json.dumps(obj, separators=(",", ":"), sort_keys=True).encode()
-                    + b"\n"
-                )
-    os.replace(t.name, dest)
+    write_gzip(dest, outputs)
     receipt = dict(
         day=str(day),
         source=identity,
+        scope_sha256=scope,
         markets=len(outputs),
         classes=dict(Counter(o["market"]["semantic_class"] for o in outputs)),
         excluded=excluded,
@@ -241,7 +294,7 @@ def seal(day, outputs, manifest, excluded, missing, identity):
         archive=manifest,
         observations=sum(o["rows_read"] for o in outputs),
         file=dest.name,
-        sha256=sha256(dest.read_bytes()).hexdigest(),
+        sha256=file_sha(dest),
         missing_canonical=[o["market"]["slug"] for o in outputs if not o["canonical"]],
     )
     write_json(root / (str(day) + ".json"), receipt)
@@ -258,6 +311,7 @@ def replay(db, r, update):
         for row in db.execute("SELECT body FROM markets ORDER BY end_ms,cid")
     ]
     arc.all_ids = {bytes.fromhex(m["condition_id"][2:]) for m in all_rows}
+    catalog_scope = object_sha([src, starts, all_rows])
     docs = []
     for day in DAYS:
         receipt = OUT / "days" / (str(day) + ".json")
@@ -265,6 +319,7 @@ def replay(db, r, update):
             doc = json.loads(receipt.read_bytes())
             if (
                 doc["source"] != src
+                or doc.get("scope_sha256") != catalog_scope
                 or sha256((receipt.parent / doc["file"]).read_bytes()).hexdigest()
                 != doc["sha256"]
             ):
@@ -283,6 +338,7 @@ def replay(db, r, update):
         pairs = {}
         misses = defaultdict(list)
         hours = []
+        count_restored = 0
         for when, members in sorted(workflow.plan(markets, starts).items()):
             label = archive.hour_label(when)
             update(
@@ -298,15 +354,39 @@ def replay(db, r, update):
                 for m in members:
                     misses[m["condition_id"]].append(label)
                 continue
-            e, p, info = arc.hour(when, members)
+            hour_identity = object_sha(
+                [catalog_scope, label, sorted(m["condition_id"] for m in members)]
+            )
+
+            def read_hour():
+                arc.reader.proof = sha256()
+                arc.reader.ranges = 0
+                e, p, info = arc.hour(when, members)
+                info["range_ledger_hour_sha256"] = arc.reader.proof.hexdigest()
+                info["range_count"] = arc.reader.ranges
+                return e, p, info
+
+            e, p, info, restored = checkpoint_hour(
+                OUT, day, label, hour_identity, read_hour
+            )
+            count_restored += int(restored)
+            update(
+                stage="hour_checkpoint",
+                day=str(day),
+                hour=label,
+                checked_hours=len(hours) + 1,
+                restored_hours=count_restored,
+                range_cache_hits=arc.reader.cache.hits,
+                range_cache_misses=arc.reader.cache.misses,
+                bytes=r.bytes,
+                requests=r.requests,
+            )
             for cid, v in e.items():
                 events[cid].extend(v)
             for cid, tokens in p.items():
                 if cid in pairs and pairs[cid] != tokens:
                     raise ValueError("canonical pair changed")
                 pairs[cid] = tokens
-            info["range_ledger_cumulative"] = arc.reader.proof.hexdigest()
-            info["ranges_read_cumulative"] = arc.reader.ranges
             hours.append(info)
         outputs = []
         for m in markets:
@@ -319,7 +399,9 @@ def replay(db, r, update):
                     misses[m["condition_id"]],
                 )
             )
-        docs.append(seal(day, outputs, hours, excluded, dict(misses), src))
+        docs.append(
+            seal(day, outputs, hours, excluded, dict(misses), src, catalog_scope)
+        )
         aggregate(docs)
     compare_published(OUT / "result.json")
     update(

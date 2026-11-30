@@ -1,6 +1,6 @@
 {
   "status": "stopped",
-  "reason": "Publisher refusal during calendar research on 2026-11-30. See latency/STATUS.md.",
+  "reason": "Опрос ведомств остановлен после отказов. watch-market обслуживает только указанные окна публичного потока Polymarket.",
   "events": [
     {
       "id": "ca-gdp",
@@ -15,6 +15,11 @@
       "at": "2026-12-01T15:00:00Z",
       "sides": [
         "market"
+      ],
+      "mapping": "jolts",
+      "source_note": "Время ведомства измеряет Claude-local отдельно",
+      "event_slugs": [
+        "jolts-job-openings-october-2026"
       ]
     },
     {
@@ -22,6 +27,12 @@
       "at": "2026-12-04T13:30:00Z",
       "sides": [
         "market"
+      ],
+      "mapping": "employment",
+      "source_note": "Время ведомства измеряет Claude-local отдельно",
+      "event_slugs": [
+        "how-many-jobs-added-in-november-2026",
+        "november-unemployment-rate-2026"
       ]
     },
     {
@@ -29,6 +40,14 @@
       "at": "2026-12-09T19:00:00Z",
       "sides": [
         "market"
+      ],
+      "mapping": "fomc",
+      "source_note": "Время ведомства измеряет Claude-local отдельно",
+      "event_slugs": [
+        "fed-decision-in-december-20260729232808632",
+        "how-many-dissent-at-the-december-fed-meeting-20260730000304473",
+        "what-will-the-fed-rate-be-at-the-end-of-2026",
+        "fed-decisions-sepdec"
       ]
     },
     {
@@ -36,6 +55,14 @@
       "at": "2026-12-10T13:30:00Z",
       "sides": [
         "market"
+      ],
+      "mapping": "cpi",
+      "source_note": "Время ведомства измеряет Claude-local отдельно",
+      "event_slugs": [
+        "november-inflation-us-monthly",
+        "november-inflation-us-annual",
+        "core-cpi-mom-november-2026",
+        "core-cpi-yoy-november-2026"
       ]
     }
   ]

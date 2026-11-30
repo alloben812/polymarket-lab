@@ -449,16 +449,25 @@ def earlier_progress(data, result):
 
 def signal_progress(data, result):
     tape = data / "tape_sweep"
-    for key in ("signal-buyers", "signal-prize"):
+    result["signal-participants"] = item(
+        "Ожидается выбор десяти семейств", None, WAITING
+    )
+    for key in ("signal-buyers", "signal-prize", "signal-participants"):
         state = read(tape / key / "status.json")
         if not state:
             continue
-        at = utc(state.get("at"))
+        at = utc(state.get("at") or state.get("updated_utc"))
         if key == "signal-buyers":
             count = f"Обработано рынков — {num(state.get('completed'))}"
             if state.get("markets") is not None:
                 count += f"/{num(state['markets'])}"
             count += f" · событий — {num(state.get('events'))}"
+        elif key == "signal-participants":
+            count = (
+                f"Проверено семейств — {num(state.get('families_done'))}/10"
+                f" · рынков — {num(state.get('markets'))}/{num(state.get('markets_total'))}"
+                f" · покупок — {num(state.get('attributed_prints'))}"
+            )
         else:
             count = f"Оценено событий — {num(state.get('events_scored'))}/{num(state.get('events_total'))} · семейств — {num(state.get('families_done'))}/82"
         stage = state.get("phase")
@@ -493,9 +502,6 @@ def signal_progress(data, result):
         result["signal-audit"] = item(
             f"Пересчитано семейств — {len(families)}/10", at, running("checking", at)
         )
-    result["signal-participants"] = item(
-        "Состав десяти семейств определяется по итогам расчёта", None, WAITING
-    )
 
 
 def progress(data: Path) -> dict[str, dict]:

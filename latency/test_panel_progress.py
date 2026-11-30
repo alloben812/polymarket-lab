@@ -17,6 +17,23 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert not path.exists()
 
 
+def test_participants_uses_its_recorded_counts_and_time(tmp_path):
+    assert progress(tmp_path)["signal-participants"]["state"] == WAITING
+    write(
+        tmp_path / "tape_sweep/signal-participants/status.json",
+        phase="complete",
+        updated_utc="2026-11-30T21:47:54+00:00",
+        families_done=10,
+        markets=669,
+        markets_total=669,
+        attributed_prints=100,
+    )
+    row = progress(tmp_path)["signal-participants"]
+    assert row["last_data_utc"] == "2026-11-30T21:47:54Z"
+    assert "669/669" in row["counter"] and "покупок — 100" in row["counter"]
+    assert row["state"] == ACTIVE
+
+
 def test_full_table_running_before_publication(tmp_path):
     data = tmp_path / "project/latency/data"
     full = data / "tape_sweep"

@@ -75,7 +75,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # smoke.py sits next 
 import smoke  # noqa: E402
 from smoke import Refusal  # noqa: E402
 
-VERSION = "exp_release 1.0 (2026-11-30)"
+VERSION = "exp_release 1.1 (2026-11-30)"
 
 # ----------------------------------------------------------------------------- hard caps (live)
 TICKET_DEFAULT = Decimal("10")             # USD per order
@@ -87,6 +87,8 @@ MAX_ORDERS_PER_RELEASE = 4
 MAX_USD_PER_RELEASE = Decimal("40")
 MAX_DETECT_LATE_S = Decimal("1.5")         # live: detection (exchange clock, late bound) must be <= T + 1.5 s
 MAX_OFFSET_UNCERTAINTY_S = 0.5             # live: clock offset known to +-0.5 s or better
+MAX_CLOCK_STEP_S = 0.05                    # live: wall clock may not step more than this between offset and receive
+POST_DEADLINE_S = MAX_DETECT_LATE_S + Decimal("0.5")   # live: no post later than T + 2.0 s (exchange clock, late bound)
 STOP_LOSS_USD = Decimal("30")              # permanent stop at this realised loss
 LIVE_MIN_LEAD_S = 45                       # live: the run must be started at least 45 s before T
 MAX_RPS_PER_SITE = 4.0                     # all sources on one host together; a config may only lower it
@@ -175,6 +177,16 @@ def canon(obj) -> str:
 
 def table_hash(tables) -> str:
     return hashlib.sha256(canon(tables).encode()).hexdigest()
+
+
+CONFIG_HASHED = ("tables", "ref", "sources", "require_cross_check", "max_rps_per_site", "T_utc", "rehearsal")
+
+
+def config_hash(cfg: dict) -> str:
+    """sha256 over everything that decides what is sent: the tables, the reference (release date, month, previous
+    Fed upper bound), the sources and parsers, the cross-check switch, the rate cap and T (review L6)."""
+    sources = [{k: v for k, v in s.items() if not str(k).startswith("_")} for s in cfg.get("sources") or []]
+    return hashlib.sha256(canon({k: (sources if k == "sources" else cfg.get(k)) for k in CONFIG_HASHED}).encode()).hexdigest()
 
 
 def code_sha256() -> str:
@@ -285,7 +297,8 @@ def norm_date(s: str) -> str:
 
 UP = r"increased|rose|edged up|ticked up|advanced|climbed|was up"
 DOWN = r"decreased|declined|fell|edged down|ticked down|dropped|was down"
-FLAT = r"was unchanged|were unchanged|was flat|held steady|was little changed|changed little|was essentially unchanged"
+FLAT = (r"was unchanged|were unchanged|was flat|held steady|was little changed|were little changed|little changed|"
+        r"changed little|was essentially unchanged")
 
 
 def signed_value(verb: str, num: str | None) -> tuple[Decimal | None, str]:
@@ -306,6 +319,39 @@ def embargo_date(text: str) -> str | None:
     m = re.search(r"embargoed until\s+\d{1,2}:\d{2}\s*[ap]\.?\s?m\.?\s*\((?:ET|EST|EDT)\),?\s*(?:[A-Z][a-z]+day,?\s*)?"
                   r"([A-Z][a-z]+\.?\s+\d{1,2},?\s+\d{4})", text)
     return norm_date(m.group(1)) if m else None
+
+
+def ref_year(ref: dict | None) -> int | None:
+    """Year of the reference month: ref['year'], else from the release date (a reference month later in the
+    calendar than the release month belongs to the year before)."""
+    ref = ref or {}
+    if ref.get("year"):
+        return int(ref["year"])
+    m = re.fullmatch(r"([A-Za-z]+) \d{1,2}, (\d{4})", norm_date(str(ref.get("release_date") or "")))
+    want = ref.get("month")
+    if not m or want not in MONTHS or not month_name(m.group(1)):
+        return None
+    y = int(m.group(2))
+    return y - 1 if MONTHS.index(want) > MONTHS.index(month_name(m.group(1))) else y
+
+
+def month_back(month: str, year: int, k: int) -> tuple[str, int]:
+    i = MONTHS.index(month) - k
+    return MONTHS[i % 12], year + (i // 12)
+
+
+def header_months_years(blk: str) -> tuple[list[str], list[tuple[int, bool]]]:
+    """Column header of a fixed-width or HTML table: month names in order, and years in order with a '(p)' flag
+    (months and years may sit on separate lines in the fixed-width text)."""
+    mons = [month_name(w) for w in re.findall(r"\b([A-Z][a-z]{2,8})\.?(?=[\s|(),\-]|\d|$)", blk)]
+    years = [(int(y), bool(p)) for y, p in re.findall(r"\b(20\d\d)\s*(\([pP]\))?", blk)]
+    return [x for x in mons if x], years
+
+
+def header_block(t: str, end: int, marker: str, maxlen: int = 3000) -> str | None:
+    """Text between the last `marker` before position `end` and `end` (the table's title and column header)."""
+    i = t.rfind(marker, max(0, end - maxlen), end)
+    return t[i + len(marker):end] if i >= 0 else None
 
 
 def _res(parser: str) -> dict:
@@ -346,12 +392,16 @@ def parse_fed_statement(body, ref: dict | None = None) -> dict:
     and the June-2026 layout. Value: change of the UPPER bound of the target range in bps versus ref['prev_upper']."""
     r = _res("fed_statement")
     t = norm_text(body)
-    m = re.search(r"([A-Z][a-z]+ \d{1,2}, \d{4})\s+Federal Reserve issues FOMC statement", t)
-    r["release_date"] = norm_date(m.group(1)) if m else None
     rx = re.compile(r"decided to (maintain|raise|lower|increase|reduce|decrease) the target range for the federal "
                     r"funds rate(?: by ([0-9/\- ]+?) percentage points?)? (?:to|at) (\d+(?:-\d/\d)?|\d/\d) to "
                     r"(\d+(?:-\d/\d)?|\d/\d) percent")
     hits = list(rx.finditer(t))
+    # the statement header nearest before the decision sentence (a sidebar link to an earlier statement placed above
+    # the header must not decide the date); without a decision sentence, the first header on the page
+    dates = list(re.finditer(r"([A-Z][a-z]+ \d{1,2}, \d{4})\s+Federal Reserve issues FOMC statement", t))
+    before = [d for d in dates if hits and d.start() < hits[0].start()]
+    m = before[-1] if before else (dates[0] if dates else None)
+    r["release_date"] = norm_date(m.group(1)) if m else None
     if not hits:
         r["problems"].append("no 'decided to ... the target range for the federal funds rate ... percent' sentence")
         return _finish(r, ref, ["fomc_upper_change_bps"])
@@ -394,14 +444,61 @@ def _sentence_from(t: str, start: int, limit: int = 600) -> str:
     return t[start:end]
 
 
-def _table_row(t: str, label: str, n: int, num: str) -> list[str] | None:
+def _table_row_at(t: str, label: str, n: int, num: str) -> tuple[list[str] | None, int]:
     """First row 'label ..... v1 v2 ... vn' (dot leaders or pipes optional: an HTML table loses them; prose never
-    has n bare numbers in a row after these labels)."""
+    has n bare numbers in a row after these labels) and the position where the row starts."""
     rx = re.compile(re.escape(label) + r"\s*(?:\.{2,}|\|)?[\s.|]*((?:" + num + r"[\s|]+){" + str(n - 1) + r"}" + num + r")(?![\d,.])")
     m = rx.search(t)
     if not m:
-        return None
-    return re.findall(num, m.group(1))
+        return None, -1
+    return re.findall(num, m.group(1)), m.start()
+
+
+def _table_row(t: str, label: str, n: int, num: str) -> list[str] | None:
+    return _table_row_at(t, label, n, num)[0]
+
+
+def cpi_columns_ok(t: str, row_start: int, want: str | None) -> tuple[bool, str]:
+    """CPI Table A: seven consecutive monthly columns ending with the reference month, then the 12-month column
+    ending with the reference month (column 7 = the month, column 8 = 12 months). Anything else: unverified."""
+    blk = header_block(t, row_start, "Table A.")
+    if want not in MONTHS or blk is None:
+        return False, "Table A header not found before the 'All items' row: column order unverified"
+    mons, _ = header_months_years(blk)
+    i = MONTHS.index(want)
+    exp = [MONTHS[(i - 6 + k) % 12] for k in range(7)] + [want]
+    if mons[:8] != exp:
+        return False, f"Table A columns {mons[:9]} are not {exp}: column order unverified, cross-check not done"
+    return True, ""
+
+
+def empsit_columns_ok(t: str, row_start: int, marker: str, want: str | None, year: int | None) -> tuple[bool, str]:
+    """Employment Situation Summary table A / B: columns [month a year ago, month - 2, month - 1, month]."""
+    blk = header_block(t, row_start, marker)
+    if want not in MONTHS or year is None or blk is None:
+        return False, f"{marker} header not found (or reference month/year unknown): column order unverified"
+    exp = [(want, year - 1), month_back(want, year, 2), month_back(want, year, 1), (want, year)]
+    mons, years = header_months_years(blk)
+    got = list(zip(mons[:4], [y for y, _ in years[:4]]))
+    if got != exp:
+        return False, f"{marker} columns {got} are not {exp}: column order unverified, cross-check not done"
+    return True, ""
+
+
+def jolts_columns_ok(t: str, row_start: int, want: str | None, year: int | None) -> tuple[bool, str]:
+    """JOLTS Table A levels: [month a year ago, previous month, month(p)]; the value is taken from column 3 only
+    when the header says so (the reviewer's M3: another column order can round to the same headline)."""
+    blk = header_block(t, row_start, "Table A.")
+    if want not in MONTHS or year is None or blk is None:
+        return False, "Table A header not found (or reference month/year unknown): column order unverified, value not taken"
+    prev_m, prev_y = month_back(want, year, 1)
+    mons, years = header_months_years(blk)
+    exp_m, exp_y = [want, prev_m, want], [(year - 1, False), (prev_y, False), (year, True)]
+    if mons[:3] != exp_m or years[:3] != exp_y:
+        return False, (f"Table A level columns {mons[:6]} {[f'{y}' + ('(p)' if p else '') for y, p in years[:6]]} are "
+                       f"not [{want} {year - 1}, {prev_m} {prev_y}, {want} {year}(p)]: column order unverified, "
+                       f"value not taken")
+    return True, ""
 
 
 def parse_bls_cpi(body, ref: dict | None = None) -> dict:
@@ -421,7 +518,7 @@ def parse_bls_cpi(body, ref: dict | None = None) -> dict:
         rf"Consumer Price Index for All Urban Consumers \(CPI-U\) ({FLAT}) in {M} on a seasonally adjusted basis", t)]
     found = []
     for snip, verb, num, mon in a:
-        r["ref_month"] = r["ref_month"] or mon
+        r["ref_month"] = mon if mon == want else (r["ref_month"] or mon)
         if num is not None and not re.fullmatch(r"\d\.\d", num):
             r["problems"].append(f"cpi_mom_sa: {num!r} is not one decimal")
             continue
@@ -485,11 +582,17 @@ def parse_bls_cpi(body, ref: dict | None = None) -> dict:
         _one_value(r, "core_yoy_nsa", found, "0.1", found[0][0])
     # Table A cross-check (7 monthly SA columns + the unadjusted 12-month column)
     num = r"-?\d+\.\d"
+    _, first_row = _table_row_at(t, "All items", 8, num)
+    cols_ok, cols_why = cpi_columns_ok(t, first_row, want) if first_row >= 0 else (False, "")
     for label, qm, qy in (("All items", "cpi_mom_sa", "cpi_yoy_nsa"),
                           ("All items less food and energy", "core_mom_sa", "core_yoy_nsa")):
         row = _table_row(t, label, 8, num)
         if row is None:
             r["notes"].append(f"Table A row {label!r} not recognised (cross-check unavailable)")
+            r.setdefault("cross_check", {})[label] = None
+            continue
+        if not cols_ok:
+            r["notes"].append(f"Table A row {label!r}: {cols_why}")
             r.setdefault("cross_check", {})[label] = None
             continue
         agree = True
@@ -521,7 +624,7 @@ def parse_bls_empsit(body, ref: dict | None = None) -> dict:
         hits.append((h, h.group(1), num_before or num_after, h.group(4)))
     pay, rate = [], []
     for h, verb, num, mon in hits:
-        r["ref_month"] = r["ref_month"] or mon
+        r["ref_month"] = mon if mon == want else (r["ref_month"] or mon)
         if want and mon != want:
             continue
         if num is None:
@@ -541,7 +644,10 @@ def parse_bls_empsit(body, ref: dict | None = None) -> dict:
         mu = re.search(rf"the unemployment rate ({UP}|{DOWN}) to (\d+(?:\.\d+)?) percent", sent)
         mf = re.search(r"the unemployment rate (?:was unchanged|was little changed|changed little|held steady|"
                        r"remained|was essentially unchanged|held|was) at (\d+(?:\.\d+)?) percent", sent)
-        mm = mu or mf
+        # 'the unemployment rate, at 4.6 percent, changed little' (Dec 2025) and 'the unemployment rate was 4.4 percent'
+        mc = re.search(rf"the unemployment rate, at (\d+(?:\.\d+)?) percent, (?:{FLAT}|{UP}|{DOWN})", sent)
+        mw = re.search(r"the unemployment rate (?:was|remained|stood) (\d+(?:\.\d+)?) percent", sent)
+        mm = mu or mf or mc or mw
         if mm:
             num = mm.group(mm.lastindex)
             if not re.fullmatch(r"\d\.\d", num):
@@ -552,8 +658,15 @@ def parse_bls_empsit(body, ref: dict | None = None) -> dict:
         _one_value(r, "payrolls_change_k", pay, "1", pay[0][0])
     if rate:
         _one_value(r, "unemployment_rate", rate, "0.1", rate[0][0])
-    # Summary tables (advisory cross-check): household 'Unemployment rate' row, establishment 'Total nonfarm' row
-    row = _table_row(t, "Unemployment rate", 4, r"\d+\.\d")
+    # Summary tables (cross-check; required when the config says so): household 'Unemployment rate' row,
+    # establishment 'Total nonfarm' row; the column header must say [month a year ago, month-2, month-1, month]
+    year = ref_year(ref)
+    row, at = _table_row_at(t, "Unemployment rate", 4, r"\d+\.\d")
+    if row is not None:
+        ok_cols, why_cols = empsit_columns_ok(t, at, "Summary table A", want, year)
+        if not ok_cols:
+            r["notes"].append(why_cols)
+            row = None
     if row is not None and "unemployment_rate" in r["values"]:
         ok = D(row[3]) == D(r["values"]["unemployment_rate"]["value"])
         r.setdefault("cross_check", {})["Unemployment rate"] = "agrees" if ok else f"DISAGREES (table {row})"
@@ -563,7 +676,12 @@ def parse_bls_empsit(body, ref: dict | None = None) -> dict:
     else:
         r.setdefault("cross_check", {})["Unemployment rate"] = None
         r["notes"].append("Summary table A row 'Unemployment rate' not recognised (cross-check unavailable)")
-    row = _table_row(t, "Total nonfarm", 4, r"-?\d{1,3}(?:,\d{3})*")
+    row, at = _table_row_at(t, "Total nonfarm", 4, r"-?\d{1,3}(?:,\d{3})*")
+    if row is not None:
+        ok_cols, why_cols = empsit_columns_ok(t, at, "Summary table B", want, year)
+        if not ok_cols:
+            r["notes"].append(why_cols)
+            row = None
     if row is not None and "payrolls_change_k" in r["values"]:
         ok = D(row[3].replace(",", "")) == D(r["values"]["payrolls_change_k"]["value"])
         r.setdefault("cross_check", {})["Total nonfarm"] = "agrees" if ok else f"DISAGREES (table {row})"
@@ -595,18 +713,25 @@ def parse_bls_jolts(body, ref: dict | None = None) -> dict:
     head = []
     for h in hits:
         mon = h.group(3)
-        r["ref_month"] = r["ref_month"] or mon
+        r["ref_month"] = mon if mon == want else (r["ref_month"] or mon)
         if want and mon != want:
             continue
         if not re.fullmatch(r"\d+\.\d", h.group(2)):
             r["problems"].append(f"jolts headline {h.group(2)!r} million is not one decimal")
             continue
         head.append((h.group(0), D(h.group(2))))
+    if not hits and r.get("title_month"):
+        r["ref_month"] = r["title_month"]          # headline wording not recognised: the title names the month
+        r["notes"].append("no headline sentence recognised; reference month taken from the title")
     if title and r.get("title_month") and r["ref_month"] and r["title_month"] != r["ref_month"]:
         r["problems"].append(f"title month {r['title_month']} differs from headline month {r['ref_month']}")
     m = re.search(r"JOB OPENINGS\s*\|?\s*Total\s*(?:\.{2,}|\|)?[\s.|]*(\d{1,2},\d{3})[\s|]+(\d{1,2},\d{3})[\s|]+"
                   r"(\d{1,2},\d{3})(?![\d,])", t)
-    if m:
+    cols_ok, cols_why = jolts_columns_ok(t, m.start(), want, ref_year(ref)) if m else (False, "")
+    if m and not cols_ok:
+        r.setdefault("cross_check", {})["Table A Total"] = None
+        r["problems"].append(cols_why)
+    elif m:
         level = Decimal(m.group(3).replace(",", ""))
         r.setdefault("cross_check", {})["Table A Total"] = m.group(0)[:160]
         if head:
@@ -855,7 +980,7 @@ SPECS = {
         "ref": {"month": "November", "year": 2026, "release_date": "December 4, 2026"},
         "sources": [{"name": "BLS Employment Situation news release (text)",
                      "url": "https://www.bls.gov/news.release/empsit.nr0.htm", "parser": "bls_empsit", "bust": False}],
-        "require_cross_check": False,
+        "require_cross_check": True,      # L7: Summary-table cross-check with column header check
         "tables": [{"key": "unemployment", "quantity": "unemployment_rate", "slug": "november-unemployment-rate-2026",
                     "label_kind": "pct_point"},
                    {"key": "payrolls", "quantity": "payrolls_change_k", "slug": "how-many-jobs-added-in-november-2026",
@@ -876,7 +1001,7 @@ SPECS = {
         "ref": {"month": "November", "year": 2026, "release_date": "December 10, 2026"},
         "sources": [{"name": "BLS CPI news release (text)", "url": "https://www.bls.gov/news.release/cpi.nr0.htm",
                      "parser": "bls_cpi", "bust": False}],
-        "require_cross_check": False,
+        "require_cross_check": True,      # L7: Table A cross-check with column header check
         "tables": [{"key": "cpi_mom", "quantity": "cpi_mom_sa", "slug": "november-inflation-us-monthly",
                     "label_kind": "pct_point"},
                    {"key": "cpi_yoy", "quantity": "cpi_yoy_nsa", "slug": "november-inflation-us-annual",
@@ -911,6 +1036,7 @@ def make_config(spec_id: str, spec: dict, events: dict, now: float) -> dict:
            "sources": spec["sources"], "max_rps_per_site": MAX_RPS_PER_SITE, "user_agent": BROWSER_UA,
            "require_cross_check": spec.get("require_cross_check", False), "tables": tables,
            "frozen_utc": utc(now), "frozen_by": VERSION, "table_sha256": table_hash(tables)}
+    cfg["config_sha256"] = config_hash(cfg)
     return cfg
 
 
@@ -959,9 +1085,17 @@ def load_config(path: str, now: float | None = None, live: bool = False) -> dict
             raise Refusal(f"config {p}: missing {k!r}")
     if table_hash(cfg["tables"]) != cfg["table_sha256"]:
         raise Refusal(f"config {p}: mapping table hash mismatch (edited after freezing?); nothing runs")
+    if "config_sha256" in cfg and config_hash(cfg) != cfg["config_sha256"]:
+        raise Refusal(f"config {p}: config hash mismatch (reference, sources, cross-check switch, rate or T edited "
+                      f"after freezing?); nothing runs")
+    if live and "config_sha256" not in cfg:
+        raise Refusal(f"config {p}: no config_sha256 (frozen by an older version); re-freeze before a live run")
     T = parse_utc(cfg["T_utc"])
     if parse_utc(cfg["frozen_utc"]) >= T:
         raise Refusal(f"config {p}: table frozen at {cfg['frozen_utc']}, not before T {cfg['T_utc']}")
+    if live and parse_utc(cfg["frozen_utc"]) > T - 600:
+        raise Refusal(f"config {p}: table frozen at {cfg['frozen_utc']}, less than 10 minutes before T; live needs a "
+                      f"table frozen at least 10 minutes before T (as `freeze` enforces)")
     for tb in cfg["tables"]:
         validate_table(tb)
         if tb["quantity"] not in {q for q in ALL_QUANTITIES}:
@@ -981,6 +1115,14 @@ def load_config(path: str, now: float | None = None, live: bool = False) -> dict
         for s in cfg["sources"]:
             if not s["url"].startswith("https://"):
                 raise Refusal(f"config {p}: live sources must be https (got {s['url']})")
+            if s["parser"].startswith("bls_"):            # review L7: BLS parsers unverified on real pages
+                if not cfg.get("require_cross_check"):
+                    raise Refusal(f"config {p}: a BLS source in live mode needs require_cross_check true "
+                                  f"(table cross-check with a verified column header)")
+                good, why = real_bls_verified(s["parser"])
+                if not good:
+                    raise Refusal(f"config {p}: parser {s['parser']} not verified on the real BLS pages ({why}); "
+                                  f"no live orders (EXP-RELEASE.md, precondition 2)")
     cfg["_T"] = T
     cfg["_path"] = str(p)
     return cfg
@@ -988,6 +1130,49 @@ def load_config(path: str, now: float | None = None, live: bool = False) -> dict
 
 ALL_QUANTITIES = ["jolts_openings_k", "payrolls_change_k", "unemployment_rate", "cpi_mom_sa", "cpi_yoy_nsa",
                   "core_mom_sa", "core_yoy_nsa", "fomc_upper_change_bps"]
+
+
+BLS_PARSER_PREFIX = {"bls_jolts": "jolts", "bls_empsit": "empsit", "bls_cpi": "cpi"}
+
+
+def check_real_bls(fn: str, e: dict) -> tuple[bool, dict, dict]:
+    """One saved real BLS release against fixtures/bls/expected.json: exact parse, the expected first-print values
+    or brackets, and (all values present) a cross-check that agrees with a verified column header."""
+    parser = {"jolts": parse_bls_jolts, "empsit": parse_bls_empsit, "cpi": parse_bls_cpi}[fn.split("_")[0]]
+    pr = parser((FIXTURES_DIR / "bls" / fn).read_bytes(), {"month": e["month"], "release_date": e["release_date"]})
+    got = {k: v["value"] for k, v in pr["values"].items()}
+    good = pr["exact"] and all(D(got.get(k, "nan")) == D(v) for k, v in (e.get("values") or {}).items())
+    for k, (lo, hi) in (e.get("ranges") or {}).items():
+        x = got.get(k)
+        good = good and x is not None and D(x) >= D(lo) and (hi is None or D(x) < D(hi))
+    cc = pr.get("cross_check") or {}
+    good = good and bool(cc) and all(v is not None and not str(v).startswith("DISAGREES") for v in cc.values())
+    return bool(good), got, pr
+
+
+def real_bls_verified(parser_name: str) -> tuple[bool, str]:
+    """Live gate (review L7): every real release of this parser listed in expected.json is saved and passes."""
+    manifest = FIXTURES_DIR / "bls" / "expected.json"
+    prefix = BLS_PARSER_PREFIX.get(parser_name)
+    if prefix is None or not manifest.exists():
+        return False, "fixtures/bls/expected.json missing"
+    exp = {k: v for k, v in json.loads(manifest.read_text()).items() if not k.startswith("_") and k.startswith(prefix + "_")}
+    if not exp:
+        return False, f"no {prefix} entries in expected.json"
+    bad = []
+    for fn, e in exp.items():
+        if not (FIXTURES_DIR / "bls" / fn).exists():
+            bad.append(f"{fn} not saved")
+            continue
+        try:
+            good, _, _ = check_real_bls(fn, e)
+        except Exception as ex:  # noqa: BLE001
+            good = False
+            bad.append(f"{fn}: {type(ex).__name__}")
+            continue
+        if not good:
+            bad.append(f"{fn} does not pass")
+    return (not bad), "; ".join(bad)
 
 
 def parse_ref(cfg: dict) -> dict:
@@ -1019,6 +1204,10 @@ def decide(cfg: dict, parse: dict, det: dict, mode: str, ticket: Decimal, ledger
     unc = det.get("offset_unc")
     if unc is None or unc > MAX_OFFSET_UNCERTAINTY_S:
         res["refusals"].append(f"clock offset uncertainty {unc} s > {MAX_OFFSET_UNCERTAINTY_S} s")
+    cs = det.get("clock_step_s")
+    if cs is None or abs(cs) > MAX_CLOCK_STEP_S:
+        res["refusals"].append(f"wall clock vs monotonic clock since the offset measurement: step {cs} s "
+                               f"(unknown or > {MAX_CLOCK_STEP_S} s): the offset no longer applies")
     led = ledger or {}
     if led.get("halt"):
         res["refusals"].append(f"halt: {led['halt']}")
@@ -1095,6 +1284,28 @@ def paper_fill(asks: list, limit: Decimal, usd: Decimal, min_size: Decimal, rate
             "levels": levels, "reason": "" if filled else f"fillable {shares} < market minimum {min_size}"}
 
 
+LATENCY_PROBES_S = (0.5, 1.0, 1.5)        # order-entry latencies at which the would-be fill is also computed (S2)
+
+
+def latency_fills(books_by_t: list, od: dict, recv: float, T: float) -> list[dict]:
+    """Would-be fill against the once-a-second book snapshot nearest to detection + latency (+ taker delay)."""
+    tok = od["token"]
+    snaps = [(bk[tok]["t"], bk[tok]) for _, bk in books_by_t if tok in bk]
+    delay = int(od.get("seconds_delay") or 0)
+    res = []
+    for lat in LATENCY_PROBES_S:
+        target = recv + lat + delay
+        if not snaps:
+            res.append({"latency_s": lat, "book": None, "fill": None, "why": "no book snapshot recorded"})
+            continue
+        t, b = min(snaps, key=lambda z: abs(z[0] - target))
+        pf = paper_fill(b["asks"], LIMIT, D(od["usd"]), D(od.get("min_size") or 5), D(od.get("fee_rate") or FEE_RATE_DEFAULT))
+        res.append({"latency_s": lat, "target_dt": round(target - T, 3), "book_dt": round(t - T, 3),
+                    "miss_s": round(t - target, 3), "best_ask": S(b["asks"][0][0]) if b["asks"] else None,
+                    "ask_size": S(b["asks"][0][1]) if b["asks"] else None, "fill": pf})
+    return res
+
+
 # ----------------------------------------------------------------------------- live ledger (across releases)
 def live_record_files() -> list[str]:
     return sorted(glob.glob(str(OUT_DIR / "exp-release-*.live.jsonl")))
@@ -1115,33 +1326,52 @@ def read_jsonl(path) -> list[dict]:
 
 
 def build_ledger(rows: list[dict]) -> dict:
-    """Orders posted live (filled or unknown) and their resolutions -> realised loss, halt reason, used markets."""
+    """Orders posted live and their resolutions -> realised loss, halt reason, used markets. Worst case unless the
+    exchange proved a zero match (review L1): an 'intent' row without a later post row (killed during the post,
+    L3), an 'unknown' outcome, or an 'accepted' order without a proven zero fill count as the full ticket spent."""
     orders, res = {}, {}
     for r in rows:
         if r.get("type") == "post" and r.get("live"):
-            orders[r["condition_id"]] = r
+            prev = orders.get(r["condition_id"]) or {}
+            keep = {k: prev[k] for k in ("filled_shares", "cost", "fee") if k in prev}
+            orders[r["condition_id"]] = {**r, **keep}          # the final post row overrides the intent
         elif r.get("type") == "fill" and r.get("live"):
             orders.setdefault(r["condition_id"], {}).update({"filled_shares": r.get("shares"), "cost": r.get("cost"),
                                                              "fee": r.get("fee")})
         elif r.get("type") == "resolution":
             res[r["condition_id"]] = r
+
+    def dec0(x):
+        try:
+            return D(x) if x not in (None, "", "None") else Decimal(0)
+        except InvalidOperation:
+            return Decimal(0)
+
     loss, halt, unresolved, wrong = Decimal(0), None, [], []
     for cid, o in orders.items():
         status = o.get("outcome")
-        filled = D(o.get("filled_shares") or 0)
-        if status == "rejected" and filled == 0:
-            continue
+        filled = dec0(o.get("filled_shares"))
+        making = dec0(o.get("making"))                       # USD matched, from the post response
+        if status in ("rejected", "refused") and filled == 0:
+            continue                                          # never reached the book
+        making_known = o.get("making") not in (None, "", "None")
+        proven_zero = (status == "accepted" and o.get("filled_shares") is not None and filled == 0 and making_known
+                       and making == 0 and "delay" not in str(o.get("status") or "").lower())
+        exposed = filled > 0 or status in ("unknown", "intent", None) or (status == "accepted" and not proven_zero)
         rr = res.get(cid)
         if rr is None or rr.get("yes_won") is None:
             unresolved.append(cid)
             continue
-        cost = D(o.get("cost") or o.get("usd") or 0) if (filled > 0 or status in ("unknown", "filled")) else Decimal(0)
-        fee = D(o.get("fee") or 0)
-        if not rr["yes_won"] and (filled > 0 or status in ("unknown", "filled")):
+        if not exposed:
+            continue
+        uncertain = filled == 0                               # exposed without a fill row showing shares
+        cost = max(dec0(o.get("cost")), making, dec0(o.get("usd")) if uncertain else Decimal(0))
+        fee = dec0(o.get("fee"))
+        if not rr["yes_won"]:
             wrong.append(cid)
             loss += cost + fee
-        elif rr["yes_won"] and filled > 0:
-            loss -= filled - cost - fee            # a win reduces the realised loss
+        elif filled > 0:
+            loss -= filled - cost - fee            # a win reduces the realised loss (only a proven fill)
     loss = max(loss, Decimal(0))
     if wrong:
         halt = f"fill in a bucket that did not resolve Yes ({len(wrong)} market(s))"
@@ -1183,14 +1413,16 @@ class SourcePoller:
             body = r.content
             code = r.status_code
             h = {k.lower(): v for k, v in r.headers.items()
-                 if k.lower() in ("etag", "last-modified", "age", "cache-control", "cf-cache-status", "x-cache", "date")}
+                 if k.lower() in ("etag", "last-modified", "age", "cache-control", "cf-cache-status", "x-cache", "date",
+                                  "retry-after")}
         except Exception as e:  # noqa: BLE001
-            return {"sent": t0, "recv": time.time(), "code": f"ERR {type(e).__name__}", "body": b"", "hdr": {}}
-        t1 = time.time()
+            return {"sent": t0, "recv": time.time(), "recv_mono": time.monotonic(), "code": f"ERR {type(e).__name__}",
+                    "body": b"", "hdr": {}}
+        t1, m1 = time.time(), time.monotonic()
         if code == 200:
             self.etag = h.get("etag") or self.etag
             self.lastmod = h.get("last-modified") or self.lastmod
-        return {"sent": t0, "recv": t1, "code": code, "body": body, "hdr": h}
+        return {"sent": t0, "recv": t1, "recv_mono": m1, "code": code, "body": body, "hdr": h}
 
     def close(self):
         try:
@@ -1210,6 +1442,9 @@ class RealEnv:
 
     def wall(self) -> float:
         return time.time()
+
+    def mono(self) -> float:
+        return time.monotonic()
 
     def sleep(self, s: float) -> None:
         time.sleep(max(0.0, s))
@@ -1434,6 +1669,17 @@ class Session:
         self.ua = cfg.get("user_agent") or BROWSER_UA
         self.books_by_t: list[tuple[float, dict]] = []
         self.geo_ok_at: float | None = None
+        self.anchor: tuple[float, float] | None = None     # (wall, monotonic) when the preflight offset was taken
+        self._claim = threading.Lock()                      # one detection per session, even with several sources
+        self._claimed = False
+        self.fresh: dict = {}
+
+    def looks_new(self, pr: dict) -> bool:
+        """'A new document appeared': the parser says it is this release, OR its release date (embargo line /
+        statement header, the most robust field) is the configured one (review M2). Sending still needs is_new
+        and an exact parse in decide()."""
+        want = self.ref.get("release_date")
+        return bool(pr["is_new"] or (want and pr.get("release_date") == norm_date(want)))
 
     # --- timeline helpers
     def sleep_until(self, t: float, label: str = "") -> None:
@@ -1507,6 +1753,9 @@ class Session:
                         problems.append(f"{tb['key']}/{b['label']}: title or question changed since freezing")
                     if int(m.get("secondsDelay") or 0) != b["seconds_delay"]:
                         problems.append(f"{tb['key']}/{b['label']}: taker delay changed")
+                    if b.get("rules_sha256") and hashlib.sha256((m.get("description") or "").encode()).hexdigest() \
+                            != b["rules_sha256"]:
+                        problems.append(f"{tb['key']}/{b['label']}: rules text changed since freezing")
             except Refusal:
                 raise
             except Exception as e:  # noqa: BLE001
@@ -1540,7 +1789,7 @@ class Session:
             if r["code"] not in (200, 304, 404):
                 out(f"  WARNING: the source answers HTTP {r['code']} to this machine: the detector cannot see it "
                     f"(BLS answered 403 to scripted clients from the lab sandbox)")
-            if pr is not None and pr["is_new"]:
+            if pr is not None and self.looks_new(pr):
                 out("  WARNING: the baseline already looks like the NEW release: started after publication; "
                     "no detection time can be measured and nothing is sent")
                 s["_already_new"] = True
@@ -1580,6 +1829,8 @@ class Session:
 
     def measure_offset(self, when: str) -> dict:
         o = offset_from_samples(self.env.time_samples())
+        if when == "preflight":
+            self.anchor = (self.env.wall(), self.env.mono())
         self.rec("offset", when=when, **o)
         out(f"  clock offset ({when}): local - exchange = {o.get('offset')} s +- {o.get('unc')} s "
             f"({o.get('n')} GET /time, median round trip {o.get('rtt_median')} s)")
@@ -1618,6 +1869,7 @@ class Session:
         p = env.poller(src, self.ua)
         seen = {src.get("_baseline")}
         parser = PARSERS[src["parser"]]
+        n_bad = 0
         try:
             while not self.detected.is_set() and not self.stop.is_set():
                 now = env.wall()
@@ -1633,31 +1885,65 @@ class Session:
                     seen.add(h)
                     t_parse0 = time.time()
                     pr = parser(body, self.ref)
+                    new = self.looks_new(pr)
                     row.update({"changed": True, "parse_ms": round((time.time() - t_parse0) * 1000, 2),
-                                "is_new": pr["is_new"], "release_date": pr["release_date"], "ref_month": pr["ref_month"]})
-                    if pr["is_new"] and not src.get("_already_new") and not self.detected.is_set():
+                                "is_new": pr["is_new"], "looks_new": new, "release_date": pr["release_date"],
+                                "ref_month": pr["ref_month"]})
+                    if new and not src.get("_already_new") and not self.detected.is_set():
                         self.rec("poll", **row)
                         self.on_detection(src, r, pr, body)
                         break
-                    if pr["is_new"] and src.get("_already_new"):
+                    if new and src.get("_already_new"):
                         row["note"] = "baseline was already the new release"
                 self.rec("poll", **row)
+                # politeness (review M1): back off on 403 / 429 / 503, honour Retry-After, give up after five 403
+                if r["code"] in (403, 429, 503):
+                    n_bad += 1
+                    ra = str(r["hdr"].get("retry-after") or "").strip()
+                    wait = max(float(ra) if ra.isdigit() else 0.0, min(30.0, 2.0 ** n_bad))
+                    if r["code"] == 403 and n_bad >= 5:
+                        self.rec("source_refused", sync=True, url=src["url"], n=n_bad)
+                        out(f"  {src['url']}: HTTP 403 x{n_bad}; polling of this source stopped (the site refuses "
+                            f"this machine)")
+                        break
+                    self.rec("backoff", url=src["url"], code=r["code"], n=n_bad, wait_s=wait, retry_after=ra or None)
+                    self._sleep_unless_stopped(wait)
+                    continue
+                n_bad = 0
                 gap = fast_gap if env.wall() >= T + FAST_FROM_S else slow_gap
                 env.sleep(max(0.0, gap - (env.wall() - r["sent"])))
         finally:
             p.close()
 
+    def _sleep_unless_stopped(self, s: float) -> None:
+        end = self.env.wall() + s
+        while not self.stop.is_set() and not self.detected.is_set():
+            left = end - self.env.wall()
+            if left <= 0:
+                return
+            self.env.sleep(min(left, 0.5))
+
     def on_detection(self, src: dict, r: dict, pr: dict, body: bytes) -> None:
         """Fast path: parse is done; map, decide, and (live) post. Everything slow happens afterwards."""
+        with self._claim:                         # review L4: two sources can change within the same moment
+            if self._claimed:
+                self.rec("late_duplicate", url=src["url"], recv_dt=round(r["recv"] - self.T, 4))
+                return
+            self._claimed = True
         T = self.T
         off = self.offset
         o, unc = off.get("offset"), off.get("unc")
         recv = r["recv"]
+        # review L5: the offset was measured about a minute ago; a wall-clock step since then shifts every time
+        step = None
+        if self.anchor is not None and r.get("recv_mono") is not None:
+            step = round((recv - self.anchor[0]) - (r["recv_mono"] - self.anchor[1]), 4)
         det = {"recv_local_dt": round(recv - T, 4), "sent_local_dt": round(r["sent"] - T, 4),
                "offset": o, "offset_unc": unc,
                "exch_dt": None if o is None else round(recv - o - T, 4),
                "late_s": None if o is None else round(recv - (off.get("lo", o - (unc or 0))) - T, 4),
-               "early_s": None if o is None else round(recv - (off.get("hi", o + (unc or 0))) - T, 4)}
+               "early_s": None if o is None else round(recv - (off.get("hi", o + (unc or 0))) - T, 4),
+               "clock_step_s": step}
         self.det = det
         dec = decide(self.cfg, pr, det, "live" if self.live else "paper", self.ticket, self.ledger)
         self.decision = dec
@@ -1723,9 +2009,24 @@ class Session:
             if sg is None:
                 raise Refusal(f"signing at detection failed: {sign_ms}")
             guard_signed(sg, od["token"], D(od["usd"]))
+            off = self.offset
+            lo = off.get("lo", None if off.get("offset") is None else off["offset"] - (off.get("unc") or 0))
+            late_now = None if lo is None else self.env.wall() - lo - self.T
+            if late_now is None or D(str(round(late_now, 3))) > POST_DEADLINE_S:
+                raise Refusal(f"post deadline: now T+{late_now} s (exchange clock, late bound) is later than "
+                              f"T+{POST_DEADLINE_S} s")
             rec["sign_ms"] = sign_ms
+            # review L3: a durable intent BEFORE the request leaves the machine; a kill after it leaves a trace that
+            # the ledger counts as an uncertain (exposed) order
+            self.rec("post", sync=True, **rec, outcome="intent")
             t0 = time.time()
-            resp = self.env.post(sg)
+            try:
+                resp = self.env.post(sg)
+            except KeyboardInterrupt:
+                rec.update({"outcome": "unknown", "why": "interrupted during the post"})
+                self.rec("post", sync=True, **rec)
+                self.posts.append(rec)
+                raise
             rec.update({"post_ms": round((time.time() - t0) * 1000, 2), "sent_dt": round(t0 - self.T, 4)})
             if resp.get("ok"):
                 rec.update({"outcome": "accepted", "order_id": resp.get("order_id"), "status": resp.get("status"),
@@ -1798,6 +2099,12 @@ class Session:
                 if rows:
                     self.rec("tape", condition_id=c, polled_dt=round(t0 - T, 3), rows=rows)
             env.sleep(max(0.0, TAPE_EVERY_S - (env.wall() - t0)))
+        # would-be fills after an order-entry latency of 0.5 / 1.0 / 1.5 s (books of every bucket, once a second)
+        if self.det is not None:
+            recv = self.det["recv_local_dt"] + T
+            for od in dec["orders"]:
+                self.rec("latency_fill", table=od["table"], bucket=od["bucket"], condition_id=od["condition_id"],
+                         token=od["token"], fills=latency_fills(list(self.books_by_t), od, recv, T))
         if self.live:
             for p in self.posts:
                 if p.get("outcome") in ("accepted", "unknown"):
@@ -1822,6 +2129,9 @@ def records_path(cfg: dict, live: bool) -> Path:
 
 
 def cmd_run(a) -> int:
+    if a.live and a.record:                    # review L2: a live record outside out/ escapes the ledger
+        raise Refusal("--record is for paper and rehearsal runs only; live records always go to out/ (the ledger "
+                      "reads exp-release-*.live.jsonl there)")
     ticket = check_ticket(a.ticket)
     cfg = load_config(a.config, live=a.live)
     lock = acquire_lock(LOCK_FILE)
@@ -1877,6 +2187,26 @@ def cmd_run(a) -> int:
 
 
 # ============================================================================= report
+def stale_ahead(late_s, fs: dict | None, T: float):
+    """True/False: our detection (late bound) before the earliest possible match time of the first stale print;
+    None when there is no stale print (no race to win) or no clock offset (review S1)."""
+    if fs is None or late_s is None:
+        return None
+    return late_s < fs["ts"] - BLOCK_LAG_MAX_S - T
+
+
+def offsets_disagree(offs: list[dict]) -> str | None:
+    """The offset intervals [offset - unc, offset + unc] measured before and after detection must overlap (L5)."""
+    iv = [(o.get("when"), o["offset"] - o["unc"], o["offset"] + o["unc"]) for o in offs
+          if o.get("offset") is not None and o.get("unc") is not None]
+    for i in range(len(iv)):
+        for j in range(i + 1, len(iv)):
+            if iv[i][2] < iv[j][1] or iv[j][2] < iv[i][1]:
+                return (f"clock offset intervals do not overlap: {iv[i][0]} [{iv[i][1]:.3f}, {iv[i][2]:.3f}] vs "
+                        f"{iv[j][0]} [{iv[j][1]:.3f}, {iv[j][2]:.3f}] s")
+    return None
+
+
 def first_stale(rows: list[dict], yes_token: str, T: float) -> dict | None:
     """Earliest print after T at a Yes-equivalent price below 0.95 in the winner's market."""
     best = None
@@ -1907,6 +2237,7 @@ def cmd_report(a) -> int:
         if r["type"] == "tape":
             tape.setdefault(r["condition_id"], []).extend(r["rows"])
     fills = [r for r in rows if r["type"] == "paper_fill"]
+    lat_rows = [r for r in rows if r["type"] == "latency_fill"]
     fetched = {}
     if a.fetch:
         env = RealEnv(None, False)
@@ -1930,6 +2261,9 @@ def cmd_report(a) -> int:
     for o in offs:
         P(f"clock offset ({o.get('when')}): local - exchange {o.get('offset')} s +- {o.get('unc')} s, "
           f"{o.get('n')} samples, median round trip {o.get('rtt_median')} s")
+    clash = offsets_disagree(offs)
+    if clash:
+        P(f"WARNING: {clash}: the clock stepped or drifted during the session; detection times are unreliable")
     for b in base:
         P(f"baseline {b['url']}: HTTP {b['code']}, {b['len']} bytes, ttfb {b.get('ttfb')} s, parse {b.get('parse')}")
     codes = {}
@@ -1939,7 +2273,7 @@ def cmd_report(a) -> int:
         rtts = sorted(p["recv_dt"] - p["sent_dt"] for p in polls)
         P(f"polls: {len(polls)} requests, HTTP codes {codes}, response time median {rtts[len(rtts) // 2]:.3f} s, "
           f"max {rtts[-1]:.3f} s; first {polls[0]['sent_dt']:+.2f} s, last {polls[-1]['sent_dt']:+.2f} s after T")
-    summ = {"release": cfg["id"], "mode": sess.get("mode"), "detected": det is not None}
+    summ = {"release": cfg["id"], "mode": sess.get("mode"), "detected": det is not None, "offset_clash": clash}
     if det is None:
         P("NO DETECTION: the new document was not seen before T+180 s (see the poll codes above).")
     else:
@@ -1980,33 +2314,48 @@ def cmd_report(a) -> int:
                 net_if_yes = (sh - cost - fee).quantize(Decimal("0.0001"))
                 net = net_if_yes if yes is not False else (-cost - fee).quantize(Decimal("0.0001"))
             stale_match = None if fs is None else fs["ts"] - BLOCK_LAG_S - T
-            ahead = None
-            if e is not None:
-                ahead = True if fs is None else (det.get("late_s") < fs["ts"] - BLOCK_LAG_MAX_S - T)
+            ahead = stale_ahead(det.get("late_s") if e is not None else None, fs, T)
             P(f"market {od['table']}: value {od['value']} -> bucket {od['bucket']!r}")
             P(f"  ask at detection: {book.get('best_ask')} x {book.get('ask_size')} (book read at "
               f"T{(book.get('t') or T) - T:+.3f} s); top asks {book.get('asks')}")
             P(f"  first stale print (Yes-equivalent < 0.95) after T: " +
               ("none on the tape" if fs is None else
                f"block T+{fs['ts'] - T:.0f} s (match about T{stale_match:+.1f} s, earliest T{fs['ts'] - BLOCK_LAG_MAX_S - T:+.2f} s) "
-               f"at {fs['yes_price']} x {fs['size']}") + f"; our detection ahead of it: {ahead}")
+               f"at {fs['yes_price']} x {fs['size']}") +
+              (f"; our detection ahead of it: {ahead}" if fs is not None else
+               " -> no stale print (no race); not counted as ahead"))
             P(f"  would-be FAK BUY {od['usd']} USD at <= {od['limit']}: " +
               (f"{fill['shares']} sh @ {fill['avg_price']}, fee {fill['fee']}, net if Yes "
                f"{(D(fill['shares']) - D(fill['cost']) - D(fill['fee'])).quantize(Decimal('0.0001'))} USD"
                if fill.get("filled") else f"no fill ({fill.get('reason')})"))
+            lf = next((x for x in lat_rows if x["condition_id"] == od["condition_id"]), None)
+            for x in (lf or {}).get("fills") or []:
+                f2 = x.get("fill") or {}
+                P(f"  after {x['latency_s']} s order entry (book at T{x['book_dt']:+.2f} s, {x['miss_s']:+.2f} s from target): "
+                  f"ask {x.get('best_ask')} x {x.get('ask_size')} -> " +
+                  (f"{f2['shares']} sh @ {f2['avg_price']}, fee {f2['fee']}, net if Yes "
+                   f"{(D(f2['shares']) - D(f2['cost']) - D(f2['fee'])).quantize(Decimal('0.0001'))} USD"
+                   if f2.get("filled") else f"no fill ({f2.get('reason') or x.get('why')})")
+                  if "book_dt" in x else f"  after {x['latency_s']} s: {x.get('why')}")
             P(f"  resolution: " + ("not fetched (run report --fetch after the market resolves)" if not res else
                                    ("not resolved yet" if yes is None else ("YES - mapped bucket correct" if yes else
                                                                             "NO - WRONG BUCKET"))))
             summ["markets"].append({"table": od["table"], "bucket": od["bucket"], "ask": book.get("best_ask"),
                                     "ask_size": book.get("ask_size"), "first_stale_block_dt": None if fs is None else fs["ts"] - T,
-                                    "ahead_of_first_stale": ahead, "fill": fill, "net": S(net), "resolved_yes": yes})
+                                    "ahead_of_first_stale": ahead, "fill": fill, "net": S(net), "resolved_yes": yes,
+                                    "latency_fills": [{"latency_s": x["latency_s"], "fill": x.get("fill")}
+                                                      for x in (lf or {}).get("fills") or []]})
         pass_time = e is not None and det.get("late_s") is not None and det["late_s"] <= 0.6
-        pass_ahead = all(m["ahead_of_first_stale"] for m in summ["markets"]) if summ["markets"] else None
+        raced = [m["ahead_of_first_stale"] for m in summ["markets"] if m["first_stale_block_dt"] is not None]
+        pass_ahead = all(raced) if raced else None          # a market without a stale print had no race (S1)
+        summ["markets_without_stale_print"] = sum(1 for m in summ["markets"] if m["first_stale_block_dt"] is None)
         ys = [m["resolved_yes"] for m in summ["markets"]]
         pass_yes = None if (not ys or any(y is None for y in ys)) else all(ys)
         summ.update({"pass_time_0p6": pass_time, "pass_ahead": pass_ahead, "pass_resolved_yes": pass_yes})
         P(f"pass rule pieces: detection <= T+0.6 s (late bound): {pass_time}; ahead of the first stale print: "
-          f"{pass_ahead}; mapped bucket(s) resolved Yes: {pass_yes}")
+          f"{pass_ahead if pass_ahead is not None else 'n/a (no stale print: no race)'}"
+          f" ({summ['markets_without_stale_print']} mapped market(s) without a stale print); "
+          f"mapped bucket(s) resolved Yes: {pass_yes}")
     if fetched.get("resolutions"):
         P("resolutions of all buckets: " + ", ".join(
             f"{tb['key']}/{b['label']}={'Y' if fetched['resolutions'].get(b['condition_id']) else ('N' if fetched['resolutions'].get(b['condition_id']) is False else '?')}"
@@ -2197,6 +2546,7 @@ def cmd_make_rehearsal(a) -> int:
     cfg["sources"] = [dict(base["sources"][0], url=a.url, name="local test server (rehearsal)")]
     cfg["frozen_utc"] = utc(time.time())[:19] + "Z"
     cfg["rehearsal_of"] = {"config": base["id"], "table_sha256": base["table_sha256"]}
+    cfg["config_sha256"] = config_hash(cfg)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(cfg, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     out(f"  rehearsal config {a.out}: T {cfg['T_utc']}, source {a.url}, table sha256 {cfg['table_sha256'][:16]}.. "
@@ -2268,6 +2618,9 @@ def synthetic_bls(kind: str, month: str, year: int, release: str, **v) -> str:
     fixed-width Table A in <pre>). Not real releases: they test the parser logic only. Real releases saved on a
     residential connection go to fixtures/bls/ and are checked by `history` and the selftest."""
     emb = f"Transmission of material in this release is embargoed until 8:30 a.m. (ET) {v.get('dow', 'Friday')}, {release}"
+
+    def ab(m):
+        return {"May": "May", "June": "June", "July": "July", "September": "Sept."}.get(m, m[:3] + ".")
     if kind == "cpi":
         mom, yoy, cmom, cyoy = v["mom"], v["yoy"], v["cmom"], v["cyoy"]
         def verb(x):
@@ -2281,8 +2634,13 @@ def synthetic_bls(kind: str, month: str, year: int, release: str, **v) -> str:
                 + ("" if D(cmom) == 0 else f" {abs(D(cmom))} percent") + f" in {month}. "
                 f"The all items less food and energy index rose {cyoy} percent over the last 12 months.")
         ta = v.get("table", True)
+        cols = [month_back(month, year, k) for k in range(6, -1, -1)]
+        hdr = v.get("cpi_header") or (
+            "                                    Seasonally adjusted changes from preceding month       Un-\n"
+            "                                    " + "  ".join(f"{ab(m):>5}" for m, _ in cols) + f"   adjusted 12-mos. ended {ab(month)}\n"
+            "                                    " + "  ".join(f"{y:>5}" for _, y in cols) + f"   {year}\n")
         tbl = ("" if not ta else
-               "Table A. Percent changes in CPI for All Urban Consumers (CPI-U): U.S. city average\n"
+               "Table A. Percent changes in CPI for All Urban Consumers (CPI-U): U.S. city average\n" + hdr +
                "All items.........................|    0.2  |   -0.1  |    0.2  |    0.1  |    0.3  |    0.2  |"
                f"   {v.get('tmom', mom):>4}  |   {v.get('tyoy', yoy)}\n"
                "Food..............................|    0.2  |    0.0  |    0.1  |    0.3  |    0.3  |    0.0  |    0.5  |    3.2\n"
@@ -2301,22 +2659,35 @@ def synthetic_bls(kind: str, month: str, year: int, release: str, **v) -> str:
             p = "changed little (+0,000)"
         head = (f"Total nonfarm payroll employment {p} in {month}, and the unemployment rate "
                 f"{v.get('rverb', 'changed little at')} {rate} percent, the U.S. Bureau of Labor Statistics reported today.")
+        if v.get("rate_phrase"):
+            head = (f"Total nonfarm payroll employment {p} in {month}, and {v['rate_phrase'].format(rate=rate)}, "
+                    f"the U.S. Bureau of Labor Statistics reported today.")
         rev = (f"The change in total nonfarm payroll employment for {v.get('prevmonth', 'October')} was revised up by "
                f"31,000, from +88,000 to +119,000.")
-        tbl = ("HOUSEHOLD DATA Summary table A. Household data, seasonally adjusted\n"
+        (m2, y2), (m1, y1) = month_back(month, year, 2), month_back(month, year, 1)
+        hdr = v.get("emp_header") or (f"Category | {ab(month)} {year - 1} | {ab(m2)} {y2} | {ab(m1)} {y1} | {ab(month)} {year} | "
+                                      f"Change from: {ab(m1)} {y1}-{ab(month)} {year}\n")
+        tbl = ("HOUSEHOLD DATA Summary table A. Household data, seasonally adjusted\n" + hdr +
                f"Unemployment rate..................|    4.0  |    4.1  |    4.2  |   {v.get('trate', rate)}\n"
-               "ESTABLISHMENT DATA Summary table B. Establishment data, seasonally adjusted\n"
+               "ESTABLISHMENT DATA Summary table B. Establishment data, seasonally adjusted\n" + hdr +
                f"Total nonfarm......................|     72  |     88  |    119  |   {v.get('tpay', pay)}\n") if v.get("table", True) else ""
         title = f"THE EMPLOYMENT SITUATION - {month.upper()} {year}"
         return f"<html><body><pre>{emb}\n\n{title}\n\n{head}\n\n{rev}\n\n{tbl}</pre></body></html>"
     if kind == "jolts":
         lvl = int(v["level"])
         mill = (Decimal(lvl) / 1000).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
-        head = (f"The number of job openings was little changed at {v.get('head', mill)} million on the last business "
-                f"day of {month}, the U.S. Bureau of Labor Statistics reported today.")
-        tbl = ("Table A. Job openings, hires, and total separations by industry, seasonally adjusted\n"
+        head = (f"The number of job openings {v.get('jverb', 'was little changed')} at {v.get('head', mill)} million on "
+                f"the last business day of {month}, the U.S. Bureau of Labor Statistics reported today.")
+        (pm, py) = month_back(month, year, 1)
+        hdr = {"ok": (f"Industry                      {ab(month):>7}  {ab(pm):>7}  {ab(month):>7}      {ab(month)} {ab(pm)} {ab(month)}\n"
+                      f"                              {year - 1:>7}  {py:>7}  {year:>4}(p)      {year - 1} {py} {year}(p)\n"),
+               "current_first": (f"Industry                      {ab(month):>7}  {ab(pm):>7}  {ab(month):>7}\n"
+                                 f"                              {year:>4}(p)  {py:>7}  {year - 1:>7}\n"),
+               "none": ""}[v.get("header", "ok")]
+        row = v.get("row") or f"7,744     7,523     {lvl:,}"
+        tbl = ("Table A. Job openings, hires, and total separations by industry, seasonally adjusted\n" + hdr +
                "JOB OPENINGS\n"
-               f"Total.........................     7,744     7,523     {lvl:,}       4.6   4.4   4.5\n"
+               f"Total.........................     {row}       4.6   4.4   4.5\n"
                "  Total private.................   6,812     6,640     6,701       4.7   4.5   4.6\n") if v.get("table", True) else ""
         emb = emb.replace("8:30 a.m.", "10:00 a.m.")
         title = f"JOB OPENINGS AND LABOR TURNOVER -- {v.get('title_month', month).upper()} {year}"
@@ -2449,7 +2820,12 @@ def cmd_selftest(a) -> int:
             expect("tampered statement ('raise' with an unchanged range) not exact", not pr["exact"], pr["problems"])
             pr = parse_fed_statement(p.read_bytes(), {"release_date": "October 28, 2026", "prev_upper": "3.75"})
             expect("'maintain' with a different previous bound is a contradiction -> not exact", not pr["exact"], pr["problems"])
-        dec_ok = {"late_s": 0.3, "offset_unc": 0.1}
+            side = re.sub(rb"(<body[^>]*>)", rb"\1<a href='x'>September 16, 2026 Federal Reserve issues FOMC statement</a>",
+                          raw, count=1)
+            pr = parse_fed_statement(side, {"release_date": "October 28, 2026", "prev_upper": "4"})
+            expect("S8: a sidebar link to the September statement above the header -> date still October 28, exact",
+                   side != raw and pr["release_date"] == "October 28, 2026" and pr["exact"], (pr["release_date"], pr["problems"]))
+        dec_ok = {"late_s": 0.3, "offset_unc": 0.1, "clock_step_s": 0.0}
         b, why = map_value(fedt, "-12.5", "25")
         expect("Fed change of 12.5 bps (not a multiple of 25) -> no bucket", b is None, why)
 
@@ -2526,6 +2902,55 @@ def cmd_selftest(a) -> int:
         pr = parse_bls_jolts(synthetic_bls("jolts", "October", 2026, "December 1, 2026", level="7670", title_month="September"), ref_j)
         expect("JOLTS title month differs from headline month -> not exact", not pr["exact"], pr["problems"])
 
+        # review M3: JOLTS Table A column order must be verified before column 3 is trusted
+        jcfg = {"tables": [_fake_table("jolts")], "require_cross_check": True}
+        dok = {"late_s": 0.3, "offset_unc": 0.1, "clock_step_s": 0.0}
+        jm3 = synthetic_bls("jolts", "October", 2026, "December 1, 2026", level="7744", head="7.7", header="current_first",
+                            row="7,655     7,523     7,744")
+        pr = parse_bls_jolts(jm3, ref_j)
+        d = decide(jcfg, pr, dok, "live", TICKET_DEFAULT)
+        expect("M3: reviewer's case (columns current-first, 7,655 / 7,523 / 7,744, headline 7.7) -> value not taken, "
+               "nothing sent (was: 7744 -> 7.7M to 7.8M, truth 7,655)", not pr["exact"] and "jolts_openings_k" not in pr["values"]
+               and not d["send"] and not d["orders"], pr["problems"][:1])
+        pr = parse_bls_jolts(synthetic_bls("jolts", "October", 2026, "December 1, 2026", level="7744", head="7.7", header="none",
+                                           row="7,655     7,523     7,744"), ref_j)
+        expect("M3: Table A without a recognisable column header -> value not taken, not exact", not pr["exact"] and
+               "jolts_openings_k" not in pr["values"], pr["problems"][:1])
+        pr = parse_bls_jolts(synthetic_bls("jolts", "October", 2026, "December 1, 2026", level="7655", head="7.7"), ref_j)
+        expect("M3: header [Oct 2025, Sept 2026, Oct 2026(p)] verified -> 7,655 taken, exact", pr["exact"] and
+               pr["values"]["jolts_openings_k"]["value"] == "7655", pr["problems"])
+        prj_rehearsal = parse_bls_jolts((RELEASES_DIR / "rehearsal" / "SYNTHETIC-jolts-october-new.htm").read_bytes(), ref_j)
+        expect("M3: rehearsal page SYNTHETIC-jolts-october-new.htm carries the header -> 7,612 exact",
+               prj_rehearsal["exact"] and prj_rehearsal["values"]["jolts_openings_k"]["value"] == "7612", prj_rehearsal["problems"])
+        prj_prev = parse_bls_jolts((RELEASES_DIR / "rehearsal" / "SYNTHETIC-jolts-september-previous.htm").read_bytes(), ref_j)
+        expect("M3: rehearsal page SYNTHETIC-jolts-september-previous.htm is not new", not prj_prev["is_new"], prj_prev["notes"])
+        # the same idea for CPI Table A and the Employment Summary tables (L7)
+        cbad = synthetic_bls("cpi", "November", 2026, "December 10, 2026", mom="0.3", yoy="3.6", cmom="0.2", cyoy="2.7",
+                             cpi_header="  Nov.  Oct.  Sept.  Aug.  July  June  May   12-mos. ended Nov.\n")
+        pr = parse_bls_cpi(cbad, ref_c)
+        expect("CPI Table A columns in reverse order -> cross-check unavailable (None), not 'agrees'",
+               all(v is None for v in (pr.get("cross_check") or {}).values()) and pr.get("cross_check"), pr.get("cross_check"))
+        pr = parse_bls_cpi(c1, ref_c)
+        expect("CPI Table A header [May..Nov 2026, 12-mos. Nov] verified -> both rows agree",
+               all(v == "agrees" for v in pr["cross_check"].values()), pr.get("cross_check"))
+        ebad = synthetic_bls("empsit", "November", 2026, "December 4, 2026", pay="64", rate="4.3",
+                             emp_header="Category | Nov. 2026 | Oct. 2026 | Sept. 2026 | Nov. 2025\n")
+        pr = parse_bls_empsit(ebad, ref_e)
+        expect("Employment Summary tables with columns current-first -> cross-checks unavailable",
+               all(v is None for v in pr["cross_check"].values()), pr.get("cross_check"))
+        # review S3: unemployment-rate wordings
+        for phrase, want_rate in (("the unemployment rate, at {rate} percent, changed little", "4.6"),
+                                  ("the unemployment rate was {rate} percent", "4.4"),
+                                  ("the unemployment rate, at {rate} percent, edged up", "4.5")):
+            pr = parse_bls_empsit(synthetic_bls("empsit", "November", 2026, "December 4, 2026", pay="64", rate=want_rate,
+                                                rate_phrase=phrase), ref_e)
+            expect(f"S3: '{phrase.format(rate=want_rate)}' -> rate {want_rate}, exact", pr["exact"] and
+                   pr["values"].get("unemployment_rate", {}).get("value") == want_rate, pr["problems"])
+        pr = parse_bls_jolts(synthetic_bls("jolts", "October", 2026, "December 1, 2026", level="7670",
+                                           jverb="were little changed"), ref_j)
+        expect("S3: JOLTS 'were little changed' -> exact 7,670", pr["exact"] and pr["values"]["jolts_openings_k"]["value"] == "7670",
+               pr["problems"])
+
         # ---------------------------------------------------------------- 3. real BLS fixtures, if saved
         out("-- 3. real BLS releases in fixtures/bls/ (saved on a residential connection; see EXP-RELEASE.md)")
         manifest = FIXTURES_DIR / "bls" / "expected.json"
@@ -2537,13 +2962,7 @@ def cmd_selftest(a) -> int:
                 if not p.exists():
                     missing.append(fn)
                     continue
-                parser = {"jolts": parse_bls_jolts, "empsit": parse_bls_empsit, "cpi": parse_bls_cpi}[fn.split("_")[0]]
-                pr = parser(p.read_bytes(), {"month": e["month"], "release_date": e["release_date"]})
-                got = {k: v["value"] for k, v in pr["values"].items()}
-                good = pr["exact"] and all(D(got.get(k, "nan")) == D(v) for k, v in (e.get("values") or {}).items())
-                for k, (lo, hi) in (e.get("ranges") or {}).items():
-                    x = got.get(k)
-                    good = good and x is not None and D(x) >= D(lo) and (hi is None or D(x) < D(hi))
+                good, got, pr = check_real_bls(fn, e)
                 expect(f"real {fn}: {got} exact={pr['exact']} cross-check {pr.get('cross_check')}", good,
                        pr["problems"] + pr["notes"])
             out(f"  SKIP (not saved yet): {', '.join(missing) or 'none'}")
@@ -2621,6 +3040,59 @@ def cmd_selftest(a) -> int:
         cp5.write_text(json.dumps(t5))
         check("config asking for 6 requests/s per site refused", lambda: load_config(str(cp5)), True)
         cfgl = load_config(str(cp))
+        # review L6: the config hash covers the reference, sources, cross-check switch, rate and T
+        cfh = dict(cfg)
+        cfh["config_sha256"] = config_hash(cfh)
+        cph = tmp / "cfg_h.json"
+        cph.write_text(json.dumps(cfh))
+        check("L6: config with matching config_sha256 loads", lambda: load_config(str(cph))["id"], False)
+        for what, edit in (("ref.release_date", lambda c: c["ref"].update(release_date="December 2, 2026")),
+                           ("ref.prev_upper", lambda c: c["ref"].update(prev_upper="3.75")),
+                           ("source URL", lambda c: c["sources"][0].update(url="https://example.invalid/other")),
+                           ("source parser", lambda c: c["sources"][0].update(parser="bls_cpi")),
+                           ("require_cross_check off", lambda c: c.update(require_cross_check=False)),
+                           ("max_rps_per_site", lambda c: c.update(max_rps_per_site=3.0)),
+                           ("T_utc", lambda c: c.update(T_utc="2026-12-01T15:00:05Z"))):
+            ce = json.loads(json.dumps(cfh))
+            edit(ce)
+            cpe = tmp / "cfg_e.json"
+            cpe.write_text(json.dumps(ce))
+            check(f"L6: {what} edited after freezing -> config hash mismatch, refused", lambda: load_config(str(cpe)), True)
+        # a live-valid config (Fed parser: no BLS gate) for the live-path checks below
+        cfgF = {"id": "selftest-fed", "T_utc": "2026-12-09T19:00:00Z", "ref": {"release_date": "December 9, 2026", "prev_upper": "4"},
+                "sources": [{"name": "x", "url": "https://example.invalid/fed", "parser": "fed_statement"}],
+                "tables": [_fake_table("fed")], "frozen_utc": "2026-11-30T12:00:00Z", "require_cross_check": False}
+        cfgF["table_sha256"] = table_hash(cfgF["tables"])
+        cfgF["config_sha256"] = config_hash(cfgF)
+        cpF = tmp / "cfg_fed.json"
+        cpF.write_text(json.dumps(cfgF))
+        check("live-valid Fed config loads in live mode", lambda: load_config(str(cpF), live=True)["id"], False)
+        cnh = {k: v for k, v in cfgF.items() if k != "config_sha256"}
+        cpN = tmp / "cfg_nohash.json"
+        cpN.write_text(json.dumps(cnh))
+        check("L6: live config without config_sha256 refused", lambda: load_config(str(cpN), live=True), True)
+        check("L6: the same config without config_sha256 still loads for paper", lambda: load_config(str(cpN))["id"], False)
+        # review S6: live needs the table frozen at least 10 minutes before T
+        for fz, want_ref in (("2026-12-09T18:59:59Z", True), ("2026-12-09T18:50:01Z", True), ("2026-12-09T18:49:00Z", False)):
+            cz = dict(cfgF, frozen_utc=fz)
+            cz["config_sha256"] = config_hash(cz)
+            cpz = tmp / "cfg_fz.json"
+            cpz.write_text(json.dumps(cz))
+            check(f"S6: live config frozen at {fz[11:19]} (T 19:00:00) -> {'refused' if want_ref else 'loads'}",
+                  lambda: load_config(str(cpz), live=True)["id"], want_ref)
+        # review L7: a BLS source in live mode needs require_cross_check and the real pages verified
+        cb = dict(cfh, frozen_utc="2026-11-30T12:00:00Z")
+        cb["config_sha256"] = config_hash(cb)
+        cpb = tmp / "cfg_bls.json"
+        cpb.write_text(json.dumps(cb))
+        check("L7: BLS JOLTS config in live mode refused (real BLS pages not saved/verified)",
+              lambda: load_config(str(cpb), live=True), True)
+        expect("L7: real_bls_verified says why", not real_bls_verified("bls_jolts")[0], real_bls_verified("bls_jolts")[1][:150])
+        cb2 = dict(cb, require_cross_check=False)
+        cb2["config_sha256"] = config_hash(cb2)
+        cpb2 = tmp / "cfg_bls2.json"
+        cpb2.write_text(json.dumps(cb2))
+        check("L7: BLS config with require_cross_check false refused in live mode", lambda: load_config(str(cpb2), live=True), True)
 
         # ---------------------------------------------------------------- 6. decision gates and caps
         out("-- 6. decision gates and caps (pure function used by the run loop)")
@@ -2628,11 +3100,11 @@ def cmd_selftest(a) -> int:
         d = decide(cfgl, prj, dec_ok, "live", TICKET_DEFAULT)
         expect("exact JOLTS 7,670 at T+0.3 s -> one order, bucket 7600-7700", d["send"] and len(d["orders"]) == 1
                and d["orders"][0]["bucket"] == "7600-7700", d["orders"][:1] or d["refusals"])
-        d = decide(cfgl, prj, {"late_s": 1.51, "offset_unc": 0.1}, "live", TICKET_DEFAULT)
+        d = decide(cfgl, prj, {"late_s": 1.51, "offset_unc": 0.1, "clock_step_s": 0.0}, "live", TICKET_DEFAULT)
         expect("detection at T+1.51 s -> nothing sent", not d["send"], d["refusals"])
-        d = decide(cfgl, prj, {"late_s": 1.5, "offset_unc": 0.1}, "live", TICKET_DEFAULT)
+        d = decide(cfgl, prj, {"late_s": 1.5, "offset_unc": 0.1, "clock_step_s": 0.0}, "live", TICKET_DEFAULT)
         expect("detection at exactly T+1.5 s -> allowed", d["send"], d["refusals"])
-        d = decide(cfgl, prj, {"late_s": 0.2, "offset_unc": 0.8}, "live", TICKET_DEFAULT)
+        d = decide(cfgl, prj, {"late_s": 0.2, "offset_unc": 0.8, "clock_step_s": 0.0}, "live", TICKET_DEFAULT)
         expect("clock offset uncertain by 0.8 s -> nothing sent", not d["send"], d["refusals"])
         d = decide(cfgl, prj, {"late_s": None, "offset_unc": None}, "live", TICKET_DEFAULT)
         expect("no clock offset -> nothing sent", not d["send"], d["refusals"])
@@ -2734,6 +3206,36 @@ def cmd_selftest(a) -> int:
                 {"type": "resolution", "condition_id": "0x1", "yes_won": True}]
         L = build_ledger(rows)
         expect("winning fill -> no loss, no stop", L["halt"] is None and L["loss"] == 0, L["loss"])
+        # review L1: an accepted or unknown order is a worst-case exposure unless the exchange proved a zero match
+        cz = "0xcc"
+        no = {"type": "resolution", "condition_id": cz, "yes_won": False}
+        l1 = [("accepted, fill check failed (fill_unknown)",
+               [{"type": "post", "live": True, "condition_id": cz, "outcome": "accepted", "usd": "10", "making": "10"},
+                {"type": "fill_unknown", "live": True, "condition_id": cz}, no], True, Decimal("10")),
+              ("accepted, fill row shows 0 shares (lagging list)",
+               [{"type": "post", "live": True, "condition_id": cz, "outcome": "accepted", "usd": "10", "making": "10"},
+                {"type": "fill", "live": True, "condition_id": cz, "shares": "0", "cost": "0", "fee": "0"}, no], True, Decimal("10")),
+              ("accepted, no 'making' in the response, fill row 0 shares",
+               [{"type": "post", "live": True, "condition_id": cz, "outcome": "accepted", "usd": "10"},
+                {"type": "fill", "live": True, "condition_id": cz, "shares": "0", "cost": "0", "fee": "0"}, no], True, Decimal("10")),
+              ("unknown, fill row 0 shares (loss was understated as 0)",
+               [{"type": "post", "live": True, "condition_id": cz, "outcome": "unknown", "usd": "10"},
+                {"type": "fill", "live": True, "condition_id": cz, "shares": "0", "cost": "0", "fee": "0"}, no], True, Decimal("10")),
+              ("post intent only (killed during the post)",
+               [{"type": "post", "live": True, "condition_id": cz, "outcome": "intent", "usd": "10"}, no], True, Decimal("10")),
+              ("accepted, exchange matched 0 and the fill row shows 0 (proven zero)",
+               [{"type": "post", "live": True, "condition_id": cz, "outcome": "accepted", "usd": "10", "making": "0",
+                 "status": "matched"},
+                {"type": "fill", "live": True, "condition_id": cz, "shares": "0", "cost": "0", "fee": "0"}, no], False, Decimal("0")),
+              ("rejected by the exchange", [{"type": "post", "live": True, "condition_id": cz, "outcome": "rejected", "usd": "10"}, no],
+               False, Decimal("0"))]
+        for name, rws, want_halt, want_loss in l1:
+            L = build_ledger(rws)
+            expect(f"L1: {name} -> halt {'set' if want_halt else 'none'}, loss {want_loss}",
+                   (L["halt"] is not None) == want_halt and L["loss"] == want_loss, (L["halt"], L["loss"]))
+        L = build_ledger([{"type": "post", "live": True, "condition_id": cz, "outcome": "intent", "usd": "10"},
+                          {"type": "post", "live": True, "condition_id": cz, "outcome": "rejected", "usd": "10"}, no])
+        expect("L3: a later 'rejected' row overrides the intent -> no exposure", L["halt"] is None and L["loss"] == 0, L)
         expect("STOP_LOSS constant is 30 USD", STOP_LOSS_USD == Decimal(30))
         check("FLOOR missing -> no live orders", read_floor, True)
         FLOOR_FILE.write_text("abc\n")
@@ -2746,7 +3248,7 @@ def cmd_selftest(a) -> int:
         check("second exp_release instance refused by the lock", lambda: acquire_lock(LOCK_FILE), True)
         f1.close()
         held = acquire_lock(BIDS_LOCK_FILE)
-        ns = argparse.Namespace(config=str(cp), live=True, ticket="10", no_wait=True, record=None)
+        ns = argparse.Namespace(config=str(cpF), live=True, ticket="10", no_wait=True, record=None)
         check("live run refused while exp_fav/exp_bids hold the live lock", lambda: cmd_run(ns), True)
         held.close()
         STOP_FILE.write_text("stop\n")
@@ -2770,6 +3272,9 @@ def cmd_selftest(a) -> int:
         (OUT_DIR / "exp-release-old.live.jsonl").unlink()
         check("live run without a key file refused (geoblock and key come before anything is sent)",
               lambda: cmd_run(ns), True)
+        check("L2: run --live --record FILE refused (a live record outside out/ would escape the ledger)",
+              lambda: cmd_run(argparse.Namespace(config=str(cpF), live=True, ticket="10", no_wait=True,
+                                                 record=str(tmp / "elsewhere.jsonl"))), True)
 
         # ---------------------------------------------------------------- 10. live session, fake exchange
         out("-- 10. live session path with a fake exchange: posts only what decide() allows, once, no retry")
@@ -2780,9 +3285,11 @@ def cmd_selftest(a) -> int:
                                 Decimal("0.01"), True)
 
         class FakeEnv:
-            def __init__(self, fail=False):
-                self.posted, self.fail = [], fail
+            def __init__(self, fail=False, rec_path=None):
+                self.posted, self.fail, self.rec_path = [], fail, rec_path
                 self.t = cfgl["_T"] - 10
+                self.m0 = 1000.0
+                self.sleeps, self.intent_seen = [], None
 
             def sign(self, token, usd):
                 return fake_client.create_market_order(asset_id=token, side="BUY", amount=usd, max_price=LIMIT,
@@ -2791,31 +3298,40 @@ def cmd_selftest(a) -> int:
             def wall(self):
                 return self.t
 
+            def mono(self):
+                return self.m0 + (self.t - (cfgl["_T"] - 10))
+
             def sleep(self, s):
+                self.sleeps.append(s)
                 self.t += s
 
             def post(self, sg):
+                if self.rec_path is not None:          # what is on disk at the moment the request would leave
+                    last = read_jsonl(self.rec_path)[-1]
+                    self.intent_seen = last.get("type") == "post" and last.get("outcome") == "intent"
                 self.posted.append(sg)
+                if self.fail == "kill":
+                    raise KeyboardInterrupt
                 if self.fail:
                     raise TimeoutError("network")
                 return {"ok": True, "order_id": "o1", "status": "matched", "making": "10", "taking": "12"}
 
+        def mk_sess(fe, live=True, rec=None, cfg_=None):
+            ss = Session(cfg_ or cfgl, fe, live, TICKET_DEFAULT, rec or recp, {}, wait=False)
+            ss.offset = {"offset": 0.0, "unc": 0.1, "lo": -0.1, "hi": 0.1}
+            ss.anchor = (fe.wall(), fe.mono())
+            ss.geo_ok_at = fe.t
+            return ss
+
+        def mk_r(fe, recv, step=0.0):
+            """A poll answer received at local `recv`; `step` = wall-clock step since the anchor."""
+            return {"recv": recv, "sent": recv - 0.1, "recv_mono": fe.mono() + (recv - fe.t) - step}
+
         recp = Recorder(tmp / "fake.jsonl", cfgl["_T"])
         for fail in (False, True):
             fe = FakeEnv(fail)
-            sess = Session(cfgl, fe, True, TICKET_DEFAULT, recp, {}, wait=False)
-            sess.offset = {"offset": 0.0, "unc": 0.1, "lo": -0.1, "hi": 0.1}
-            sess.geo_ok_at = fe.t
-            client = smoke.offline_client(key, None)
-            b0 = cfgl["tables"][0]["buckets"][5]
-            register_offline_market(client, (b0["yes_token"], b0["no_token"]), b0["condition_id"], Decimal("0.01"),
-                                    Decimal("0.01"), True)
-            sg = client.create_market_order(asset_id=b0["yes_token"], side="BUY", amount=TICKET_DEFAULT, max_price=LIMIT,
-                                            order_type="FAK")
-            sess.signed[b0["yes_token"]] = (sg, *guard_signed(sg, b0["yes_token"], TICKET_DEFAULT))
-            client.close()
-            r = {"recv": cfgl["_T"] + 0.3, "sent": cfgl["_T"] + 0.2}
-            sess.on_detection(cfgl["sources"][0], r, prj, j1.encode())
+            sess = mk_sess(fe)
+            sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 0.3), prj, j1.encode())
             if not fail:
                 expect("fake live detection at T+0.3 s -> exactly one post", len(fe.posted) == 1 and sess.posts[0]["outcome"] == "accepted",
                        sess.posts)
@@ -2823,27 +3339,203 @@ def cmd_selftest(a) -> int:
                 expect("uncertain post (timeout) -> recorded 'unknown', not retried", len(fe.posted) == 1 and
                        sess.posts[0]["outcome"] == "unknown", sess.posts)
         fe = FakeEnv()
-        sess = Session(cfgl, fe, True, TICKET_DEFAULT, recp, {}, wait=False)
-        sess.offset = {"offset": 0.0, "unc": 0.1, "lo": -0.1, "hi": 0.1}
-        sess.geo_ok_at = fe.t
-        sess.on_detection(cfgl["sources"][0], {"recv": cfgl["_T"] + 1.7, "sent": cfgl["_T"] + 1.6}, prj, j1.encode())
+        sess = mk_sess(fe)
+        sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 1.7), prj, j1.encode())
         expect("fake live detection at T+1.7 s -> no post", len(fe.posted) == 0, sess.decision["refusals"])
         fe = FakeEnv()
-        sess = Session(cfgl, fe, True, TICKET_DEFAULT, recp, {}, wait=False)
-        sess.offset = {"offset": 0.0, "unc": 0.1, "lo": -0.1, "hi": 0.1}
-        sess.geo_ok_at = fe.t
+        sess = mk_sess(fe)
         STOP_FILE.write_text("x")
-        sess.on_detection(cfgl["sources"][0], {"recv": cfgl["_T"] + 0.3, "sent": cfgl["_T"] + 0.2}, prj, j1.encode())
+        sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 0.3), prj, j1.encode())
         expect("STOP file appearing before the post -> refused at the post", len(fe.posted) == 0 and
                sess.posts and sess.posts[0]["outcome"] == "refused", sess.posts)
         STOP_FILE.unlink()
-        fake_client.close()
         fe = FakeEnv()
-        sess = Session(cfgl, fe, False, TICKET_DEFAULT, recp, {}, wait=False)
-        sess.offset = {"offset": 0.0, "unc": 0.1, "lo": -0.1, "hi": 0.1}
-        sess.on_detection(cfgl["sources"][0], {"recv": cfgl["_T"] + 0.3, "sent": cfgl["_T"] + 0.2}, prj, j1.encode())
+        sess = mk_sess(fe, live=False)
+        sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 0.3), prj, j1.encode())
         expect("paper detection -> nothing posted, decision says it would send", len(fe.posted) == 0 and sess.decision["send"],
                sess.decision["orders"][:1])
+        # review L3: the intent row is on disk before the request leaves; a kill during the post leaves it
+        rp3 = tmp / "out" / "exp-release-l3.live.jsonl"
+        rp3.parent.mkdir(parents=True, exist_ok=True)
+        rec3 = Recorder(rp3, cfgl["_T"])
+        fe = FakeEnv(fail="kill", rec_path=rp3)
+        sess = mk_sess(fe, rec=rec3)
+        killed = False
+        try:
+            sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 0.3), prj, j1.encode())
+        except KeyboardInterrupt:
+            killed = True
+        expect("L3: 'intent' row written (fsync) before env.post is called", fe.intent_seen is True, fe.intent_seen)
+        rows3 = [r for r in read_jsonl(rp3) if r.get("type") == "post"]
+        rows3_intent_only = rows3[:1]                       # as if the process died right after the request left
+        L = build_ledger(rows3_intent_only)
+        expect("L3: intent without a later post row -> order open (unresolved) in the ledger", killed and
+               L["unresolved"] == [bq["condition_id"]], L)
+        L = build_ledger(rows3_intent_only + [{"type": "resolution", "condition_id": bq["condition_id"], "yes_won": False}])
+        expect("L3: intent only, bucket resolved No -> halt, loss = full ticket 10", L["halt"] is not None and L["loss"] == 10,
+               (L["halt"], L["loss"]))
+        expect("L3: Ctrl+C during the post -> final row 'unknown' after the intent", [r["outcome"] for r in rows3] ==
+               ["intent", "unknown"], [r["outcome"] for r in rows3])
+        # review L4: two sources detecting at the same moment -> one decision, one set of posts
+        cfg2 = json.loads(json.dumps({k: v for k, v in cfgl.items()}))
+        cfg2["sources"] = [dict(cfgl["sources"][0]), dict(cfgl["sources"][0], url="https://example.invalid/mirror")]
+        fe = FakeEnv()
+        sess = mk_sess(fe, cfg_=cfg2)
+        gate = threading.Barrier(2)
+
+        def det_from(src):
+            gate.wait()
+            sess.on_detection(src, mk_r(fe, cfgl["_T"] + 0.3), prj, j1.encode())
+        ths = [threading.Thread(target=det_from, args=(src,)) for src in cfg2["sources"]]
+        for th in ths:
+            th.start()
+        for th in ths:
+            th.join()
+        dup = [r for r in recp.rows if r.get("type") == "late_duplicate"]
+        expect("L4: two sources detect simultaneously -> exactly one post, the second detection recorded as duplicate",
+               len(fe.posted) == 1 and len(sess.posts) == 1 and len(dup) >= 1, (len(fe.posted), len(dup)))
+        # review L5: clock step between the offset measurement and the receive; deadline at the post
+        fe = FakeEnv()
+        sess = mk_sess(fe)
+        sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 0.3, step=0.2), prj, j1.encode())
+        expect("L5: wall clock stepped 0.2 s since the offset -> nothing sent", len(fe.posted) == 0 and
+               any("monotonic" in x for x in sess.decision["refusals"]), sess.decision["refusals"])
+        fe = FakeEnv()
+        sess = mk_sess(fe)
+        sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 0.3, step=0.04), prj, j1.encode())
+        expect("L5: 0.04 s of drift (NTP slew) -> allowed", len(fe.posted) == 1, sess.decision["refusals"])
+        fe = FakeEnv()
+        sess = mk_sess(fe)
+        r_ = mk_r(fe, cfgl["_T"] + 0.3)
+        fe.t = cfgl["_T"] + 2.5                              # signing/posting dragged on: now T+2.5 s at the post
+        sess.on_detection(cfgl["sources"][0], r_, prj, j1.encode())
+        expect("L5: detection at T+0.3 s but the post would leave at T+2.6 s (late bound) -> refused at the post",
+               len(fe.posted) == 0 and sess.posts and "deadline" in sess.posts[0].get("why", ""), sess.posts)
+        fe = FakeEnv()
+        sess = mk_sess(fe)
+        sess.anchor = None
+        sess.on_detection(cfgl["sources"][0], mk_r(fe, cfgl["_T"] + 0.3), prj, j1.encode())
+        expect("L5: no clock anchor -> nothing sent", len(fe.posted) == 0, sess.decision["refusals"])
+        expect("L5: report flags offset intervals that do not overlap",
+               offsets_disagree([{"when": "preflight", "offset": 0.0, "unc": 0.1},
+                                 {"when": "after detection", "offset": 0.35, "unc": 0.1}]) is not None and
+               offsets_disagree([{"when": "preflight", "offset": 0.0, "unc": 0.15},
+                                 {"when": "after detection", "offset": 0.06, "unc": 0.15}]) is None)
+        fake_client.close()
+
+        # ---------------------------------------------------------------- 10b. the detector loop (fake source)
+        out("-- 10b. detector loop with a fake source: back-off on 403/429 (M1), detection by release date (M2)")
+
+        class FakePoller:
+            def __init__(self, fe, answers):
+                self.fe, self.answers, self.n = fe, list(answers), 0
+
+            def fetch(self):
+                self.n += 1
+                code, body, hdr = self.answers.pop(0) if self.answers else (304, b"", {})
+                t = self.fe.wall()
+                self.fe.t += 0.01
+                return {"sent": t, "recv": t + 0.01, "recv_mono": self.fe.mono(), "code": code, "body": body, "hdr": hdr}
+
+            def close(self):
+                pass
+
+        class LoopEnv(FakeEnv):
+            def __init__(self, answers):
+                super().__init__()
+                self.t = cfgl["_T"] - 5
+                self.fp = FakePoller(self, answers)
+
+            def poller(self, src, ua):
+                return self.fp
+
+        le = LoopEnv([(403, b"", {})] * 8)
+        sess = mk_sess(le, live=False)
+        sess.poll_loop(dict(cfgl["sources"][0], _baseline=None), 1)
+        expect("M1: five HTTP 403 -> polling of the source stops (5 requests, not ~700)", le.fp.n == 5 and
+               any(r.get("type") == "source_refused" for r in recp.rows), (le.fp.n, le.sleeps[:6]))
+        bo = [r["wait_s"] for r in recp.rows if r.get("type") == "backoff" and r.get("code") == 403][-4:]
+        expect("M1: back-off between the 403s is 2, 4, 8, 16 s (30 s of silence, then stop)", bo == [2.0, 4.0, 8.0, 16.0]
+               and round(sum(le.sleeps), 1) >= 30.0, (bo, round(sum(le.sleeps), 2)))
+        le = LoopEnv([(429, b"", {"retry-after": "3"})] + [(304, b"", {})] * 3)
+        sess = mk_sess(le, live=False)
+        sess2_src = dict(cfgl["sources"][0], _baseline=None)
+        # run only a few polls: stop once the 4 scripted answers are used
+        orig_fetch = le.fp.fetch
+
+        def limited_fetch():
+            if le.fp.n >= 4:
+                sess.stop.set()
+            return orig_fetch()
+        le.fp.fetch = limited_fetch
+        sess.poll_loop(sess2_src, 1)
+        bo = [r for r in recp.rows if r.get("type") == "backoff" and r.get("code") == 429]
+        expect("M1: HTTP 429 with Retry-After: 3 -> waits 3 s before the next request", bo and bo[-1]["wait_s"] == 3.0
+               and round(sum(le.sleeps[:6]), 2) >= 3.0, (bo[-1] if bo else None, le.sleeps[:8]))
+
+        def detect_with(doc, cfg_, label):
+            le_ = LoopEnv([(304, b"", {}), (200, doc.encode(), {})])
+            ss = mk_sess(le_, live=False, cfg_=cfg_)
+            ss.poll_loop(dict(cfg_["sources"][0], _baseline=None), 1)
+            return ss, le_
+
+        cfg_e = {"id": "selftest-emp", "_T": cfgl["_T"], "T_utc": cfgl["T_utc"], "ref": {"month": "November", "year": 2026,
+                 "release_date": "December 4, 2026"}, "require_cross_check": True,
+                 "sources": [{"name": "x", "url": "https://example.invalid/emp", "parser": "bls_empsit"}],
+                 "tables": [_fake_table("rate"), _fake_table("pay")], "table_sha256": "x", "frozen_utc": "x"}
+        cfg_c = {"id": "selftest-cpi", "_T": cfgl["_T"], "T_utc": cfgl["T_utc"], "ref": {"month": "November", "year": 2026,
+                 "release_date": "December 10, 2026"}, "require_cross_check": True,
+                 "sources": [{"name": "x", "url": "https://example.invalid/cpi", "parser": "bls_cpi"}],
+                 "tables": [_fake_table(f"cpi:{q}") for q in ("cpi_mom_sa", "cpi_yoy_nsa", "core_mom_sa", "core_yoy_nsa")],
+                 "table_sha256": "x", "frozen_utc": "x"}
+        cfg_j = dict(cfgl)
+        # the reviewer's three wordings, plus one JOLTS headline nobody anticipated
+        jw = synthetic_bls("jolts", "October", 2026, "December 1, 2026", level="7670", jverb="were little changed").replace(
+            "The number of job openings were", "Job openings were")
+        ss, le_ = detect_with(jw, cfg_j, "jolts were")
+        expect("M2/S3: 'Job openings were little changed at 7.7 million' -> detection, exact, bucket 7600-7700, paper only",
+               ss.det is not None and ss.decision["send"] and ss.decision["orders"][0]["bucket"] == "7600-7700" and not le_.posted,
+               (ss.det and ss.det.get("recv_local_dt"), ss.decision and ss.decision["refusals"]))
+        jx = synthetic_bls("jolts", "October", 2026, "December 1, 2026", level="7670").replace(
+            "The number of job openings was little changed at", "Job openings stood near")
+        ss, le_ = detect_with(jx, cfg_j, "jolts stood")
+        expect("M2: unrecognised JOLTS headline -> still a detection (release date), exact=False, nothing sent",
+               ss.det is not None and not ss.decision["send"] and not le_.posted and
+               any("not exact" in x for x in ss.decision["refusals"]), ss.decision and ss.decision["refusals"])
+        eo = synthetic_bls("empsit", "November", 2026, "December 4, 2026", pay="64", rate="4.3", rverb="rose to").replace(
+            "Total nonfarm payroll employment rose by 64,000 in November",
+            "Total nonfarm payroll employment declined by 105,000 in October. Total nonfarm payroll employment rose by "
+            "64,000 in November")
+        ss, le_ = detect_with(eo, cfg_e, "emp oct first")
+        pv = (ss.det or {}) and {k: v["value"] for k, v in parse_bls_empsit(eo, parse_ref(cfg_e))["values"].items()}
+        expect("M2: Employment release mentioning October first -> detection, reference month November, payrolls 64 (not -105)",
+               ss.det is not None and pv.get("payrolls_change_k") == "64" and not le_.posted, pv)
+        cw = synthetic_bls("cpi", "November", 2026, "December 10, 2026", mom="0.3", yoy="3.6", cmom="0.2", cyoy="2.7").replace(
+            "The Consumer Price Index for All Urban Consumers (CPI-U) increased", "The CPI-U increased")
+        ss, le_ = detect_with(cw, cfg_c, "cpi-u")
+        expect("M2: 'The CPI-U increased 0.3 percent ...' -> detection (release date), exact=False, nothing sent",
+               ss.det is not None and not ss.decision["send"] and not le_.posted and
+               not parse_bls_cpi(cw, parse_ref(cfg_c))["exact"], ss.decision and ss.decision["refusals"])
+        old_e = synthetic_bls("empsit", "October", 2026, "November 6, 2026", pay="119", rate="4.1")
+        ss, le_ = detect_with(old_e, cfg_e, "emp previous")
+        expect("M2: the previous Employment release (other embargo date) is still NOT a detection", ss.det is None, ss.det)
+        sep = synthetic_bls("jolts", "September", 2026, "December 1, 2026", level="7523")
+        ss, le_ = detect_with(sep, cfg_j, "new date, september headline")
+        expect("M2: new embargo date with a September headline -> detection recorded but nothing sent (not this release)",
+               ss.det is not None and not ss.decision["send"] and not ss.decision["orders"], ss.decision and ss.decision["refusals"])
+        dec_ok_e = dict(dec_ok)
+        ct = synthetic_bls("cpi", "November", 2026, "December 10, 2026", mom="0.3", yoy="3.6", cmom="0.2", cyoy="2.7", table=False)
+        d = decide(cfg_c, parse_bls_cpi(ct, parse_ref(cfg_c)), dec_ok_e, "live", TICKET_DEFAULT)
+        expect("L7: CPI document without Table A, cross-check required -> nothing sent (was: four orders)",
+               not d["send"] and any("cross-check" in x for x in d["refusals"]), d["refusals"])
+        d = decide(cfg_c, parse_bls_cpi(synthetic_bls("cpi", "November", 2026, "December 10, 2026", mom="0.3", yoy="3.6",
+                                                      cmom="0.2", cyoy="2.7"), parse_ref(cfg_c)), dec_ok_e, "live", TICKET_DEFAULT)
+        expect("L7: CPI with Table A and a verified header, cross-check required -> four orders", d["send"] and len(d["orders"]) == 4,
+               d["refusals"] or [o["bucket"] for o in d["orders"]])
+        d = decide(cfg_e, parse_bls_empsit(synthetic_bls("empsit", "November", 2026, "December 4, 2026", pay="64", rate="4.3"),
+                                           parse_ref(cfg_e)), dec_ok_e, "live", TICKET_DEFAULT)
+        expect("L7: Employment with verified Summary-table headers, cross-check required -> two orders",
+               d["send"] and len(d["orders"]) == 2, d["refusals"] or [o["bucket"] for o in d["orders"]])
 
         # ---------------------------------------------------------------- 11. offset and records
         out("-- 11. clock offset from integer-second answers; records hold no address or key")
@@ -2859,6 +3551,20 @@ def cmd_selftest(a) -> int:
                      {"token": "1", "outcome": "Yes", "side": "BUY", "price": "0.90", "size": "5", "ts": 1006}]
         fs = first_stale(tape_rows, "1", 999)
         expect("first stale print: a No print at 0.20 = Yes 0.80 at block +5", fs and fs["ts"] == 1004, fs)
+        expect("S1: no stale print on the tape -> 'ahead' is None (no race), not True", stale_ahead(0.3, None, 999) is None)
+        expect("S1: stale print matched at block +5 s - 3.33 s after T: detection at +0.3 s is ahead, at +1.8 s is not",
+               stale_ahead(0.3, fs, 999) is True and stale_ahead(1.8, fs, 999) is False)
+        # review S2: would-be fill after an order-entry latency, against the once-a-second book snapshots
+        Tq = 5000.0
+        bk_t = []
+        for k, (ask, size) in enumerate([("0.40", "100"), ("0.42", "50"), ("0.80", "10"), ("0.97", "100")]):
+            tq = Tq - 0.2 + k                                 # snapshots at T-0.2, +0.8, +1.8, +2.8 s
+            bk_t.append((tq, {"tok": {"t": tq + 0.05, "asks": [(D(ask), D(size))], "bids": []}}))
+        lf = latency_fills(bk_t, {"token": "tok", "usd": "10", "min_size": "5", "fee_rate": "0.01", "seconds_delay": 0},
+                           Tq + 0.3, Tq)
+        expect("S2: detection at T+0.3 s -> fills after 0.5 / 1.0 / 1.5 s use the books nearest T+0.8, T+1.3, T+1.8",
+               [x["best_ask"] for x in lf] == ["0.42", "0.42", "0.80"] and lf[2]["fill"]["filled"] and
+               D(lf[2]["fill"]["shares"]) == D(10), [(x["latency_s"], x["book_dt"], x["best_ask"], x["fill"]["shares"]) for x in lf])
         leaked = key[2:] in out.log_path.read_text().lower()
         expect("private key absent from the selftest log", not leaked)
     finally:

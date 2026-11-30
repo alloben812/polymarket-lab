@@ -671,3 +671,20 @@ Scripts: `tools_scratch/v3_verify_*.py`. All checks are against live gamma / dat
 - Servers (same page): primary servers in AWS eu-west-2 (London); "closest non-georestricted region: eu-west-1"
   (Ireland). Direct co-location in eu-west-2 is offered after a KYC/KYB form to market makers and individual traders
   operating on their own account, not to Builder Program participants or third-party applications.
+
+## Update 2026-11-30 (sources for scheduled macro numbers; details in docs/macro-sources.md)
+
+- BLS release pages, RSS feeds and bulk files answer scripts with HTTP 403 (bot protection), from a cloud address
+  and from a home connection alike. BLS policy calls requests "multiple times per second" excessive and names the
+  Public Data API as the route for programs. The lab does not pose as a browser. Do not point any poller at bls.gov
+  pages.
+- BLS Public Data API: v1 keyless, 25 queries a day per IP; v2 needs a free key sent to an e-mail, 500 queries a day,
+  50 requests per 10 s. How many seconds after the release second the API updates is not documented.
+- BLS, BEA and Census have had no press lock-ups since 2020, so no vendor gets their numbers before the public server.
+  The Federal Reserve still runs an FOMC lock-up: wires have the statement at T+0, while the Fed's own page and RSS
+  appear about 12-18 s after the scheduled second. Do not race FOMC from the Fed site.
+- Retail paid feeds (squawk services, calendar APIs, broker news) deliver in about 4-5 s or more; institutional
+  low-latency feeds are sold to firms only and read the same public servers.
+- FRED mirrors BLS and BEA series minutes to hours late.
+- On macro releases the first wave of stale-price buyers is matched about 1-2 s after the scheduled second and is
+  dominated by three wallets; the main wave follows at about 3-8 s.

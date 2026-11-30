@@ -11,7 +11,8 @@ import time
 TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных", "сдана"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
-nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt""".split()
+nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
+signal-buyers signal-audit signal-prize signal-participants""".split()
 LIMIT = 256 * 1024
 
 
@@ -446,6 +447,46 @@ def earlier_progress(data, result):
         )
 
 
+def signal_progress(data, result):
+    tape = data / "tape_sweep"
+    for key in ("signal-buyers", "signal-prize"):
+        state = read(tape / key / "status.json")
+        if not state:
+            continue
+        at = utc(state.get("at"))
+        if key == "signal-buyers":
+            count = f"Обработано рынков — {num(state.get('completed'))}/{num(state.get('markets'))} · событий — {num(state.get('events'))}"
+        else:
+            count = f"Оценено событий — {num(state.get('events_scored'))}/{num(state.get('events_total'))} · семейств — {num(state.get('families_done'))}/82"
+        stage = state.get("phase")
+        waiting = stage in {"published", "complete", "waiting_for_events"}
+        result[key] = item(count, at, WAITING if waiting else running(stage, at))
+    log = tape / "signal-audit-run.log"
+    try:
+        with log.open("rb") as f:
+            lines = f.read(LIMIT).splitlines()
+    except FileNotFoundError:
+        lines = []
+    if lines:
+        families = set()
+        for line in lines:
+            family, _, value = line.partition(b" ")
+            if value.startswith(b"{"):
+                try:
+                    row = json.loads(value)
+                except (ValueError, UnicodeError):
+                    continue
+                if isinstance(row, dict) and "protocol" in row and "rows" in row:
+                    families.add(family)
+        at = modified(log)
+        result["signal-audit"] = item(
+            f"Пересчитано семейств — {len(families)}/10", at, running("checking", at)
+        )
+    result["signal-participants"] = item(
+        "Состав десяти семейств определяется по итогам расчёта", None, WAITING
+    )
+
+
 def progress(data: Path) -> dict[str, dict]:
     """Read only bounded summaries, filenames and small indexed SQLite lookups."""
     data = Path(data)
@@ -453,5 +494,6 @@ def progress(data: Path) -> dict[str, dict]:
     tape_progress(data, result)
     research_progress(data, result)
     earlier_progress(data, result)
+    signal_progress(data, result)
     apply_registry(result, data)
     return result

@@ -3,7 +3,7 @@
 import json, time, statistics
 import requests
 
-UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+UA = "release-timing-probe/1.0 (research; scripted, low rate)"  # honest UA: lab rule, no browser strings
 U = [
     # (publisher, role, url)
     ("ONS", "UK CPI bulletin, current (latest)", "https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/latest"),

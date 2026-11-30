@@ -6,7 +6,7 @@ import requests
 T = 1796045400  # 2026-11-30 13:30:00 UTC
 START, STOP = T - 20, T + 70
 OUT = "/home/user/polymarket-lab/data/gaps_macro_nonus/live_statcan.jsonl"
-UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+UA = "release-timing-probe/1.0 (research; scripted, low rate)"  # honest UA: lab rule, no browser strings
 TOK = ["102743665078104932943698645817004408640362543620578394608427598220459108289057",
        "67721874346077161902002303234365037422738767935766787208032651013152065150604",
        "84593725936097124212236497333912531795147872180891707695440373138736985875842",
@@ -66,14 +66,20 @@ def worker(name, period, fn, t_from=START, t_to=STOP):
 
 
 base = "https://www150.statcan.gc.ca"
+# Rates set by the coordinator at 12:55 UTC (before any poll was sent): robots.txt of www150.statcan.gc.ca asks
+# "Crawl-delay: 2" for pages, so the two pages alternate and together make one request per 2 s (each every 4 s);
+# no cache-busting parameter (the pages are not edge-cached). The WDS API has its own published limit
+# (25 requests/s per IP, WDS user guide), so 1 request/s there is far inside it.
 jobs = [
-    ("ind1", 1.0, lambda s: s.get(f"{base}/n1/dai-quo/ind1-eng.htm", timeout=5)),
-    ("ind1_bust", 1.0, lambda s: s.get(f"{base}/n1/dai-quo/ind1-eng.htm", params={"_": str(int(time.time() * 1000))}, timeout=5)),
-    ("article", 2.0, lambda s: s.get(f"{base}/n1/daily-quotidien/261130/dq261130a-eng.htm", params={"_": str(int(time.time() * 1000))}, timeout=5)),
-    ("wds", 2.0, lambda s: s.post(f"{base}/t1/wds/rest/getDataFromVectorsAndLatestNPeriods", json=[{"vectorId": 65201210, "latestN": 1}], timeout=5)),
+    ("ind1", 4.0, lambda s: s.get(f"{base}/n1/dai-quo/ind1-eng.htm", timeout=5), START),
+    ("article", 4.0, lambda s: s.get(f"{base}/n1/daily-quotidien/261130/dq261130a-eng.htm", timeout=5), START + 2),
+    ("wds", 1.0, lambda s: s.post(f"{base}/t1/wds/rest/getDataFromVectorsAndLatestNPeriods", json=[{"vectorId": 65201210, "latestN": 1}], timeout=5)),
     ("books", 1.0, lambda s: s.post("https://clob.polymarket.com/books", json=[{"token_id": t} for t in TOK], timeout=5)),
     ("clobtime", 10.0, lambda s: s.get("https://clob.polymarket.com/time", timeout=5)),
 ]
+rec({"src": "note", "t": time.time(), "text": "Coordinator change before the run: honest User-Agent (no browser string); "
+     "pages ind1 and article polled every 4 s each, alternating (one page request per 2 s, robots.txt Crawl-delay 2); "
+     "ind1_bust dropped; wds 1/s (inside the published WDS limit); books 1/s. Page timing resolution is therefore 4 s, WDS 1 s."})
 ths = [threading.Thread(target=worker, args=j) for j in jobs]
 for t in ths:
     t.start()

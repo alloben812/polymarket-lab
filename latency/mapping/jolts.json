@@ -1,0 +1,639 @@
+{
+  "release": "jolts",
+  "release_at_utc": "2026-12-01T15:00:00Z",
+  "reference_period": "2026-10",
+  "inspected_utc": "2026-11-30",
+  "events": [
+    {
+      "slug": "jolts-job-openings-october-2026",
+      "event_id": "1309104",
+      "url": "https://gamma-api.polymarket.com/events/slug/jolts-job-openings-october-2026",
+      "title": "JOLTS Job Openings: October 2026",
+      "series": "JTS000000000000000JOL",
+      "unit": "thousands_of_openings",
+      "vintage": "first monthly release; use the current-month preliminary observation",
+      "adjustment": "seasonally adjusted",
+      "markets": [
+        {
+          "slug": "will-jolts-job-openings-be-below-7pt2m-in-october",
+          "market_id": "6646152",
+          "condition_id": "0xdc368812b1fc4a4101584fa2baf1f4ea8b1fdc86afa92c5391c5ad3c75285ad2",
+          "question": "Will JOLTS Job Openings be below 7.2M in October?",
+          "label": "<7.2M",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": null,
+          "upper": 7200,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "yes_token": "1196619484831477580096302490369367422949167934733713626930779635069854975676",
+          "no_token": "74782270273623504196528132035988924114200562736837049262166936921599760696427"
+        },
+        {
+          "slug": "will-jolts-job-openings-be-between-7pt2m-and-7pt3m-in-october",
+          "market_id": "6646153",
+          "condition_id": "0x7b22d198d61522ebf394f8df8ddd4365ac8706617baac0a5345c1ce5ef6eb6a3",
+          "question": "Will JOLTS Job Openings be between 7.2M and 7.3M in October?",
+          "label": "7.2M to 7.3M",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": 7200,
+          "upper": 7300,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "13664863020740703543034536647514574356068244010904571146836277214397164496265",
+          "no_token": "97101280339920449508222461148817298332808703010849869810635969056680917004919"
+        },
+        {
+          "slug": "will-jolts-job-openings-be-between-7pt3m-and-7pt4m-in-october",
+          "market_id": "6646154",
+          "condition_id": "0x747f0d8fde94f7071401a190998d07752fa0293458f80dca27fd63a85af2db5a",
+          "question": "Will JOLTS Job Openings be between 7.3M and 7.4M in October?",
+          "label": "7.3M to 7.4M",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": 7300,
+          "upper": 7400,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "49159982614584750198791794179606740470091857848731099079881776585629936480284",
+          "no_token": "113282240423995795322807606199227368468861021119983714481473287138795813301375"
+        },
+        {
+          "slug": "will-jolts-job-openings-be-between-7pt4m-and-7pt5m-in-october",
+          "market_id": "6646155",
+          "condition_id": "0xbfbac30c1fb214b7e435c821e1e05b558e7170d647eae2882a2dc6da2feba5e8",
+          "question": "Will JOLTS Job Openings be between 7.4M and 7.5M in October?",
+          "label": "7.4M to 7.5M",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": 7400,
+          "upper": 7500,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "19787768973318770241808832035480666495455781802041045447455377540516913476180",
+          "no_token": "13187425270592425327070583497618291248041969073620538435240745596933672940975"
+        },
+        {
+          "slug": "will-jolts-job-openings-be-between-7pt5m-and-7pt6m-in-october",
+          "market_id": "6646156",
+          "condition_id": "0x66916a14f452c29dd624f89f26e0f105d40a487d27dd6b031b756946755e957f",
+          "question": "Will JOLTS Job Openings be between 7.5M and 7.6M in October?",
+          "label": "7.5M to 7.6M",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": 7500,
+          "upper": 7600,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "59468699682029640305921133721542186956134549152229998887235189716565833425223",
+          "no_token": "33120089014929195494084090950924361621801292282420489193183629802127826232949"
+        },
+        {
+          "slug": "will-jolts-job-openings-be-between-7pt6m-and-7pt7m-in-october",
+          "market_id": "6646157",
+          "condition_id": "0x907e38c434b9b23c15f0ca13c35506a7f16b1d6bf781224908f46262e8623a7e",
+          "question": "Will JOLTS Job Openings be between 7.6M and 7.7M in October?",
+          "label": "7.6M to 7.7M",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": 7600,
+          "upper": 7700,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "45117931434808233650469208082213332717169511049359378207156992737334408509910",
+          "no_token": "52162758405459336716349729791276130993550090707340778909929500600844100943188"
+        },
+        {
+          "slug": "will-jolts-job-openings-be-between-7pt7m-and-7pt8m-in-october",
+          "market_id": "6646158",
+          "condition_id": "0xa6d900d6146732e048bf4b7ceadcd040024efb84235668431c794fb3b0c17dc5",
+          "question": "Will JOLTS Job Openings be between 7.7M and 7.8M in October?",
+          "label": "7.7M to 7.8M",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": 7700,
+          "upper": 7800,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "4094521377938640145312839619428954012270751589059366397766312414567712320795",
+          "no_token": "32937692999047721982590467075078324064564078834445006380944061888446602561683"
+        },
+        {
+          "slug": "will-jolts-job-openings-be-at-least-7pt8m-in-october",
+          "market_id": "6646159",
+          "condition_id": "0x7721e6f6e9b5c9d2f97638044ac502db47861f9769082a64089eeac15bde6d02",
+          "question": "Will JOLTS Job Openings be at least 7.8M in October?",
+          "label": "7.8M+",
+          "description": "This is a market about the seasonally adjusted total number of job openings in the United States in October 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in October 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for October 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on December 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+          "lower": 7800,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "yes_token": "105115238734616044890531871372427293453796189799075455280594245137687474026169",
+          "no_token": "108341614594967652886165691382988008182572641539379921340414735246220850272827"
+        }
+      ]
+    }
+  ],
+  "history": [
+    {
+      "reference_month": "july",
+      "archive": "https://www.bls.gov/news.release/archives/jolts_09012026.htm",
+      "value": 7271,
+      "predicted_market_id": "3347883",
+      "winner_market_id": "3347883",
+      "winner_label": "7.2M-7.3M",
+      "match": true,
+      "event": {
+        "slug": "jolts-job-openings-july-2026",
+        "event_id": "798413",
+        "url": "https://gamma-api.polymarket.com/events/slug/jolts-job-openings-july-2026",
+        "title": "JOLTS Job Openings — July 2026",
+        "series": "JTS000000000000000JOL",
+        "unit": "thousands_of_openings",
+        "vintage": "first monthly release; use the current-month preliminary observation",
+        "adjustment": "seasonally adjusted",
+        "markets": [
+          {
+            "slug": "will-jolts-job-openings-be-below-7pt1m-in-july-1785878499371",
+            "market_id": "3347881",
+            "condition_id": "0x6c54cf5e4d968bbe6e63e09a48ffad13a6cb8a8d1b62e12b56314d86eb813ca1",
+            "question": "Will JOLTS Job Openings be below 7.1M in July?",
+            "label": "<7.1M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": null,
+            "upper": 7100,
+            "lower_inclusive": false,
+            "upper_inclusive": false,
+            "yes_token": "27879049980924424822339136569554680104892828692538124647143170216509251362440",
+            "no_token": "27080165701102546430688501772231822306684533845313709332211872316035565306940",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt1m-and-7pt2m-in-july-1785878499372",
+            "market_id": "3347882",
+            "condition_id": "0x1d9b65e48c39fbf67ec3e7d2f962dd5adcf1815adf4bd6f92224ad0362a6217e",
+            "question": "Will JOLTS Job Openings be between 7.1M and 7.2M in July?",
+            "label": "7.1M-7.2M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7100,
+            "upper": 7200,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "9987789648789620501469228128706050551256042423259664184413030758234832564522",
+            "no_token": "101998804427468378743976287553903409059103934529089784783702261899974664194916",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt2m-and-7pt3m-in-july-1785878499373",
+            "market_id": "3347883",
+            "condition_id": "0x191ad0ab439c119dd576a6e2851dc55502c103a608fddf73bc54e7a534b994c3",
+            "question": "Will JOLTS Job Openings be between 7.2M and 7.3M in July?",
+            "label": "7.2M-7.3M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7200,
+            "upper": 7300,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "20130962430616669878524965487494611980789135767651101199972555253777626296839",
+            "no_token": "79836325322709543747367447343198109663559541975075597507479007493042027878480",
+            "resolved_prices": {
+              "Yes": "1",
+              "No": "0"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt3m-and-7pt4m-in-july-1785878499374",
+            "market_id": "3347884",
+            "condition_id": "0x9900638dc4f6c5f1768e97318bf7e77aa564ab28d4a17f2870e7b9c9cad3d95d",
+            "question": "Will JOLTS Job Openings be between 7.3M and 7.4M in July?",
+            "label": "7.3M-7.4M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7300,
+            "upper": 7400,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "691232102453012858724169342118099841033777080222405061652399417701265859842",
+            "no_token": "44369802750733436492432844945339806441103044258847580741076292194324511173903",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt4m-and-7pt5m-in-july-1785878499375",
+            "market_id": "3347885",
+            "condition_id": "0x106c3824b445dd89fb8e94320b656d911d41652c9b802fcb9e76c1f52dfe2dca",
+            "question": "Will JOLTS Job Openings be between 7.4M and 7.5M in July?",
+            "label": "7.4M-7.5M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7400,
+            "upper": 7500,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "21192035731431932502213053797428160134468474204214484709741262609227394954489",
+            "no_token": "20935489575288955719974848601065490688233599765272237196006284642703422123983",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt5m-and-7pt6m-in-july-1785878499376",
+            "market_id": "3347886",
+            "condition_id": "0xb1d95e1646c7f7539593756b9ab8a1c87dd84e44be37ce5faacb970dcc016d12",
+            "question": "Will JOLTS Job Openings be between 7.5M and 7.6M in July?",
+            "label": "7.5M-7.6M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7500,
+            "upper": 7600,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "83113763131864610656419364573990202777881831471562088612964377447662772027385",
+            "no_token": "101111982279608401315243677202415312128353868982523152131006382561593026139704",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt6m-and-7pt7m-in-july-1785878499377",
+            "market_id": "3347887",
+            "condition_id": "0x066418690c5656d18f2664c2e549a5f44455e368a85a09711607ccaa3b358bfc",
+            "question": "Will JOLTS Job Openings be between 7.6M and 7.7M in July?",
+            "label": "7.6M-7.7M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7600,
+            "upper": 7700,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "101989435850170377281008267043250192117115428597629387307611877767857701031560",
+            "no_token": "23565722707058599232471460237651056240899841341010544618508130091227822275446",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-at-least-7pt7m-in-july-1785878499378",
+            "market_id": "3347888",
+            "condition_id": "0x835eb14122e45aadcbc9f84d0afd89d2f0e36c0f799f6311137161f7d598f543",
+            "question": "Will JOLTS Job Openings be at least 7.7M in July?",
+            "label": "7.7M+",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in July 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in July 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for July 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 1, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7700,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "113881991510836687543912654160088048835201826223162901308825248669409433000492",
+            "no_token": "33230534229365369788688241909674171624023999100237204841266008567998329681332",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reference_month": "august",
+      "archive": "https://www.bls.gov/news.release/archives/jolts_09292026.htm",
+      "value": 7079,
+      "predicted_market_id": "4082038",
+      "winner_market_id": "4082038",
+      "winner_label": "7.0M to 7.1M",
+      "match": true,
+      "event": {
+        "slug": "jolts-job-openings-august-2026",
+        "event_id": "950440",
+        "url": "https://gamma-api.polymarket.com/events/slug/jolts-job-openings-august-2026",
+        "title": "JOLTS Job Openings: August 2026",
+        "series": "JTS000000000000000JOL",
+        "unit": "thousands_of_openings",
+        "vintage": "first monthly release; use the current-month preliminary observation",
+        "adjustment": "seasonally adjusted",
+        "markets": [
+          {
+            "slug": "will-jolts-job-openings-be-below-7pt0m-in-august",
+            "market_id": "4082037",
+            "condition_id": "0x6c3f8936edfa4d08af58b9c460cf1a077559eaedf3fa14e9abffe38a7ba834b1",
+            "question": "Will JOLTS Job Openings be below 7.0M in August?",
+            "label": "<7.0M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": null,
+            "upper": 7000,
+            "lower_inclusive": false,
+            "upper_inclusive": false,
+            "yes_token": "51658796505182749795369718138012691782325975639223621181853435248660252560140",
+            "no_token": "80639792159483345483906499894861271372822210708368378826027219970583382925204",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt0m-and-7pt1m-in-august",
+            "market_id": "4082038",
+            "condition_id": "0xbfad21cb6c445c23c37bdc2937f9eb8ba4e69987573ec434243d6800ae05d64a",
+            "question": "Will JOLTS Job Openings be between 7.0M and 7.1M in August?",
+            "label": "7.0M to 7.1M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7000,
+            "upper": 7100,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "78935308853146010997007310694130884536972005061871167832860298465318685499005",
+            "no_token": "13508891910870087710756882558085718813245571741721260170089715101714708142863",
+            "resolved_prices": {
+              "Yes": "1",
+              "No": "0"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt1m-and-7pt2m-in-august",
+            "market_id": "4082039",
+            "condition_id": "0x1f1917756825f3e98d2263f240becb0af5fea3bea2b0c52df3089faf577d8fa8",
+            "question": "Will JOLTS Job Openings be between 7.1M and 7.2M in August?",
+            "label": "7.1M to 7.2M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7100,
+            "upper": 7200,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "55893690452107082315328608082904325415095075609931579625737533004169297057735",
+            "no_token": "51876411066590053238995489014154710246778857459810234127750134036480278964618",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt2m-and-7pt3m-in-august",
+            "market_id": "4082040",
+            "condition_id": "0x4c7cc54b1b63e39d4de094920d28445b423242c4744e7640e898895a668efef0",
+            "question": "Will JOLTS Job Openings be between 7.2M and 7.3M in August?",
+            "label": "7.2M to 7.3M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7200,
+            "upper": 7300,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "68130925206860964591139340331203290088443216313088363531668850825793584160401",
+            "no_token": "75937215707611327028161850691437808386157894642921068309447574848685045022353",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt3m-and-7pt4m-in-august",
+            "market_id": "4082041",
+            "condition_id": "0x6c1823fba92503b55b808e2a84419181a0f3afd5696758c8cca3bdb79c241113",
+            "question": "Will JOLTS Job Openings be between 7.3M and 7.4M in August?",
+            "label": "7.3M to 7.4M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7300,
+            "upper": 7400,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "92237711000331693939519071798264170938272458267970286735366488986344788580680",
+            "no_token": "59734363608353267159565046223929280459737045739665512602456298570873530048420",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt4m-and-7pt5m-in-august",
+            "market_id": "4082042",
+            "condition_id": "0x20cf78afb5609ad8e002c7f861d59791d78e5347715c2385d29675d7530e2a5d",
+            "question": "Will JOLTS Job Openings be between 7.4M and 7.5M in August?",
+            "label": "7.4M to 7.5M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7400,
+            "upper": 7500,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "96463657528278554366260089376361856447023335389494676946981880015119583844519",
+            "no_token": "50488488652011073317536752709045217271907853261654951032170222764080279537745",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt5m-and-7pt6m-in-august",
+            "market_id": "4082043",
+            "condition_id": "0xca4b0d067080379ba809be60ac445029107398dd12e93c78faf618320930a7f3",
+            "question": "Will JOLTS Job Openings be between 7.5M and 7.6M in August?",
+            "label": "7.5M to 7.6M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7500,
+            "upper": 7600,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "48694029397377341870302840828026771089714923803710097983877786931999409154322",
+            "no_token": "88262759826340184007312346827604002111728365452911776080749449476821960693085",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-at-least-7pt6m-in-august",
+            "market_id": "4082044",
+            "condition_id": "0x1d79a33213357f7996943824e605b5c33f54d227e2d76782c8df0b23789d0f18",
+            "question": "Will JOLTS Job Openings be at least 7.6M in August?",
+            "label": "7.6M+",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in August 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in August 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for August 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on September 29, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7600,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "11282775456090171027139840095493777813977654528818414044123023720256161819099",
+            "no_token": "56246815313631725855829248866415668267629957124063515428196301702816904961502",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reference_month": "september",
+      "archive": "https://www.bls.gov/news.release/archives/jolts_11032026.htm",
+      "value": 7523,
+      "predicted_market_id": "5130196",
+      "winner_market_id": "5130196",
+      "winner_label": "7.4M+",
+      "match": true,
+      "event": {
+        "slug": "jolts-job-openings-september-2026",
+        "event_id": "1104032",
+        "url": "https://gamma-api.polymarket.com/events/slug/jolts-job-openings-september-2026",
+        "title": "JOLTS Job Openings: September 2026",
+        "series": "JTS000000000000000JOL",
+        "unit": "thousands_of_openings",
+        "vintage": "first monthly release; use the current-month preliminary observation",
+        "adjustment": "seasonally adjusted",
+        "markets": [
+          {
+            "slug": "will-jolts-job-openings-be-below-6pt8m-in-september",
+            "market_id": "5130178",
+            "condition_id": "0x1925d6fd97db28b2597afc255c05e85e4225341466ba4279c2e0f14cc5a6300a",
+            "question": "Will JOLTS Job Openings be below 6.8M in September?",
+            "label": "<6.8M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": null,
+            "upper": 6800,
+            "lower_inclusive": false,
+            "upper_inclusive": false,
+            "yes_token": "110935533763285745257450153462857024467512153199581651206969627469152860820065",
+            "no_token": "105147764171400900210634120516465946497511347149405163160476863217139868303761",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-6pt8m-and-6pt9m-in-september",
+            "market_id": "5130181",
+            "condition_id": "0x20276c433577de0debe90240b0b32ac54feada582aaf35cb638831dece04c6b1",
+            "question": "Will JOLTS Job Openings be between 6.8M and 6.9M in September?",
+            "label": "6.8M to 6.9M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 6800,
+            "upper": 6900,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "9697855086829890575390191192528100878732841866631753108349395155812004544797",
+            "no_token": "91446280158479860878905823428142031913554775298417562744404933573037193330365",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-6pt9m-and-7pt0m-in-september",
+            "market_id": "5130184",
+            "condition_id": "0x1aea362031438e8ee2c97c17ef39d35da9d349858f857d2fa65449c41f81b6a0",
+            "question": "Will JOLTS Job Openings be between 6.9M and 7.0M in September?",
+            "label": "6.9M to 7.0M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 6900,
+            "upper": 7000,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "26606581329431077945781948057127400828135699400424215870795733858807846469336",
+            "no_token": "74331110207918567047092168774647393888516016688262819956260317380012726334408",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt0m-and-7pt1m-in-september",
+            "market_id": "5130186",
+            "condition_id": "0x4afbc6630dd1cbdb2a5748cfdf8142b8ab1c58a23b6c53766a25c6afdc9c1a00",
+            "question": "Will JOLTS Job Openings be between 7.0M and 7.1M in September?",
+            "label": "7.0M to 7.1M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7000,
+            "upper": 7100,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "102140152748995583224172330697123087860610034171523550834593660473961296190262",
+            "no_token": "71079722786577328900577152266338263050780100411238672666301058883489744678895",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt1m-and-7pt2m-in-september",
+            "market_id": "5130188",
+            "condition_id": "0xaa8cff448d43f4aa01cd3643d884d0cdd5aa31b28fca364ba198f17f1eadd571",
+            "question": "Will JOLTS Job Openings be between 7.1M and 7.2M in September?",
+            "label": "7.1M to 7.2M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7100,
+            "upper": 7200,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "17671072633776717105508333101073811921027594126241282056154457599385669696578",
+            "no_token": "49741651903606877862667208894873058594892357733301504030936998786038657317025",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt2m-and-7pt3m-in-september",
+            "market_id": "5130191",
+            "condition_id": "0xbf918d57743d4971ae7b7de581ff6bfb8c6a37616feb4dcf123df3a915149640",
+            "question": "Will JOLTS Job Openings be between 7.2M and 7.3M in September?",
+            "label": "7.2M to 7.3M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7200,
+            "upper": 7300,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "11287837834611090016790562729804052799830896915735667794446934736960531212052",
+            "no_token": "71893123424260237950964672716839690248578002118316064390531138704275218487987",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-between-7pt3m-and-7pt4m-in-september",
+            "market_id": "5130194",
+            "condition_id": "0x380211b66f64fc71d1d841d968138692eaafcc1fe63cfd44c2a8e10bf9904cc7",
+            "question": "Will JOLTS Job Openings be between 7.3M and 7.4M in September?",
+            "label": "7.3M to 7.4M",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7300,
+            "upper": 7400,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "22400762019545008203730177911267530227777287243958069054565841393513940570387",
+            "no_token": "481103938664606544668047635185474132464453844165302463286216751789369040017",
+            "resolved_prices": {
+              "Yes": "0",
+              "No": "1"
+            }
+          },
+          {
+            "slug": "will-jolts-job-openings-be-at-least-7pt4m-in-september",
+            "market_id": "5130196",
+            "condition_id": "0xd6b7f86a5f6265cfc0e3da18bdba214139039f74c1189a6a308e4dcff1e9b77e",
+            "question": "Will JOLTS Job Openings be at least 7.4M in September?",
+            "label": "7.4M+",
+            "description": "This is a market about the seasonally adjusted total number of job openings in the United States in September 2026, as reported by the Bureau of Labor Statistics (BLS) Job Openings and Labor Turnover Survey (JOLTS).\n\nThis market will resolve to the bracket containing the seasonally adjusted total number of job openings for the total nonfarm sector in September 2026, as reported in the monthly JOLTS report published by the BLS.\n\nThe resolution source for this market will be the BLS Job Openings and Labor Turnover Survey report released for September 2026 (https://www.bls.gov/jlt/), currently scheduled to be released on November 3, 2026, at 10:00 AM ET. Resolution of this market will take place upon release of the aforementioned data.\n\nNote: the resolution source for this market will be the official monthly JOLTS report, which reports job openings in thousands of openings. Thus, this is the level of precision that will be used when resolving the market. Rounding employed in the headline figure will not impact settlement, where a more precise figure is reported.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nIf the BLS does not release the relevant figures on the scheduled date, this market may remain open up until the scheduled release time of the next JOLTS report (https://www.bls.gov/schedule/2026/home.htm). If the information is not released by that time, this market will resolve according to the figures of the most recent previous month with available data.",
+            "lower": 7400,
+            "upper": null,
+            "lower_inclusive": true,
+            "upper_inclusive": false,
+            "yes_token": "108659559526164879663510625479140371375363778742023103888005824860576800275818",
+            "no_token": "62148992605638685162785181811580107559809251862691717142556944528109122001453",
+            "resolved_prices": {
+              "Yes": "1",
+              "No": "0"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "fallback": "If delayed, wait until the scheduled time of the next JOLTS release; only then use the most recent earlier month available.",
+  "rounding": "Use the published integer thousands in Table 1, Total, latest reference month. Never round the headline in millions.",
+  "discovery": {
+    "search": [
+      "JOLTS",
+      "job openings",
+      "job vacancies"
+    ],
+    "unique_applicable_open_events": 1
+  }
+}

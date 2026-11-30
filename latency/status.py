@@ -692,7 +692,7 @@ def snapshot():
             "5.10",
             "Бумажные заявки на рынках с наградами",
             "rewards-quoter",
-            f"Рынков в корзине — {n(quoter.get('roster'))} · решений по минутам — {n(quoter.get('decisions'))}",
+            f"Рынков в часовой корзине — {n(quoter.get('roster'))} · пригодны сейчас — {n(quoter.get('proposed'))} · минут с решением — {n(quoter.get('decisions'))}",
             f"Бумажный бюджет $200. Минут со сверенной лентой — {n(quoter.get('accounted'))}.",
             (quoter.get("updated_ms") or 0) / 1000,
             190,

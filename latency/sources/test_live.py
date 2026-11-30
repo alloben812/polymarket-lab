@@ -164,3 +164,14 @@ def test_soccer_team_contract_uses_names_and_excludes_extra_time_final():
         )
         == []
     )
+
+
+def test_clock_bracket_needs_two_sides_of_source_time_and_stable_local_clock():
+    from latency.sources.source_clock import bracket
+
+    a = {"from_ms": 993, "until_ms": 1003, "mono_ns": 1_000_000, "server_ms": 1000}
+    b = {"from_ms": 2000, "until_ms": 2010, "mono_ns": 1_008_000_000, "server_ms": 2005}
+    result = bracket(1500, a, b)
+    assert result[0] < 1500 < result[1]
+    assert bracket(2500, a, b) is None and bracket(1500, None, b) is None
+    assert bracket(1500, a, {**b, "mono_ns": 1}) is None

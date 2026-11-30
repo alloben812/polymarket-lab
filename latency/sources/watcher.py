@@ -22,7 +22,7 @@ from websockets.sync.client import connect
 from websockets.exceptions import InvalidStatus, WebSocketException
 from latency.market_capture import ReceiptConnection, WS, safe_events
 from latency.sources.bindings import binding, bindings, instant
-from latency.sources import quakes
+from latency.sources import quakes, source_clock
 from latency.sources.feeds import candle_facts, sports_facts, weather_facts
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -318,8 +318,38 @@ def run_chunk(markets, audit, seconds, extra=None):
             return
         path = "/".join(s.lower() + "@kline_1m" for s in sorted(by_symbol))
 
+        def clock_sample():
+            if (DATA / "binance-clock.refused").exists():
+                return None
+            try:
+                return source_clock.sample()
+            except (OSError, ValueError) as exc:
+                if isinstance(exc, HTTPError) and exc.code in (403, 429, 451):
+                    persist(
+                        DATA / "binance-clock.refused", {"ms": ms(), "code": exc.code}
+                    )
+                return None
+
+        before = clock_sample()
+        post_cache = {}
+
         def on(obj, t):
             for f in candle_facts(obj, t, by_symbol, previous):
+                anchor = f["source_ms"]
+                if (
+                    before
+                    and anchor not in post_cache
+                    and ms() - before["until_ms"] >= 2050
+                ):
+                    post_cache[anchor] = clock_sample()
+                after = post_cache.get(anchor)
+                bounds = source_clock.bracket(anchor, before, after)
+                if bounds:
+                    f.update(
+                        source_time_bounds_ms=bounds,
+                        source_timing="binance_clock_bracket",
+                        clock_samples=[before, after],
+                    )
                 emit(dict(t="fact", feed="binance", ms=t, f=f))
 
         def status(r):

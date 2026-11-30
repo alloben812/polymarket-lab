@@ -97,3 +97,8 @@ are bug fixes only and are listed under "Process notes" at the end.
 ## Process notes
 - 21:01 UTC: the first build start was killed by the container memory limit (3 workers x a full day in memory);
   s4_build.py now loads each shard in 4 sub-chunks of markets (same computation); restarted 21:02.
+- 21:08 UTC: s5_sim.py got an environment switch RYM_CODE_TEST (account on 26 November alone) for a code test of the
+  account; the main run does not set it.
+- 21:27-21:29 UTC: main analysis run on the four complete days. The recording-gap check (choice 18) was then run as
+  written; a diagnostic of why market-days were flagged (counts, 1-cent price tolerance) was computed afterwards and is
+  reported separately; the rule itself was not changed.

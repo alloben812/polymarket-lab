@@ -24,3 +24,6 @@ Protocol sha256 at start: 5ae36626d55c4b28d6a05e2ef036b949da832905a6eedee20b9ce5
   cd /tmp && python3 -I /home/user/polymarket-lab/studies/gaps/rewards_yield_map/s5_sim.py > data/rewards_yield_map/sim.log
 - s6_tapecheck.py fetch|compare (Data API check, run after all md files exist); s7_wallets.py (information line).
 - 21:11 UTC: days 26, 27 built (3 shards each). s7_wallets.py running in background (data-api, 1 req / 2 s).
+- 21:27 all builds done; 21:29 s5_sim.py main run; tape check fetched (41 requests) and compared; wallets done.
+- results.md written. Verdict INCONCLUSIVE (recording-gap check fails under the pre-written rule; all other CANDIDATE
+  conditions hold). No background process left running. End: Mon Nov 30 21:32:55 UTC 2026, protocol sha256 5ae36626d55c4b28d6a05e2ef036b949da832905a6eedee20b9ce58c32c24cdb.

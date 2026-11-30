@@ -254,8 +254,6 @@ def service():
     with (DATA / "run.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         previous = json.loads(state_path.read_text()) if state_path.exists() else {}
-        if previous.get("phase") == "needs_review":
-            return
         if (DATA / "refusal.json").exists():
             atomic_json(
                 state_path, {"phase": "refused", "prior": previous.get("phase")}
@@ -286,11 +284,12 @@ def service():
                 and json.loads(status.read_text()).get("state") == "complete"
             ):
                 candidates.append(run)
-        prior_reports = [
-            json.loads(f.read_text()) for f in runs.glob("*/b6-evidence.json")
-        ]
-        phase, evidence = acceptance(prior_reports)
-        if phase in {"reported", "needs_review"}:
+        phase, evidence, assessed = save_assessment(runs)
+        if previous.get("phase") == "needs_review" and (
+            not assessed or (previous.get("run") and previous["run"] not in assessed)
+        ):
+            return
+        if not candidates and phase in {"reported", "needs_review"}:
             if previous.get("phase") != phase or any(
                 previous.get(k) != v for k, v in evidence.items()
             ):
@@ -350,8 +349,7 @@ def service():
             if result != "ok":
                 stamp(result, stage="report", run=run.name)
                 return
-        report = json.loads((run / "b6-evidence.json").read_text())
-        phase, evidence = acceptance([*prior_reports, report])
+        phase, evidence, _ = save_assessment(runs)
         stamp(phase, run=run.name, **evidence)
 
 
@@ -403,6 +401,44 @@ def qualified_windows(reports):
         if report["matches"] and report["validated_and_sealed"]
         for slug in report["full_5m_windows_with_official_resolution"]
     }
+
+
+def save_assessment(runs):
+    """Keep the evidence verdict independently of a supervisor's transient phase."""
+    files = sorted(runs.glob("*/b6-evidence.json"))
+    assessed = [path.parent.name for path in files]
+    phase, evidence = acceptance([json.loads(path.read_bytes()) for path in files])
+    if assessed:
+        destination = runs.parent.parent / "assessments" / (runs.name + ".json")
+        destination.parent.mkdir(exist_ok=True)
+        summary = {"runtime": runs.name, "runs": assessed, "phase": phase, **evidence}
+        if not destination.exists() or json.loads(destination.read_bytes()) != summary:
+            atomic_json(destination, summary)
+    return phase, evidence, assessed
+
+
+def save_report(run, replay):
+    from live import validate
+    from live.paper_evidence import report
+
+    # The immutable report calls validate.inspect internally. Save that full
+    # validation in the offline subprocess without a second pass over the tape.
+    inspect = validate.inspect
+
+    def save_validation(*args, **kwargs):
+        result = inspect(*args, **kwargs)
+        if not result["records"]:
+            result["errors"]["empty_recording"] = 1
+        atomic_json(run / "validation.json", result)
+        return result
+
+    validate.inspect = save_validation
+    try:
+        result = report(run, replay)
+    finally:
+        validate.inspect = inspect
+    atomic_json(run / "b6-evidence.json", result)
+    save_assessment(run.parent)
 
 
 def arm():
@@ -457,10 +493,7 @@ def main():
             capture(Path(a.args[0]).resolve(), int(a.args[1]))
     else:
         sys.path.insert(0, str(Path(a.args[0]).resolve()))
-        from live.paper_evidence import report
-
-        run = Path(a.args[1])
-        atomic_json(run / "b6-evidence.json", report(run, Path(a.args[2])))
+        save_report(Path(a.args[1]), Path(a.args[2]))
 
 
 if __name__ == "__main__":

@@ -158,3 +158,62 @@ def test_failed_or_missing_depth_evidence_cannot_pass_b6_with_an_intent():
         == "needs_review"
     )
     assert legacy.acceptance([b6_report(count=11, intent=True)])[0] == "collecting_more"
+
+
+def test_old_supervisor_report_command_records_validation_and_current_verdict(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(legacy, "DATA", tmp_path)
+    runtime = legacy.prepare()
+    run = tmp_path / "runs" / runtime.name / "recorded"
+    replay = tmp_path / "replay"
+    for output in (run / "paper", replay):
+        output.mkdir(parents=True)
+        (output / "daily.json").write_text(
+            '{"utc_days":{},"resolved_full_btc_windows":[],"stop_reason":"duration"}'
+        )
+        (output / "decisions.jsonl").touch()
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "latency.forward_paper.legacy",
+            "_report",
+            runtime,
+            run,
+            replay,
+        ],
+        cwd=legacy.ROOT,
+        check=True,
+    )
+    validation = json.loads((run / "validation.json").read_bytes())
+    report = json.loads((run / "b6-evidence.json").read_bytes())
+    assert (
+        validation["records"] == 0 and validation["errors"] == report["capture_errors"]
+    )
+    assert report["matches"] and not report["validated_and_sealed"]
+    summary_path = tmp_path / "assessments" / (runtime.name + ".json")
+    summary = json.loads(summary_path.read_bytes())
+    assert summary["runs"] == ["recorded"] and summary["phase"] == "needs_review"
+    assert summary["b6_accepted"] is False
+
+
+def test_legacy_needs_review_is_reassessed_without_starting_a_capture(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(legacy, "DATA", tmp_path)
+    monkeypatch.setattr(legacy, "prepare", lambda: tmp_path / "runtime")
+    run = tmp_path / "runs" / "runtime" / "recorded"
+    run.mkdir(parents=True)
+    (run / "b6-evidence.json").write_text(
+        json.dumps(dict(b6_report(intent=True), matches=False))
+    )
+    status = tmp_path / "status.json"
+    status.write_text('{"phase":"needs_review","run":"recorded"}')
+    monkeypatch.setattr(
+        legacy, "run_guarded", lambda *a, **kw: pytest.fail("unexpected subprocess")
+    )
+    legacy.service()
+    summary = json.loads((tmp_path / "assessments/runtime.json").read_bytes())
+    assert summary["phase"] == "needs_review" and summary["runs"] == ["recorded"]
+    assert json.loads(status.read_bytes())["b6_accepted"] is False

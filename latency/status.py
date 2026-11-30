@@ -343,6 +343,7 @@ def snapshot():
         "collecting_more": "сбор следующих окон",
     }
     outcome = {
+        "clock_flagged_windows_only": f"Окон с превышением погрешности часов — {n(evidence.get('observed_windows_including_clock_warnings'))}. В зачёте только окна с подтверждённым временем.",
         "no_observed_live_intent": "В проверенной записи правило ещё не выдало намерение.",
         "fewer_than_12_resolved_windows": "Для приёмки нужны 12 полных окон с исходом.",
         "recording_or_replay_failed_validation": "Нужна проверка записи и независимого повтора.",

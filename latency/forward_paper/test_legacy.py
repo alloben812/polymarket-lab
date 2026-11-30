@@ -217,3 +217,49 @@ def test_legacy_needs_review_is_reassessed_without_starting_a_capture(
     summary = json.loads((tmp_path / "assessments/runtime.json").read_bytes())
     assert summary["phase"] == "needs_review" and summary["runs"] == ["recorded"]
     assert json.loads(status.read_bytes())["b6_accepted"] is False
+
+
+def test_only_clock_warnings_continue_capture_without_counting_bad_windows_or_intent(
+    tmp_path,
+):
+    runs = tmp_path / "runs" / "runtime"
+    run = runs / "first"
+    (run / "paper").mkdir(parents=True)
+    errors = {"clock_over_20ms": 13}
+    report = dict(
+        b6_report(intent=True), capture_errors=errors, validated_and_sealed=False
+    )
+    (run / "b6-evidence.json").write_text(json.dumps(report))
+    (run / "validation.json").write_text(json.dumps(dict(errors=errors, records=900)))
+    (run / "status.json").write_text('{"state":"complete"}')
+    (run / "paper" / "daily.json").write_text('{"stop_reason":"duration"}')
+    phase, evidence, _ = legacy.save_assessment(runs)
+    assert phase == "collecting_more" and evidence["resolved_windows"] == 0
+    assert evidence["observed_windows_including_clock_warnings"] == 12
+    assert not evidence["observed_intent"] and not evidence["b6_accepted"]
+    mixed_errors = dict(errors, missing_ordinal=1)
+    for reported, validated in ((errors, mixed_errors), (mixed_errors, mixed_errors)):
+        (run / "b6-evidence.json").write_text(
+            json.dumps(dict(report, capture_errors=reported))
+        )
+        (run / "validation.json").write_text(
+            json.dumps(dict(errors=validated, records=900))
+        )
+        assert legacy.save_assessment(runs)[0] == "needs_review"
+    (run / "b6-evidence.json").write_text(json.dumps(report))
+    (run / "validation.json").write_text(json.dumps(dict(errors=errors, records=900)))
+    tail = run / "minute.gz.open"
+    tail.touch()
+    assert legacy.save_assessment(runs)[0] == "needs_review"
+    tail.unlink()
+    (runs / "second").mkdir()
+    (runs / "second" / "b6-evidence.json").write_text(
+        json.dumps(b6_report(intent=False))
+    )
+    assert legacy.save_assessment(runs)[1]["reason"] == "no_observed_live_intent"
+    (runs / "second" / "b6-evidence.json").write_text(
+        json.dumps(b6_report(intent=True))
+    )
+    assert legacy.save_assessment(runs)[0] == "reported"
+    (run / "b6-evidence.json").write_text(json.dumps(dict(report, matches=False)))
+    assert legacy.save_assessment(runs)[0] == "needs_review"

@@ -355,8 +355,17 @@ def service():
 
 def acceptance(reports):
     windows = qualified_windows(reports)
+    flagged = [r for r in reports if r.get("sealed_with_clock_warning")]
+    flagged_windows = {
+        slug for r in flagged for slug in r["full_5m_windows_with_official_resolution"]
+    }
     evidence = dict(
         resolved_windows=len(windows),
+        observed_windows_including_clock_warnings=len(windows | flagged_windows),
+        clock_flagged_runs=len(flagged),
+        clock_flagged_checks=sum(
+            r["capture_errors"]["clock_over_20ms"] for r in flagged
+        ),
         observed_intent=any(
             r.get("live_rule_reached_intent") is True
             for r in reports
@@ -365,7 +374,9 @@ def acceptance(reports):
         b6_accepted=False,
     )
     for r in reports:
-        if not r["matches"] or not r["validated_and_sealed"]:
+        if not r["matches"] or not (
+            r["validated_and_sealed"] or r.get("sealed_with_clock_warning")
+        ):
             return "needs_review", dict(
                 evidence,
                 reason="recording_or_replay_failed_validation",
@@ -385,6 +396,8 @@ def acceptance(reports):
                 return "needs_review", dict(
                     evidence, reason="missing_window_depth_evidence", window=window
                 )
+    if not windows and flagged_windows:
+        return "collecting_more", dict(evidence, reason="clock_flagged_windows_only")
     if len(windows) < 12:
         return "collecting_more", dict(
             evidence, reason="fewer_than_12_resolved_windows"
@@ -407,7 +420,37 @@ def save_assessment(runs):
     """Keep the evidence verdict independently of a supervisor's transient phase."""
     files = sorted(runs.glob("*/b6-evidence.json"))
     assessed = [path.parent.name for path in files]
-    phase, evidence = acceptance([json.loads(path.read_bytes()) for path in files])
+    reports = []
+    for path in files:
+        report = json.loads(path.read_bytes())
+        errors = report.get("capture_errors", {})
+        run = path.parent
+        report["sealed_with_clock_warning"] = False
+        if (
+            report["matches"]
+            and not report["validated_and_sealed"]
+            and isinstance(errors, dict)
+            and set(errors) == {"clock_over_20ms"}
+            and type(errors["clock_over_20ms"]) is int
+            and errors["clock_over_20ms"] > 0
+            and not any(run.glob("*.open"))
+            and (run / "status.json").is_file()
+            and (run / "paper" / "daily.json").is_file()
+            and (run / "validation.json").is_file()
+        ):
+            validation = json.loads((run / "validation.json").read_bytes())
+            report["sealed_with_clock_warning"] = (
+                validation.get("records", 0) > 0
+                and validation.get("errors") == errors
+                and json.loads((run / "status.json").read_bytes()).get("state")
+                == "complete"
+                and json.loads((run / "paper" / "daily.json").read_bytes()).get(
+                    "stop_reason"
+                )
+                == "duration"
+            )
+        reports.append(report)
+    phase, evidence = acceptance(reports)
     if assessed:
         destination = runs.parent.parent / "assessments" / (runs.name + ".json")
         destination.parent.mkdir(exist_ok=True)

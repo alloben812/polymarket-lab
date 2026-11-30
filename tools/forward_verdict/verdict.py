@@ -1,4 +1,4 @@
-"""Offline, reproducible journal verdict for leads 1–3 of forward-tests version 1.3."""
+"""Offline journal verdict for leads 1–3, forward-tests versions 1.3 and 1.3.1."""
 
 import argparse
 from datetime import datetime
@@ -12,6 +12,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path[:0] = [str(HERE), str(ROOT)]
 DAY = 86_400_000
+V131 = "1.3.1"
+V13_HASH = "025cc58cb6ac2d58edcac9f7b4c2db17477895cde3497a2321dc929e0f57382a"
 STATS = "7cc7da999a2f0b667679ee6ab958cfa27e3c3357b3beaab089cd0a768f318ba9"
 FAIR = "1644485f71669e6557ac02ac84c0c2295f3c34e2fcbb9c49f8d3c34c8961dd1e"
 MODULES = {
@@ -111,14 +113,21 @@ def header_evidence(rows, lead, code, as_of, synthetic):
         raise ValueError("Missing journal header")
     headers.sort(key=lambda h: ms(h["started_ms"]))
     first = headers[0]
-    if first["file_version"] != "1.3":
-        raise ValueError("Expected initial protocol 1.3")
+    if first["file_version"] not in {"1.3", V131}:
+        raise ValueError("Unsupported initial protocol version")
+    permitted_hashes = {code["verdict.py"]}
+    if first["file_version"] == "1.3":
+        permitted_hashes.add(V13_HASH)
     for h in headers:
         if bool(h.get("synthetic", False)) != synthetic:
             raise ValueError("Different simulation/production evidence")
         if not synthetic and h.get("producer") != "live":
             raise ValueError("This verdict requires the live recorder's journal")
-        if h["verdict_sha256"] != code["verdict.py"] or h["stats_sha256"] != STATS:
+        if (
+            h["verdict_sha256"] not in permitted_hashes
+            or h["verdict_sha256"] != first["verdict_sha256"]
+            or h["stats_sha256"] != STATS
+        ):
             raise ValueError("Journal code hashes do not match the registered verdict")
         if lead == 1 and h.get("fair_sha256") != FAIR:
             raise ValueError("Journal model hash does not match the frozen model")
@@ -196,9 +205,12 @@ def fields(lead, snapshot):
     return family, out, ok
 
 
-def epochs(lead, rows, day0, as_of, stage="paper"):
+def epochs(lead, rows, day0, as_of, stage="paper", initial_version="1.3"):
     baseline, last_snapshot = {}, {}
-    versions = {0: "1.3"}
+    versions = {0: initial_version}
+    sources, prior_sources, market_pairs = {}, {}, {}
+    per_asset_sources = initial_version == V131
+    accepted_source = None
     transitions, restarts, missing = [], [], set()
     current, epoch_start, pending = 0, day0, False
     before_restart = {}
@@ -234,7 +246,7 @@ def epochs(lead, rows, day0, as_of, stage="paper"):
                 or current != 0
                 or r["epoch"] != 1
                 or not r.get("reason")
-                or r["file_version"] == "1.3"
+                or r["file_version"] in {"1.3", initial_version}
             ):
                 raise ValueError("Invalid protocol restart")
             if r.get("threshold_changes") != {}:
@@ -244,6 +256,9 @@ def epochs(lead, rows, day0, as_of, stage="paper"):
             current, epoch_start, pending = 1, stamp, False
             versions[1] = r["file_version"]
             before_restart = dict(baseline)
+            prior_sources, sources = sources, {}
+            per_asset_sources = per_asset_sources or r["file_version"] == V131
+            market_pairs.clear()
             approved_changes = set(transitions[-1]["fields"])
             baseline.clear()
             last_snapshot.clear()
@@ -252,6 +267,37 @@ def epochs(lead, rows, day0, as_of, stage="paper"):
         changes = []
         if r["type"] == "market_rules":
             key, obs, eligible = fields(lead, r)
+            if lead == 3:
+                source = obs["resolutionSource"]
+                if per_asset_sources:
+                    del obs["resolutionSource"]
+                asset = r.get("asset")
+                if (
+                    isinstance(asset, str)
+                    and asset.strip()
+                    and isinstance(source, str)
+                    and source.strip()
+                ):
+                    pair = (key, asset)
+                    market_pairs[r["market"]] = pair
+                    if pair not in sources:
+                        # The restart authorizes only the exact source transition
+                        # that paused this pair. Every other pair keeps its baseline.
+                        expected = prior_sources.get(pair)
+                        if accepted_source is not None and pair == accepted_source[0]:
+                            expected = accepted_source[1]
+                        if (
+                            per_asset_sources
+                            and current
+                            and expected is not None
+                            and expected != source
+                        ):
+                            changes.append("resolutionSource")
+                        sources[pair] = source
+                    elif per_asset_sources and sources[pair] != source:
+                        changes.append("resolutionSource")
+                elif per_asset_sources:
+                    missing.add("missing_asset_or_resolution_source")
             if key not in baseline:
                 if stamp // DAY != epoch_start // DAY:
                     missing.add("missing_initial_class_snapshot")
@@ -279,13 +325,22 @@ def epochs(lead, rows, day0, as_of, stage="paper"):
                     missing.add("unsupported_market_class")
                 baseline[key] = obs
             else:
-                changes = [k for k, v in obs.items() if baseline[key][k] != v]
+                changes.extend(k for k, v in obs.items() if baseline[key][k] != v)
             if r["market"] in last_snapshot and last_snapshot[r["market"]] != key:
                 changes.append("market_class")
             last_snapshot[r["market"]] = key
         elif r["field"] in typ and r["old"] != r["new"]:
             changes = [r["field"]]
         if changes and not pending:
+            if lead == 3 and "resolutionSource" in changes:
+                pair = market_pairs.get(r["market"])
+                if pair is not None:
+                    accepted_source = (
+                        pair,
+                        r.get("new")
+                        if r["type"] == "rule_change"
+                        else r["resolutionSource"],
+                    )
             transitions.append(
                 {
                     "time_ms": stamp,
@@ -298,14 +353,16 @@ def epochs(lead, rows, day0, as_of, stage="paper"):
     return transitions, restarts, pending, sorted(missing)
 
 
-def apply_rules(report, lead, forward, day0, as_of, stage):
+def apply_rules(report, lead, forward, day0, as_of, stage, initial_version="1.3"):
     terminal = (
         report.get("verdict_at_ms")
         if report["verdict"] in ("да", "нет", "слишком редко")
         else None
     )
     through = min(terminal, as_of) if terminal is not None else as_of
-    changes, restarts, pending, missing = epochs(lead, forward, day0, through, stage)
+    changes, restarts, pending, missing = epochs(
+        lead, forward, day0, through, stage, initial_version
+    )
     gaps = [r for r in forward if r["type"] == "gap" and time_of(r) <= through]
     if gaps:
         unsupported = []
@@ -420,11 +477,12 @@ def generate(lead, stage, paths, as_of=None, synthetic=False):
     if as_of > watermark:
         raise ValueError("Observation time is later than the last journal timestamp")
     first, day0 = header_evidence(rows, lead, code, as_of, synthetic)
+    version = first["file_version"]
     if day0 is None:
         return {
             "lead": lead,
             "stage": stage,
-            "file_version": "1.3",
+            "file_version": version,
             "day0_ms": None,
             "as_of_ms": as_of,
             "verdict": "идёт",
@@ -457,7 +515,7 @@ def generate(lead, stage, paths, as_of=None, synthetic=False):
                     if r["type"] == "outcome" or time_of(r) <= decisions_through
                 ]
             base = paper.evaluate(lead, sample, t, day0, continued=continued)
-            return apply_rules(base, lead, sample, day0, t, "paper")
+            return apply_rules(base, lead, sample, day0, t, "paper", version)
 
         if stage == "paper":
             report, changes, restarts, insufficient = guarded_paper(as_of)
@@ -497,7 +555,7 @@ def generate(lead, stage, paths, as_of=None, synthetic=False):
                     paper.book_violations,
                 )
             report, changes, restarts, insufficient = apply_rules(
-                base, lead, forward, day0, as_of, "live"
+                base, lead, forward, day0, as_of, "live", version
             )
             report["initial_paper_verdict"] = initial["verdict"]
             report["continued_paper_verdict"] = continued["verdict"]
@@ -505,7 +563,7 @@ def generate(lead, stage, paths, as_of=None, synthetic=False):
         **report,
         "lead": lead,
         "stage": stage,
-        "file_version": "1.3",
+        "file_version": version,
         "as_of_ms": as_of,
         "day0_ms": day0,
         "synthetic": synthetic,

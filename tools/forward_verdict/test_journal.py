@@ -125,6 +125,100 @@ def test_automatic_change_and_one_restart():
     assert first["verdict"] == "пауза"
 
 
+def asset_rules(t, asset, source, rate="0.01"):
+    return dict(
+        meta(t, asset, rate),
+        lead=3,
+        asset=asset,
+        duration_s=86400,
+        daily_updown_series=True,
+        tags=["up-or-down"],
+        resolutionSource=source,
+    )
+
+
+def test_131_tracks_first_source_per_asset_and_keeps_fees_classwide(tmp_path):
+    day = verdict.DAY
+
+    initial = [
+        asset_rules(day, "BTC", "feed-btc"),
+        asset_rules(2 * day, "ETH", "feed-eth"),
+    ]
+    header = {**hdr(), "lead": 3, "file_version": "1.3.1"}
+    p = tmp_path / "log.gz"
+    add_jsonl(p, [header, *initial])
+    report = verdict.generate(3, "paper", [p], synthetic=True)
+    assert report["file_version"] == "1.3.1" and report["rule_change_count"] == 0
+    assert report["insufficient_rule_evidence"] == []
+    for extra, field in [
+        (asset_rules(2 * day + 1, "BTC", "changed"), "resolutionSource"),
+        (asset_rules(2 * day + 1, "SOL", "feed-sol", "0.02"), "feeSchedule.rate"),
+    ]:
+        add_jsonl(p, [header, *initial, extra])
+        report = verdict.generate(3, "paper", [p], synthetic=True)
+        assert report["verdict"] == "пауза" and report["rule_changes"][0]["fields"] == [
+            field
+        ]
+    add_jsonl(p, [dict(header, file_version="1.3"), *initial])
+    assert verdict.generate(3, "paper", [p], synthetic=True)["rule_change_count"] == 1
+
+
+def restart_source(t, version):
+    return dict(
+        type="restart",
+        ts_ms=t,
+        lead=3,
+        epoch=1,
+        file_version=version,
+        threshold_changes={},
+        reason="BTC resolution source changed",
+    )
+
+
+def test_restart_uses_131_semantics_on_upgrade_from_class_baseline():
+    d = verdict.DAY
+    rows = [
+        asset_rules(d, "BTC", "b1"),
+        asset_rules(d + 1, "BTC", "b2"),
+        restart_source(d + 2, "1.3.1"),
+        asset_rules(d + 3, "BTC", "b2"),
+        asset_rules(d + 4, "ETH", "e1"),
+    ]
+    changes, restarts, pending, missing = verdict.epochs(
+        3, rows, d, d + 4, initial_version="1.3"
+    )
+    assert len(changes) == 1 and restarts == [d + 2] and not pending and not missing
+    rows.append(asset_rules(d + 5, "ETH", "e2"))
+    assert len(verdict.epochs(3, rows, d, d + 5, initial_version="1.3")[0]) == 2
+
+
+def test_post_restart_source_change_scoped_to_registered_pair_and_value():
+    d = verdict.DAY
+    before = [
+        asset_rules(d, "BTC", "b1"),
+        asset_rules(d + 1, "ETH", "e1"),
+        asset_rules(d + 2, "BTC", "b2"),
+        restart_source(d + 3, "1.4"),
+    ]
+    good = before + [asset_rules(d + 4, "BTC", "b2"), asset_rules(d + 5, "ETH", "e1")]
+    assert verdict.epochs(3, good, d, d + 6, initial_version="1.3.1")[2:] == (False, [])
+    for unexpected in [
+        asset_rules(d + 4, "ETH", "e2"),
+        asset_rules(d + 4, "BTC", "b3"),
+    ]:
+        result = verdict.apply_rules(
+            {"verdict": "идёт", "stops": []},
+            3,
+            before + [unexpected],
+            d,
+            d + 6,
+            "paper",
+            "1.3.1",
+        )
+        assert result[0]["verdict"] == "нет"
+        assert len(result[1]) == 2 and result[1][1]["fields"] == ["resolutionSource"]
+
+
 def test_missing_rule_snapshot_withholds_pass():
     d = verdict.DAY
     row = {

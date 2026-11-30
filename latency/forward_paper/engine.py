@@ -7,6 +7,7 @@ import sqlite3
 import zlib
 
 from pmlab.fees import taker_fee
+from latency.forward_paper.rules import VERSION
 
 
 D = Decimal
@@ -248,7 +249,7 @@ class Engine:
                     "lane": lane,
                     "study_period": period,
                     "id": rid,
-                    "file_version": "1.3",
+                    "file_version": VERSION,
                     "epoch": 0,
                     "lead": lead,
                     "t_d": t,

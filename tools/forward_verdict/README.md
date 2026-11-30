@@ -1,4 +1,4 @@
-# Офлайн-вердикты по версии 1.3
+# Офлайн-вердикты по версиям 1.3 и 1.3.1
 
 Из корня клона с Python 3.11+:
 
@@ -15,8 +15,8 @@ python3 -m pytest -q tests tools/forward_verdict
 
 | Запись | Поля |
 |---|---|
-| `header` | `file_version` ("1.3" при старте), `lead`, `started_ms`, `approved_ms`, `registered_ms`, `verdict_sha256`, `stats_sha256`, для 1 также `fair_sha256`. Для настоящих записей `producer` = `live`. Для живой стадии требуется `micro_started_ms`. Время согласования и регистрации указывается по фактическим записям владельца и координатора. |
-| `market_rules` | `lead`, `market` (condition ID), `ts_ms`, `feeSchedule` с rate, exponent, takerOnly, `feeType`, при наличии `secondsDelay`. Для 1 — slug и duration_s. Для 2 — tags, outcomes, при наличии event_id Gamma. Для 3 — tags, duration_s, resolutionSource, для дневной серии Up/Down — daily_updown_series; asset, end_ms позволяют независимо проверить кластер. |
+| `header` | `file_version` ("1.3.1" при старте, "1.3" для старых записей), `lead`, `started_ms`, `approved_ms`, `registered_ms`, `verdict_sha256`, `stats_sha256`, для 1 также `fair_sha256`. Для настоящих записей `producer` = `live`. Для живой стадии требуется `micro_started_ms`. Время согласования и регистрации указывается по фактическим записям владельца и координатора. |
+| `market_rules` | `lead`, `market` (condition ID), `ts_ms`, `feeSchedule` с rate, exponent, takerOnly, `feeType`, при наличии `secondsDelay`. Для 1 — slug и duration_s. Для 2 — tags, outcomes, при наличии event_id Gamma. Для 3 — tags, duration_s, resolutionSource, для дневной серии Up/Down — daily_updown_series; asset, end_ms позволяют независимо проверить кластер. В 1.3.1 для зацепки 3 поле asset обязательно. Адрес источника сравнивается с первым адресом данной пары «класс рынка, актив», в том числе для активов, впервые появившихся после дня 0. |
 | `decision` | Поля решения из протокола, в т.ч. `file_version`, `epoch` (с 0), `lead`, `stage` (paper/live/twin), `market`, `token`, `id`, `cluster`, `t_d`, `status`, `delta_s` и `limit`. Для исполнения — `shares`, `avg_px`, `fee_usd`, `cost_usd`; по возможности `fill_levels` с ценой и числом акций. Ставка берётся из предшествующего снимка условий рынка. |
 | Данные стакана для 3 | `books` — словарь по двум ID токенов, у каждого `bids` и `asks`. Уровень — пара цена/акции или объект с price, size. `ask_at_trigger`, `bid_at_trigger`, `ask_size_usd_at_trigger` сверяются с уровнями. Сумма на аске указывается в USD. |
 | `outcome` | `market`, `winner_token`, `resolved_ms` и при наличии `known_at_ms` — когда исход стал известен программе. Отложенное получение влияет на время доступности результата и на оценку открытых позиций. |

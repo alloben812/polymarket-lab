@@ -33,3 +33,38 @@ def test_registration_absent_and_preregistration_cannot_assign_day_zero(tmp_path
     assert gate.dates(1) == {}
     receiver = SimpleNamespace(rule_gate=gate)
     assert service.Run.staged(receiver, {"lead": 1}, 1)["study_period"] == "preliminary"
+
+
+def test_source_for_new_asset_is_remembered_across_restart(tmp_path):
+    from latency.forward_paper.rules import DAY
+    from latency.forward_paper.test_universe import event, market
+    from latency.forward_paper.universe import market_row
+
+    e = event("eth-updown", ("crypto", "up-or-down"))
+    e["title"] = "Ethereum Up or Down - November 30"
+    raw = dict(market(), outcomes='["Up","Down"]', resolutionSource="eth-source")
+    m = market_row(3, e, raw)
+    assert m["eligible"]
+    gate = RuleGate(tmp_path, lambda *a, **kw: None)
+    gate.registration.write_text(
+        '{"3":{"approved_ms":1,"registered_ms":2,"day0_ms":86400000}}'
+    )
+    gate.check(m, DAY)
+    other = dict(
+        m,
+        condition_id="btc",
+        asset="BTC",
+        rules=dict(m["rules"], resolutionSource="btc-source"),
+    )
+    gate.check(other, 2 * DAY)
+    assert gate.allowed(3)
+    changes = []
+    gate = RuleGate(tmp_path, lambda kind, now, **row: changes.append((kind, row)))
+    gate.check(
+        dict(other, rules=dict(other["rules"], resolutionSource="new-source")),
+        2 * DAY + 1,
+    )
+    assert not gate.allowed(3)
+    assert [r["field"] for kind, r in changes if kind == "rule_change"] == [
+        "resolutionSource"
+    ]

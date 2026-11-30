@@ -29,7 +29,7 @@ from latency.sources.source_clock import sample as clock_sample
 from latency.forward_paper.books import Books
 from latency.forward_paper.btc import BtcEngine, decision_delay
 from latency.forward_paper.engine import Engine
-from latency.forward_paper.rules import RuleGate
+from latency.forward_paper.rules import RuleGate, VERSION
 from latency.forward_paper.report import report_loop
 from latency.forward_paper.universe import discover, GAMMA
 
@@ -728,14 +728,14 @@ class Run:
             await asyncio.sleep(8)
 
     async def run(self):
-        self.emit("startup", code=hashes(), file_version="1.3", day0=None)
+        self.emit("startup", code=hashes(), file_version=VERSION, day0=None)
         code = hashes()
         for lead in (1, 2, 3):
             dates = self.rule_gate.dates(lead)
             self.emit(
                 "header",
                 lead=lead,
-                file_version="1.3",
+                file_version=VERSION,
                 producer="live",
                 started_ms=self.started,
                 approved_ms=dates.get("approved_ms"),

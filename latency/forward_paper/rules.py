@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 DAY = 86400000
+VERSION = "1.3.1"
 
 
 def snapshot(m):
@@ -77,9 +78,7 @@ class RuleGate:
             }
         )
         if lead == "3":
-            current.update(
-                resolutionSource=r["resolutionSource"], duration_s=r["duration_s"]
-            )
+            current["duration_s"] = r["duration_s"]
         elif lead == "2":
             current.update(
                 mention_markets="mention-markets" in r["tags"],
@@ -91,26 +90,53 @@ class RuleGate:
                 slug_pattern=m["slug"].startswith("btc-updown-5m-"),
             )
         before = self.state["classes"].get(key)
-        if before == current:
+        previous = None if before is None else dict(before)
+        changed_source = False
+        if lead == "3":
+            asset = r["asset"]
+            source = r["resolutionSource"]
+            if previous is not None and "resolutionSource" in previous:
+                # An old class-level baseline cannot identify which asset it described.
+                self.state["paused"][lead] = "unversioned_source_baseline"
+                previous.pop("resolutionSource")
+                changed_source = True
+            sources = self.state.setdefault("sources", {}).setdefault(key, {})
+            if not asset or not source:
+                self.state["paused"][lead] = "missing_asset_or_resolution_source"
+                changed_source = True
+            elif sources.get(asset) != source:
+                if asset in sources:
+                    self.state["paused"][lead] = "rule_change"
+                    self.emit(
+                        "rule_change",
+                        now,
+                        lead=int(lead),
+                        market=m["condition_id"],
+                        field="resolutionSource",
+                        old=sources[asset],
+                        new=source,
+                    )
+                sources[asset] = source
+                changed_source = True
+        if previous == current and not changed_source and m["eligible"]:
             return
-        if before is None:
-            self.state["classes"][key] = current
+        if previous is None:
             if now // DAY != d["day0_ms"] // DAY:
                 self.state["paused"][lead] = "missing_initial_class"
-        else:
+        elif previous != current:
             self.state["paused"][lead] = "rule_change"
             for k, v in current.items():
-                if v != before.get(k):
+                if v != previous.get(k):
                     self.emit(
                         "rule_change",
                         now,
                         lead=int(lead),
                         market=m["condition_id"],
                         field=k,
-                        old=before.get(k),
+                        old=previous.get(k),
                         new=v,
                     )
-            self.state["classes"][key] = current
+        self.state["classes"][key] = current
         if not m["eligible"]:
             self.state["paused"][lead] = "ineligible_initial_rules"
         tmp = self.state_path.with_suffix(".tmp")

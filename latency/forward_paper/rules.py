@@ -1,0 +1,121 @@
+"""Keep every observed rule snapshot. Bind formal decisions to the registered day zero."""
+
+import json
+from pathlib import Path
+
+DAY = 86400000
+
+
+def snapshot(m):
+    return dict(
+        lead=m["lead"],
+        market=m["condition_id"],
+        slug=m["slug"],
+        tags=m["tags"],
+        outcomes=list(m["tokens"]),
+        asset=m["asset"],
+        end_ms=m["end_ms"],
+        event_id=m["cluster"] if m["lead"] == 2 else None,
+        duration_s=(m["end_ms"] - m["start_ms"]) // 1000,
+        daily_updown_series=m["lead"] == 3 and set(m["tokens"]) == {"Up", "Down"},
+        **m["rules"],
+    )
+
+
+class RuleGate:
+    def __init__(self, directory: Path, emit):
+        self.state_path = directory / "formal-rules.json"
+        self.state = (
+            json.loads(self.state_path.read_text())
+            if self.state_path.exists()
+            else {"classes": {}, "paused": {}}
+        )
+        self.emit = emit
+        self.registration = directory / "registration.json"
+
+    def dates(self, lead):
+        if not self.registration.exists():
+            return {}
+        d = json.loads(self.registration.read_text()).get(str(lead), {})
+        if not all(
+            type(d.get(k)) is int and d[k] > 0
+            for k in ("approved_ms", "registered_ms", "day0_ms")
+        ):
+            return {}
+        if d["day0_ms"] % DAY or d["day0_ms"] <= max(
+            d["approved_ms"], d["registered_ms"]
+        ):
+            raise ValueError("invalid registration date")
+        return d
+
+    def check(self, m, now):
+        r = snapshot(m)
+        self.emit("market_rules", now, **r)
+        d = self.dates(m["lead"])
+        # Preliminary observations never establish a class baseline for the verdict.
+        if not d or now < d["day0_ms"]:
+            return
+        lead = str(m["lead"])
+        rules = r["feeSchedule"] or {}
+        cls = (
+            "btc-5m"
+            if lead == "1"
+            else "mentions"
+            if lead == "2"
+            else "daily-updown"
+            if r["daily_updown_series"]
+            else "multi-strikes"
+            if "multi-strikes" in r["tags"]
+            else "hit-price"
+        )
+        key = f"{lead}/{cls}"
+        current = {k: r[k] for k in ("secondsDelay", "feeType")}
+        current.update(
+            {
+                "feeSchedule." + k: rules.get(k)
+                for k in ("rate", "exponent", "takerOnly")
+            }
+        )
+        if lead == "3":
+            current.update(
+                resolutionSource=r["resolutionSource"], duration_s=r["duration_s"]
+            )
+        elif lead == "2":
+            current.update(
+                mention_markets="mention-markets" in r["tags"],
+                binary=set(r["outcomes"]) == {"Yes", "No"},
+            )
+        else:
+            current.update(
+                duration_s=r["duration_s"],
+                slug_pattern=m["slug"].startswith("btc-updown-5m-"),
+            )
+        before = self.state["classes"].get(key)
+        if before == current:
+            return
+        if before is None:
+            self.state["classes"][key] = current
+            if now // DAY != d["day0_ms"] // DAY:
+                self.state["paused"][lead] = "missing_initial_class"
+        else:
+            self.state["paused"][lead] = "rule_change"
+            for k, v in current.items():
+                if v != before.get(k):
+                    self.emit(
+                        "rule_change",
+                        now,
+                        lead=int(lead),
+                        market=m["condition_id"],
+                        field=k,
+                        old=before.get(k),
+                        new=v,
+                    )
+            self.state["classes"][key] = current
+        if not m["eligible"]:
+            self.state["paused"][lead] = "ineligible_initial_rules"
+        tmp = self.state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.state))
+        tmp.replace(self.state_path)
+
+    def allowed(self, lead):
+        return str(lead) not in self.state["paused"]

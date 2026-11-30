@@ -2,6 +2,11 @@
 
 import argparse
 from datetime import UTC, datetime, timedelta
+from email.utils import parsedate_to_datetime
+from http.client import IncompleteRead
+from math import isfinite
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 import fcntl
 from hashlib import sha256
 import json
@@ -18,7 +23,7 @@ from latency.run import DATA, write_json
 from latency.tape_sweep.fetch import exclusion_until
 from .frames import frames, token
 from .one_market import FIELDS
-from .preflight import HOURS, ROOT, Reader
+from .preflight import HOURS, ROOT, REVISION
 
 OUT = DATA / "book_gate" / "hours"
 SOURCE = Path(__file__).parent
@@ -43,9 +48,130 @@ def protect():
         time.sleep(min(30, max(1, end - time.time())))
 
 
+class PacedReader:
+    """One public request at a time; keep a suspended object's verified prefix in RAM."""
+
+    def __init__(self, mib_s=1.5):
+        if not isfinite(mib_s) or mib_s <= 0:
+            raise ValueError("bandwidth must be positive")
+        self.mib_s = mib_s
+        self.interval = 1.0
+        self.next_request = 0.0
+        self.next_health = 0.0
+        self.rate = mib_s
+        self.paused = False
+
+    def health(self):
+        mono = time.monotonic()
+        if mono >= self.next_health:
+            self.next_health = mono + 1
+            self.paused = (OUT / "pause").is_file() or bool(
+                exclusion_until(time.time(), safety=60)
+            )
+            now = time.time_ns() // 1_000_000
+            state_file = DATA / "nhl/status.json"
+            active = False
+            if state_file.exists():
+                info = json.loads(state_file.read_bytes())
+                active = (
+                    bool(info.get("active"))
+                    or 0 < (info.get("next_capture_ms") or 0) - now <= 120_000
+                )
+            self.rate = min(self.mib_s, 0.375) if active else self.mib_s
+        return self.paused, self.rate
+
+    def fetch(self, url, cap):
+        body = bytearray()
+        failures = 0
+        expected = None
+        while True:
+            while self.health()[0]:
+                time.sleep(1)
+            time.sleep(max(0.0, self.next_request - time.monotonic()))
+            self.next_request = time.monotonic() + self.interval
+            headers = {
+                "User-Agent": "polymarket-lab public archive research/1",
+                "Accept-Encoding": "identity",
+            }
+            if body:
+                headers["Range"] = f"bytes={len(body)}-"
+            try:
+                with urlopen(Request(url, headers=headers), timeout=25) as response:
+                    if body and (
+                        response.status != 206
+                        or expected is None
+                        or response.headers.get("Content-Range")
+                        != f"bytes {len(body)}-{expected - 1}/{expected}"
+                    ):
+                        raise ValueError(
+                            "server did not resume the exact immutable object"
+                        )
+                    if not body:
+                        if response.status != 200:
+                            raise ValueError(
+                                "unexpected status for complete archive object"
+                            )
+                        length = response.headers.get("Content-Length")
+                        expected = int(length) if length else None
+                        if expected is not None and expected > cap:
+                            raise ValueError("archive object exceeds byte cap")
+                    while True:
+                        paused, rate = self.health()
+                        if paused:
+                            break
+                        tick = time.monotonic()
+                        piece = response.read(min(64 * 1024, cap + 1 - len(body)))
+                        if not piece:
+                            if expected is not None and len(body) != expected:
+                                raise IncompleteRead(b"")
+                            return body
+                        body.extend(piece)
+                        if len(body) > cap:
+                            raise ValueError("archive object exceeds byte cap")
+                        # No credit accrues during network stalls or pauses.
+                        time.sleep(
+                            max(
+                                0,
+                                len(piece) / (rate * 1024**2)
+                                - (time.monotonic() - tick),
+                            )
+                        )
+                # A protected window can last longer than the upstream socket timeout.
+                # Close the socket now and explicitly resume the verified prefix later.
+                if expected is None:
+                    body.clear()
+            except HTTPError as exc:
+                failures += 1
+                if failures >= 3 or exc.code not in {429, 500, 502, 503, 504}:
+                    raise
+                delay = 2**failures
+                if exc.code == 429:
+                    self.interval *= 2
+                    retry = exc.headers.get("Retry-After", "")
+                    delay = max(
+                        60,
+                        self.interval,
+                        int(retry)
+                        if retry.isdecimal()
+                        else (
+                            parsedate_to_datetime(retry) - datetime.now(UTC)
+                        ).total_seconds()
+                        if retry
+                        else 0,
+                    )
+                self.next_request = time.monotonic() + delay
+            except (TimeoutError, ConnectionError, IncompleteRead, URLError):
+                failures += 1
+                if failures >= 3:
+                    raise
+                if expected is None:
+                    body.clear()
+                self.next_request = time.monotonic() + 2**failures
+
+
 class Archive:
-    def __init__(self, status=lambda **fields: None):
-        self.reader = Reader()
+    def __init__(self, status=lambda **fields: None, reader=None):
+        self.reader = reader or PacedReader()
         self.bytes = 0
         self.maps = {}
         self.status = status
@@ -410,7 +536,88 @@ def summary(universe):
         for h in HOURS
         if (p := OUT / (h + ".json")).exists()
     }
-    return gate_summary(reports, universe)
+    outcome = gate_summary(reports, universe)
+    for hour, doc in reports.items():
+        ident = doc.get("input_identity")
+        if not ident:
+            issues = ["legacy_unsigned_result"]
+        else:
+            content = dict(doc)
+            digest = content.pop("result_sha256", None)
+            expected = identity(
+                hour, universe, doc.get("warmup_hours", 1), scorer_hashes()
+            )
+            issues = (
+                []
+                if ident == expected and digest == json_hash(content)
+                else ["changed_input_or_result"]
+            )
+        if issues:
+            outcome["gaps"].setdefault(hour, []).extend(issues)
+    if outcome["hours_computed"] == len(HOURS) and outcome["gaps"]:
+        outcome["comparison"] = "incomplete"
+    return outcome
+
+
+def json_hash(value):
+    return sha256(
+        json.dumps(
+            value, sort_keys=True, separators=(",", ":"), allow_nan=False
+        ).encode()
+    ).hexdigest()
+
+
+def scorer_hashes():
+    root = SOURCE.parents[1]
+    paths = [
+        SOURCE / "hours.py",
+        SOURCE / "frames.py",
+        SOURCE / "preflight.py",
+        SOURCE / "one_market.py",
+        root / "latency/nhl/replay.py",
+        root / "pmlab/fees.py",
+        root / "pmlab/stats.py",
+    ]
+    return {str(p.relative_to(root)): sha256(p.read_bytes()).hexdigest() for p in paths}
+
+
+def identity(hour, universe, warmup, code):
+    return dict(
+        version=VERSION,
+        hour=hour,
+        archive_revision=REVISION,
+        warmup_hours=warmup,
+        protocol_sha256="2d921ee60081371e8a6825ce31dcd292d9cdbdea1972417addb6d4957d63b04c",
+        markets_sha256=json_hash(
+            {i: universe["markets"][i] for i in sorted(universe["hours"][hour])}
+        ),
+        archive_conditions_sha256=json_hash(
+            sorted(universe.get("archive_hours", {}).get(hour, []))
+        ),
+        code=code,
+    )
+
+
+def seal(result, identity):
+    content = {**result, "input_identity": identity}
+    return {**content, "result_sha256": json_hash(content)}
+
+
+def checkpoint(path, ident, universe):
+    if not path.exists():
+        return False
+    doc = json.loads(path.read_bytes())
+    digest = doc.pop("result_sha256", None)
+    if not digest or json_hash(doc) != digest or doc.get("input_identity") != ident:
+        raise ValueError(
+            "previous result has incompatible or unverified inputs; preserve it for review"
+        )
+    hour = ident["hour"]
+    if gate_summary({hour: doc}, universe)["gaps"]:
+        raise ValueError(
+            "verified result has incomplete coverage; review seed or universe before retrying"
+        )
+    return True
 
 
 def main():
@@ -424,6 +631,12 @@ def main():
     )
     parser.add_argument(
         "--warmup-hours", type=int, default=1, choices=range(1, 25), metavar="N"
+    )
+    parser.add_argument(
+        "--mib-s",
+        type=float,
+        default=1.5,
+        help="maximum MiB/s per transfer; active NHL capture caps it at 0.375 MiB/s",
     )
     args = parser.parse_args()
     universe = json.loads(args.universe.read_bytes())
@@ -441,14 +654,20 @@ def main():
                 dict(version=VERSION, checked_ms=time.time_ns() // 1_000_000, **fields),
             )
 
+        reader = PacedReader(args.mib_s)
+        code = scorer_hashes()
         for hour in hours:
 
             def update(**fields):
                 progress(state="running", target_hour=hour, pid=os.getpid(), **fields)
 
-            arc = Archive(update)
+            ident = identity(hour, universe, args.warmup_hours, code)
+            arc = Archive(update, reader)
             update()
             try:
+                if checkpoint(OUT / (hour + ".json"), ident, universe):
+                    print(hour, "verified existing result", flush=True)
+                    continue
                 result = run_hour(hour, universe, arc, args.warmup_hours)
             except Exception as exc:
                 progress(
@@ -458,7 +677,7 @@ def main():
                     network_bytes=arc.bytes,
                 )
                 raise
-            write_json(OUT / (hour + ".json"), result)
+            write_json(OUT / (hour + ".json"), seal(result, ident))
             print(hour, json.dumps(result["totals"]), flush=True)
         write_json(OUT / "comparison.json", summary(universe))
         progress(state="finished", hours=hours)

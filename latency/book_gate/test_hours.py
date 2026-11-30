@@ -116,3 +116,91 @@ def test_gate_does_not_pass_on_partial_hours_or_partial_evidence():
     reports[h]["missing_initial"].clear()
     reports[h]["totals"]["net_mid_usd"] += 20
     assert hours.gate_summary(reports, a)["comparison"] == "mismatch"
+
+
+def test_pacer_does_not_bank_stall_time(monkeypatch):
+    import io
+
+    size = 3 * 64 * 1024
+
+    class Response(io.BytesIO):
+        status = 200
+        headers = {"Content-Length": str(size)}
+
+    tick = [0.0]
+    monkeypatch.setattr(hours.time, "monotonic", lambda: tick[0])
+    monkeypatch.setattr(
+        hours.time, "sleep", lambda duration: tick.__setitem__(0, tick[0] + duration)
+    )
+    monkeypatch.setattr(hours, "urlopen", lambda *a, **kw: Response(b"x" * size))
+    reader = hours.PacedReader(1.5)
+    monkeypatch.setattr(reader, "health", lambda: (False, 1.5))
+    assert len(reader.fetch("https://example.net/archive", size)) == size
+    assert tick[0] == pytest.approx(size / (1.5 * 1024**2))
+    with pytest.raises(ValueError, match="positive"):
+        hours.PacedReader(0)
+
+
+def test_pause_closes_socket_and_resumes_exact_remaining_range(monkeypatch):
+    import io
+
+    size = 2 * 64 * 1024
+
+    class Response(io.BytesIO):
+        pass
+
+    count = [0]
+    paused = iter([False, False, True, False, False, False])
+
+    def open_(req, **kw):
+        n = count[0]
+        count[0] += 1
+        if n:
+            assert req.headers["Range"] == f"bytes={size // 2}-"
+        resp = Response(b"b" * (size // 2) if n else b"a" * size)
+        resp.status = 206 if n else 200
+        resp.headers = (
+            {"Content-Range": f"bytes {size // 2}-{size - 1}/{size}"}
+            if n
+            else {"Content-Length": str(size)}
+        )
+        return resp
+
+    monkeypatch.setattr(hours, "urlopen", open_)
+    monkeypatch.setattr(hours.time, "sleep", lambda _: None)
+    reader = hours.PacedReader()
+    monkeypatch.setattr(reader, "health", lambda: (next(paused, False), 1.5))
+    assert reader.fetch("https://example.net/archive", size) == b"a" * (
+        size // 2
+    ) + b"b" * (size // 2)
+    assert count[0] == 2
+
+
+def test_checkpoint_requires_checksum_input_identity_and_coverage(tmp_path):
+    import json
+
+    h = hours.HOURS[0]
+    a = {"markets": {"c": {"market_id": "7"}}, "archive_hours": {h: ["c"]}}
+    ident = {"hour": h, "source_hash": "test"}
+    r = dict(
+        version=hours.VERSION,
+        hour=h,
+        markets=[{"market_id": "7", "rows": 10}],
+        missing_initial=[],
+        read_errors={},
+        all_fills_valued=True,
+        delta_mid_usd=0,
+        totals=dict(events=0, filled=0, valued=0, event_bbo_matched=0, net_mid_usd=0),
+    )
+    p = tmp_path / "checkpoint.json"
+    assert hours.checkpoint(p, ident, a) is False
+    p.write_text(json.dumps(hours.seal(r, ident)))
+    assert hours.checkpoint(p, ident, a) is True
+    with pytest.raises(ValueError, match="unverified"):
+        hours.checkpoint(p, dict(ident, source_hash="changed"), a)
+    p.write_text(json.dumps({**hours.seal(r, ident), "read_errors": {"m": "a"}}))
+    with pytest.raises(ValueError, match="unverified"):
+        hours.checkpoint(p, ident, a)
+    p.write_text(json.dumps(hours.seal(dict(r, missing_initial=["m"]), ident)))
+    with pytest.raises(ValueError, match="incomplete coverage"):
+        hours.checkpoint(p, ident, a)

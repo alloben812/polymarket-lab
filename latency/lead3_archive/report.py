@@ -13,6 +13,7 @@ from .catalog import FIRST, LAST, database, status
 from latency.run import write_json
 from .net import ARCHIVE_REVISION, DATA, protect
 from .scoring import summarize
+from .prefix import certify
 
 
 def entries(item, shift):
@@ -35,17 +36,21 @@ def entries(item, shift):
             yield {**base, **row}
 
 
+def read_items(doc):
+    protect()
+    tape = DATA / "days" / doc["decision_file"]
+    if sha256(tape.read_bytes()).hexdigest() != doc["decision_sha256"]:
+        raise ValueError("sealed decisions failed checksum")
+    with gzip.open(tape, "rt") as f:
+        for line in f:
+            yield json.loads(line)
+
+
 def streams(files, shift):
-    # Days are selected by endDate, while membership and ordering use t_d.
-    # Sort globally even when another day's delayed close overlaps this one.
+    # End-date membership and decision-time order can cross a UTC boundary.
     for doc in files:
-        protect()
-        tape = DATA / "days" / doc["decision_file"]
-        if sha256(tape.read_bytes()).hexdigest() != doc["decision_sha256"]:
-            raise ValueError("sealed decisions failed checksum")
-        with gzip.open(tape, "rt") as f:
-            for line in f:
-                yield entries(json.loads(line), shift)
+        for item in read_items(doc):
+            yield entries(item, shift)
 
 
 def ordered_rows(files, shift, horizon):
@@ -133,19 +138,28 @@ def report(shift=0):
     while str(d) in days_done:
         d += timedelta(days=1)
     as_of = int(datetime.combine(d, datetime.min.time(), tzinfo=UTC).timestamp() * 1000)
-    ordered = ordered_rows(receipts, shift, as_of)
-    # Discovery sample in resolution_bonds/protocol.md section 2 used the
-    # half-open interval [2026-10-20 00:00 UTC, 2026-11-25 00:00 UTC).
-    result = summarize(
-        ordered,
-        ordered=True,
-        as_of_ms=as_of,
-        coverage_complete=complete,
-        bbo_matched=bbo["matched"],
-        bbo_checked=sum(bbo.values()),
-        discovery_start="2026-10-20",
-        discovery_end="2026-11-24",
+
+    def score(proven, matched, checked):
+        # Discovery sample was [2026-10-20 00:00 UTC, 2026-11-25 00:00 UTC).
+        return summarize(
+            ordered_rows(receipts, shift, as_of),
+            ordered=True,
+            as_of_ms=as_of,
+            coverage_complete=proven,
+            bbo_matched=matched,
+            bbo_checked=checked,
+            discovery_start="2026-10-20",
+            discovery_end="2026-11-24",
+        )
+
+    result = score(False, bbo["matched"], sum(bbo.values()))
+    prefix = certify(
+        result, receipts, bounds, db, shift, checkpoint_source, read_items, entries
     )
+    if prefix["cutoff"] is not None:
+        result = score(
+            prefix["coverage_proven"], prefix["bbo_matched"], prefix["bbo_checked"]
+        )
     recorded_fee_count = 0
     pnl_at_actual_fee = Decimal(0)
     for row in ordered_rows(receipts, shift, as_of):
@@ -169,6 +183,8 @@ def report(shift=0):
         days_processed=len(receipts),
         published_bounds=bounds,
         checkpoint_source=source,
+        prefix_certificate=prefix,
+        full_period_coverage_complete=bool(complete),
         excluded_window_counts=dict(outside),
         expected_days=len(coverage_dates),
         catalog=snapshot,

@@ -1,6 +1,6 @@
 """Immutable protocol inputs, shared archive policy and resumable Parquet acquisition."""
 
-import gzip
+from http.client import IncompleteRead
 import hashlib
 import json
 import os
@@ -170,7 +170,12 @@ class Wire:
                                 state["stop"] = "repeated 429 at interval >=5s"
                             save(DATA, policy)
                         raise Retry("HTTP " + str(exc.code)) from None
-                    except (TimeoutError, ConnectionError, OSError) as exc:
+                    except (
+                        IncompleteRead,
+                        TimeoutError,
+                        ConnectionError,
+                        OSError,
+                    ) as exc:
                         raise Retry(type(exc).__name__) from None
             time.sleep(min(5, max(0.02, wait)))
 
@@ -246,6 +251,7 @@ def parquet(root, wire, h, file):
             offset += len(chunk)
     with temp.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != sha:
-            raise ValueError("archive object digest mismatch")
+            temp.unlink()
+            raise Retry("archive object digest mismatch")
     temp.replace(path)
     return path

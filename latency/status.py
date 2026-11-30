@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from latency.tape_sweep.fetch import status as tape_status
+from latency import panel_feed
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -712,6 +714,11 @@ def snapshot():
         items=items,
         journal=JOURNAL,
         journal_entries=journal_entries(),
+        coordinator=panel_feed.build(
+            data=DATA,
+            journal=JOURNAL_FILES.parent,
+            now=datetime.fromtimestamp(now, UTC),
+        ),
     )
 
 
@@ -724,10 +731,12 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/":
             data = (HERE / "status.html").read_bytes()
             mime = "text/html"
-        elif path == "/status.json":
+        elif path in ("/status.json", "/codex-status.json"):
             try:
                 data = json.dumps(
-                    snapshot(), ensure_ascii=False, allow_nan=False
+                    snapshot() if path == "/status.json" else panel_feed.build(),
+                    ensure_ascii=False,
+                    allow_nan=False,
                 ).encode()
             except (OSError, ValueError, subprocess.SubprocessError):
                 self.send_error(503)
@@ -780,7 +789,10 @@ if __name__ == "__main__":
     )
     cmd = parser.parse_args().command
     if cmd == "serve":
+        from latency.panel_publish import periodic
+
         with ThreadingHTTPServer((HOST, PORT), Handler) as server:
+            Thread(target=periodic, name="coordinator-feed", daemon=True).start()
             server.serve_forever()
     elif cmd == "arm":
         arm()

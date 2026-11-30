@@ -206,3 +206,5 @@ in the preceding 6 hours: D2 0.14% (P), D1 0.00% (P). D3 was not re-run under th
 
 - Start (23:02:22 UTC): COMMON.md 1751e69326f56dded121a7d6e128a5de1095bfd45fbae09725ff3976b11f1f38; protocol.md 89760bbbefb68b0864dbce1c7d73769fd16f88ea7d4bc219693f7921bc778302.
 - End: see the line appended below by the executor from `sha256sum` and `date -u`.
+- End (Mon Nov 30 23:22:26 UTC 2026): COMMON.md 1751e69326f56dded121a7d6e128a5de1095bfd45fbae09725ff3976b11f1f38; protocol.md 89760bbbefb68b0864dbce1c7d73769fd16f88ea7d4bc219693f7921bc778302. Both equal the start hashes.
+- Time spent: about 21 minutes of the 120. After the last edit (paths made relative to the script) `c2`, `c4_run` and `c5_diag` were re-run; `widths_28_29.csv` and `calendar_markets.csv` are byte-identical to the first run.

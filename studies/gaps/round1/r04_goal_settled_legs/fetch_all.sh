@@ -2,7 +2,7 @@
 # one archive download in flight (sequential), each hour deleted right after extraction. usage: fetch_all.sh <data_dir> <first> <last> (indices in planned order)
 D=$1; A=$2; B=$3
 S=$(cd "$(dirname "$0")" && pwd)
-python3 -I -c "import json;print('\n'.join(json.load(open('/home/user/polymarket-lab/data/soccer_follow_books/planned_hours.json'))['order'][$A:$B]))" > $D/order_slice.txt
+python3 -I -c "import json;print('\n'.join(json.load(open('$D/../soccer_follow_books/planned_hours.json'))['order'][$A:$B]))" > $D/order_slice.txt
 for TAG in $(cat $D/order_slice.txt); do
   if [ -f $D/ext/$TAG.npz ]; then echo "$TAG have"; continue; fi
   s=$(date +%s)

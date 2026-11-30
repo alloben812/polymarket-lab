@@ -104,3 +104,17 @@ book update in the 60 s around q. Otherwise CANDIDATE. Kill conditions are evalu
   times, zip-compressed npz): the 28 pickles were converted (assert on shapes and price equality) and deleted, total of the 40 hours is about 0.5 GB. Replay prices
   are x/10000 (exact for 4-decimal prices); sizes are float32 (relative error < 1e-7). No decision or definition changed; no deciding number had been computed.
 - 23:12 UTC the driver was restarted for the remaining hours (same order, indices 0..39, one download at a time, raw hour deleted right after extraction).
+- 23:15 UTC all 40 hours extracted (first 40 of the order, 0 failed, no HTTP 429/403 from the archive). `compute.py` run 23:16 (one pass, 62 s), `analyze.py` first run 23:16.
+- After the first run (decisions recorded here, they change no definition above):
+  * A sensitivity set "replay equals the last recorded best_bid_ask" was added to analyze.py, after seeing that 5 guard-passing events have a replayed ask where the recorded
+    best_bid_ask has none and 4 of them are crossed books (replayed ask <= best bid, stale levels in the replay). The main numbers stay those of the protocol rule on the replayed book.
+  * Hand check (`hand_check.py`, naive pandas code that does not use extract2/extio/compute): 4 events in 2 re-downloaded hours (deleted after the check) reproduce best bid, best ask
+    and depth of compute.py exactly, including one crossed book (the replay semantics of the football study produce it from the raw rows).
+  * `diag_left.py`: state at the coverage start of the 1,219 markets that were already settled and left out (diagnostic only).
+  * ESPN cross-check: no event of the sample is in `data/gaps_sports_lag/games.json` (81 soccer games of 2026-11-21..27) or in `data/live_goals/matches.json` (2026-11-27 onward), so
+    the public endpoints were used for 40 matches: guard-passing-event matches of the leagues ESPN covers in sports_score_lag (epl, lal, bun, sea, fl1, ucl, uel), ordered by
+    sha1 of the event slug, first 40. robots.txt of site.api.espn.com answers HTTP 403 (no file; under RFC 9309 a 4xx robots.txt means no restriction is published), so the
+    requests were made at one per 2.1 s with User-Agent research-probe/1.0; the first API answer was 200, no 403 or 429 followed (about 60 requests in total). Team names come from the lab listing
+    (spread rows of the event), matched to ESPN names with the similarity rule of sports_score_lag/fetch.py (>= 0.75 for both teams, kickoff within 6 h). A goal "settles" a line when the
+    ESPN running score (team attribution as in sports_score_lag) first satisfies it; matched = |t_b - goal wallclock| <= 300 s.
+  * D5 by halves uses the first / last 20 processed hours (other split than the event-count halves of D4), scaled by the candidate hours of the same date range.

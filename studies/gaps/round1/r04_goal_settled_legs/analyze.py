@@ -10,7 +10,7 @@ ev = pd.read_parquet(f"{D}/events_work/events.parquet")
 st = pd.read_parquet(f"{D}/events_work/markets_status.parquet")
 gj = json.load(open(f"{D}/events_work/groups.json"))
 MK = pd.read_parquet(f"{D}/markets_r04.parquet")
-PH = json.load(open("/home/user/polymarket-lab/data/soccer_follow_books/planned_hours.json"))
+PH = json.load(open(f"{D}/../soccer_follow_books/planned_hours.json"))
 cand_hours = PH["candidates"]
 n_cand = len(cand_hours)
 processed_hours = sum(len(g["hours"]) for g in gj["groups"])
@@ -100,7 +100,9 @@ def verdict_for(g, tag):
     d.update(D4_boot_p5=lo, D4_boot_p95=hi, D5_total_account=tot, D5_taken=nt, D5_skipped_busy=ns, D5_usd_per_day=perday)
     return d
 
-sets = {"ALL guard-passing events": G, "alive60 only": G[G.alive60], "start-observed only (not left_open)": G[~G.left_open]}
+P("crossed books at the order moment (replayed best ask <= best bid):", int((G.ask_q <= G.bid_q + 1e-9).sum()), "; replay != last recorded best_bid_ask:", int((~G.chk_ok.astype(bool)).sum()))
+sets = {"ALL guard-passing events": G, "alive60 only": G[G.alive60], "start-observed only (not left_open)": G[~G.left_open],
+        "replay equals recorded best_bid_ask only (sensitivity added after the first run)": G[G.chk_ok.astype(bool)]}
 outd = {}
 P("\n## deciding numbers")
 for k, g in sets.items():
@@ -110,6 +112,12 @@ for k, g in sets.items():
 res["deciding"] = outd
 pd.DataFrame(outd).T.to_csv(f"{OUT}/deciding_numbers.csv")
 main = outd["ALL guard-passing events"]
+# ---------- not processed
+P("\n## markets not processed (by status, market-group rows) and hours")
+P(st.status.value_counts().to_string())
+st2 = st.merge(MK[["slug", "ltype"]].reset_index().rename(columns={"index": "m"}), on="m", how="left")
+st2.to_csv(f"{OUT}/markets_status.csv", index=False)
+P("hours processed:", [t for g in gj["groups"] for t in g["hours"]])
 # ---------- kill conditions
 k = {"D1>=0.995": (main["D1_median_best_ask"], bool(main["D1_median_best_ask"] >= 0.995)) if not np.isnan(main["D1_median_best_ask"]) else (None, None),
      "D2<20": (main["D2_median_depth_usd_all_guard"], bool(main["D2_median_depth_usd_all_guard"] < 20)),

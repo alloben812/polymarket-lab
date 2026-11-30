@@ -62,7 +62,32 @@ def fresh_book(r, now):
     )
 
 
-def display_row(cid, r, now, names):
+def market_state(row, at):
+    end = row.get("end_ms")
+    if end is not None and at is not None and end <= at:
+        return "end_reached"
+    if row.get("active") is False:
+        return "inactive"
+    if end is None or at is None:
+        return "unknown_end"
+    return "open" if row.get("active") is True else "unknown_activity"
+
+
+def activity(state):
+    return {"open": True, "inactive": False, "end_reached": False}.get(state)
+
+
+ZERO_FILTERS = (
+    "open",
+    "open_basket_eligible",
+    "end_reached",
+    "inactive",
+    "unknown_end",
+    "unknown_activity",
+)
+
+
+def display_row(cid, r, now, names, snapshot_ms):
     fresh = fresh_book(r, now)
     pair = fresh and r.get("pair_inside") is True and (r.get("own") or 0) > 0
     observed = r.get("observed_competitor") if fresh else None
@@ -88,7 +113,9 @@ def display_row(cid, r, now, names):
         reward_per_collateral=r.get("rank_score") if pair else None,
         yes_bid=r.get("yes_bid") if pair else None,
         no_bid=r.get("no_bid") if pair else None,
-        current_market_active=r.get("active"),
+        reported_activity_flags=r.get("active"),
+        current_market_active=activity(market_state(r, snapshot_ms)),
+        activity_at_snapshot=market_state(r, snapshot_ms),
         market_end_utc=utc(r.get("end_ms")),
         meets_basket_filters=r.get("eligible") if r else None,
         selection_exclusion=r.get("reason"),
@@ -96,7 +123,7 @@ def display_row(cid, r, now, names):
     )
 
 
-def rank_and_summary(markets, now, listing_complete):
+def rank_and_summary(markets, now, listing_complete, snapshot_ms):
     ranked = []
     counts = Counter()
     for cid, r in markets.items():
@@ -116,6 +143,17 @@ def rank_and_summary(markets, now, listing_complete):
             counts["unknown"] += 1
             continue
         counts["known"] += 1
+        if comp == 0:
+            state = (
+                "unknown_end"
+                if r.get("end_ms") is None
+                else market_state(r, snapshot_ms)
+            )
+            counts[state] += 1
+            counts[state + "_pool"] += r["rate"]
+            if state == "open" and r.get("eligible"):
+                counts["open_basket_eligible"] += 1
+                counts["open_basket_eligible_pool"] += r["rate"]
         for key, ok in (("zero", comp == 0), ("lt10", comp < 10)):
             if ok:
                 counts[key] += 1
@@ -123,7 +161,12 @@ def rank_and_summary(markets, now, listing_complete):
     ranked.sort(key=lambda cid: (-markets[cid]["rank_score"], cid))
     # With no measured scores an apparent zero pool is uninformative.
     known = counts["known"] > 0 or (listing_complete and not counts["rate_ge_20"])
+    filtered = {}
+    for k in ZERO_FILTERS:
+        filtered["zero_" + k + "_markets"] = counts[k] if known else None
+        filtered["zero_" + k + "_pool_usd_day"] = counts[k + "_pool"] if known else None
     return ranked, dict(
+        **filtered,
         rate_ge_20=counts["rate_ge_20"],
         known_scores=counts["known"],
         unknown_scores=counts["unknown"],
@@ -240,6 +283,7 @@ def local_basket(root, now):
                         if reward is not None
                         else None,
                     )
+        decision_rows = {r["cid"]: r for r in decision["rows"]}
         proposed = {r["cid"] for r in decision["rows"] if r.get("eligible")}
         basket.update(
             state="current" if minute == tick else "last_known",
@@ -252,6 +296,9 @@ def local_basket(root, now):
                     condition_id=cid,
                     entered_basket_utc=utc(r * MINUTE if r is not None else None),
                     eligible_in_committed_decision=cid in proposed,
+                    open_at_decision=activity(
+                        market_state(decision_rows.get(cid, {}), minute * MINUTE)
+                    ),
                     models_last_accounted_minute=paper[cid],
                 )
                 for cid, r in membership.items()
@@ -282,6 +329,9 @@ def build_candidates(root: Path, now_ms=None):
             "lt10_pool_usd_day",
         )
     )
+    for k in ZERO_FILTERS:
+        blank_summary["zero_" + k + "_markets"] = None
+        blank_summary["zero_" + k + "_pool_usd_day"] = None
     out = dict(
         schema_version=1,
         as_of_utc=utc(now),
@@ -294,10 +344,13 @@ def build_candidates(root: Path, now_ms=None):
         books_complete=None,
         listing_clean=None,
         top20=[],
+        top20_open=[],
+        rankable_open_markets=None,
         summary=blank_summary,
         basket=basket,
         method=dict(
             quote="minimum two-sided shares at v/2, rounded away from the adjusted midpoint",
+            open_filter="All Gamma activity flags confirmed and scheduled UTC end strictly later than the sealed snapshot; unknown end is excluded. top20 keeps all scored listed pairs; top20_open requires confirmed open.",
             ranking="daily_rate_usd * quote_share / collateral_usd; all scored listed pairs",
             empty_band="observed_competitor before our quote; lt10 includes zero; unknown excluded",
             estimates="hypothetical daily rate at one book; model receipt under models_last_accounted_minute",
@@ -307,7 +360,9 @@ def build_candidates(root: Path, now_ms=None):
         ),
     )
     markets = {}
+    snapshot_ms = None
     ranked = []
+    ranked_open = []
     names = {}
     for tick in range(current, current - 3, -1):
         slot = root / "slots" / f"{tick}.json"
@@ -326,12 +381,22 @@ def build_candidates(root: Path, now_ms=None):
                 out["snapshot_state"] = "stale_or_previous_day"
                 break
             path = root / "minutes" / f"{tick}.jsonl.zst"
-            snap = read_snapshot(path, tick, now)
+            snap = read_snapshot(path, tick, finished)
             if snap["completed_ms"] != finished:
                 raise ValueError("slot and snapshot completion differ")
             markets = snap["markets"]
-            ranked, summary = rank_and_summary(markets, now, snap["list_complete"])
-            ids = set(ranked[:20]) | {r["condition_id"] for r in basket["rows"]}
+            snapshot_ms = finished
+            ranked, summary = rank_and_summary(
+                markets, now, snap["list_complete"], finished
+            )
+            ranked_open = [
+                cid for cid in ranked if market_state(markets[cid], finished) == "open"
+            ]
+            ids = (
+                set(ranked[:20])
+                | set(ranked_open[:20])
+                | {r["condition_id"] for r in basket["rows"]}
+            )
             names = question_names(path, ids)
             out.update(
                 snapshot_state="observed"
@@ -339,6 +404,7 @@ def build_candidates(root: Path, now_ms=None):
                 else "partial_listing",
                 listed_markets=len(markets),
                 rankable_markets=len(ranked),
+                rankable_open_markets=len(ranked_open),
                 listing_complete=snap["list_complete"],
                 listing_clean=snap["list_clean"],
                 books_complete=snap["books_complete"],
@@ -350,7 +416,7 @@ def build_candidates(root: Path, now_ms=None):
                 snapshot_state="invalid_or_unavailable",
                 snapshot_error=type(exc).__name__,
             )
-            markets, ranked, names = {}, [], {}
+            markets, ranked, ranked_open, names = {}, [], [], {}
             continue
     if out["snapshot_state"] == "missing":
         last = []
@@ -380,18 +446,23 @@ def build_candidates(root: Path, now_ms=None):
         if basket["state"] == "current"
         else {}
     )
-    out["top20"] = [
-        {
-            **display_row(cid, markets[cid], now, names),
-            "rank": i,
-            "entered_basket_utc": entered.get(cid),
-        }
-        for i, cid in enumerate(ranked[:20], 1)
-    ]
+    for name, lst in (("top20", ranked), ("top20_open", ranked_open)):
+        out[name] = [
+            {
+                **display_row(cid, markets[cid], now, names, snapshot_ms),
+                "rank": i,
+                "entered_basket_utc": entered.get(cid),
+            }
+            for i, cid in enumerate(lst[:20], 1)
+        ]
     basket["rows"] = [
         {
             **display_row(
-                r["condition_id"], markets.get(r["condition_id"], {}), now, names
+                r["condition_id"],
+                markets.get(r["condition_id"], {}),
+                now,
+                names,
+                snapshot_ms,
             ),
             **r,
         }

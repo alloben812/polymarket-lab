@@ -110,7 +110,18 @@ def test_rank_summary_roster_entry_and_paper_quotes_have_independent_timestamps(
         winners[0]["reward_per_collateral"] == pytest.approx(42 / 95)
         and not winners[0]["meets_basket_filters"]
     )
-    assert res["summary"] == dict(
+    assert {
+        k: res["summary"][k]
+        for k in (
+            "rate_ge_20",
+            "known_scores",
+            "unknown_scores",
+            "zero_markets",
+            "zero_pool_usd_day",
+            "lt10_markets",
+            "lt10_pool_usd_day",
+        )
+    } == dict(
         rate_ge_20=24,
         known_scores=23,
         unknown_scores=1,
@@ -164,4 +175,69 @@ def test_unknown_stale_and_unavailable_data_never_become_zero(tmp_path):
     assert (
         x["snapshot_state"] == "invalid_or_unavailable"
         and x["summary"]["known_scores"] is None
+    )
+
+
+def test_zero_pool_filters_and_date_are_independent_of_reported_activity(tmp_path):
+    from .panel_candidates import market_state, rank_and_summary, display_row
+
+    at = T * MINUTE
+    row = dict(
+        rate=80,
+        active=True,
+        eligible=True,
+        end_ms=at + 2 * 86400000,
+        book_first_ms=at - 200,
+        book_ms=at - 100,
+        observed_competitor=0.0,
+        pair_inside=True,
+        own=2.5,
+        share=1.0,
+        rank_score=4.0,
+        collateral=20.0,
+    )
+    cases = {
+        "open": row,
+        "small_rate": {**row, "eligible": False, "rate": 25},
+        "just_ended": {**row, "end_ms": at},
+        "unknown_end": {**row, "end_ms": None},
+        "unknown_end_inactive": {**row, "active": False, "end_ms": None},
+        "unknown_activity": {**row, "active": None},
+        "closed": {**row, "active": False},
+        "unknown_score": {**row, "observed_competitor": None},
+    }
+    ranked, s = rank_and_summary(cases, at + 100, True, at)
+    assert len(ranked) == 8 and (s["zero_markets"], s["zero_pool_usd_day"]) == (7, 505)
+    assert (s["zero_open_markets"], s["zero_open_pool_usd_day"]) == (2, 105)
+    assert (
+        s["zero_open_basket_eligible_markets"],
+        s["zero_open_basket_eligible_pool_usd_day"],
+    ) == (1, 80)
+    assert (s["zero_unknown_end_markets"], s["zero_unknown_end_pool_usd_day"]) == (
+        2,
+        160,
+    )
+    assert (
+        s["zero_unknown_activity_markets"]
+        == s["zero_inactive_markets"]
+        == s["zero_end_reached_markets"]
+        == 1
+    )
+    assert market_state(cases["just_ended"], at - 1) == "open"
+    gone = display_row("yes", cases["just_ended"], at + 100, {}, at)
+    assert (
+        gone["reported_activity_flags"] is True
+        and gone["current_market_active"] is False
+    )
+    assert (
+        display_row("missing", cases["unknown_end"], at + 100, {}, at)[
+            "current_market_active"
+        ]
+        is None
+    )
+    assert (
+        rank_and_summary({"missing": cases["unknown_score"]}, at, False, at)[1][
+            "zero_open_markets"
+        ]
+        is None
     )

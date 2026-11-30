@@ -241,3 +241,31 @@ def test_zero_pool_filters_and_date_are_independent_of_reported_activity(tmp_pat
         ]
         is None
     )
+
+
+def test_open_ranking_keeps_distinct_unfiltered_ranks_and_uses_seal(tmp_path):
+    root = shell(tmp_path)
+    at = T * MINUTE
+    rows = data(
+        fixture("expired", rate=130, end=utc(at + 55000)),
+        fixture("unknown", rate=110, end=None),
+        fixture("between_seal_and_generation", rate=90, end=utc(at + 58000)),
+        tick=T,
+    )
+    raw = save(root, rows)
+    raw.rename(root / "minutes" / f"{T}.jsonl.zst")
+    (root / "slots" / f"{T}.json").write_text(
+        json.dumps({"minute": T, "finished_ms": at + 55000})
+    )
+    doc = build_candidates(root, at + 61000)
+    assert [r["condition_id"] for r in doc["top20"]] == [
+        "expired",
+        "unknown",
+        "between_seal_and_generation",
+    ]
+    assert [r["condition_id"] for r in doc["top20_open"]] == [
+        "between_seal_and_generation"
+    ]
+    assert [r["current_market_active"] for r in doc["top20"]] == [False, None, True]
+    assert [r["reported_activity_flags"] for r in doc["top20"]] == [True] * 3
+    assert doc["summary"]["zero_open_basket_eligible_markets"] == 0

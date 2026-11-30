@@ -168,12 +168,17 @@ def snapshot():
         phase, tone = "загрузка завершена", "finished"
     elif tape.get("wait_until", 0) > now:
         phase, tone = "пауза API", "idle"
+    tape_detail = f"{n(tape.get('rows_seen'))} строк · {n(tape.get('pages'))} страниц · {n(tape.get('http_429'))} ответов 429"
+    if tape.get("analysis") == "complete":
+        summary = read(DATA / "tape_sweep/analysis/out/summary.json")
+        if isinstance(summary.get("families_passing"), list):
+            tape_detail += f". Все критерии прошли {len(summary['families_passing'])} из {n(summary.get('families'))} семейств."
     add(
         "3.3",
         "Загрузка лент сделок",
         "c8-tapes",
         f"{n(done)} из {n(total)} рынков",
-        f"{n(tape.get('rows_seen'))} строк · {n(tape.get('pages'))} страниц · {n(tape.get('http_429'))} ответов 429",
+        tape_detail,
         float(tape.get("last") or 0),
         60,
         phase,

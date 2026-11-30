@@ -7,7 +7,7 @@
  "skipped_minutes": [],
  "skipped_reasons": {},
  "book_inputs_sha256": "5dbca2ea5fbe82189c9d910fece5baf07e6e5ec4b36021162cd4f0daaccc07b3",
- "trade_inputs_sha256": "99630629df6d549d8b6821aa006da5658d6d2ca96d6e30504e37cb2751b34509",
+ "trade_inputs_sha256": "f9e735485c96a2a1b0cca20b2d0d9c5b5a91b5b881f09d464a6597f3eb32c33c",
  "coverage": [
   {
    "minute": 29934525,
@@ -1450,11 +1450,8 @@
    "complete_books": false
   }
  ],
- "complete_public_trade_minutes": 118,
- "missing_trade_minutes": [
-  29934643,
-  29934644
- ],
+ "complete_public_trade_minutes": 120,
+ "missing_trade_minutes": [],
  "families": {
   "cbb-futures": {
    "median_total_pool_usd_day": 0.001,
@@ -2589,7 +2586,7 @@
    "gross_usd_per_day_on_valid_minutes": 2.7870424723421836,
    "gross_usd_per_day_over_window": 2.6012396408527048,
    "gross_daily_per_collateral_dollar_over_window": 0.05258562453903263,
-   "public_trades_observed": 42
+   "public_trades_observed": 43
   },
   {
    "condition_id": "0x0169805cc746c78cbba76f31df2d11a69cd621aaa1e346eae1e2c62711849c86",
@@ -4144,7 +4141,7 @@
    "gross_usd_per_day_on_valid_minutes": 6.293477105570376,
    "gross_usd_per_day_over_window": 5.873911965199017,
    "gross_daily_per_collateral_dollar_over_window": 0.030798749864226694,
-   "public_trades_observed": 0
+   "public_trades_observed": 2
   },
   {
    "condition_id": "0x03dc109bd6f65da00b1298deffec88ec058668062a6e25d94397d6ac18d68277",
@@ -5632,7 +5629,7 @@
    "gross_usd_per_day_on_valid_minutes": 6.535398686000279,
    "gross_usd_per_day_over_window": 6.099705440266927,
    "gross_daily_per_collateral_dollar_over_window": 0.12479546923452743,
-   "public_trades_observed": 9
+   "public_trades_observed": 10
   },
   {
    "condition_id": "0x0dbf60f6204eabceb60c9d4c6fdded6d8ee9973a4716429a6aa7e3529e2527c2",
@@ -7607,7 +7604,7 @@
    "gross_usd_per_day_on_valid_minutes": 1.2864009041280438,
    "gross_usd_per_day_over_window": 0.5252803691856179,
    "gross_daily_per_collateral_dollar_over_window": 0.029621779492443445,
-   "public_trades_observed": 9
+   "public_trades_observed": 10
   },
   {
    "condition_id": "0x176297c6d271a83789d7d4b3f7d28a908c8af11ee136b289a537fc2298771480",
@@ -8719,7 +8716,7 @@
    "gross_usd_per_day_on_valid_minutes": 2.7337346109567715,
    "gross_usd_per_day_over_window": 2.5059233933770404,
    "gross_daily_per_collateral_dollar_over_window": 0.050656378754159306,
-   "public_trades_observed": 29
+   "public_trades_observed": 30
   },
   {
    "condition_id": "0x1cea3bf2fbcf0d8919909e902c86c7e19db01e868053c991490831f097b54538",
@@ -9622,7 +9619,7 @@
    "gross_usd_per_day_on_valid_minutes": 13.334893237939504,
    "gross_usd_per_day_over_window": 12.223652134777877,
    "gross_daily_per_collateral_dollar_over_window": 0.6578175787256189,
-   "public_trades_observed": 35
+   "public_trades_observed": 36
   },
   {
    "condition_id": "0x1ffd22f6ef67f25096d21f7acc08b3dd7e631852aa32c6c26f5f1dc413a36252",
@@ -10966,7 +10963,7 @@
    "gross_usd_per_day_on_valid_minutes": 8.433936030985842,
    "gross_usd_per_day_over_window": 6.747148824788673,
    "gross_daily_per_collateral_dollar_over_window": 0.3636266386820293,
-   "public_trades_observed": 229
+   "public_trades_observed": 230
   },
   {
    "condition_id": "0x25ff6e8bfbabde0215a0636f869e2887f611a606a5b0ddb6a1c74f52541ac8dc",
@@ -13844,7 +13841,7 @@
    "gross_usd_per_day_on_valid_minutes": 2.3334194068900933,
    "gross_usd_per_day_over_window": 2.1778581130974204,
    "gross_daily_per_collateral_dollar_over_window": 0.11024557658892271,
-   "public_trades_observed": 28
+   "public_trades_observed": 29
   },
   {
    "condition_id": "0x32244d66c3325962a7a032bdfa1cf82f47417dc9f6da773f45c88abd79537aa6",
@@ -14373,7 +14370,7 @@
    "gross_usd_per_day_on_valid_minutes": 12.240521570602299,
    "gross_usd_per_day_over_window": 11.424486799228813,
    "gross_daily_per_collateral_dollar_over_window": 0.23612835593930917,
-   "public_trades_observed": 11
+   "public_trades_observed": 12
   },
   {
    "condition_id": "0x33a58a67ef3139d053224642cb9285c1a6265993c215e4cd2f5e3fda2b7b9602",
@@ -14788,7 +14785,7 @@
    "gross_usd_per_day_on_valid_minutes": 5.656451557992025,
    "gross_usd_per_day_over_window": 3.5352822237450154,
    "gross_daily_per_collateral_dollar_over_window": 0.18222200056026117,
-   "public_trades_observed": 30
+   "public_trades_observed": 31
   },
   {
    "condition_id": "0x36d44c5872b8157bb7740ba8aedc63e88eae18a5951f17a23f3fd88528a76142",
@@ -14897,7 +14894,7 @@
    "gross_usd_per_day_on_valid_minutes": 3.113024167347877,
    "gross_usd_per_day_over_window": 2.9054892228580185,
    "gross_daily_per_collateral_dollar_over_window": 0.14919144654740152,
-   "public_trades_observed": 15
+   "public_trades_observed": 16
   },
   {
    "condition_id": "0x37230da8d37d2f6fe1aa5a74d150d4e632dde8ae80e0ade1de7425f2d43fa4b5",
@@ -15672,7 +15669,7 @@
    "gross_usd_per_day_on_valid_minutes": 2.156731868164266,
    "gross_usd_per_day_over_window": 2.0129497436199815,
    "gross_daily_per_collateral_dollar_over_window": 0.04067497163817373,
-   "public_trades_observed": 20
+   "public_trades_observed": 21
   },
   {
    "condition_id": "0x3a1e20e11b4cdbba984f6f41ad7180a369c2286c0bb7a609d4469ba2bae755b6",
@@ -15950,7 +15947,7 @@
    "gross_usd_per_day_on_valid_minutes": 3.1378007582127814,
    "gross_usd_per_day_over_window": 2.667130644480864,
    "gross_daily_per_collateral_dollar_over_window": 0.1405415823189551,
-   "public_trades_observed": 10
+   "public_trades_observed": 11
   },
   {
    "condition_id": "0x3b5a8f61120f2fb2a808f117b950d7c37ad3ee0953464ba69927c31d24cde918",
@@ -16005,7 +16002,7 @@
    "gross_usd_per_day_on_valid_minutes": 1.549772453271245,
    "gross_usd_per_day_over_window": 1.4464542897198285,
    "gross_daily_per_collateral_dollar_over_window": 0.07388389724410195,
-   "public_trades_observed": 9
+   "public_trades_observed": 11
   },
   {
    "condition_id": "0x3b8cfa78766ca82e2a7feba2c45eb260c4b98df7e8c9d283c9baf9ea37dceb1d",
@@ -18464,7 +18461,7 @@
    "gross_usd_per_day_on_valid_minutes": 18.928385374360655,
    "gross_usd_per_day_over_window": 4.1011501644448085,
    "gross_daily_per_collateral_dollar_over_window": 0.04241219680725726,
-   "public_trades_observed": 1725
+   "public_trades_observed": 1726
   },
   {
    "condition_id": "0x4567b275e6b667a6217f5cb4f06a797d3a1eaf1d0281fb5bc8c75e2046ae7e57",
@@ -20449,7 +20446,7 @@
    "gross_usd_per_day_on_valid_minutes": 0.039475420104191125,
    "gross_usd_per_day_over_window": 0.036514763596376794,
    "gross_daily_per_collateral_dollar_over_window": 0.00036551314911288044,
-   "public_trades_observed": 11
+   "public_trades_observed": 12
   },
   {
    "condition_id": "0x4c52983399053af2d247ef8c5665e8fc08744f494688ce0f97d96e32c0bd76bb",
@@ -27783,7 +27780,7 @@
    "gross_usd_per_day_on_valid_minutes": 12.107017296219928,
    "gross_usd_per_day_over_window": 11.50166643140893,
    "gross_daily_per_collateral_dollar_over_window": 0.5951918610753217,
-   "public_trades_observed": 34
+   "public_trades_observed": 35
   },
   {
    "condition_id": "0x6d97a19a05c7670ea08cc623c4cc90ec262324aca61b52eee6ccb5c4966aee9e",
@@ -28899,7 +28896,7 @@
    "gross_usd_per_day_on_valid_minutes": 0.17569342015106537,
    "gross_usd_per_day_over_window": 0.1669087491435121,
    "gross_daily_per_collateral_dollar_over_window": 0.000835779454404226,
-   "public_trades_observed": 51
+   "public_trades_observed": 52
   },
   {
    "condition_id": "0x728cca184bf99d0ec3b203ee5e60e212dbd191d727006b9ebcc5553e2ddd22f9",
@@ -29652,7 +29649,7 @@
    "gross_usd_per_day_on_valid_minutes": 6.780274391762572,
    "gross_usd_per_day_over_window": 6.441260672174443,
    "gross_daily_per_collateral_dollar_over_window": 0.12975925956505835,
-   "public_trades_observed": 149
+   "public_trades_observed": 152
   },
   {
    "condition_id": "0x7502bc2b4f9e3acf321a4a9f4e49b4b5bc16eb50806b5d5547b46fc0e81995a1",
@@ -30308,7 +30305,7 @@
    "gross_usd_per_day_on_valid_minutes": 1.803955141560205,
    "gross_usd_per_day_over_window": 1.713757384482195,
    "gross_daily_per_collateral_dollar_over_window": 0.08721799488191741,
-   "public_trades_observed": 18
+   "public_trades_observed": 20
   },
   {
    "condition_id": "0x7844ad013088564a11d5d4d3b1766c57ad936a55247f0ae1efe28180d7285af3",
@@ -30789,7 +30786,7 @@
    "gross_usd_per_day_on_valid_minutes": 6.553069973383766,
    "gross_usd_per_day_over_window": 6.170807558269713,
    "gross_daily_per_collateral_dollar_over_window": 0.12418776775253677,
-   "public_trades_observed": 176
+   "public_trades_observed": 178
   },
   {
    "condition_id": "0x7a7380115b562a756667a8db91fab016b46c634df9cabbe855f75189df6ac406",
@@ -33122,7 +33119,7 @@
    "gross_usd_per_day_on_valid_minutes": null,
    "gross_usd_per_day_over_window": null,
    "gross_daily_per_collateral_dollar_over_window": null,
-   "public_trades_observed": 153
+   "public_trades_observed": 154
   },
   {
    "condition_id": "0x840fe2606472a13ee62e3009a360af8be2576cd1d9dbcda8749e89eed5d02a98",
@@ -33610,7 +33607,7 @@
    "gross_usd_per_day_on_valid_minutes": 7.86818288353186,
    "gross_usd_per_day_over_window": 7.34363735796307,
    "gross_daily_per_collateral_dollar_over_window": 0.03677631618843797,
-   "public_trades_observed": 6
+   "public_trades_observed": 7
   },
   {
    "condition_id": "0x85a7cbf6f5540bc8797c0bf3d0c7c33be1bd5a780464e9b4ceae0ad73e9c8188",
@@ -36014,7 +36011,7 @@
    "gross_usd_per_day_on_valid_minutes": 1.3176892667421853,
    "gross_usd_per_day_over_window": 1.2298433156260395,
    "gross_daily_per_collateral_dollar_over_window": 0.06286922036288166,
-   "public_trades_observed": 9
+   "public_trades_observed": 11
   },
   {
    "condition_id": "0x90d9b1a1da79bf51e59a022054b890f709cfb2c84f07b16bcb68543e8f157d7b",
@@ -39919,7 +39916,7 @@
    "gross_usd_per_day_on_valid_minutes": 22.153527599472795,
    "gross_usd_per_day_over_window": 20.492013029512336,
    "gross_daily_per_collateral_dollar_over_window": 1.0930039560906006,
-   "public_trades_observed": 48
+   "public_trades_observed": 49
   },
   {
    "condition_id": "0xa486b219cc0590d9eb0e7349e95c7538de21ec9c3384f2b1774984c9ed2ac4c5",
@@ -44283,7 +44280,7 @@
    "gross_usd_per_day_on_valid_minutes": 0.030323982285155458,
    "gross_usd_per_day_over_window": 0.028555083318521392,
    "gross_daily_per_collateral_dollar_over_window": 0.0014395384685927189,
-   "public_trades_observed": 53
+   "public_trades_observed": 55
   },
   {
    "condition_id": "0xb7eaffb822abf545ff5f42f5be1ac3733d7b63ce7f26f4323400592a5d4dc5e4",
@@ -46466,7 +46463,7 @@
    "gross_usd_per_day_on_valid_minutes": 6.926413055312933,
    "gross_usd_per_day_over_window": 5.1370896826904255,
    "gross_daily_per_collateral_dollar_over_window": 0.2642316109390751,
-   "public_trades_observed": 2
+   "public_trades_observed": 5
   },
   {
    "condition_id": "0xc32c18cdc131d734ef32aaef0e2dfa5317c2b22e0630fbeb61b406c698d82374",
@@ -52283,7 +52280,7 @@
    "gross_usd_per_day_on_valid_minutes": null,
    "gross_usd_per_day_over_window": null,
    "gross_daily_per_collateral_dollar_over_window": null,
-   "public_trades_observed": 65
+   "public_trades_observed": 67
   },
   {
    "condition_id": "0xe5b99944cd10ccee6607956cab112b449f0516a4b3ebbf7151265286e6bc80cd",

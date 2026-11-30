@@ -1,6 +1,6 @@
 # C-12. Награда за минимальную пару заявок
 
-Промежуток с 2026-11-30 20:45 UTC до 2026-11-30 22:45 UTC. За 120 минут получено 120 обходов списка до конечной страницы. Медиана числа активных пулов — 8343. Медиана суммы наблюдавшихся дневных пулов — 1.065e+05 долларов. Рынков со ставкой от 20 долларов хотя бы в одной наблюдавшейся минуте — 1063. Публичная лента сделок покрывает 118 минут из 120.
+Промежуток с 2026-11-30 20:45 UTC до 2026-11-30 22:45 UTC. За 120 минут получено 120 обходов списка до конечной страницы. Медиана числа активных пулов — 8343. Медиана суммы наблюдавшихся дневных пулов — 1.065e+05 долларов. Рынков со ставкой от 20 долларов хотя бы в одной наблюдавшейся минуте — 1063. Публичная лента сделок покрывает 120 минут из 120.
 
 Расчёт предполагает пустую позицию и две заявки минимального размера по лучшей цене покупки каждого исхода (k=0). Время среза задано фактическим ответом API внутри минуты. В историческом протоколе балл берётся на 30-й секунде. Очередь заявок, исполнение до выборки, результат сделок и фактическая выплата здесь неизвестны. Показанные доллары в день — валовая проекция.
 
@@ -20,7 +20,7 @@
 | will-rsa-1024-be-factored-by-december-31-2027 | crypto-other | 110 | 7.486 | 0.1404 | 25.74 | 1.391 | 18 |
 | will-the-ornn-a100-index-be-between-1pt00-and-1pt25-on-november-30-2026 | ornn-gpu | 110 | 33.16 | 0.2424 | 23.16 | 1.228 | 32 |
 | us-x-iran-effective-ceasefire-continues-through-december-15-20261130 | geopolitics | 77 | 7.19 | 0.1655 | 53.09 | 1.134 | 8 |
-| highest-temperature-in-houston-on-november-30-2026-62-63f | weather-temperature | 111 | 0 | 0.2643 | 20.49 | 1.093 | 48 |
+| highest-temperature-in-houston-on-november-30-2026-62-63f | weather-temperature | 111 | 0 | 0.2643 | 20.49 | 1.093 | 49 |
 | netanyahu-out-by-december-13-2026 | geopolitics | 110 | 1.852 | 0.4415 | 20.23 | 1.055 | 4 |
 | will-times-2026-person-of-the-year-fall-under-democrats-midterms | culture-other | 111 | 17.02 | 0.1406 | 102.6 | 1.052 | 28 |
 | will-rsa-1024-be-factored-by-december-31-2028 | crypto-other | 113 | 129.1 | 0.1044 | 19.67 | 1.027 | 13 |
@@ -30,7 +30,7 @@
 | highest-temperature-in-busan-on-december-1-2026-19c | weather-temperature | 109 | 40.18 | 0.1628 | 16.6 | 0.8626 | 18 |
 | highest-temperature-in-busan-on-december-1-2026-20c | weather-temperature | 111 | 258 | 0.06031 | 15.53 | 0.7943 | 3 |
 | highest-temperature-in-buenos-aires-on-december-2-2026-23c | weather-temperature | 112 | 42.17 | 0.1258 | 14.29 | 0.7473 | 31 |
-| highest-temperature-in-houston-on-november-30-2026-64-65f | weather-temperature | 110 | 0 | 0.2075 | 12.22 | 0.6578 | 35 |
+| highest-temperature-in-houston-on-november-30-2026-64-65f | weather-temperature | 110 | 0 | 0.2075 | 12.22 | 0.6578 | 36 |
 | lowest-temperature-in-hong-kong-on-december-2-2026-22c | weather-temperature | 113 | 150.1 | 0.1214 | 12.7 | 0.6451 | 17 |
 
 ## По семействам

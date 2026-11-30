@@ -94,3 +94,29 @@ for c in cids:
         q += 60000
     out.write(json.dumps(rec) + '\n')
 print(tag, len(cids), 'markets', sum(1 for _ in MSG), 'tokens with msgs', len(OPEN), 'open tokens')
+# replay quality: replayed best bid/ask at the receive time of every recorded best_bid_ask row of these tokens
+ok = tot = 0
+for a, rows in BBA.items():
+    for rv, ro, bb, bk in rows:
+        b, k = book(a, rv)
+        rb = max(b) if b else None; rk = min(k) if k else None
+        tot += 1; ok += (rb == bb or (rb is not None and bb is not None and abs(rb - bb) < 1e-6)) and (rk == bk or (rk is not None and bk is not None and abs(rk - bk) < 1e-6))
+open(outp + '.gate', 'a').write(json.dumps(dict(tag=tag, rows=tot, match=ok)) + '\n')
+print('bba rows', tot, 'match', ok)
+def book_ro(a, ro_max):
+    b, k = (dict(OPEN[a][0]), dict(OPEN[a][1])) if a in OPEN else ({}, {})
+    for ro, rv, kind, p in MSG.get(a, []):
+        if ro > ro_max: break
+        if kind == 'S': b, k = dict(p[0]), dict(p[1])
+        else:
+            d = b if p[2] else k
+            if p[1] > 0: d[p[0]] = p[1]
+            else: d.pop(p[0], None)
+    return b, k
+ok2 = tot2 = 0
+for a, rows in BBA.items():
+    for rv, ro, bb, bk in rows:
+        b, k = book_ro(a, ro); rb = max(b) if b else None; rk = min(k) if k else None
+        tot2 += 1; ok2 += (rb == bb or (rb is not None and bb is not None and abs(rb - bb) < 1e-6)) and (rk == bk or (rk is not None and bk is not None and abs(rk - bk) < 1e-6))
+open(outp + '.gate2', 'a').write(json.dumps(dict(tag=tag, rows=tot2, match=ok2)) + '\n')
+print('bba rows (stream order)', tot2, 'match', ok2)

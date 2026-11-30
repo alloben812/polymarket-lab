@@ -685,6 +685,40 @@ def snapshot():
             phase=None if active else rewards.get("state"),
             tone="ok" if active else "scheduled",
         )
+    quoter = read(DATA / "rewards/quoter/status.json")
+    if quoter:
+        tracked.append("rewards-quoter")
+        add(
+            "5.10",
+            "Бумажные заявки на рынках с наградами",
+            "rewards-quoter",
+            f"Рынков в корзине — {n(quoter.get('roster'))} · решений по минутам — {n(quoter.get('decisions'))}",
+            f"Бумажный бюджет $200. Минут со сверенной лентой — {n(quoter.get('accounted'))}.",
+            (quoter.get("updated_ms") or 0) / 1000,
+            190,
+        )
+    continuation = read(DATA / "rewards/quoter/capture-status.json")
+    if continuation:
+        tracked.append("rewards-quoter-capture")
+        waiting = continuation.get("state") in {
+            "waiting_for_campaign",
+            "waiting_for_boundary",
+        }
+        add(
+            "5.10",
+            "Продолжение записи после первых 24 часов",
+            "rewards-quoter-capture",
+            f"Запросов после запуска — {n(continuation.get('requests_this_process'))}",
+            "До 1 декабря 21:45 по Белграду данные поступают от текущего сборщика."
+            if waiting
+            else "Продление минутной записи для бумажного счёта.",
+            continuation.get("updated_utc_s") or 0,
+            180,
+            phase="ждёт окончания первых суток"
+            if waiting and processes.get("rewards-quoter-capture")
+            else None,
+            tone="scheduled" if waiting else "ok",
+        )
     comparison = DATA / "archive_compare"
     available = read(comparison / "availability.json")
     if available:

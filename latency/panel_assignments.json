@@ -530,5 +530,27 @@
     "submitted_utc": "2026-11-30T21:53:33Z",
     "submission_file": "20261130-2153Z-codex-claude-rewards-archive-live-snapshot-check.md",
     "counter": "4 503 наблюдения · в 899 из 921 случаев с нулём у конкурентов собственный балл тоже ноль"
+  },
+  {
+    "id": "rewards-quoter",
+    "title": "Проверить на живых стаканах, что зарабатывает бумажный котировщик с $200",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+    "progress_key": "rewards-quoter",
+    "expected": "Первый отчёт 1 декабря в 05:11 по Белграду, затем суточные сводки.",
+    "expected_utc": "2026-12-01T04:11:00Z"
+  },
+  {
+    "id": "rewards-earnings-docs",
+    "title": "Найти документированные начисления по рынку и дате и способ сверить выплату",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+    "progress_key": "receipt",
+    "expected": "Справка о начислениях передана Фейблу.",
+    "submitted_utc": "2026-11-30T22:05:06Z",
+    "submission_file": "20261130-2205Z-codex-claude-reward-earnings-api.md",
+    "counter": "Проверены поля дневного начисления, время выплаты и запись операции REWARD"
   }
 ]

@@ -12,7 +12,7 @@ TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
-signal-buyers signal-audit signal-prize signal-participants""".split()
+signal-buyers signal-audit signal-prize signal-participants rewards-quoter""".split()
 LIMIT = 256 * 1024
 
 
@@ -247,6 +247,15 @@ def research_progress(data, result):
             f"{slots}/1440 завершённых интервалов · два стакана у {num(last.get('both_books'))}/{num(last.get('eligible'))} рынков",
             t,
             running(worker.get("state"), t, 4),
+        )
+    paper = read(r / "quoter/status.json")
+    if paper:
+        stamp = utc(paper.get("updated_ms"), 1000)
+        result["rewards-quoter"] = item(
+            f"Минут с решением — {num(paper.get('decisions'))} · рынков в корзине — {num(paper.get('roster'))} · "
+            f"минут со сверенной лентой — {num(paper.get('accounted'))}",
+            stamp,
+            running(paper.get("state"), stamp, 4),
         )
     lead = data / "lead3-archive"
     revised = lead / "semantic-2051"

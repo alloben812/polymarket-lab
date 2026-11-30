@@ -1,0 +1,318 @@
+"""Extract every market of the selected archive family-hours and run the two registered measures."""
+
+from collections import Counter, defaultdict
+from hashlib import sha256
+import json
+import pyarrow as pa
+import pyarrow.compute as pc
+from latency.run import write_json
+from .frames import venue_ms
+from .one_market import Remote, FIELDS
+from .opening_history import validate_book
+from .part_b_source import TAG, index, descriptor, lookup, utc_ms, hash_json
+
+KINDS = {"book", "price_change", "best_bid_ask", "last_trade_price", "market_resolved"}
+
+
+def host_tags(family):
+    return {TAG[family], "baseball"} if family == "mlb" else {TAG[family]}
+
+
+def matching_group(remote, i, fields, ids):
+    data = remote.group(i, fields)
+    return data.filter(pc.is_in(data["market"], value_set=ids))
+
+
+def _eligible_specs(doc, tags):
+    cats = {c for c, ts in doc["sub_tag_rows"].items() if tags & set(ts)}
+    return [
+        f
+        for f in doc["files"]
+        if f["role"] == "lean"
+        and f["category"] in cats
+        and (not f["sub_tag"] or f["sub_tag"] in tags)
+    ]
+
+
+def roster(reader, hour, family, base, doc, sig, tree):
+    tags = host_tags(family)
+    idx = hour + ".x_market_index." + doc["generation"][:8] + ".parquet"
+    if idx in tree:
+        remote = Remote(reader, base + idx, tree[idx]["size"])
+        if json.loads(remote.meta.metadata.get(b"manifest_sha256", b'""')) == sig:
+            members = defaultdict(set)
+            for i in range(remote.meta.num_row_groups):
+                t = remote.group(i, ["market", "files", "sub_tag"])
+                for row in t.filter(
+                    pc.is_in(t["sub_tag"], value_set=pa.array(sorted(tags)))
+                ).to_pylist():
+                    members[row["market"]].update(row["files"])
+            return dict(members), "matched_hour_index"
+    members = set()
+    for f in _eligible_specs(doc, tags):
+        descriptor(f, tree)
+        rem = Remote(reader, base + f["file"], f["size"])
+        for i in range(rem.meta.num_row_groups):
+            st = rem.limits(i).get("sub_tag")
+            if st and st.has_min_max and not any(st.min <= k <= st.max for k in tags):
+                continue
+            t = rem.group(i, ["market", "sub_tag"])
+            members.update(
+                pc.unique(
+                    t["market"].filter(
+                        pc.is_in(t["sub_tag"], value_set=pa.array(sorted(tags)))
+                    )
+                ).to_pylist()
+            )
+    # The mismatched index is never used to prune shards. An identified market
+    # may have changed category inside the same hour.
+    return {cid: None for cid in members}, "direct_lean_scan"
+
+
+def has_ids(remote, i, ids):
+    st = remote.limits(i).get("market")
+    return not st or not st.has_min_max or any(st.min <= c <= st.max for c in ids)
+
+
+def extract(reader, base, doc, tree, members, update):
+    ids = pa.array(sorted(members), type=pa.binary(32))
+    rows = defaultdict(list)
+    sources = []
+    specs = {f["file"]: f for f in doc["files"]}
+    for name, spec in specs.items():
+        if spec["role"] != "lean" or not any(
+            s is None or name in s for s in members.values()
+        ):
+            continue
+        descriptor(spec, tree)
+        update(stage="replay_events", file=name)
+        remote = Remote(reader, base + name, spec["size"])
+        prov = None
+        for i in range(remote.meta.num_row_groups):
+            if not has_ids(remote, i, members):
+                continue
+            stat = remote.limits(i).get("event_type")
+            if (
+                stat
+                and stat.has_min_max
+                and not any(stat.min <= k <= stat.max for k in KINDS)
+            ):
+                continue
+            market = remote.group(i, ["market"])["market"]
+            ix = pc.indices_nonzero(pc.is_in(market, value_set=ids))
+            if not len(ix):
+                continue
+            p = specs[name.removesuffix(".parquet") + ".provenance.parquet"]
+            if prov is None:
+                descriptor(p, tree)
+                prov = Remote(reader, base + p["file"], p["size"])
+            if prov.meta.num_row_groups != remote.meta.num_row_groups:
+                raise ValueError("provenance groups differ")
+            t = remote.group(i, FIELDS)
+            meta = prov.group(i, ["row_ordinal", "sequence"])
+            if t.num_rows != meta.num_rows or not t["row_ordinal"].take(ix).equals(
+                meta["row_ordinal"].take(ix)
+            ):
+                raise ValueError("provenance ordinal mismatch")
+            t = t.take(ix).append_column("sequence", meta["sequence"].take(ix))
+            for r in t.to_pylist():
+                if r["event_type"] in KINDS:
+                    rows[r["market"]].append(r)
+        sources.append([name, spec["sha256"]])
+    opening = [f for f in specs.values() if f["role"] == "opening_state"]
+    if len(opening) != 1:
+        raise ValueError("one opening state is required")
+    f = opening[0]
+    descriptor(f, tree)
+    remote = Remote(reader, base + f["file"], f["size"])
+    fields = {
+        "market",
+        "asset_id",
+        "bids",
+        "asks",
+        "best_bid",
+        "best_ask",
+        "book_as_of",
+        "book_source",
+        "derived",
+        "bbo_as_of",
+    }
+    tops = defaultdict(list)
+    for i in range(remote.meta.num_row_groups):
+        if not has_ids(remote, i, members):
+            continue
+        c = remote.group(i, ["market"])
+        ix = pc.indices_nonzero(pc.is_in(c["market"], value_set=ids))
+        if not len(ix):
+            continue
+        names = {
+            remote.meta.row_group(i).column(j).path_in_schema.split(".")[0]
+            for j in range(remote.meta.row_group(i).num_columns)
+        }
+        t = remote.group(i, fields & names).take(ix)
+        for r in t.to_pylist():
+            tops[r["market"]].append(r)
+    sources.append([f["file"], f["sha256"]])
+    return rows, tops, sources
+
+
+def canonical(rows):
+    counts = Counter(r["asset_id"] for r in rows if r["event_type"] == "best_bid_ask")
+    order = counts.most_common()
+    if not order or (len(order) > 1 and order[0][1] == order[1][1]):
+        return None
+    return order[0][0]
+
+
+def causal_open(openings, rows, asset, start):
+    s = [r for r in openings if r["asset_id"] == asset and not r.get("derived")]
+    if len(s) != 1:
+        return None
+    r = s[0]
+    if r["book_as_of"] is None or venue_ms(r["book_as_of"]) >= start:
+        return None
+    # An opening snapshot can incorporate a late receipt from within this very
+    # hour. No such current-hour change may be used for an initial position.
+    if any(
+        x["asset_id"] == asset
+        and x["event_type"] in ("book", "price_change")
+        and venue_ms(x["timestamp"]) <= start
+        for x in rows
+    ):
+        return None
+    if r["bids"] is None or r["asks"] is None:
+        return None
+    validate_book(r)
+    bid = max((v["price"] for v in r["bids"] if v["size"] > 0), default=None)
+    ask = min((v["price"] for v in r["asks"] if v["size"] > 0), default=None)
+    return dict(bids=r["bids"], asks=r["asks"], best_bid=bid, best_ask=ask)
+
+
+def run_selected(db, reader, selected, out, update):
+    from .part_b_metrics import score_market, summarize
+
+    db.execute(
+        """CREATE TABLE IF NOT EXISTS measures(family TEXT,hour TEXT,cid TEXT,digest TEXT NOT NULL,doc TEXT NOT NULL,PRIMARY KEY(family,hour,cid))"""
+    )
+    total = []
+    all_hours = defaultdict(list)
+    coverage = []
+    for family, sel in selected.items():
+        for nominated in sel["top"]:
+            hour = nominated["hour"]
+            update(stage="replay_roster", hour=hour, family=family, file=None)
+            base, doc, sig, tree = index(reader, hour)
+            rank = db.execute(
+                "SELECT doc FROM ranked WHERE hour=? AND status='ok'", (hour,)
+            ).fetchone()
+            if not rank or json.loads(rank[0])["proof"]["manifest_sha256"] != sig:
+                raise ValueError("ranking and replay manifests differ")
+            all_members, mode = roster(reader, hour, family, base, doc, sig, tree)
+            lookup(db, reader, ["0x" + v.hex() for v in all_members])
+            meta = {
+                bytes.fromhex(r["cid"][2:]): dict(r)
+                for r in db.execute("SELECT * FROM metadata")
+                if bytes.fromhex(r["cid"][2:]) in all_members
+            }
+            unresolved = [k for k, v in meta.items() if v["family"] == "unknown"]
+            keys = sorted(k for k, v in meta.items() if v["family"] == family)
+            start = utc_ms(hour)
+            for pos in range(0, len(keys), 8):
+                batch = {
+                    k: all_members[k]
+                    for k in keys[pos : pos + 8]
+                    if not db.execute(
+                        "SELECT 1 FROM measures WHERE family=? AND hour=? AND cid=?",
+                        (family, hour, meta[k]["cid"]),
+                    ).fetchone()
+                }
+                if not batch:
+                    continue
+                rows, opens, proof = extract(reader, base, doc, tree, batch, update)
+                with db:
+                    for cid in batch:
+                        stream = rows[cid]
+                        c = canonical(stream)
+                        result = dict(
+                            cid=meta[cid]["cid"],
+                            event_slug=meta[cid]["event"],
+                            family=family,
+                            start_ms=start,
+                            hour=hour,
+                            rows_read=len(stream),
+                            manifest_sha256=sig,
+                            files=proof,
+                            roster=mode,
+                        )
+                        if c is None:
+                            result["missing"] = "no_unique_BBO_token"
+                        else:
+                            opening = causal_open(opens[cid], stream, c, start)
+                            result.update(
+                                score_market(
+                                    stream,
+                                    canonical=c,
+                                    start_ms=start,
+                                    fee_rate=meta[cid]["rate"],
+                                    opening=opening,
+                                )
+                            )
+                            result["opening_proven"] = opening is not None
+                        blob = json.dumps(
+                            result,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            allow_nan=False,
+                        )
+                        db.execute(
+                            "INSERT INTO measures VALUES(?,?,?,?,?)",
+                            (
+                                family,
+                                hour,
+                                result["cid"],
+                                sha256(blob.encode()).hexdigest(),
+                                blob,
+                            ),
+                        )
+            outputs = []
+            for r in db.execute(
+                "SELECT digest,doc FROM measures WHERE family=? AND hour=? ORDER BY cid",
+                (family, hour),
+            ):
+                if sha256(r["doc"].encode()).hexdigest() != r["digest"]:
+                    raise ValueError("score checkpoint changed")
+                outputs.append(json.loads(r["doc"]))
+            if len(outputs) != len(keys):
+                raise ValueError("score checkpoint roster changed")
+            covered = [r for r in outputs if not r.get("missing")]
+            total.extend(covered)
+            all_hours[family].append(start)
+            coverage.append(
+                dict(
+                    family=family,
+                    hour=hour,
+                    unidentified=len(unresolved),
+                    markets=len(keys),
+                    canonical_unavailable=len(outputs) - len(covered),
+                    opening_unproven=sum(not r["opening_proven"] for r in covered),
+                    selection_complete=sel["selection_complete"],
+                    score_sha256=hash_json(outputs),
+                )
+            )
+            write_json(
+                out / "results.json",
+                dict(
+                    complete=False,
+                    coverage=coverage,
+                    summary=summarize(total, hours_by_family=all_hours),
+                ),
+            )
+    write_json(
+        out / "results.json",
+        dict(
+            complete=True,
+            selection=selected,
+            coverage=coverage,
+            summary=summarize(total, hours_by_family=all_hours),
+        ),
+    )

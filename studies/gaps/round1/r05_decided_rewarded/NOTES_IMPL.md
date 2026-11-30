@@ -126,3 +126,16 @@ Family (iv): every other family is not labelled (counted by family: market-days 
 
 `studies/gaps/round1/r05_decided_rewarded/`: `s1_labels.py` (labels and market-day table), `s2_replay.py` (book replay, takeable
 levels), `s3_tables.py` (deciding numbers and tables). Intermediate files: `data/r05_decided_rewarded/`.
+
+## Process notes (added after the deciding numbers, no rule changed)
+
+- 23:10 UTC labels and market-day table built (`s1_labels.py`); 23:14 first replay run; the deciding numbers were read from that run.
+- 23:17-23:22 UTC: `s2_replay.py` got two additions that do not touch the deciding computation: columns `inst_levels`,
+  `inst_shares`, `t_rel_s` in evals.csv, and an environment switch R05_DIAG=1 for a diagnostic pass (30 s grid from 30 minutes before to 10 minutes after
+  the decided time, US markets only; pre-decision rows are hindsight, named so). The main run was repeated: same evaluation
+  times, same 12 takes (files compared). `s4_diag_tables.py` writes the diagnostic tables.
+- The twelve old "polyv2" NYC markets (no gamma record): gamma lookup by condition id (closed true and false) returned nothing, so
+  they are unscored as written. Their rule text could not be read; the label assumes the lab's KLGA rule (flagged as an assumption).
+- Liveness condition (c) was implemented as "any row of any type or snapshot received within the preceding 30 minutes".
+- Lowest-temperature markets were caught by the first test of the label script (family text not matched) and are counted with
+  "family not labelled" in `out/families_counted.csv` (7 markets), not under the "lowest-temperature market" reason.

@@ -20,6 +20,23 @@ LIST_SHA = "b97968b7ee7f783eef57edeaea0e9e199ac8d64f4198aa9c17b32260f113993e"
 DELAYS = (5, 30)
 STAKES = (50, 500)
 SOURCE = Path(__file__).resolve().parent
+RULING = {
+    "scope": "frozen_list",
+    "journal_file": "20261130-2324Z-claude-codex-round1-fade-fresh-hour-ruling-and-manifest.md",
+    "journal_commit": "64b953e99f7ca12239d1ebf00c5fa33fa33ca8c5",
+    "clarification_commit": "9613b7d7229ee15727edf292d47d79d3a1833be2",
+    "clarification_sha256": "4972ad5552fb8f09c6dccde397254fcb8b69f44c17e82410eda7a48f59fc5579",
+}
+
+
+def previously_read():
+    # Three turnover-ranking partitions were documented separately in letter 2307Z.
+    with (SOURCE / "audit/prior-sports-reads.csv").open(newline="") as f:
+        return {r["candidate_utc"] for r in csv.DictReader(f)} | {
+            "2026-10-01T00",
+            "2026-10-01T01",
+            "2026-10-01T19",
+        }
 
 
 def month_or_date(ms, pattern):
@@ -182,6 +199,70 @@ def quote_checks(orders):
     )
 
 
+def qualifying_orders(rows, missing_outcomes):
+    return [
+        r
+        for r in rows
+        if r.get("entry_attempted", True) and r["market_id"] not in missing_outcomes
+    ]
+
+
+def deciding_orders(qualified):
+    return [
+        r
+        for r in qualified
+        if r["delay_s"] == 5 and r["stake_usd"] == 50 and r["alive"]
+    ]
+
+
+def diagnostic_sample(hours, order):
+    starts, rows, attempted = collect(hours, order)
+    known = [h for h in attempted.values() if h["status"] == "ok"]
+    missing = {cid for h in known for cid in h.get("missing_outcomes", [])}
+    core = deciding_orders(qualifying_orders(rows, missing))
+    orders = measure(core)
+    return {
+        "processed_hours": len(known),
+        "matches": len(starts),
+        "filled_matches": len({r["match_id"] for r in core if r["filled"]}),
+        **orders,
+        # A sum of the known subset alone is insufficient when any filled value is missing.
+        "deciding_total_usd": orders["v_hold"]
+        if orders["v_hold_known_fills"] and not orders["v_hold_unknown_fills"]
+        else None,
+    }
+
+
+def ruling_diagnostics(hours, order):
+    excluded = previously_read()
+    holdout = diagnostic_sample(
+        [{**h, "status": "excluded"} if h["hour"] in excluded else h for h in hours],
+        order,
+    )
+    holdout["excluded_frozen_hours"] = len(excluded.intersection(order))
+    holdout["excluded_processed_hours"] = sum(
+        h["status"] == "ok" and h["hour"] in excluded for h in hours
+    )
+    source_hours = []
+    for h in hours:
+        captured = all("in_sample_" + k in h for k in ("markets", "matches", "events"))
+        source_hours.append(
+            {
+                **h,
+                "status": h["status"] if captured else "sample_not_recorded",
+                "markets": h.get("in_sample_markets", []),
+                "matches": h.get("in_sample_matches", []),
+                "events": h.get("in_sample_events", []),
+                "missing_outcomes": h.get("in_sample_missing_outcomes", []),
+            }
+        )
+    source_sample = diagnostic_sample(source_hours, order)
+    source_sample["unrecorded_hours"] = (
+        sum(h["status"] == "ok" for h in hours) - source_sample["processed_hours"]
+    )
+    return holdout, source_sample
+
+
 def summarize(hours, order, *, frozen_scope=False):
     starts, rows, attempted = collect(hours, order)
     good = [h for h in attempted.values() if h["status"] == "ok"]
@@ -190,16 +271,8 @@ def summarize(hours, order, *, frozen_scope=False):
     unverified_catalog = sum(h.get("catalog_complete") is not True for h in good)
     freshness_ok = frozen_scope or bool(good) and verified == len(good)
     missing_outcomes = {cid for h in good for cid in h.get("missing_outcomes", [])}
-    qualified = [
-        r
-        for r in rows
-        if r.get("entry_attempted", True) and r["market_id"] not in missing_outcomes
-    ]
-    core = [
-        r
-        for r in qualified
-        if r["delay_s"] == 5 and r["stake_usd"] == 50 and r["alive"]
-    ]
+    qualified = qualifying_orders(rows, missing_outcomes)
+    core = deciding_orders(qualified)
     evidence = quote_checks(core)
     decision = rules(
         core,
@@ -374,6 +447,8 @@ def tabular(path, fields, rows, *, size_limit=1_000_000):
 
 def readable_report(summary, final):
     d = summary["decision"]
+    holdout = summary["without_previously_read_hours"]
+    original = summary["in_sample_diagnostic"]
 
     def value(number):
         return "нет оценки" if number is None else f"{number:,.4f}"
@@ -399,6 +474,8 @@ def readable_report(summary, final):
         f"| Ранняя и поздняя половины, $ | {value(d['early_usd'])} / {value(d['late_usd'])} |",
         f"| Доля трёх лучших матчей (порог 0,50) | {value(d['top_positive_total_share']['3'])} |",
         f"| Совпали обе лучшие цены при решении через 5 секунд | {summary['bbo_matched']} из {summary['bbo_order_moments']} |",
+        f"| Сумма без {holdout['excluded_frozen_hours']} ранее читавшихся часов, $ | {value(holdout['deciding_total_usd'])} ({holdout['processed_hours']} обработанных часов) |",
+        f"| Отдельно по исходной выборке, $ | {value(original['deciding_total_usd'])} ({original['fills']} исполнений, {original['unrecorded_hours']} обработанных часов без этой разбивки) |",
         "",
         "[Четыре размера/задержки и обе оценки цены](cells.csv) · [Месяцы и фазы матча](strata.csv) · "
         "[Результаты по матчам](matches.csv) · [Состояние каждого архивного часа](hours.csv).",
@@ -431,11 +508,11 @@ def checkpoint(root, *, order=None, final=False):
     if not order or len(set(order)) != len(order):
         raise ValueError("invalid hour list")
     hours = [json.loads(p.read_text()) for p in sorted((root / "hours").glob("*.json"))]
-    # A change of the freshness definition requires a recorded coordinator ruling.
-    ruling_path = root / "freshness-ruling.json"
-    ruling = json.loads(ruling_path.read_text()) if ruling_path.exists() else {}
-    agreed = ruling.get("scope") == "frozen_list" and bool(ruling.get("journal_file"))
-    summary, matches, strata, coverage = summarize(hours, order, frozen_scope=agreed)
+    summary, matches, strata, coverage = summarize(hours, order, frozen_scope=True)
+    summary["freshness_ruling"] = RULING
+    summary["without_previously_read_hours"], summary["in_sample_diagnostic"] = (
+        ruling_diagnostics(hours, order)
+    )
     out = root / "report"
     out.mkdir(parents=True, exist_ok=True)
     metric_columns = list(measure([]))
@@ -448,8 +525,6 @@ def checkpoint(root, *, order=None, final=False):
         strata,
     )
     summary["final"] = final or len(coverage) == summary["sealed"]
-    if ruling:
-        summary["freshness_ruling"] = ruling
     atomic(out / "results.md", readable_report(summary, summary["final"]).encode())
     cells = summary["cells"]
     files += tabular(out / "cells.csv", list(cells[0]), cells)

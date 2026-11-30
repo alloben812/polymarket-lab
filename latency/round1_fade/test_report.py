@@ -153,3 +153,37 @@ def test_confirmed_nonbinary_market_is_outside_all_cells():
         "unresolved-market"
     ]
     assert "unknown_filled_hold_value" not in s["decision"]["evidence_gaps"]
+
+
+def test_ruling_keeps_full_oos_and_isolates_overlap_and_original_sample(tmp_path):
+    from latency.round1_fade.report import previously_read
+
+    assert len(previously_read()) == 55
+    old = "2026-10-01T00"
+    old_ms = int(datetime.fromisoformat(old).replace(tzinfo=UTC).timestamp() * 1000)
+    first = hour([row(net=5)])
+    first.update(
+        in_sample_events=[row("original", net=-9)],
+        in_sample_matches=[{"match_id": "original", "start_ms": T - 60_000}],
+        in_sample_markets=["market-original"],
+    )
+    second = dict(hour([row(net=3, moment=old_ms + 1000)]), index=1, hour=old)
+    folder = tmp_path / "hours"
+    folder.mkdir()
+    for h in (first, second):
+        (folder / (h["hour"] + ".json")).write_text(json.dumps(h))
+    summary = checkpoint(tmp_path, order=[HOUR, old])
+    assert summary["decision_scope"] == "frozen_list"
+    assert summary["decision"]["total_usd"] == 8
+    check = summary["without_previously_read_hours"]
+    assert check["deciding_total_usd"] == 5 and check["excluded_processed_hours"] == 1
+    check = summary["in_sample_diagnostic"]
+    assert check["deciding_total_usd"] == -9 and check["unrecorded_hours"] == 1
+    first["in_sample_events"][0]["v_hold"] = None
+    (folder / (HOUR + ".json")).write_text(json.dumps(first))
+    assert (
+        checkpoint(tmp_path, order=[HOUR, old])["in_sample_diagnostic"][
+            "deciding_total_usd"
+        ]
+        is None
+    )

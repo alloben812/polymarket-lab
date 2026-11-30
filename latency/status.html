@@ -75,7 +75,7 @@
   <main>
     <header>
       <div><p class="brand">Polymarket Lab</p><h1>Статус на Mac</h1></div>
-      <div class="summary"><span id="count">Читаю состояние служб…</span><span>Проверено в Белграде · <time id="stamp">—</time></span></div>
+      <div class="summary"><span id="count">Читаю состояние служб…</span><a href="#services">Показать процессы и последние данные</a><span>Проверено в Белграде · <time id="stamp">—</time></span></div>
     </header>
     <p id="error" role="status" hidden></p>
     <p id="file-link" hidden>Данные поступают с сервера на этом Mac. <a href="http://localhost:8769/">Открыть живую панель</a></p>
@@ -86,7 +86,7 @@
       </div>
       <ul class="task-list" id="coord-list"><li class="coord-empty">Загружаю задачи…</li></ul>
     </section>
-    <div class="frame">
+    <div class="frame" id="services">
       <table aria-label="Пункты плана и последние данные">
         <thead><tr><th scope="col">План</th><th scope="col">Работа</th><th scope="col">Результат</th><th scope="col">Последние данные</th><th scope="col">Процесс</th></tr></thead>
         <tbody id="rows"><tr><td colspan="5" class="empty">Загружаю данные…</td></tr></tbody>

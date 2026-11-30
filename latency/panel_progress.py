@@ -455,7 +455,10 @@ def signal_progress(data, result):
             continue
         at = utc(state.get("at"))
         if key == "signal-buyers":
-            count = f"Обработано рынков — {num(state.get('completed'))}/{num(state.get('markets'))} · событий — {num(state.get('events'))}"
+            count = f"Обработано рынков — {num(state.get('completed'))}"
+            if state.get("markets") is not None:
+                count += f"/{num(state['markets'])}"
+            count += f" · событий — {num(state.get('events'))}"
         else:
             count = f"Оценено событий — {num(state.get('events_scored'))}/{num(state.get('events_total'))} · семейств — {num(state.get('families_done'))}/82"
         stage = state.get("phase")

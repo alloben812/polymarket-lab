@@ -1,0 +1,54 @@
+{
+  "label": "Не записано заранее; мера добычи, не вердикт.",
+  "started_utc": "2026-11-30T21:49:01+00:00",
+  "finished_utc": "2026-11-30T21:49:08+00:00",
+  "event_markets": 2238,
+  "events": 2889,
+  "markets": 12300,
+  "rows": 14079901,
+  "families": 82,
+  "events_sha256": "08d3335026a9f3887e1f8d43901f81eb6b26ee71ec64d8478152bb91122a847a",
+  "causal_baseline_sha256": "46940de3262d0fe8745ec52e89dd2cd99036ff32407c86148ac75697ff727692",
+  "family_scale_source_sha256": "acf7da04ebf27a468c3f1a8691347653321699ca98cd6ae946bddd67dd3eed1e",
+  "protocol_sha256": "47ab1eb00f33a0a9b16e85a85c7ce5132e2cb1c95779f11a7cf8916b5403635d",
+  "implementation_sha256": "725d9a91ef51f8fbac2913080cc8a905baeddf60ea2e1cc0f44b2c59357ff204",
+  "cells": {
+    "signal_prize_table.jsonl.gz": 18450,
+    "signal_prize_accuracy.jsonl.gz": 7380
+  },
+  "top10_sample": [
+    "soccer-top-ml",
+    "soccer-other-ml",
+    "soccer-intl-ml",
+    "nhl-ml",
+    "mlb-ml",
+    "cfb-ml",
+    "crypto-updown-5m-btc",
+    "other",
+    "counters",
+    "soccer-top-spread"
+  ],
+  "top10_scaled": [
+    "crypto-updown-5m-btc",
+    "soccer-other-ml",
+    "crypto-updown-15m-eth",
+    "soccer-top-ml",
+    "crypto-updown-5m-alt",
+    "crypto-updown-5m-eth",
+    "soccer-intl-ml",
+    "soccer-other-total",
+    "soccer-top-total",
+    "nhl-ml"
+  ],
+  "reporting_slice": {
+    "buyer": "C2",
+    "delay_s": 5,
+    "budget_usd": 50,
+    "mark": "settlement"
+  },
+  "sha256": {
+    "signal_prize_table.jsonl.gz": "bc7a8952022b3d1ff42ca3f1898a21253968e5fc5898e50495f3b870cc43cbd4",
+    "signal_prize_accuracy.jsonl.gz": "c297c984305bf0bbf6dd60be56a1bb3b6ef29d34acde4c2fc020e895ad597176",
+    "signal_prize.md": "e9d7a5b0d37334a474842ffeed9eff39fcae92bf7bf241fcd71eb5ba5ecfaba5"
+  }
+}

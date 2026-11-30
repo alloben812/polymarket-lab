@@ -8,27 +8,46 @@ import pandas as pd
 
 D, tag = sys.argv[1], sys.argv[2]
 mcs = [int(x) for x in sys.argv[3:]]
-EC = pickle.load(open(f"{D}/add2/extract/{tag}/{tag}.cur.pkl", "rb"))
 MK = pd.read_parquet(f"{D}/markets.parquet")
 EV = pd.read_parquet(f"{D}/add1/events/{tag}.parquet")
-ROWS = pd.read_parquet(f"{D}/add2/rows/{tag}.noprev.orders.parquet")
-EROWS = pd.read_parquet(f"{D}/add2/rows/{tag}.noprev.events.parquet")
-h0 = int(pd.Timestamp(tag.replace("T", " ") + ":00", tz="UTC").value // 10**6)
+h0_cur = int(pd.Timestamp(tag.replace("T", " ") + ":00", tz="UTC").value // 10**6)
 import os, numpy as np
 nxt_tag = (pd.Timestamp(tag.replace("T", " ") + ":00") + pd.Timedelta(hours=1)).strftime("%Y-%m-%dT%H")
-_np = f"{D}/add2/extract/{tag}/{nxt_tag}.next.pkl"
-if not os.path.exists(_np):
-    _np = f"{D}/add2/extract/{nxt_tag}/{nxt_tag}.cur.pkl"
-if os.path.exists(_np):
-    NX = pickle.load(open(_np, "rb"))
-    print("next-hour rows used from", _np)
-    EC = dict(EC); EC["pc"] = np.concatenate([EC["pc"], NX["pc"]], axis=1); EC["bba"] = np.concatenate([EC["bba"], NX["bba"]], axis=1)
-    EC["book"] = list(EC["book"]) + list(NX["book"]); EC["res"] = list(EC["res"]) + list(NX["res"])
-PC = EC["pc"]; BB = EC["bba"]
-res_rows = {m: (ts + lag, w) for ts, lag, m, w in EC["res"]}
+prv_tag = (pd.Timestamp(tag.replace("T", " ") + ":00") - pd.Timedelta(hours=1)).strftime("%Y-%m-%dT%H")
+
+
+def merge(a, b):
+    a = dict(a)
+    a["pc"] = np.concatenate([a["pc"], b["pc"]], axis=1); a["bba"] = np.concatenate([a["bba"], b["bba"]], axis=1)
+    a["book"] = list(a["book"]) + list(b["book"]); a["res"] = list(a["res"]) + list(b["res"])
+    return a
+
+
+def context(need_prev):
+    EC = pickle.load(open(f"{D}/add2/extract/{tag}/{tag}.cur.pkl", "rb"))
+    if need_prev:
+        base = pickle.load(open(f"{D}/add2/extract/{prv_tag}/{prv_tag}.cur.pkl", "rb"))
+        EC = merge(base, EC)  # base = previous hour: its opening state, then the hour's rows
+    _np = f"{D}/add2/extract/{tag}/{nxt_tag}.next.pkl"
+    if not os.path.exists(_np):
+        _np = f"{D}/add2/extract/{nxt_tag}/{nxt_tag}.cur.pkl"
+    if os.path.exists(_np):
+        EC = merge(EC, pickle.load(open(_np, "rb")))
+    f = "prev" if need_prev else "noprev"
+    return EC, pd.read_parquet(f"{D}/add2/rows/{tag}.{f}.orders.parquet"), pd.read_parquet(f"{D}/add2/rows/{tag}.{f}.events.parquet")
+
+
 LEADS = (120000, 60000, 30000, 10000, 3000, 1000, 1)
 for m in mcs:
-    ev = EV[EV.m == m].iloc[0]; mr = MK.iloc[m]; er = EROWS[EROWS.m == m].iloc[0]
+    ev = EV[EV.m == m].iloc[0]; mr = MK.iloc[m]
+    _dly = int(round(float(mr.delay_s) * 1000))
+    need_prev = int(ev.t0_ms) - 120000 - 60000 - _dly < h0_cur
+    EC, ROWS, EROWS = context(need_prev)
+    h0 = int(pd.Timestamp((prv_tag if need_prev else tag).replace("T", " ") + ":00", tz="UTC").value // 10**6)
+    PC = EC["pc"]; BB = EC["bba"]
+    res_rows = {mm: (ts + lag, w) for ts, lag, mm, w in EC["res"]}
+    print("context:", "previous hour full extract + hour + next rows" if need_prev else "hour + next rows", "(base hour start", h0, ")")
+    er = EROWS[EROWS.m == m].iloc[0]
     t0 = int(ev.t0_ms); sgm = int(ev["dir"]); L = float(ev.L)
     rate = float(mr.fee_rate); dly = int(round(float(mr.delay_s) * 1000)); hold0 = float(mr.result0)
     print("=" * 100)
@@ -93,7 +112,8 @@ for m in mcs:
     print(" ask path (ms before t0, ask), changes only, last 12:", path[-12:])
     # real move
     qb, qk = recorded(t0 + 600000); mid = (qb + qk) / 2
-    real = (mid >= L + 0.10 - 1e-9) if sgm > 0 else (mid <= L - 0.10 + 1e-9)
+    mid_ok = qb > 0 and qk < 1 and qk > qb and qk - qb <= 0.10 + 1e-9  # two-sided with spread <= 0.10, as in addendum 1; else the event counts as not real
+    real = mid_ok and ((mid >= L + 0.10 - 1e-9) if sgm > 0 else (mid <= L - 0.10 + 1e-9))
     print(" recorded outcome-0 quotes at t0+600 s", qb, qk, "mid", mid, "real", real, "(rows:", er.real_move, ")")
     xb, xa = book_at(t0 + 600000 + dly)
 
@@ -114,11 +134,11 @@ for m in mcs:
             if buyer == "E1" and not real:
                 print(f" {buyer} lead {X} ms: no order (move not real)"); continue
             lv = sorted(asks.items()) if sg > 0 else sorted((round(1 - p, 4), z) for p, z in bids.items())
-            ba = lv[0][0]
-            print(f" {buyer} lead {X} ms: matched at t0-{X} ms (sent at t0-{X + dly}); replayed outcome-0 bid {max(bids)} ask {min(asks)} vs recorded {rb} {rk}; side {'outcome0' if sg > 0 else 'outcome1'}; best ask {ba}")
+            ba = lv[0][0] if lv else float('nan')
+            print(f" {buyer} lead {X} ms: matched at t0-{X} ms (sent at t0-{X + dly}); replayed outcome-0 bid {max(bids) if bids else None} ask {min(asks) if asks else None} vs recorded {rb} {rk}; side {'outcome0' if sg > 0 else 'outcome1'}; best ask {ba}")
             for cap in (0.02, 0.10):
                 for B in (50, 500, 5000):
-                    lim = ba + cap + 1e-9
+                    lim = (ba if lv else 0.0) + cap + 1e-9
                     if buyer == "E2":
                         lim = min(lim, 0.97 + 1e-9)
                     budget = float(B); sh = cost = fee = 0.0; fills = []

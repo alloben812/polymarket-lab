@@ -23,7 +23,7 @@ favourable.
 
 - protocol.md sha256 at start: `16661139de7a92cf9016a3143b9e71c61429a4526346c668ea41209d107f3a6d`. This equals the
   committed HEAD version, and `git diff` on protocol.md is empty.
-- protocol.md sha256 at end: see the last section.
+- protocol.md sha256 at end (`date -u` 22:34:19 UTC): `16661139de7a92cf9016a3143b9e71c61429a4526346c668ea41209d107f3a6d`, unchanged.
 - The working tree has uncommitted changes to results.md, NOTES_IMPL.md, PROGRESS.md, results_gen.py and
   results_head.md. These are the author's write-up files, not the protocol.
 
@@ -54,7 +54,12 @@ Result (`audit/compare_out.txt`, `audit/compare_events.csv`):
   so a level was not removed. After rounding prices to the tick, every number matched. In one case
   (kor-jeo-jej-2026-10-18-jeo) a naive direct replay confirms the author: only 26 shares were shown at 0.59, and 0.59 was
   also the recorded best ask.
-- Extended reproduction on further hours in sha1 order: see "Extended reproduction" below.
+- Extended reproduction: after the fixed six, the next processed hours in sha1 order that have events
+  (`audit/extra_hours.txt`) were run until the clock stop, through the same code (`audit/one_hour.sh`). **32 hours in
+  total** (19% of the 170 hours): **287 of 287** decision-cell event rows matched (260 out-of-sample, 171 fills), max
+  abs difference 0.0 on every field. Sum of pnl over these hours: -714.99 USD for the author and the audit alike.
+  Out-of-sample: other -324.08, top -252.08. Replay check: 287/287. Look-ahead: 0. Not alive: 0. Resolved before the
+  order: 0. This is less than a quarter of the hours but more than a quarter of the event rows (287 of 1,121 = 26%).
 
 ## 2. Re-aggregation of out/events.csv (own code, `audit/reagg.py`, `audit/reagg.json`)
 
@@ -124,7 +129,7 @@ every condition but (a) fails in both families, by hundreds of dollars.
 Look-ahead; fill size and shown liquidity; the mirror side; fee rate, fee formula and fees on both legs; the exit book
 and exits in the next hour; family membership; in-sample separation; the sha1 hour order; recording gaps; liveness and
 resolution counters; the totals, halves, bootstrap and all five conditions per family; 48/48 decision-cell events and
-187/187 all-D events reproduced to the cent by independent code.
+187/187 all-D events (first six hours) and 287/287 decision-cell events (32 hours) reproduced to the cent by independent code.
 
 ## Corrections to results.md (wording only)
 
@@ -132,3 +137,10 @@ resolution counters; the totals, halves, bootstrap and all five conditions per f
    (other) more per event than unfilled ones. The selection works against the follower, which only strengthens the
    negative verdict.
 2. The 95% upper bound of soccer-other-ml depends on the resampling (+1.81 against -53 here). It is not decision-relevant.
+
+## Run record
+
+The audit's own downloads: 18 + 78 archive hours (sports file, plus the opening state where needed) from 2 workers sharing one download lock, so one
+file was in flight at a time. HTTP 429: 0. HTTP 403: 0. Raw files are deleted (`data/soccer_follow_books/audit/` holds only
+the fetch log). An earlier run of `repro.py` (the float-key bug, outputs kept in `audit/v1/`) was replaced, not merged.
+The clock stop was taken at 22:34 UTC; the audit was written afterwards.

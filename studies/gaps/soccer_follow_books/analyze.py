@@ -23,7 +23,7 @@ for l in open(f"{D}/{EVS}/hours_done.jsonl"):
     r = json.loads(l)
     if not r.get("failed") and not r.get("skipped"):
         done[r["tag"]] = r
-failed = [json.loads(l) for l in open(f"{D}/{EVS}/hours_done.jsonl") if json.loads(l).get("failed")]
+failed = [r_ for r_ in (json.loads(l) for l in open(f"{D}/{EVS}/hours_done.jsonl")) if r_.get("failed") and r_["tag"] not in done]
 proc = sorted(done)
 files = sorted(glob.glob(f"{D}/{EVS}/*.parquet"))
 JS = [json.load(open(f)) for f in sorted(glob.glob(f"{D}/{EVS}/*.json"))]

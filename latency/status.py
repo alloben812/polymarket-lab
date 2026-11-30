@@ -29,6 +29,7 @@ NAMES = (
     "c4-legacy",
     "forward-paper",
     "release-market",
+    "nhl-forward",
 )
 JOURNAL = "https://github.com/alloben812/polymarket-lab/tree/journal/journal"
 
@@ -249,7 +250,7 @@ def snapshot():
         "Бумажная торговля",
         "forward-paper",
         f"{n(paper.get('subscribed'))} токенов · {n(counters.get('market'))} кадров рынка",
-        f"Опубликовано в локальном учёте — {n(fills)} бумажных исполнений. Кадры считаются с последнего запуска.",
+        f"Бумажных исполнений в учёте — {n(fills)}. Кадры считаются с последнего запуска.",
         stamp,
         30,
         None
@@ -296,6 +297,35 @@ def snapshot():
             phase="вне окна",
             tone="idle",
         )
+
+    hockey = read(DATA / "nhl/status.json")
+    stamp = (hockey.get("checked_ms") or 0) / 1000
+    next_capture = (hockey.get("next_capture_ms") or 0) / 1000
+    next_qualifying = (hockey.get("next_qualifying_capture_ms") or 0) / 1000
+    state = hockey.get("state")
+    nhl_phases = {
+        "waiting": "ждёт начала записи",
+        "protected": "пауза на время макрорелиза",
+        "disk_guard": "пауза по диску",
+        "rate_limited": "пауза после ограничения частоты",
+        "stopped": "запись остановлена",
+        "schedule_error": "ошибка расписания",
+    }
+    add(
+        "5.5",
+        "Запись рынков НХЛ",
+        "nhl-forward",
+        f"В расписании — {n(hockey.get('scheduled'))}, из них зачётных — {n(hockey.get('qualifying_scheduled'))} · в записи — {n(hockey.get('active'))}",
+        f"Ближайшая запись — {local(next_capture)}. Зачётная — {local(next_qualifying)}. Получено сообщений — {n(hockey.get('frames'))}.",
+        stamp,
+        300,
+        nhl_phases.get(state),
+        "warn"
+        if state in {"disk_guard", "stopped", "rate_limited", "schedule_error"}
+        else "idle"
+        if state in nhl_phases
+        else "ok",
+    )
 
     return dict(
         checked=local(now),

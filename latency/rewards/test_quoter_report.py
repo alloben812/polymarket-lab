@@ -238,3 +238,134 @@ def test_daily_report_readonly_and_old_snapshot_without_position_details(tmp_pat
         )
         assert m["open_inventory"] is None
     assert "нет открытых позиций" in render_markdown(d)
+
+
+def test_band_half_minute_counts_each_placement_once_and_unknowns(tmp_path):
+    db = database(tmp_path / "paper.db")
+    s = initial_state()
+    cids = (
+        "both",
+        "just_yes",
+        "absent",
+        "partial",
+        "no_observation",
+        "legacy",
+        "legacy_paid",
+    )
+    quotes = [dict(kind="quote", model="O", cid=c, ts_ms=T * MINUTE) for c in cids]
+    probe = ev("sample", T, 30000, model="O", reward_usd=None, status="unknown")
+    samples = [
+        dict(probe, cid="both", yes_in_band=True, no_in_band=True),
+        dict(
+            probe,
+            cid="just_yes",
+            yes_in_band=True,
+            no_in_band=False,
+            reward_usd=0,
+            own=0,
+        ),
+        dict(probe, cid="absent", status="no_live_order", reward_usd=0),
+        dict(probe, cid="partial", yes_in_band=True, no_in_band=None),
+        dict(probe, cid="legacy", own=0, reward_usd=0),
+        dict(probe, cid="legacy_paid", own=3, reward_usd=1),
+    ]
+    minute(db, s, T, [])
+    db.execute("UPDATE accounted SET records=?", (pack(quotes + samples),))
+    for variant, title in (("B", "без рынков температуры"), ("V", "на часовом отборе")):
+        data = build_report(db, T, T + 2, campaign_start=T, variant=variant)
+        assert title in render_markdown(data) and data["variant"] == variant
+        assert data["accounted_minutes"] == 1 and data["minutes_expected"] == 2
+        b = data["models"]["O"]["band_at_sample"]
+        assert (b["both_in"], b["one_in"], b["neither_in"], b["unknown_pair"]) == (
+            1,
+            1,
+            1,
+            4,
+        )
+        assert (b["any_in"], b["unknown_any"], b["classified_any_market_minutes"]) == (
+            4,
+            2,
+            5,
+        )
+        assert (
+            b["quoted_market_minutes"] == 7
+            and b["fraction_any_among_classified"] == 0.8
+        )
+        assert (
+            data["models"]["P"]["band_at_sample"]["fraction_any_among_classified"]
+            is None
+        )
+    with pytest.raises(ValueError, match="variant"):
+        build_report(db, T, T + 1, campaign_start=T, variant="unknown")
+
+
+def test_individual_resolution_after_merge_and_late_marks_keep_original_date(tmp_path):
+    db = database(tmp_path / "paper.db")
+    s = initial_state()
+
+    def trade(cid, side, t, px):
+        return ev(
+            "trade",
+            t,
+            1000,
+            cid=cid,
+            trade_id=f"t-{side}",
+            outcome=side,
+            side="SELL",
+            price=px,
+            size=20,
+        )
+
+    minute(
+        db, s, T, [ev("refresh", T, markets=[row()]), trade("a", 0, T, 0.44), priced(T)]
+    )
+    minute(
+        db,
+        s,
+        T + 1,
+        [
+            ev("refresh", T + 1, markets=[row()]),
+            trade("a", 1, T + 1, 0.45),
+            priced(T + 1),
+        ],
+    )
+    before = build_report(db, T, T + 2, campaign_start=T, variant="B")
+    current = before["models"]["O"]["fill_valuations"]["current"]
+    assert [
+        (f["at_120m"]["status"], f["at_resolution"]["status"]) for f in current
+    ] == [("pending", "unobserved"), ("pending", "unobserved")]
+    assert before["models"]["O"]["merged_shares"] == 20
+    # First fill matures at +121 on the minute grid; the second fill matures a minute later.
+    for t in (T + 121, T + 122):
+        minute(db, s, t, [ev("mark", t, cid="a", mid=0.4, book_ms=t * MINUTE)])
+    marks = build_report(db, T + 121, T + 123, campaign_start=T, variant="B")
+    early = marks["models"]["O"]["fill_valuations"]["matured_prior_fills"]
+    assert [f["at_120m"]["pnl_usd"] for f in early] == pytest.approx([-1, 3])
+    assert all("at_resolution" not in f for f in early)
+    assert (
+        marks["models"]["P"]["fill_valuation_totals"]["matured_prior_fills"]["at_120m"][
+            "known"
+        ]
+        == 1
+    )
+    t = T + 150
+    received = t * MINUTE + 1000
+    minute(
+        db, s, t, [ev("settle", t, 3000, cid="a", yes_payout=0, observed_ms=received)]
+    )
+    assert before == build_report(db, T, T + 2, campaign_start=T, variant="B")
+    assert marks == build_report(db, T + 121, T + 123, campaign_start=T, variant="B")
+    resolution = build_report(db, t, t + 1, campaign_start=T, variant="B")
+    o = resolution["models"]["O"]
+    finals = o["fill_valuations"]["matured_prior_fills"]
+    assert [f["at_resolution"]["pnl_usd"] for f in finals] == pytest.approx([-9, 11])
+    assert all(f["at_resolution"]["observed_ms"] == received for f in finals)
+    assert all(f["at_resolution"]["applied_ms"] == received + 2000 for f in finals)
+    assert all("at_120m" not in f for f in finals)
+    assert o["fills"] == 0 and o["settlement_pnl_known_usd"] == 0
+    total = o["fill_valuation_totals"]["matured_prior_fills"]["at_resolution"]
+    assert total["known"] == 2 and total["known_pnl_usd"] == pytest.approx(2)
+    assert total["known_losses_usd"] == pytest.approx(-9)
+    whole = build_report(db, T, t + 1, campaign_start=T, variant="B")["models"]["O"]
+    assert whole["fill_valuation_totals"]["current"]["at_resolution"] == total
+    assert not whole["fill_valuations"]["matured_prior_fills"]

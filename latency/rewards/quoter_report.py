@@ -5,6 +5,13 @@ from datetime import UTC, datetime
 import time
 
 from .quoter_engine import HORIZONS, MINUTE, initial_state, summary
+from .quoter_fill_report import (
+    band_stats,
+    fill_assessments,
+    first_resolution,
+    prior_fills,
+    valuation_totals,
+)
 from .quoter_store import period_coverage, unpack
 
 
@@ -29,7 +36,9 @@ def model_counts():
         counts=Counter(),
         markets=defaultdict(Counter),
         fills={},
+        prior_fills={},
         markouts={},
+        quote_samples={},
         rewards=defaultdict(Counter),
     )
 
@@ -40,8 +49,10 @@ def record(m, r):
     market = m["markets"][cid]
     counts[kind] += 1
     market[kind] += 1
-    if kind == "fill":
-        m["fills"][r["fill_id"]] = r["ts_ms"]
+    if kind == "quote":
+        m["quote_samples"][(cid, r["ts_ms"] + 30000)] = None
+    elif kind == "fill":
+        m["fills"][r["fill_id"]] = r
         for key in ("merged_shares", "pair_pnl_usd", "maker_fee_usd"):
             counts[key] += r[key]
         counts["smaller_prints"] += bool(r["print_smaller_than_quote"])
@@ -52,9 +63,20 @@ def record(m, r):
         else:
             counts["settlement_pnl_usd"] += r["pnl_usd"]
             counts["settlement_losses_usd"] += min(0, r["pnl_usd"])
-    elif kind == "markout" and r["fill_id"] in m["fills"]:
+    elif kind == "markout":
         m["markouts"][(r["fill_id"], r["horizon_min"])] = r
     elif kind == "sample":
+        key = cid, r["ts_ms"]
+        if key in m["quote_samples"]:
+            m["quote_samples"][key] = (
+                (False, False, False)
+                if r.get("status") == "no_live_order"
+                else (
+                    r.get("yes_in_band"),
+                    r.get("no_in_band"),
+                    (r.get("own") or 0) > 0,
+                )
+            )
         bucket = m["rewards"][(day(r["ts_ms"] // MINUTE), cid)]
         if r["reward_usd"] is None:
             bucket["missing"] += 1
@@ -80,7 +102,8 @@ def horizon_stats(m, end):
     rows = {}
     for h in HORIZONS:
         s = Counter()
-        for fid, fill_ms in m["fills"].items():
+        for fid, fill in m["fills"].items():
+            fill_ms = fill["ts_ms"]
             r = m["markouts"].get((fid, h))
             if not r:
                 due = (fill_ms + (h + 1) * MINUTE - 1) // MINUTE * MINUTE
@@ -118,7 +141,7 @@ def horizon_stats(m, end):
     return rows
 
 
-def model_report(m, opening, closing, ticks, start, end, campaign_start):
+def model_report(m, opening, closing, ticks, start, end, campaign_start, resolutions):
     counts = m["counts"]
     daily = {}
     open_daily = (opening or {}).get("daily", {})
@@ -204,6 +227,7 @@ def model_report(m, opening, closing, ticks, start, end, campaign_start):
         if v["quote"] or v["sample"] or v["fill"]
     ]
     nbooks = counts["exact_books"] + counts["previous_books"]
+    valuations = fill_assessments(m, resolutions, end)
     return dict(
         quotes=counts["quote"],
         fills=counts["fill"],
@@ -235,18 +259,36 @@ def model_report(m, opening, closing, ticks, start, end, campaign_start):
         book_age_max_ms=counts["book_age_max_ms"] if nbooks else None,
         book_age_mean_ms=counts["book_age_sum_ms"] / nbooks if nbooks else None,
         markouts=horizon_stats(m, end),
+        band_at_sample=band_stats(m["quote_samples"]),
+        fill_valuations=valuations,
+        fill_valuation_totals={
+            group: {
+                basis: valuation_totals(rows, basis)
+                for basis in ("at_120m", "at_resolution")
+            }
+            for group, rows in valuations.items()
+        },
         utc_days=daily,
         markets=market_rows,
     )
 
 
-def build_report(db, start, end, *, campaign_start):
+VARIANTS = {
+    "A": "А · основной",
+    "B": "Б · без рынков температуры",
+    "V": "В · середина YES ≤ 0,10 или ≥ 0,90 на часовом отборе",
+}
+
+
+def build_report(db, start, end, *, campaign_start, variant="A"):
     """Summarize the half-open UTC minute interval, as known at its end."""
     if (
         not 0 <= campaign_start <= start < end
         or end * MINUTE > time.time_ns() // 1_000_000
     ):
         raise ValueError("invalid or unfinished reporting interval")
+    if variant not in VARIANTS:
+        raise ValueError("unknown paper variant")
     if start == campaign_start:
         opening = summary(initial_state(200), start * MINUTE)
     else:
@@ -262,6 +304,7 @@ def build_report(db, start, end, *, campaign_start):
     )
     closing = {}
     ticks = set()
+    resolutions = {}
     audit_counts = Counter()
     models = {k: model_counts() for k in ("P", "O")}
     for tick, records, audit in db.execute(
@@ -275,10 +318,18 @@ def build_report(db, start, end, *, campaign_start):
         audit_counts["unmatched_market_minutes"] += len(a.get("unmatched_markets", ()))
         if tick == end - 1:
             closing = a["summary"]
+        for event in a.get("inputs", ()):
+            if (
+                event["kind"] == "settle"
+                and start * MINUTE <= event["ts_ms"] < end * MINUTE
+            ):
+                first_resolution(resolutions, event)
         for r in unpack(records):
             if start * MINUTE <= r["ts_ms"] < end * MINUTE:
                 record(models[r["model"]], r)
+    prior_fills(db, start, campaign_start, models, resolutions)
     return dict(
+        variant=variant,
         start_utc=stamp(start * MINUTE),
         end_exclusive_utc=stamp(end * MINUTE),
         minutes_expected=end - start,
@@ -291,7 +342,14 @@ def build_report(db, start, end, *, campaign_start):
         observed_payout_usd=None,
         models={
             k: model_report(
-                v, opening.get(k), closing.get(k), ticks, start, end, campaign_start
+                v,
+                opening.get(k),
+                closing.get(k),
+                ticks,
+                start,
+                end,
+                campaign_start,
+                resolutions,
             )
             for k, v in models.items()
         },
@@ -302,12 +360,93 @@ def fmt(value, digits=2):
     return "н/д" if value is None else f"{value:.{digits}f}"
 
 
+def render_managed_quotes(data):
+    lines = [
+        "",
+        "### Время котировок в полосе",
+        "",
+        "Один замер приходится на рынок с размещённой котировкой в минуту, на 30-й секунде. "
+        "Положительный собственный балл также подтверждает хотя бы одну сторону в полосе, даже если состав сторон не записан. Доля показывает частоту по известным замерам. Между замерами состояние могло меняться. "
+        "Минуты без данных об учёте приведены в покрытии периода.",
+        "",
+        "| Модель | Котировавшиеся рынко-минуты | В полосе обе / одна / ни одной / состав неизвестен | "
+        "Хотя бы одна в полосе / классифицировано | Доля, % | Неизвестно, была ли хоть одна |",
+        "|---|---:|---:|---:|---:|---:|",
+    ]
+    for k, m in data["models"].items():
+        b = m["band_at_sample"]
+        fraction = b["fraction_any_among_classified"]
+        lines.append(
+            f"| {k} | {b['quoted_market_minutes']} | {b['both_in']}/{b['one_in']}/{b['neither_in']}/{b['unknown_pair']} | "
+            f"{b['any_in']}/{b['classified_any_market_minutes']} | "
+            f"{fmt(None if fraction is None else fraction * 100, 1)} | {b['unknown_any']} |"
+        )
+    lines.extend(
+        [
+            "",
+            "### Отдельные исполнения",
+            "",
+            "Для каждого исполнения показаны две самостоятельные оценки за вычетом комиссии мейкера. "
+            "Оценка по исходу использует выплату за купленную сторону, включая доли, ранее погашенные парой. "
+            "Торговый итог выше учитывает погашение один раз. Строки таблицы с пометкой «ранее» содержат "
+            "только оценки прежних исполнений, поступившие в этом периоде.",
+            "",
+            "| Модель | Исполнения | Оценка | Известно / пропуск / ожидание | Известная сумма, $ | Из неё отрицательные, $ |",
+            "|---|---|---|---:|---:|---:|",
+        ]
+    )
+    for model, m in data["models"].items():
+        for group, label in (
+            ("current", "в периоде"),
+            ("matured_prior_fills", "ранее"),
+        ):
+            totals = m["fill_valuation_totals"][group]
+            for basis, name in (("at_120m", "+120 мин"), ("at_resolution", "исход")):
+                total = totals[basis]
+                lines.append(
+                    f"| {model} | {label} | {name} | {total['known']}/{total['missing']}/{total['pending']} | "
+                    f"{fmt(total['known_pnl_usd'], 4)} | {fmt(total['known_losses_usd'], 4)} |"
+                )
+    lines.extend(
+        [
+            "",
+            "| Модель | Исполнение | Рынок | Сторона · доли @ цена | +120 минут, $ | Подтверждённый исход, $ |",
+            "|---|---|---|---|---:|---:|",
+        ]
+    )
+    terms = {
+        "missing": "пропуск",
+        "pending": "ожидание",
+        "unobserved": "исход ещё не получен",
+    }
+
+    def measurement(v):
+        if v is None:
+            return "—"
+        return fmt(v["pnl_usd"], 4) if v["status"] == "known" else terms[v["status"]]
+
+    for cohort, label in (("current", "в периоде"), ("matured_prior_fills", "ранее")):
+        for model, row in data["models"].items():
+            for fill in row["fill_valuations"][cohort]:
+                side = "YES" if fill["outcome"] == 0 else "NO"
+                lines.append(
+                    f"| {model} · {label} | {fill['fill_id']} · {stamp(fill['fill_ms'])} | {fill['cid']} | "
+                    f"{side} · {fmt(fill['size'], 3)} @ {fmt(fill['price'], 4)} | "
+                    f"{measurement(fill.get('at_120m'))} | {measurement(fill.get('at_resolution'))} |"
+                )
+    if not any(any(m["fill_valuations"].values()) for m in data["models"].values()):
+        lines.append(
+            "| P и O | Нет наблюдавшихся исполнений или новых оценок прежних исполнений | — | — | — | — |"
+        )
+    return lines
+
+
 def render_markdown(data):
     """Render one finished six-hour or daily window. No later checkpoint is consulted."""
     coverage, universe = data["coverage"], data["universe"]
     n = data["minutes_expected"]
     lines = [
-        "# C-13 · Бумажный котировщик наград",
+        f"# C-13 · Бумажный котировщик наград · {VARIANTS[data['variant']]}",
         "",
         f"С {data['start_utc']} до {data['end_exclusive_utc']} (исключая конец). "
         f"Учтено {data['accounted_minutes']}/{n} минут, последняя закрытая граница {data['last_accounted_utc'] or 'н/д'}.",
@@ -418,6 +557,7 @@ def render_markdown(data):
                 f"{fmt(None if max_age is None else max_age / 1000, 1)} | {fmt(v['mean_per_share'], 5)} | "
                 f"{fmt(v['pnl_usd'], 4)} | {fmt(v['losses_usd'], 4)} |"
             )
+    lines.extend(render_managed_quotes(data))
     lines.extend(
         [
             "",

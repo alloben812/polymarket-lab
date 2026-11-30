@@ -347,7 +347,8 @@ def inventory(db):
         fetch_sha256=get(db, "fetch_sha256"),
         shared_not_before=fetch.get(db, "not_before"),
         shared_stop=fetch.get(db, "stop"),
-        shared_gap_s=float(fetch.get(db, "gap", 1)),
+        shared_gap_s=fetch.gap_seconds(db),
+        wire=fetch.wire_stats(db),
         release_pause_until=fetch.exclusion_until(time.time(), safety=30) or None,
         stop=get(db, "stop"),
         posthoc=get(db, "posthoc"),
@@ -466,23 +467,12 @@ def pull(db, cid, cursor):
                 ) from None
             else:
                 with db:
-                    fetch.put(
-                        db,
-                        "not_before",
-                        max(float(fetch.get(db, "not_before", 0)), time.time() + 60),
-                    )
+                    fetch.extend_cooldown(db, time.time() + 60)
         except (TimeoutError, ConnectionError, urllib.error.URLError, EOFError):
             with db:
                 retries = int(get(db, "transient_retries", 0)) + 1
                 put(db, "transient_retries", retries)
-                fetch.put(
-                    db,
-                    "not_before",
-                    max(
-                        float(fetch.get(db, "not_before", 0)),
-                        time.time() + min(300, 10 * retries),
-                    ),
-                )
+                fetch.extend_cooldown(db, time.time() + min(300, 10 * retries))
 
 
 def enough_disk():
@@ -562,6 +552,7 @@ def run():
             return
         db.execute("pragma busy_timeout=20000")
         init(db, fetch.DATA / "full.sqlite")
+        fetch.adopt_shared_rate(db)
         with db:
             put(db, "worker_pid", os.getpid())
             put(db, "worker_sha256", sha(Path(__file__).read_bytes()))
@@ -577,8 +568,11 @@ def run():
             put(db, "phase", "waiting_for_primary")
         last_cid = ""
         try:
-            while held(db):
-                time.sleep(30)
+            while db.execute("SELECT COUNT(*) FROM main.markets").fetchone()[0] < COUNT:
+                held(
+                    db
+                )  # checks the shared refusal switch even before the universe is ready
+                time.sleep(5)
             protect()
             check_sample(db)
             salt = watermark(db)
@@ -607,15 +601,31 @@ def run():
                 check_resources()
                 return pull(db, cid, cursor)
 
-            pending = db.execute("""SELECT m.cid FROM main.markets m LEFT JOIN full.verified v ON v.cid=m.cid
-                                  WHERE v.cid IS NULL ORDER BY m.rank,m.family""").fetchall()
-            for row in pending:
-                check_resources()
-                last_cid = row["cid"]
-                check_market(db, market(db, last_cid), salt, fetch_with_headroom)
+            while True:
+                protect()
+                pending = db.execute("""SELECT m.cid FROM main.markets m LEFT JOIN full.verified v ON v.cid=m.cid
+                         WHERE m.done=1 AND v.cid IS NULL ORDER BY m.rank,m.family LIMIT 128""").fetchall()
+                if not pending:
+                    if not held(db):
+                        # The primary can close its last market between the two reads. Recheck
+                        # the join after observing a final, immutable primary universe.
+                        if db.execute("""SELECT 1 FROM main.markets m LEFT JOIN full.verified v ON v.cid=m.cid
+                                  WHERE v.cid IS NULL LIMIT 1""").fetchone():
+                            continue
+                        break
+                    with db:
+                        put(db, "phase", "waiting_for_primary")
+                    time.sleep(3)
+                    continue
                 with db:
-                    put(db, "last_market", last_cid)
-                    put(db, "transient_retries", 0)
+                    put(db, "phase", "backfilling")
+                for row in pending:
+                    check_resources()
+                    last_cid = row["cid"]
+                    check_market(db, market(db, last_cid), salt, fetch_with_headroom)
+                    with db:
+                        put(db, "last_market", last_cid)
+                        put(db, "transient_retries", 0)
             with db:
                 put(db, "phase", "complete")
                 require_complete(db)

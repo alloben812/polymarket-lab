@@ -37,6 +37,9 @@ LABEL = "lab.polymarket.c8-tapes"
 BASE = "https://data-api.polymarket.com/v2/trades"
 SAMPLE_BLOB = "b36a30b3b93dedf98b82ab0d2fbb4a62a3bcd37d"
 RETAIN = 4000
+# Margin keeps six reservations outside any rolling second.
+MIN_WIRE_GAP = 0.205
+RATE_POLICY = "journal-2037Z-five-per-second"
 DISK_BUDGET = DATA_LIMIT
 BEFORE = 10 * 60
 AFTER = 10 * 60
@@ -88,8 +91,13 @@ def connection():
     DATA.mkdir(exist_ok=True, parents=True)
     db = sqlite3.connect(DATA / "state.sqlite")
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA busy_timeout=20000")
     db.executescript("""
         CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS wire_waiters (
+            consumer TEXT PRIMARY KEY, arrived REAL NOT NULL, seen REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS wire_log (
+            seq INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL, consumer TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS markets (
             cid TEXT PRIMARY KEY, family TEXT NOT NULL, rank INTEGER NOT NULL, done INTEGER DEFAULT 0,
             pages INTEGER DEFAULT 0, n INTEGER DEFAULT 0, total_usd REAL DEFAULT 0, cutoff INTEGER,
@@ -108,6 +116,17 @@ def get(db, k, default=None):
 
 def put(db, k, value):
     db.execute("INSERT OR REPLACE INTO state VALUES (?,?)", (k, str(value)))
+
+
+def extend_cooldown(db, deadline):
+    # Atomic across cooperating connections: a short timeout cannot overwrite
+    # a longer Retry-After installed between the worker's read and write.
+    db.execute(
+        """INSERT INTO state(key,value) VALUES('not_before',?)
+               ON CONFLICT(key) DO UPDATE SET value=excluded.value
+               WHERE CAST(excluded.value AS REAL)>CAST(state.value AS REAL)""",
+        (str(deadline),),
+    )
 
 
 def exclusion_until(now, safety=0):
@@ -133,32 +152,83 @@ def retry_after(headers, now):
             return 60
 
 
+def gap_seconds(db):
+    return max(MIN_WIRE_GAP, float(get(db, "gap", "1")))
+
+
+def adopt_shared_rate(db):
+    # Store the gap in the same field read by older cooperating consumers.
+    # A previous refusal keeps its raised interval and its Retry-After deadline.
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        if get(db, "rate_policy") != RATE_POLICY:
+            previous = gap_seconds(db)
+            penalized = int(get(db, "total_429", "0")) > 0 or previous > 1
+            put(db, "gap", previous if penalized else MIN_WIRE_GAP)
+            put(db, "rate_policy", RATE_POLICY)
+
+
+def wire_stats(db):
+    rows = db.execute("SELECT at,consumer FROM wire_log ORDER BY seq").fetchall()
+    left = peak = 0
+    minimum = None
+    for i, (t, _) in enumerate(rows):
+        while t - rows[left][0] >= 1:
+            left += 1
+        peak = max(peak, i - left + 1)
+        if i:
+            delta = t - rows[i - 1][0]
+            minimum = delta if minimum is None else min(delta, minimum)
+    return dict(
+        sample_requests=len(rows),
+        consumers=dict(Counter(r[1] for r in rows)),
+        min_spacing_s=minimum,
+        max_per_rolling_s=peak,
+    )
+
+
 def reserve(db, consumer="c8"):
-    """Acquire one outbound Data API slot shared with the C-7 independent auditor."""
+    """Serialize cooperating Data API clients and serve active waiters in arrival order."""
     while True:
         with db:
             db.execute("BEGIN IMMEDIATE")
             if get(db, "stop"):
                 raise EvidenceError("shared Data API acquisition is stopped")
             now = time.time()
-            gap = float(get(db, "gap", "1"))
             target = max(
                 float(get(db, "not_before", "0")),
-                float(get(db, "last_wire", get(db, "last_sent", "0"))) + gap,
+                float(get(db, "last_wire", get(db, "last_sent", "0")))
+                + gap_seconds(db),
+                exclusion_until(now, safety=30),
             )
-            target = max(target, exclusion_until(now, safety=30))
-            if now >= target:
-                put(db, "last_wire", now)
-                if consumer == "c8":
-                    put(db, "last_sent", now)
-                    put(db, "requests", int(get(db, "requests", "0")) + 1)
-                elif consumer == "c8-full":
-                    put(db, "full_requests", int(get(db, "full_requests", "0")) + 1)
-                    put(db, "last_full_sent", now)
-                return now
-        # Recheck the shared cursor after waking. Another worker may have acquired
-        # the slot or extended a cooldown since this worker went to sleep.
-        time.sleep(min(1, max(0.01, target - time.time())))
+            # Queue close to a free slot. A killed process can delay others by at most five seconds.
+            if target - now <= 2:
+                db.execute("DELETE FROM wire_waiters WHERE seen < ?", (now - 5,))
+                db.execute(
+                    """INSERT INTO wire_waiters VALUES(?,?,?) ON CONFLICT(consumer)
+                              DO UPDATE SET seen=excluded.seen""",
+                    (consumer, now, now),
+                )
+                head = db.execute(
+                    "SELECT consumer FROM wire_waiters ORDER BY arrived,consumer LIMIT 1"
+                ).fetchone()[0]
+                if now >= target and head == consumer:
+                    db.execute("DELETE FROM wire_waiters WHERE consumer=?", (consumer,))
+                    put(db, "last_wire", now)
+                    db.execute(
+                        "INSERT INTO wire_log(at,consumer) VALUES(?,?)", (now, consumer)
+                    )
+                    db.execute(
+                        "DELETE FROM wire_log WHERE seq<=(SELECT MAX(seq)-64 FROM wire_log)"
+                    )
+                    if consumer == "c8":
+                        put(db, "last_sent", now)
+                        put(db, "requests", int(get(db, "requests", "0")) + 1)
+                    elif consumer == "c8-full":
+                        put(db, "full_requests", int(get(db, "full_requests", "0")) + 1)
+                        put(db, "last_full_sent", now)
+                    return now
+        time.sleep(min(1, max(0.03, target - time.time())))
 
 
 def refusal(db, code, headers):
@@ -167,18 +237,11 @@ def refusal(db, code, headers):
         if code == 403:
             put(db, "stop", "HTTP 403 on shared Data API")
         elif code == 429:
-            gap = float(get(db, "gap", "1"))
+            gap = gap_seconds(db)
             if gap >= 5:
                 put(db, "stop", "repeated HTTP 429 with interval >=5s")
             put(db, "gap", 2 * gap)
-            put(
-                db,
-                "not_before",
-                max(
-                    float(get(db, "not_before", "0")),
-                    time.time() + retry_after(headers, time.time()),
-                ),
-            )
+            extend_cooldown(db, time.time() + retry_after(headers, time.time()))
             put(db, "total_429", int(get(db, "total_429", "0")) + 1)
 
 
@@ -327,7 +390,10 @@ def status(db):
     return {
         **dict(r),
         "requests": int(get(db, "requests", "0")),
-        "gap_s": float(get(db, "gap", "1")),
+        "gap_s": gap_seconds(db),
+        "wire": wire_stats(db),
+        "worker_pid": get(db, "worker_pid"),
+        "worker_sha256": get(db, "worker_sha256"),
         "wait_until": float(get(db, "not_before", "0")),
         "stop": get(db, "stop"),
         "last": get(db, "last_sent"),
@@ -342,7 +408,12 @@ def run():
     lock = (DATA / "worker.lock").open("a+")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     markets = sample()
+    adopt_shared_rate(db)
     with db:
+        put(db, "worker_pid", os.getpid())
+        put(
+            db, "worker_sha256", hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        )
         db.executemany(
             "INSERT OR IGNORE INTO markets(cid,family,rank) VALUES (?,?,?)",
             [(m["cid"], m["fam"], m["rank"]) for m in markets],
@@ -402,12 +473,12 @@ def run():
                 reason = f"HTTP {e.code}"
             else:
                 with db:
-                    put(db, "not_before", time.time() + 60)
+                    extend_cooldown(db, time.time() + 60)
         except (TimeoutError, ConnectionError, urllib.error.URLError, EOFError) as exc:
             with db:
                 n = int(get(db, "errors", "0")) + 1
                 put(db, "errors", n)
-                put(db, "not_before", time.time() + min(300, 10 * n))
+                extend_cooldown(db, time.time() + min(300, 10 * n))
             print(f"Transient {type(exc).__name__}", flush=True)
         except (
             EvidenceError,

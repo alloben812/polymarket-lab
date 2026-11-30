@@ -351,3 +351,50 @@ def test_worker_starts_once_after_primary_and_pauses_for_disk(
         json.loads((tmp_path / "full-store-summary.json").read_text())["added_rows"]
         == 1
     )
+
+
+def test_parallel_backfill_seals_completed_markets_but_withholds_sample_verdict(
+    db, monkeypatch, tmp_path
+):
+    cid2 = "0x" + "d" * 64
+    with db:
+        db.execute("INSERT INTO markets(cid,family,rank) VALUES(?,'foo',2)", (cid2,))
+        fetch.put(db, "analysis", "complete")
+    sample = [dict(cid=CID, fam="foo", rank=1), dict(cid=cid2, fam="foo", rank=2)]
+    monkeypatch.setattr(store, "COUNT", 2)
+    monkeypatch.setattr(fetch, "sample", lambda: sample)
+    original = store.require_complete
+    monkeypatch.setattr(
+        store, "require_complete", lambda conn: original(conn, expected=2)
+    )
+    first = page(row(10), row(9), row(8))
+    apply(db, first)
+    requests = []
+    posthoc = []
+    waits = []
+
+    def pull(conn, cid, cursor):
+        assert cid == CID and cursor is None and store.held(conn)
+        with pytest.raises(fetch.EvidenceError, match="no completed"):
+            store.require_complete(conn)
+        assert not (tmp_path / "full-store-summary.json").exists()
+        requests.append(cid)
+        return first
+
+    def wait(_):
+        assert not posthoc and list(store.market_pages(db, CID))
+        assert store.get(db, "phase") == "waiting_for_primary"
+        with pytest.raises(fetch.EvidenceError):
+            store.require_complete(db)
+        waits.append(1)
+        with db:
+            m = db.execute("SELECT * FROM markets WHERE cid=?", (cid2,)).fetchone()
+            fetch.record_page(db, m, page(), SALT)
+
+    monkeypatch.setattr(store.time, "sleep", wait)
+    monkeypatch.setattr(store, "pull", pull)
+    monkeypatch.setattr(store, "enough_disk", lambda: True)
+    monkeypatch.setattr(uncapped, "run", lambda: posthoc.append(1))
+    store.run()
+    assert requests == [CID] and waits == posthoc == [1]
+    assert original(db, expected=2) and store.get(db, "posthoc") == "complete"

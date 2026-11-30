@@ -218,3 +218,44 @@ def test_scaled_family_column_keeps_negative_values_and_unknown_denominator():
         in result
     )
     assert "| two | — | 77.78 | — | 5.06 | — |" in result
+
+
+def test_shared_fast_rate_fifo_reclaims_stale_waiters_and_preserves_refusal(
+    db, monkeypatch
+):
+    clock = 100.0
+    slept = []
+
+    def sleep(delta):
+        nonlocal clock
+        slept.append(delta)
+        clock += delta
+
+    monkeypatch.setattr(fetch.time, "time", lambda: clock)
+    monkeypatch.setattr(fetch.time, "sleep", sleep)
+    fetch.adopt_shared_rate(db)
+    with db:
+        db.execute("INSERT INTO wire_waiters VALUES('crashed',99,99)")
+    fetch.reserve(db, "c8")
+    assert clock > 104
+    for name in ["c7", "c8-full", "c8"] * 25:
+        fetch.reserve(db, name)
+    stats = fetch.wire_stats(db)
+    assert stats["sample_requests"] == 64 and stats["max_per_rolling_s"] == 5
+    assert set(stats["consumers"]) == {"c8", "c8-full", "c7"}
+    assert stats["min_spacing_s"] == pytest.approx(fetch.MIN_WIRE_GAP)
+    fetch.refusal(db, 429, {"Retry-After": "130"})
+    deadline = float(fetch.get(db, "not_before"))
+    fetch.adopt_shared_rate(db)
+    assert fetch.gap_seconds(db) == 2 * fetch.MIN_WIRE_GAP and deadline >= clock + 130
+    assert fetch.reserve(db, "c7") >= deadline
+    assert len(slept) > 0
+
+
+def test_policy_upgrade_preserves_existing_shared_sanctions(db):
+    with db:
+        fetch.put(db, "gap", 2)
+        fetch.put(db, "not_before", 10000)
+        fetch.put(db, "total_429", 1)
+    fetch.adopt_shared_rate(db)
+    assert fetch.gap_seconds(db) == 2 and fetch.get(db, "not_before") == "10000"

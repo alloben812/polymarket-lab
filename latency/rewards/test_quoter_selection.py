@@ -232,3 +232,18 @@ def test_portfolio_greedy_exact_cash_ties_and_ten_places():
     snap["markets"]["2"].update(rank_score=99, collateral=50)
     chosen = q.select_portfolio(snap, 65)
     assert [x["cid"] for x in chosen] == ["1", "0"]
+
+
+def test_resting_quantity_is_fixed_when_reward_minimum_changes():
+    y = book("a", "A", 0.48, 0.52)
+    original = q.score_resting(y, 20, 4, 0.49, 0.49)
+    smaller_minimum = q.score_resting(y, 10, 4, 0.49, 0.49, quoted_size=20)
+    assert smaller_minimum["own"] == original["own"]
+    larger_minimum = q.score_resting(y, 25, 4, 0.49, 0.49, quoted_size=20)
+    assert larger_minimum["own"] == 0 and larger_minimum["share"] == 0
+    assert larger_minimum["competitor"] == pytest.approx(original["competitor"])
+    # When an under-minimum order joins existing size at the same price, the
+    # combined level still changes the midpoint but the small order earns zero.
+    y["bids"].append([".49", "8"])
+    z = q.score_resting(y, 25, 4, 0.49, None, no_live=False, quoted_size=20)
+    assert z["adjusted_mid"] == 0.505 and z["own"] == 0

@@ -38,12 +38,21 @@ def _market_end(value):
         return None
 
 
-def _score(bids, asks, abb, aba, size, band, bid, ask):
+def _score(bids, asks, abb, aba, size, band, bid, ask, quoted_size=None):
     # Bid/ask are our active YES bid and YES-equivalent ask, in integer-price units.
-    bb = max((p for p in (abb, bid) if p is not None), default=None)
-    ba = min((p for p in (aba, ask) if p is not None), default=None)
+    own_size = size if quoted_size is None else quoted_size
+    # A previous order can outlive a change in the minimum. For the adjusted
+    # midpoint a price level qualifies on its combined depth; our order
+    # itself can earn a reward only if its remaining size meets the minimum.
+    bid_level = bid if bid is not None and own_size + bids.get(bid, 0) >= size else None
+    ask_level = ask if ask is not None and own_size + asks.get(ask, 0) >= size else None
+    bb = max((p for p in (abb, bid_level) if p is not None), default=None)
+    ba = min((p for p in (aba, ask_level) if p is not None), default=None)
     if bb is None or ba is None:
-        return UNKNOWN_SCORE.copy()
+        missing = UNKNOWN_SCORE.copy()
+        if own_size < size:
+            missing.update(own=0.0, share=0.0)
+        return missing
     mid = (bb + ba) / 2
     central = 0.1 * SCALE <= mid <= 0.9 * SCALE
 
@@ -59,8 +68,8 @@ def _score(bids, asks, abb, aba, size, band, bid, ask):
     y = bid is not None and bid < ba and 0 <= mid - bid < band
     n = ask is not None and ask > bb and 0 <= ask - mid < band
     own = maker_score(
-        size * (1 - (mid - bid) / band) ** 2 if y else 0,
-        size * (1 - (ask - mid) / band) ** 2 if n else 0,
+        own_size * (1 - (mid - bid) / band) ** 2 if y and own_size >= size else 0,
+        own_size * (1 - (ask - mid) / band) ** 2 if n and own_size >= size else 0,
         central,
     )
     return dict(
@@ -81,10 +90,22 @@ def _qualified(bids, asks, size):
 
 
 def score_resting(
-    yes_book, size, band_cents, yes_bid, no_bid, yes_live=True, no_live=True
+    yes_book,
+    size,
+    band_cents,
+    yes_bid,
+    no_bid,
+    yes_live=True,
+    no_live=True,
+    *,
+    quoted_size=None,
 ):
     """Score only the supplied extant sides in the observed book; unavailable depths stay unknown."""
     size, band = _positive(size), _positive(band_cents)
+    if quoted_size is not None:
+        quoted_size = _positive(quoted_size)
+        if quoted_size is None:
+            return UNKNOWN_SCORE.copy()
     if size is None or band is None or band > 100:
         return UNKNOWN_SCORE.copy()
     try:
@@ -96,7 +117,14 @@ def score_resting(
         if any(p is not None and not 0 < p < SCALE for p in (y, n)):
             return UNKNOWN_SCORE.copy()
         return _score(
-            bids, asks, *_qualified(bids, asks, size), size, band * (SCALE / 100), y, n
+            bids,
+            asks,
+            *_qualified(bids, asks, size),
+            size,
+            band * (SCALE / 100),
+            y,
+            n,
+            quoted_size,
         )
     except (KeyError, ValueError, TypeError, OverflowError):
         return UNKNOWN_SCORE.copy()

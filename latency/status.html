@@ -100,7 +100,7 @@
         const data = await response.json();
         if (!Array.isArray(data.items) || !Number.isInteger(data.running) || !Number.isInteger(data.total) || !data.checked) throw Error('format');
         byId('rows').replaceChildren(...data.items.map(card));
-        byId('count').textContent = 'Служб с PID · '+data.running+' из '+data.total;
+        byId('count').textContent = 'Фоновых служб с PID · '+data.running+' из '+data.total;
         byId('stamp').textContent = data.checked;
         if (typeof data.journal === 'string' && data.journal.startsWith('https://github.com/alloben812/polymarket-lab/')) byId('journal').href = data.journal;
         const notes = (data.journal_entries || []).filter(item => item.url.startsWith('https://github.com/alloben812/polymarket-lab/blob/journal/journal/')).map(item => {

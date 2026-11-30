@@ -181,6 +181,43 @@ def snapshot():
         done / total if total and done is not None else None,
     )
 
+    archive = read(DATA / "book_gate/latest.json")
+    if archive:
+        result = archive.get("result", {})
+        state = archive.get("state")
+        if (
+            state == "running"
+            and type(archive.get("pid")) is int
+            and archive["pid"] > 0
+        ):
+            pid = archive["pid"]
+            cmd = subprocess.run(
+                ["/bin/ps", "-p", str(pid), "-o", "command="],
+                capture_output=True,
+                text=True,
+                timeout=2,
+            )
+            if "latency.book_gate.one_market" in cmd.stdout:
+                processes["book-gate"] = pid
+        add(
+            "3.5",
+            "Независимый повтор архива",
+            "book-gate",
+            f"Один рынок · строк — {n(result.get('rows'))} · исполнений в модели — {n(result.get('filled'))}",
+            f"Рынок {archive.get('slug', '—')}, час {archive.get('hour', '—')} UTC. Для сверки по протоколу нужны пять полных часов.",
+            (archive.get("checked_ms") or 0) / 1000,
+            phase={
+                "measured": "проба завершена",
+                "failed": "ошибка пробы",
+                "running": "идёт проверка",
+            }.get(state),
+            tone="finished"
+            if state == "measured"
+            else "warn"
+            if state == "failed"
+            else "ok",
+        )
+
     sources = DATA / "sources"
     src = read(sources / "worker-status.json")
     # A ten-minute segment records its start once; use the actual gzip writer for freshness.

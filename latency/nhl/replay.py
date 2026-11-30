@@ -232,17 +232,30 @@ class Replay:
     def frame(self, ev, now):
         kind = ev.get("event_type")
         token = str(ev.get("asset_id", ""))
+        condition = self.meta.get("condition_id")
+        venue_market = ev.get("market") or ev.get("condition_id")
+        if condition and venue_market and condition != venue_market:
+            return
+        if not (condition and venue_market == condition) and token not in self.tokens:
+            # Some per-market deltas identify only their assets. Enhanced subscriptions
+            # also receive unrelated new-market broadcasts on the very same socket.
+            if kind == "price_change":
+                if not any(
+                    str(x["asset_id"]) in self.tokens for x in ev["price_changes"]
+                ):
+                    return
+            elif (
+                kind != "market_resolved"
+                or str(ev.get("winning_asset_id")) not in self.tokens
+            ):
+                return
         stamp = ev.get("timestamp")
         if stamp is not None:
             lag = (now // 1_000_000) - int(stamp)
             self.lag_ms[lag] += 1
         if kind == "market_resolved":
             winner = ev.get("winning_asset_id")
-            if str(winner) in self.tokens and (
-                not self.meta.get("condition_id")
-                or ev.get("market", self.meta["condition_id"])
-                == self.meta["condition_id"]
-            ):
+            if str(winner) in self.tokens:
                 self.resolve(winner, now)
             return
         if self.winner is not None:

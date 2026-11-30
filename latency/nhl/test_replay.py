@@ -406,3 +406,37 @@ def test_ntp_subset_keeps_registered_risk_and_excludes_bad_clocks():
         bad["clock_quality"]["over"] == bad["decision"]["filled"] > 0
         and bad["clock_quality"]["clean_exit"]["valued"] == 0
     )
+
+
+def test_latency_counts_both_game_assets_and_skips_global_broadcasts():
+    from latency.nhl.replay import Replay
+
+    runner = Replay(dict(META, condition_id="ours"))
+    runner.frame(
+        {"event_type": "new_market", "market": "other", "timestamp": "1"}, 6 * S
+    )
+    runner.frame(
+        {
+            "event_type": "market_resolved",
+            "market": "other",
+            "winning_asset_id": "A",
+            "timestamp": "1",
+        },
+        6 * S,
+    )
+    runner.frame(
+        {
+            "event_type": "price_change",
+            "price_changes": [{"asset_id": "foreign"}],
+            "timestamp": "1",
+        },
+        6 * S,
+    )
+    for token in ("A", "B"):
+        runner.frame(book(6, [(0.4, 1)], [(0.5, 1)], token)["payload"], 6 * S)
+    runner.frame(
+        {"event_type": "last_trade_price", "asset_id": "B", "timestamp": "5995"}, 6 * S
+    )
+    runner.frame(changes(6, ("A", "BUY", 0.4, 2))["payload"], 6 * S)
+    assert runner.winner is None
+    assert runner.lag_ms == {5: 4}

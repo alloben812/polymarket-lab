@@ -162,7 +162,7 @@ def compare(candidate, reference):
                 differences = [
                     f"{k}: {a!s} → {b!s}"
                     for k, (a, b) in tests.items()
-                    if a != b or type(a) != type(b)
+                    if a != b or type(a) is not type(b)
                 ]
                 for identifier, seen in [
                     (bucket["condition_id"], seen_ids),

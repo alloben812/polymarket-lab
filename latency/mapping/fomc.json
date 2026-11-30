@@ -2122,5 +2122,1741 @@
     },
     "hike_window": "September 17, 2026 onward; the increase decided at the September 16 meeting is explicitly excluded.",
     "cut_window": "December 16, 2025 onward."
-  }
+  },
+  "related_events_snapshot_utc": "2026-11-30T11:36:54+00:00",
+  "related_events": [
+    {
+      "slug": "fed-decisions-oct-jan",
+      "event_id": "1108531",
+      "title": "Fed decisions (Oct-Jan)",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=fed-decisions-oct-jan",
+      "gamma_series_slug": "fed-3-parlay",
+      "classification": "related_branch_dependent",
+      "revision_policy": "No explicit revision or correction cutoff in the rules. Preserve original statement observation; review official corrections.",
+      "already_closed": [
+        {
+          "slug": "will-the-fed-hikepausehike-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154345",
+          "label": "Hike-Pause-Hike",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "slug": "will-the-fed-hikepausepause-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154346",
+          "label": "Hike-Pause-Pause",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "slug": "will-the-fed-hikehikehike-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154347",
+          "label": "Hike-Hike-Hike",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ]
+        },
+        {
+          "slug": "will-the-fed-hikehikepause-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154348",
+          "label": "Hike-Hike-Pause",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ]
+        }
+      ],
+      "series": "fomc_scheduled_decision_path",
+      "unit": "sequence of signs",
+      "rounding": "Exact sign of the unrounded upper-bound change. Compare each scheduled decision to the upper bound immediately before it. Ignore emergency changes as separate legs.",
+      "bounds_domain": "Categorical, use december_branches on each market. Null bounds do not match a numeric value.",
+      "fixed_prefix": [
+        "Pause"
+      ],
+      "remaining_meetings": [
+        "2027-01-27"
+      ],
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "fallback": "No explicit no-statement or deadline default. A missing December decision supplies no branch.",
+      "markets": [
+        {
+          "slug": "will-the-fed-pausepausehike-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154349",
+          "condition_id": "0xda7d0fff095ba30a8d8ab398386ee90f2788abc020f8b329e3ba307e4b684ee7",
+          "label": "Pause-Pause-Hike",
+          "question": "Will the Fed Pause-Pause-Hike in the next three decisions (Oct-Dec-Jan)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: October 27 to 28; December 8 to 9; and January 26 to 27.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "73814711609991960619471296246253619725342786362488948219287974449075041575925",
+            "67563723757649246308063894247733726929698396571004712805877937933543647898260"
+          ],
+          "yes_token": "73814711609991960619471296246253619725342786362488948219287974449075041575925",
+          "no_token": "67563723757649246308063894247733726929698396571004712805877937933543647898260",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Hike"
+              ]
+            },
+            "Hike": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-pausepausepause-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154350",
+          "condition_id": "0x0f8976be03402bbad4a325957dd3fc59555ab868f53107c76531ba955068bc16",
+          "label": "Pause-Pause-Pause",
+          "question": "Will the Fed Pause-Pause-Pause in the next three decisions (Oct-Dec-Jan)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: October 27 to 28; December 8 to 9; and January 26 to 27.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "65101183255233271618951972211843096434675047851151100236924053320987831697148",
+            "95286065586375277862022080709695349002084326311114734644027277221770952350449"
+          ],
+          "yes_token": "65101183255233271618951972211843096434675047851151100236924053320987831697148",
+          "no_token": "95286065586375277862022080709695349002084326311114734644027277221770952350449",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Pause"
+              ]
+            },
+            "Hike": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-pausehikehike-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154351",
+          "condition_id": "0x779e9022514a2c7fd96cc7238e3cee653346c0ebc8597a76e34be8945b7a960e",
+          "label": "Pause-Hike-Hike",
+          "question": "Will the Fed Pause-Hike-Hike in the next three decisions (Oct-Dec-Jan)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: October 27 to 28; December 8 to 9; and January 26 to 27.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "45253371331589346119911511060651021739408817599885465433903935257348889640611",
+            "106057295382974202358141048391050941766738175597064571181888145514694305384091"
+          ],
+          "yes_token": "45253371331589346119911511060651021739408817599885465433903935257348889640611",
+          "no_token": "106057295382974202358141048391050941766738175597064571181888145514694305384091",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Hike"
+              ]
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-pausehikepause-in-the-next-three-decisions-octdecjan",
+          "market_id": "5154352",
+          "condition_id": "0x0ed81a5cff079ade379c350e5cb0f7ab3f1457194e20005fc2c32b85e80fbe9f",
+          "label": "Pause-Hike-Pause",
+          "question": "Will the Fed Pause-Hike-Pause in the next three decisions (Oct-Dec-Jan)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: October 27 to 28; December 8 to 9; and January 26 to 27.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "33475066008891314664733507812259907942817611038851943177086655732622317995291",
+            "10388323667842303321172696635251017174169144351245876365922123314613566691891"
+          ],
+          "yes_token": "33475066008891314664733507812259907942817611038851943177086655732622317995291",
+          "no_token": "10388323667842303321172696635251017174169144351245876365922123314613566691891",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Pause"
+              ]
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-decide-differently-in-the-next-three-decisions-octdecjan-2026",
+          "market_id": "5154353",
+          "condition_id": "0x2d86c7a4a00497f17485f695788a24b1f4d482d65c7c85cf6515a10b414f3c40",
+          "label": "Other",
+          "question": "Will the Fed decide differently in the next three decisions (Oct-Dec-Jan)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: October 27 to 28; December 8 to 9; and January 26 to 27.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\". Any rate cut will be encompassed by \"Other\".\n\nEmergency rate changes outside the regularly scheduled meetings will not be considered.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "52878385823351359389046244401991185825448871467336170475421500288823729157880",
+            "48428294102297794502867395937436554403025656078540744973069343026445271960129"
+          ],
+          "yes_token": "52878385823351359389046244401991185825448871467336170475421500288823729157880",
+          "no_token": "48428294102297794502867395937436554403025656078540744973069343026445271960129",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "Yes",
+              "future_paths_yielding_yes": [
+                "Cut",
+                "Pause",
+                "Hike"
+              ]
+            },
+            "Pause": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Cut"
+              ]
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Cut"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "fed-decisions-dec-mar",
+      "event_id": "1383137",
+      "title": "Fed decisions December 2026 to March 2027?",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=fed-decisions-dec-mar",
+      "gamma_series_slug": "fed-3-parlay",
+      "classification": "related_branch_dependent",
+      "revision_policy": "No explicit revision or correction cutoff in the rules. Preserve original statement observation; review official corrections.",
+      "already_closed": [],
+      "series": "fomc_scheduled_decision_path",
+      "unit": "sequence of signs",
+      "rounding": "Exact sign of the unrounded upper-bound change. Compare each scheduled decision to the upper bound immediately before it. Ignore emergency changes as separate legs.",
+      "bounds_domain": "Categorical, use december_branches on each market. Null bounds do not match a numeric value.",
+      "fixed_prefix": [],
+      "remaining_meetings": [
+        "2027-01-27",
+        "2027-03-17"
+      ],
+      "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      "fallback": "No explicit no-statement or deadline default. A missing December decision supplies no branch.",
+      "markets": [
+        {
+          "slug": "will-the-fed-hikehikehike-in-the-next-three-decisions-decjanmar-2027",
+          "market_id": "7027911",
+          "condition_id": "0xc98928904d91c44bdc4af3d70d0e08f1199aa8aae3e879e197ae38f0e93eab44",
+          "label": "Hike-Hike-Hike",
+          "question": "Will the Fed hike-hike-hike in the next three decisions (Dec-Jan-Mar)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: December 8 to 9, 2026; January 26 to 27, 2027; and March 16 to 17, 2027.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\".\n\nEmergency rate moves are explicitly excluded from this market. Any hike or cut to the target federal funds rate announced outside the three regularly scheduled meetings listed above, including at any unscheduled or emergency FOMC meeting, will not be considered and will not count as one of the three decisions. Each scheduled meeting's decision is measured against the upper bound in effect immediately before that meeting, including any emergency change made since the previous meeting, regardless of whether the scheduled decision reverses an emergency change.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "105160026965965557784368663043610095365230061887623092116257936748449410089921",
+            "47034705777262302248739812475828301403931945490961704621288249494369140063821"
+          ],
+          "yes_token": "105160026965965557784368663043610095365230061887623092116257936748449410089921",
+          "no_token": "47034705777262302248739812475828301403931945490961704621288249494369140063821",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Hike-Hike"
+              ]
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-hikehikepause-in-the-next-three-decisions-decjanmar-2027",
+          "market_id": "7027912",
+          "condition_id": "0x279208e845b9601db9b4aef96ef3f709b6a89af9445e1cb040307b6f2f378130",
+          "label": "Hike-Hike-Pause",
+          "question": "Will the Fed hike-hike-pause in the next three decisions (Dec-Jan-Mar)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: December 8 to 9, 2026; January 26 to 27, 2027; and March 16 to 17, 2027.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\".\n\nEmergency rate moves are explicitly excluded from this market. Any hike or cut to the target federal funds rate announced outside the three regularly scheduled meetings listed above, including at any unscheduled or emergency FOMC meeting, will not be considered and will not count as one of the three decisions. Each scheduled meeting's decision is measured against the upper bound in effect immediately before that meeting, including any emergency change made since the previous meeting, regardless of whether the scheduled decision reverses an emergency change.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "43053434939207773919029278323805910433145077193813751628893293988408304149066",
+            "5163924734283136450503105107692495428695528874032989897391073752715040785969"
+          ],
+          "yes_token": "43053434939207773919029278323805910433145077193813751628893293988408304149066",
+          "no_token": "5163924734283136450503105107692495428695528874032989897391073752715040785969",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Hike-Pause"
+              ]
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-hikepausehike-in-the-next-three-decisions-decjanmar-2027",
+          "market_id": "7027913",
+          "condition_id": "0x7e684ab115c59cfeb76baa20c74c6c1fce3d68c06d9e8c2e68334a2cedb4c658",
+          "label": "Hike-Pause-Hike",
+          "question": "Will the Fed hike-pause-hike in the next three decisions (Dec-Jan-Mar)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: December 8 to 9, 2026; January 26 to 27, 2027; and March 16 to 17, 2027.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\".\n\nEmergency rate moves are explicitly excluded from this market. Any hike or cut to the target federal funds rate announced outside the three regularly scheduled meetings listed above, including at any unscheduled or emergency FOMC meeting, will not be considered and will not count as one of the three decisions. Each scheduled meeting's decision is measured against the upper bound in effect immediately before that meeting, including any emergency change made since the previous meeting, regardless of whether the scheduled decision reverses an emergency change.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "40669044478292279906943820241719078154540399430588508164036603825152112703019",
+            "94435777324267019791770330081164985689854414578463683663966502313048610759400"
+          ],
+          "yes_token": "40669044478292279906943820241719078154540399430588508164036603825152112703019",
+          "no_token": "94435777324267019791770330081164985689854414578463683663966502313048610759400",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Pause-Hike"
+              ]
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-hikepausepause-in-the-next-three-decisions-decjanmar-2027",
+          "market_id": "7027914",
+          "condition_id": "0xca515688259e095c8940ae295e750582607b146f2802c7cfde30387fa340da15",
+          "label": "Hike-Pause-Pause",
+          "question": "Will the Fed hike-pause-pause in the next three decisions (Dec-Jan-Mar)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: December 8 to 9, 2026; January 26 to 27, 2027; and March 16 to 17, 2027.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\".\n\nEmergency rate moves are explicitly excluded from this market. Any hike or cut to the target federal funds rate announced outside the three regularly scheduled meetings listed above, including at any unscheduled or emergency FOMC meeting, will not be considered and will not count as one of the three decisions. Each scheduled meeting's decision is measured against the upper bound in effect immediately before that meeting, including any emergency change made since the previous meeting, regardless of whether the scheduled decision reverses an emergency change.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "98350320382459290594878992798240228591334176407602343635632970514056383277814",
+            "49203901872096970507202163355706901218392598161392399304965363750985618846737"
+          ],
+          "yes_token": "98350320382459290594878992798240228591334176407602343635632970514056383277814",
+          "no_token": "49203901872096970507202163355706901218392598161392399304965363750985618846737",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Pause-Pause"
+              ]
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-hikepausecut-in-the-next-three-decisions-decjanmar-2027",
+          "market_id": "7027915",
+          "condition_id": "0xfc27fb9dbd5a286b79a9f3a6541fd00e481123e22a6c968158d28907381a7dee",
+          "label": "Hike-Pause-Cut",
+          "question": "Will the Fed hike-pause-cut in the next three decisions (Dec-Jan-Mar)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: December 8 to 9, 2026; January 26 to 27, 2027; and March 16 to 17, 2027.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\".\n\nEmergency rate moves are explicitly excluded from this market. Any hike or cut to the target federal funds rate announced outside the three regularly scheduled meetings listed above, including at any unscheduled or emergency FOMC meeting, will not be considered and will not count as one of the three decisions. Each scheduled meeting's decision is measured against the upper bound in effect immediately before that meeting, including any emergency change made since the previous meeting, regardless of whether the scheduled decision reverses an emergency change.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "94992308174822772161514531867778547333248164666819049725783529550877912644586",
+            "18121597664293314622911538967401296322537245131146726345736767532849414447421"
+          ],
+          "yes_token": "94992308174822772161514531867778547333248164666819049725783529550877912644586",
+          "no_token": "18121597664293314622911538967401296322537245131146726345736767532849414447421",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Pause-Cut"
+              ]
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-pausepausecut-in-the-next-three-decisions-decjanmar-2027",
+          "market_id": "7027916",
+          "condition_id": "0x7400b325a10902e7db540233a1e517c86b3218ba53826cf1403187033e7f8615",
+          "label": "Pause-Pause-Cut",
+          "question": "Will the Fed pause-pause-cut in the next three decisions (Dec-Jan-Mar)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: December 8 to 9, 2026; January 26 to 27, 2027; and March 16 to 17, 2027.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\".\n\nEmergency rate moves are explicitly excluded from this market. Any hike or cut to the target federal funds rate announced outside the three regularly scheduled meetings listed above, including at any unscheduled or emergency FOMC meeting, will not be considered and will not count as one of the three decisions. Each scheduled meeting's decision is measured against the upper bound in effect immediately before that meeting, including any emergency change made since the previous meeting, regardless of whether the scheduled decision reverses an emergency change.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "53921716233712034389312490101073022051622884205792983978754244524564229493487",
+            "45329983102382207034464826396010927763541268415022849143688301612291357460377"
+          ],
+          "yes_token": "53921716233712034389312490101073022051622884205792983978754244524564229493487",
+          "no_token": "45329983102382207034464826396010927763541268415022849143688301612291357460377",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            },
+            "Pause": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Pause-Cut"
+              ]
+            },
+            "Hike": {
+              "answer_at_release": "No",
+              "future_paths_yielding_yes": []
+            }
+          }
+        },
+        {
+          "slug": "will-the-fed-decide-differently-in-the-next-three-decisions-decjanmar-2027",
+          "market_id": "7027917",
+          "condition_id": "0xeaee6b7a3bc466ffafb18b39567c02387811d50ddcbeab2c1657cd7390c0d7f5",
+          "label": "Other",
+          "question": "Will the Fed decide differently in the next three decisions (Dec-Jan-Mar)?",
+          "description": "The FED interest rates are defined in this market by the upper bound of the target federal funds rate. The decisions on the target federal funds rate are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve according to the decisions made by the next three Federal Open Market Committee (FOMC) meetings: December 8 to 9, 2026; January 26 to 27, 2027; and March 16 to 17, 2027.\n\nA qualifying cut occurs when the new upper bound of the target federal funds rate is lower compared to the level it was prior to the respective meeting.\n\nA qualifying hike occurs when the new upper bound of the target federal funds rate is higher compared to the level it was prior to the respective meeting.\n\nA qualifying pause occurs when the new upper bound of the target federal funds rate is equal to the level it was prior to the respective meeting.\n\nIf the Fed publishes a different combination than any listed, this market will resolve to \"Other\".\n\nEmergency rate moves are explicitly excluded from this market. Any hike or cut to the target federal funds rate announced outside the three regularly scheduled meetings listed above, including at any unscheduled or emergency FOMC meeting, will not be considered and will not count as one of the three decisions. Each scheduled meeting's decision is measured against the upper bound in effect immediately before that meeting, including any emergency change made since the previous meeting, regardless of whether the scheduled decision reverses an emergency change.\n\nThe resolution source for this market is the FOMC’s statement after its meetings:\nhttps://www.federalreserve.gov/monetarypolicy/fomccalendars.htm\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "25674333498114293982300779555540426388624900969777035689705667336760877861415",
+            "96532912555225497148645464747458980965468749938189132661774943670547933770174"
+          ],
+          "yes_token": "25674333498114293982300779555540426388624900969777035689705667336760877861415",
+          "no_token": "96532912555225497148645464747458980965468749938189132661774943670547933770174",
+          "lower": null,
+          "upper": null,
+          "lower_inclusive": false,
+          "upper_inclusive": false,
+          "interval_applicable": false,
+          "december_branches": {
+            "Cut": {
+              "answer_at_release": "Yes",
+              "future_paths_yielding_yes": [
+                "Cut-Cut",
+                "Cut-Pause",
+                "Cut-Hike",
+                "Pause-Cut",
+                "Pause-Pause",
+                "Pause-Hike",
+                "Hike-Cut",
+                "Hike-Pause",
+                "Hike-Hike"
+              ]
+            },
+            "Pause": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Cut-Cut",
+                "Cut-Pause",
+                "Cut-Hike",
+                "Pause-Pause",
+                "Pause-Hike",
+                "Hike-Cut",
+                "Hike-Pause",
+                "Hike-Hike"
+              ]
+            },
+            "Hike": {
+              "answer_at_release": "pending",
+              "future_paths_yielding_yes": [
+                "Cut-Cut",
+                "Cut-Pause",
+                "Cut-Hike",
+                "Hike-Cut"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "slug": "how-many-fed-rate-cuts-in-2026",
+      "event_id": "51456",
+      "title": "How many Fed rate cuts in 2026?",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=how-many-fed-rate-cuts-in-2026",
+      "gamma_series_slug": null,
+      "classification": "related_branch_dependent",
+      "revision_policy": "No explicit revision or correction cutoff in the rules. Preserve original statement observation; review official corrections.",
+      "already_closed": [],
+      "series": "fomc_annual_cut_units",
+      "unit": "25-bp moves in one direction",
+      "bounds_domain": "Cumulative action count through the contractual end. On December 9 use only the early_decision predicates, never full-period interval complements.",
+      "rounding": "Accumulate same-direction actions separately, including emergency actions. Each 25 bp unit counts once, 50 bps counts twice; the rules explicitly count a 1–24 bps change as one. The text does not specify changes greater than 25 bp that are not multiples of 25, or fractional moves under 1 bp. Leave that count unknown when relevant.",
+      "prior_history_as_of": "2026-11-30",
+      "prior_count": 0,
+      "history_source": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "requires": "Refresh cumulative count including unscheduled actions up to December statement. Opposite-direction moves do not cancel earlier units.",
+      "deadline_utc": "2027-01-01T04:59:00Z",
+      "fallback": "Official FOMC statements and Fed rate history. Year-end deadline, emergency actions included. Explicit early No for an exact strike that has been exceeded. Rules do not promise an early payout for logically forced tail Yes.",
+      "markets": [
+        {
+          "slug": "will-no-fed-rate-cuts-happen-in-2026",
+          "market_id": "616902",
+          "condition_id": "0xd4e77ba6f29fc093509d24f508631abd445ecf506bbdc9c4c80e60256a318527",
+          "label": "0 (0 bps)",
+          "question": "Will no Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "12403602920039269077597917340921667997547115084613238528792639013246536343316",
+            "21294592205022969346730955103773391901993330222644504059576935265667917187903"
+          ],
+          "yes_token": "12403602920039269077597917340921667997547115084613238528792639013246536343316",
+          "no_token": "21294592205022969346730955103773391901993330222644504059576935265667917187903",
+          "lower": 0,
+          "upper": 0,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-1-fed-rate-cut-happen-in-2026",
+          "market_id": "616903",
+          "condition_id": "0x5e082f0b57f47a29044aa35b4c5658393122e659d5feae521c06b57cdd7f905c",
+          "label": "1 (25 bps)",
+          "question": "Will 1 Fed rate cut happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "113379839734351069617987084078322474966003108854908079701423911002443710490196",
+            "48058805012599375970268777474956242772204241523361869981040579395242001094965"
+          ],
+          "yes_token": "113379839734351069617987084078322474966003108854908079701423911002443710490196",
+          "no_token": "48058805012599375970268777474956242772204241523361869981040579395242001094965",
+          "lower": 1,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-2-fed-rate-cuts-happen-in-2026",
+          "market_id": "616904",
+          "condition_id": "0xe0d9f508a249e0070db06eb7d1e1fb17eb23c963f6fb722c4c3f81e23240c1cd",
+          "label": "2 (50 bps)",
+          "question": "Will 2 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "72535544017897924722695722172278828562733090748474862987195303914909938482758",
+            "81407142104509110921187520775072626840789848613047331773172953370174825669358"
+          ],
+          "yes_token": "72535544017897924722695722172278828562733090748474862987195303914909938482758",
+          "no_token": "81407142104509110921187520775072626840789848613047331773172953370174825669358",
+          "lower": 2,
+          "upper": 2,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-3-fed-rate-cuts-happen-in-2026",
+          "market_id": "616905",
+          "condition_id": "0x8d4966e84ae80f24b2e14643fdd45364e354229e11e2c17903b4b1763cfbe67c",
+          "label": "3 (75 bps)",
+          "question": "Will 3 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "95835705062472305459663741402900736177330733688944910993896545106260819635212",
+            "52125994957619926233854688437715340370114575617673092175221127058976458963420"
+          ],
+          "yes_token": "95835705062472305459663741402900736177330733688944910993896545106260819635212",
+          "no_token": "52125994957619926233854688437715340370114575617673092175221127058976458963420",
+          "lower": 3,
+          "upper": 3,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-4-fed-rate-cuts-happen-in-2026",
+          "market_id": "616906",
+          "condition_id": "0xaece8d6062d3e3eb9845b32441a4ab06eb2ef332c0228bc6a36add450647c7c4",
+          "label": "4 (100 bps)",
+          "question": "Will 4 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "73197441127256680134600821323583356037261213281680365433623681075249556019477",
+            "71677612305244936641085500097737038199081845621961106192204236262687669821119"
+          ],
+          "yes_token": "73197441127256680134600821323583356037261213281680365433623681075249556019477",
+          "no_token": "71677612305244936641085500097737038199081845621961106192204236262687669821119",
+          "lower": 4,
+          "upper": 4,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-5-fed-rate-cuts-happen-in-2026",
+          "market_id": "616907",
+          "condition_id": "0x7ee722a07e0f84405f1267bc1c84eb95bd6348454453abf445618e778af8fd18",
+          "label": "5 (125 bps)",
+          "question": "Will 5 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "29213252446661789250484965446100709214117256176608501943249094649759520097655",
+            "39766939694460004925290266709531635660902081793543974711598767930913394552857"
+          ],
+          "yes_token": "29213252446661789250484965446100709214117256176608501943249094649759520097655",
+          "no_token": "39766939694460004925290266709531635660902081793543974711598767930913394552857",
+          "lower": 5,
+          "upper": 5,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-6-fed-rate-cuts-happen-in-2026",
+          "market_id": "616908",
+          "condition_id": "0x4914bfdd892a48c341b5e0f41ec10475a815f2277273110b16f95e21084bfe75",
+          "label": "6 (150 bps)",
+          "question": "Will 6 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "77531340423610587330488971960018210147778793548713753738604838920212617696839",
+            "82580329456069960430455853606847264180718690130912450048527873419398759263654"
+          ],
+          "yes_token": "77531340423610587330488971960018210147778793548713753738604838920212617696839",
+          "no_token": "82580329456069960430455853606847264180718690130912450048527873419398759263654",
+          "lower": 6,
+          "upper": 6,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-7-fed-rate-cuts-happen-in-2026",
+          "market_id": "616909",
+          "condition_id": "0x2368d2604c9c2b95bc98c51bd50c66e5351caebf05b9fe79d3398c387fe29a89",
+          "label": "7 (175 bps)",
+          "question": "Will 7 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "83225062900867600837789591190756506957715645312465902979999093167287051133800",
+            "70694980832312500201330660753738089732275716848386256819010620597664479406765"
+          ],
+          "yes_token": "83225062900867600837789591190756506957715645312465902979999093167287051133800",
+          "no_token": "70694980832312500201330660753738089732275716848386256819010620597664479406765",
+          "lower": 7,
+          "upper": 7,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-8-fed-rate-cuts-happen-in-2026",
+          "market_id": "616910",
+          "condition_id": "0xfe28cb84a714b1a964290d7fd2587e71d57e905678c8ab64488449b24be78e52",
+          "label": "8 (200 bps)",
+          "question": "Will 8 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "79224949855948800840589557145654317659028242814072850811675646040486360279565",
+            "87675042073148826481646804686739465454480607542088274413944712124354466628470"
+          ],
+          "yes_token": "79224949855948800840589557145654317659028242814072850811675646040486360279565",
+          "no_token": "87675042073148826481646804686739465454480607542088274413944712124354466628470",
+          "lower": 8,
+          "upper": 8,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-9-fed-rate-cuts-happen-in-2026",
+          "market_id": "616911",
+          "condition_id": "0x4ec6fcb43fe1a32163c7da09d54a99ab9bf6abdc6fd49939d7ad67d696a3248b",
+          "label": "9 (225 bps)",
+          "question": "Will 9 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "23126031577449775652876745717301519312850542565907124407036782701549610893044",
+            "104942649192609913825700442400757579142602100704286281267464239496183536823685"
+          ],
+          "yes_token": "23126031577449775652876745717301519312850542565907124407036782701549610893044",
+          "no_token": "104942649192609913825700442400757579142602100704286281267464239496183536823685",
+          "lower": 9,
+          "upper": 9,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-10-fed-rate-cuts-happen-in-2026",
+          "market_id": "616912",
+          "condition_id": "0x757c144993b3cb831e04c42bfcff8c18864c7da4f4688a5939d2f62e031cbc87",
+          "label": "10 (250 bps)",
+          "question": "Will 10 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "101699865858660601590309838387762714166224752219273014726406345404403204943713",
+            "66183284712764802657795502795552404612971669672765842666767416251669427449952"
+          ],
+          "yes_token": "101699865858660601590309838387762714166224752219273014726406345404403204943713",
+          "no_token": "66183284712764802657795502795552404612971669672765842666767416251669427449952",
+          "lower": 10,
+          "upper": 10,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-11-fed-rate-cuts-happen-in-2026",
+          "market_id": "616913",
+          "condition_id": "0x1adf074e048fa613f4ddbc0766088748a48d120a3a713b0183e219032a411ae3",
+          "label": "11 (275 bps)",
+          "question": "Will 11 Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "56345349743779788266710915561914531858285418844567819631705863717318287635981",
+            "26533811683673020016156821068743960771270276222852607342597705457170159668542"
+          ],
+          "yes_token": "56345349743779788266710915561914531858285418844567819631705863717318287635981",
+          "no_token": "26533811683673020016156821068743960771270276222852607342597705457170159668542",
+          "lower": 11,
+          "upper": 11,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-12-or-more-fed-rate-cuts-happen-in-2026",
+          "market_id": "616914",
+          "condition_id": "0xffa0accb74987c0dc33a70eb3780c1da160206bcfb3ef5d16c1667bc5c459c78",
+          "label": "12+ (300+ bps)",
+          "question": "Will 12 or more Fed rate cuts happen in 2026?",
+          "description": "This market will resolve according to the exact amount of cuts of 25 basis points in 2026 by the Fed (including any cuts made during the December meeting).\n\nEmergency rate cuts outside of scheduled FOMC meetings will also count toward the total number of cuts in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed cuts rates by 50 bps after a meeting, it would be considered 2 cuts (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of cuts becomes impossible — i.e., if more cuts have already occurred than the strike in question.\n\nNote that cuts between 1–24 bps (inclusive) will also be considered 1 rate cut.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "9348234470735473071085620208817441102005165766524508452759679947551704787649",
+            "27203305404978223030553317971682713734658336588968050686197281149875057661426"
+          ],
+          "yes_token": "9348234470735473071085620208817441102005165766524508452759679947551704787649",
+          "no_token": "27203305404978223030553317971682713734658336588968050686197281149875057661426",
+          "lower": 12,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "early_decision": {
+            "if": "verified cumulative count >= lower",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "how-many-fed-rate-hikes-in-2026-20260623190717369",
+      "event_id": "626860",
+      "title": "How many Fed rate hikes in 2026?",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=how-many-fed-rate-hikes-in-2026-20260623190717369",
+      "gamma_series_slug": null,
+      "classification": "related_branch_dependent",
+      "revision_policy": "No explicit revision or correction cutoff in the rules. Preserve original statement observation; review official corrections.",
+      "already_closed": [
+        {
+          "slug": "will-no-fed-rate-hikes-happen-in-2026-20260623190852889",
+          "market_id": "2657588",
+          "label": "0 (0 bps)",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "0",
+            "1"
+          ]
+        }
+      ],
+      "series": "fomc_annual_hike_units",
+      "unit": "25-bp moves in one direction",
+      "bounds_domain": "Cumulative action count through the contractual end. On December 9 use only the early_decision predicates, never full-period interval complements.",
+      "rounding": "Accumulate same-direction actions separately, including emergency actions. Each 25 bp unit counts once, 50 bps counts twice; the rules explicitly count a 1–24 bps change as one. The text does not specify changes greater than 25 bp that are not multiples of 25, or fractional moves under 1 bp. Leave that count unknown when relevant.",
+      "prior_history_as_of": "2026-11-30",
+      "prior_count": 1,
+      "history_source": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "requires": "Refresh cumulative count including unscheduled actions up to December statement. Opposite-direction moves do not cancel earlier units.",
+      "deadline_utc": "2027-01-01T04:59:00Z",
+      "fallback": "Official FOMC statements and Fed rate history. Year-end deadline, emergency actions included. Explicit early No for an exact strike that has been exceeded. Rules do not promise an early payout for logically forced tail Yes.",
+      "markets": [
+        {
+          "slug": "will-1-fed-rate-hike-happen-in-2026-20260623190852890",
+          "market_id": "2657589",
+          "condition_id": "0x9db8905bffc0df478b336591504245614c631976329df65efd7609f32167a693",
+          "label": "1 (25 bps)",
+          "question": "Will 1 Fed rate hike happen in 2026?",
+          "description": "This market will resolve according to the exact amount of hikes of 25 basis points in 2026 by the Fed (including any hikes made during the December meeting).\n\nEmergency rate hikes outside of scheduled FOMC meetings will also count toward the total number of hikes in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed hikes rates by 50 bps after a meeting, it would be considered 2 hikes (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of hikes becomes impossible — i.e., if more hikes have already occurred than the strike in question.\n\nNote that hikes between 1–24 bps (inclusive) will also be considered 1 rate hike.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "10794185539938166264529978232135935848891793868408465101932418600198129428212",
+            "35414596740213378069170625791446991875990905907136131620747277699691527960887"
+          ],
+          "yes_token": "10794185539938166264529978232135935848891793868408465101932418600198129428212",
+          "no_token": "35414596740213378069170625791446991875990905907136131620747277699691527960887",
+          "lower": 1,
+          "upper": 1,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-2-fed-rate-hikes-happen-in-2026-20260623190852891",
+          "market_id": "2657590",
+          "condition_id": "0xff8ae213f43c3c61299bafb0b153b45d6e112f515601b71b59816de6908321f4",
+          "label": "2 (50 bps)",
+          "question": "Will 2 Fed rate hikes happen in 2026?",
+          "description": "This market will resolve according to the exact amount of hikes of 25 basis points in 2026 by the Fed (including any hikes made during the December meeting).\n\nEmergency rate hikes outside of scheduled FOMC meetings will also count toward the total number of hikes in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed hikes rates by 50 bps after a meeting, it would be considered 2 hikes (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of hikes becomes impossible — i.e., if more hikes have already occurred than the strike in question.\n\nNote that hikes between 1–24 bps (inclusive) will also be considered 1 rate hike.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "70385825801885444256285726169277138144171910910615374854814345084550291704671",
+            "32475777992575382181528811204169322338789336560189457387763773770286919006756"
+          ],
+          "yes_token": "70385825801885444256285726169277138144171910910615374854814345084550291704671",
+          "no_token": "32475777992575382181528811204169322338789336560189457387763773770286919006756",
+          "lower": 2,
+          "upper": 2,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-3-fed-rate-hikes-happen-in-2026-20260623190852892",
+          "market_id": "2657591",
+          "condition_id": "0x3a2bbd8defe7f688106ed3d18ce823181d86204f50504c5cfe77342ab826b37f",
+          "label": "3 (75 bps)",
+          "question": "Will 3 Fed rate hikes happen in 2026?",
+          "description": "This market will resolve according to the exact amount of hikes of 25 basis points in 2026 by the Fed (including any hikes made during the December meeting).\n\nEmergency rate hikes outside of scheduled FOMC meetings will also count toward the total number of hikes in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed hikes rates by 50 bps after a meeting, it would be considered 2 hikes (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of hikes becomes impossible — i.e., if more hikes have already occurred than the strike in question.\n\nNote that hikes between 1–24 bps (inclusive) will also be considered 1 rate hike.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "96438150989152816621131326427517681181218251574081190345298122880398707966442",
+            "6445211428898989717753766458818466040108296078542892311714849544809718164798"
+          ],
+          "yes_token": "96438150989152816621131326427517681181218251574081190345298122880398707966442",
+          "no_token": "6445211428898989717753766458818466040108296078542892311714849544809718164798",
+          "lower": 3,
+          "upper": 3,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-4-fed-rate-hikes-happen-in-2026-20260623190852893",
+          "market_id": "2657592",
+          "condition_id": "0x2efed6742706e86ea486c6065265b94f999fcbe0b15aeeb714be385ac340b034",
+          "label": "4 (100 bps)",
+          "question": "Will 4 Fed rate hikes happen in 2026?",
+          "description": "This market will resolve according to the exact amount of hikes of 25 basis points in 2026 by the Fed (including any hikes made during the December meeting).\n\nEmergency rate hikes outside of scheduled FOMC meetings will also count toward the total number of hikes in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed hikes rates by 50 bps after a meeting, it would be considered 2 hikes (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of hikes becomes impossible — i.e., if more hikes have already occurred than the strike in question.\n\nNote that hikes between 1–24 bps (inclusive) will also be considered 1 rate hike.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "65643782764165890158102488877443822070434466901778560639621366514130547528733",
+            "101061436369505951127122109969774475902134520259690434270244163472688340310671"
+          ],
+          "yes_token": "65643782764165890158102488877443822070434466901778560639621366514130547528733",
+          "no_token": "101061436369505951127122109969774475902134520259690434270244163472688340310671",
+          "lower": 4,
+          "upper": 4,
+          "lower_inclusive": true,
+          "upper_inclusive": true,
+          "early_decision": {
+            "if": "verified cumulative count > upper",
+            "then": "No",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-5-or-more-fed-rate-hikes-happen-in-2026-20260623190852894",
+          "market_id": "2657593",
+          "condition_id": "0x5135a28f2ef22ac398144cc93db21e0156b3abf6c65fbb16e459065c3c7cb43f",
+          "label": "5+ (125+ bps)",
+          "question": "Will 5 or more Fed rate hikes happen in 2026?",
+          "description": "This market will resolve according to the exact amount of hikes of 25 basis points in 2026 by the Fed (including any hikes made during the December meeting).\n\nEmergency rate hikes outside of scheduled FOMC meetings will also count toward the total number of hikes in 2026. This market will remain open until December 31, 2026, 11:59 PM ET, to account for any such emergency actions.\n\nFor example, if the Fed hikes rates by 50 bps after a meeting, it would be considered 2 hikes (of 25 bps each).\n\nThis market will resolve early to \"No\" if the specified number of hikes becomes impossible — i.e., if more hikes have already occurred than the strike in question.\n\nNote that hikes between 1–24 bps (inclusive) will also be considered 1 rate hike.\n\nThe resolution source for this market will be FOMC statements after meetings scheduled in 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm. The level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "9552212006811911876110045383042611929843879325814561292867963637251995141825",
+            "2282401050270361883472703544559694728840926643762391917014232686815525553693"
+          ],
+          "yes_token": "9552212006811911876110045383042611929843879325814561292867963637251995141825",
+          "no_token": "2282401050270361883472703544559694728840926643762391917014232686815525553693",
+          "lower": 5,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "early_decision": {
+            "if": "verified cumulative count >= lower",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "what-will-fed-rate-hit-before-2027",
+      "event_id": "84803",
+      "title": "What will Fed Rate hit before 2027?",
+      "gamma_url": "https://gamma-api.polymarket.com/events?slug=what-will-fed-rate-hit-before-2027",
+      "gamma_series_slug": null,
+      "classification": "related_branch_dependent",
+      "revision_policy": "No explicit revision or correction cutoff in the rules. Preserve original statement observation; review official corrections.",
+      "already_closed": [
+        {
+          "slug": "will-the-feds-lower-bound-reach-3pt5-or-lower-before-2027",
+          "market_id": "690225",
+          "label": " ↓ 3.5%",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "outcome_prices": [
+            "1",
+            "0"
+          ]
+        }
+      ],
+      "series": "fomc_target_range_reached",
+      "unit": "percent",
+      "bounds_domain": "Inclusive threshold on the named bound at any point during the market period. A miss on December 9 alone leaves the row pending.",
+      "rounding": "No rounding specified. Compare the published upper or lower bound to the strike from the question and the direction inclusive.",
+      "source": "https://www.federalreserve.gov/monetarypolicy/openmarket.htm",
+      "deadline_utc": "2026-12-31T17:59:00Z",
+      "fallback": "A qualifying reach can resolve early to Yes. If no qualifying reach through December 31 at 12:59 pm ET, resolves No. Emergency cuts/hikes count.",
+      "markets": [
+        {
+          "slug": "will-the-feds-upper-bound-reach-5pt0-or-higher-before-2027-783",
+          "market_id": "690197",
+          "condition_id": "0x0a95717208bdb1c1167877eb5b19085494f68ed9b074d8dfc7d76b549fcbe7bb",
+          "label": " ↑ 5.0%",
+          "question": "Will the Fed’s upper bound reach 5.0% or higher before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "97074613377364157146536275618954700131815815082975930040025951399535510211743",
+            "29757683089125131854278711382173326661055338509428068229468982779247847262156"
+          ],
+          "yes_token": "97074613377364157146536275618954700131815815082975930040025951399535510211743",
+          "no_token": "29757683089125131854278711382173326661055338509428068229468982779247847262156",
+          "lower": 5.0,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "measurement": "upper bound percent",
+          "early_decision": {
+            "if": "verified upper bound >= lower at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-upper-bound-reach-5pt5-or-higher-before-2027-767",
+          "market_id": "690198",
+          "condition_id": "0x360247ba6b67009d19be741be7187abd59c5005e14be0914eb4e485f3b342c40",
+          "label": " ↑ 5.5%",
+          "question": "Will the Fed’s upper bound reach 5.5% or higher before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "1957967982198906541602151427829676498454654437543616372720941344253767314713",
+            "38431667096858127059709125406238641505213119973736715328032699950837107906467"
+          ],
+          "yes_token": "1957967982198906541602151427829676498454654437543616372720941344253767314713",
+          "no_token": "38431667096858127059709125406238641505213119973736715328032699950837107906467",
+          "lower": 5.5,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "measurement": "upper bound percent",
+          "early_decision": {
+            "if": "verified upper bound >= lower at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-upper-bound-reach-5pt25-or-higher-before-2027-679",
+          "market_id": "690199",
+          "condition_id": "0x728246cda497e10289a7145245675e2baece6561ba784760b0914108e6e42c04",
+          "label": " ↑ 5.25%",
+          "question": "Will the Fed’s upper bound reach 5.25% or higher before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "84527066388111912425288008602811350191126153101911595679630810185820390654202",
+            "36850984581479292051875213180000920481442823474557331452742191995191886560311"
+          ],
+          "yes_token": "84527066388111912425288008602811350191126153101911595679630810185820390654202",
+          "no_token": "36850984581479292051875213180000920481442823474557331452742191995191886560311",
+          "lower": 5.25,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "measurement": "upper bound percent",
+          "early_decision": {
+            "if": "verified upper bound >= lower at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-upper-bound-reach-4pt5-or-higher-before-2027-835-459",
+          "market_id": "690200",
+          "condition_id": "0x4f330fc689830668acf7d6e6e24dcd7450dc0387855f63aecbfac64b6d458650",
+          "label": " ↑ 4.5%",
+          "question": "Will the Fed’s upper bound reach 4.5% or higher before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "24564370196243731625134701306074941006827353525377545649875720627630933856344",
+            "43290439791671547644190322562661773398573634595833319115861841361363259737072"
+          ],
+          "yes_token": "24564370196243731625134701306074941006827353525377545649875720627630933856344",
+          "no_token": "43290439791671547644190322562661773398573634595833319115861841361363259737072",
+          "lower": 4.5,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "measurement": "upper bound percent",
+          "early_decision": {
+            "if": "verified upper bound >= lower at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-upper-bound-reach-4pt75-or-higher-before-2027-445-397",
+          "market_id": "690201",
+          "condition_id": "0x784b640e50d8db8ff5b36904fe9ecd1b3a261f4d3a0cd20adcfb7156e066ca78",
+          "label": " ↑ 4.75%",
+          "question": "Will the Fed’s upper bound reach 4.75% or higher before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "13718765479856259420691746716226287833059571527959684553039159664601795005525",
+            "42986685997323159916238155847512989934163499175392639021077012166434925462231"
+          ],
+          "yes_token": "13718765479856259420691746716226287833059571527959684553039159664601795005525",
+          "no_token": "42986685997323159916238155847512989934163499175392639021077012166434925462231",
+          "lower": 4.75,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "measurement": "upper bound percent",
+          "early_decision": {
+            "if": "verified upper bound >= lower at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-upper-bound-reach-4pt25-or-higher-before-2027",
+          "market_id": "690202",
+          "condition_id": "0x69f7294fab44b1a63575fcdff9b683d3c48a7f92a160aa274af8e2837a356e63",
+          "label": " ↑ 4.25%",
+          "question": "Will the Fed’s upper bound reach 4.25% or higher before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "61062406867911041129444957488064832751656470638547318929199585136855635802073",
+            "113095434114001328719435424564843828765562067858288752999942506274129979440840"
+          ],
+          "yes_token": "61062406867911041129444957488064832751656470638547318929199585136855635802073",
+          "no_token": "113095434114001328719435424564843828765562067858288752999942506274129979440840",
+          "lower": 4.25,
+          "upper": null,
+          "lower_inclusive": true,
+          "upper_inclusive": false,
+          "measurement": "upper bound percent",
+          "early_decision": {
+            "if": "verified upper bound >= lower at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-2pt0-or-lower-before-2027-998-393-918-642-545-695-628",
+          "market_id": "690203",
+          "condition_id": "0xbfc96144ac92b856a86dfde02939ccb9ec4bd997c424aa2f68b35dce0651f99f",
+          "label": " ↓ 2.0%",
+          "question": "Will the Fed’s lower bound reach 2.0% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "21098878518550918577029442261307646540318544652821752445093598266197382139217",
+            "85796882826004572735221926369546492564935212983908060396766512806437379900953"
+          ],
+          "yes_token": "21098878518550918577029442261307646540318544652821752445093598266197382139217",
+          "no_token": "85796882826004572735221926369546492564935212983908060396766512806437379900953",
+          "lower": null,
+          "upper": 2.0,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-1pt0-or-lower-before-2027-913-827-367-957-973-514",
+          "market_id": "690204",
+          "condition_id": "0x9ee5565296fbc49e0a2965c48a04c04a80a2cfd966d4eee60504602c63c4e02b",
+          "label": " ↓ 1.0%",
+          "question": "Will the Fed’s lower bound reach 1.0% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "58154647293006580716141871248720424670235954918002758656321872037220737257758",
+            "50135182273376738494592908468512341110019005877557465082651031108169932588157"
+          ],
+          "yes_token": "58154647293006580716141871248720424670235954918002758656321872037220737257758",
+          "no_token": "50135182273376738494592908468512341110019005877557465082651031108169932588157",
+          "lower": null,
+          "upper": 1.0,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-1pt25-or-lower-before-2027-683-273-676-864-498-519",
+          "market_id": "690205",
+          "condition_id": "0x803d1018e9b81b886b3ef242de57f0d6ebee3313d0728c57eed0a146d56a3bff",
+          "label": " ↓ 1.25%",
+          "question": "Will the Fed’s lower bound reach 1.25% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "104716095803130736310078911593969013629118059642132355839691164865619488057294",
+            "27246244429647572512779960472275759094133574988084203609984599466149827751714"
+          ],
+          "yes_token": "104716095803130736310078911593969013629118059642132355839691164865619488057294",
+          "no_token": "27246244429647572512779960472275759094133574988084203609984599466149827751714",
+          "lower": null,
+          "upper": 1.25,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-1pt5-or-lower-before-2027-323-587-832-877-443",
+          "market_id": "690206",
+          "condition_id": "0xe8a621e745e7f05a582102109b45bb0fb23ce5d90848d977f75172eca041d448",
+          "label": " ↓ 1.5%",
+          "question": "Will the Fed’s lower bound reach 1.5% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "5183629642355856257561703982960118472094955906194089635434266589912605184",
+            "91709160442132245180652260604072518747898483014643701534916762303378673963746"
+          ],
+          "yes_token": "5183629642355856257561703982960118472094955906194089635434266589912605184",
+          "no_token": "91709160442132245180652260604072518747898483014643701534916762303378673963746",
+          "lower": null,
+          "upper": 1.5,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-1pt75-or-lower-before-2027-123-334-678-153-953-848-473",
+          "market_id": "690207",
+          "condition_id": "0x0c37533837ed4d3378494fcd9ea7043d03cc3af9443d68dfa0414984efcbaff9",
+          "label": " ↓ 1.75%",
+          "question": "Will the Fed’s lower bound reach 1.75% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "15404273135460198936681172574249561190643458649150838755553511118708507370686",
+            "35330254933701489047401837334041646193036718081372988178618035298967559732855"
+          ],
+          "yes_token": "15404273135460198936681172574249561190643458649150838755553511118708507370686",
+          "no_token": "35330254933701489047401837334041646193036718081372988178618035298967559732855",
+          "lower": null,
+          "upper": 1.75,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-0pt75-or-lower-before-2027-363-525-928-736-291-548-229",
+          "market_id": "690208",
+          "condition_id": "0x58c9cde78e3a468af321f5a3d1063885a8f1e6635b0455a1ea9f211c018f5b83",
+          "label": " ↓ 0.75%",
+          "question": "Will the Fed’s lower bound reach 0.75% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "98002765775330086070478182085714579208469600165899054097501550143667592442866",
+            "103630650917307503698963622395828330467991933205453894853273488063991812250478"
+          ],
+          "yes_token": "98002765775330086070478182085714579208469600165899054097501550143667592442866",
+          "no_token": "103630650917307503698963622395828330467991933205453894853273488063991812250478",
+          "lower": null,
+          "upper": 0.75,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-0pt5-or-lower-before-2027-459-115-473-497-424-381-849",
+          "market_id": "690209",
+          "condition_id": "0x4e15f0f425d28b87024ba9f19504e074da257e3d231d3222618a67c5c0f600ba",
+          "label": " ↓ 0.5%",
+          "question": "Will the Fed’s lower bound reach 0.5% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "114143552232719777271227815999686326483032207634989652712593588125140631174786",
+            "84470704732360873522905129048620546298750807614862862918358737795068875599177"
+          ],
+          "yes_token": "114143552232719777271227815999686326483032207634989652712593588125140631174786",
+          "no_token": "84470704732360873522905129048620546298750807614862862918358737795068875599177",
+          "lower": null,
+          "upper": 0.5,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-0pt25-or-lower-before-2027-173-921-916-764-754-593-935",
+          "market_id": "690210",
+          "condition_id": "0x8be4f92d8396e675e220e15c1ca5bca527bc22dba01d586e2118096c1fe8a4a3",
+          "label": " ↓ 0.25%",
+          "question": "Will the Fed’s lower bound reach 0.25% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "27236599830419042459739189692977369938120329479283247973485232547052692856847",
+            "104756002746274813097908008371030915295278685575694517980349136199295027747814"
+          ],
+          "yes_token": "27236599830419042459739189692977369938120329479283247973485232547052692856847",
+          "no_token": "104756002746274813097908008371030915295278685575694517980349136199295027747814",
+          "lower": null,
+          "upper": 0.25,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-0-or-lower-before-2027-196-363-557-457-329-251-881",
+          "market_id": "690211",
+          "condition_id": "0x3983cda71404c649fd93c5efb200b83835bd67feb4593deab909417c93be5b5d",
+          "label": " ↓ 0%",
+          "question": "Will the Fed’s lower bound reach 0% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "86064135232471346619133318540466895004407877184862039933593942950300287448250",
+            "114356534705786272618065624048249324553795164094617490113205222910605417789216"
+          ],
+          "yes_token": "86064135232471346619133318540466895004407877184862039933593942950300287448250",
+          "no_token": "114356534705786272618065624048249324553795164094617490113205222910605417789216",
+          "lower": null,
+          "upper": 0.0,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-2pt25-or-lower-before-2027-766-981-398-889-982",
+          "market_id": "690212",
+          "condition_id": "0x0bbbcca922e19937c88530c715742a6c4c5d951e3e91e2c37d3053ed6e820c81",
+          "label": " ↓ 2.25%",
+          "question": "Will the Fed’s lower bound reach 2.25% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "33617205645128376601336069985822617926204609176653504624245354246495590683543",
+            "113717159967689119205315087703899379562662172872961390366089703048777168640204"
+          ],
+          "yes_token": "33617205645128376601336069985822617926204609176653504624245354246495590683543",
+          "no_token": "113717159967689119205315087703899379562662172872961390366089703048777168640204",
+          "lower": null,
+          "upper": 2.25,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-2pt5-or-lower-before-2027-289-849-151-768",
+          "market_id": "690214",
+          "condition_id": "0xaa6145fb75147c5dda9bda894ed80353b14f23149b285893dd41e1edc8c0d4c2",
+          "label": " ↓ 2.5%",
+          "question": "Will the Fed’s lower bound reach 2.5% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "33955188520896833048115959811816549716866192906937688660205174290095294083363",
+            "20423362327975461844489534239312100383284255615268693304859555284041698365194"
+          ],
+          "yes_token": "33955188520896833048115959811816549716866192906937688660205174290095294083363",
+          "no_token": "20423362327975461844489534239312100383284255615268693304859555284041698365194",
+          "lower": null,
+          "upper": 2.5,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-2pt75-or-lower-before-2027-448-727-854",
+          "market_id": "690215",
+          "condition_id": "0x2bb4294142c311763ca6be27ceffcef132f5ac8281f98a62abe02f6e6a8c0107",
+          "label": " ↓ 2.75%",
+          "question": "Will the Fed’s lower bound reach 2.75% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "17682183447223123479988952873452690236608652508609100470364905844731048770925",
+            "23075036871051292036633100296923195842080149789926568755122365949307390731298"
+          ],
+          "yes_token": "17682183447223123479988952873452690236608652508609100470364905844731048770925",
+          "no_token": "23075036871051292036633100296923195842080149789926568755122365949307390731298",
+          "lower": null,
+          "upper": 2.75,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-3pt0-or-lower-before-2027-676-111",
+          "market_id": "690220",
+          "condition_id": "0xdab002228af15d1cb3a161b3a584165eac9010d4419582c3c7d5d07d847c4256",
+          "label": " ↓ 3.0%",
+          "question": "Will the Fed’s lower bound reach 3.0% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "26400080914353717825164535172852152218307205367782177320628813153770947661147",
+            "106108748173868274585572933158072703700594263582753101658047439839580454049190"
+          ],
+          "yes_token": "26400080914353717825164535172852152218307205367782177320628813153770947661147",
+          "no_token": "106108748173868274585572933158072703700594263582753101658047439839580454049190",
+          "lower": null,
+          "upper": 3.0,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        },
+        {
+          "slug": "will-the-feds-lower-bound-reach-3pt25-or-lower-before-2027-269",
+          "market_id": "690221",
+          "condition_id": "0x70d8f4e6079e98fd9a34a8f6ce00a7dd3a73a924c9d9fab0664d516f38c6f280",
+          "label": " ↓ 3.25%",
+          "question": "Will the Fed’s lower bound reach 3.25% or lower before 2027?",
+          "description": "The FED interest rates are defined in this market by the lower or the upper bound of the target federal funds range. The decisions on the target federal fund range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to “Yes” if the lower or the upper bound of the target federal funds rate reaches the specified level at any point by December 31, 2026, 12:59 PM ET. Otherwise, this market will resolve to “No.”\n\nEmergency rate cuts and hikes outside the regularly scheduled meetings will be considered.\n\nThe resolution source for this market is the official website of the Federal Reserve at:\nhttps://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the relevant data showing the reached level is published.",
+          "outcomes": [
+            "Yes",
+            "No"
+          ],
+          "clob_token_ids": [
+            "16971068639386640502659657646781431904217162229211786665483266631137687560030",
+            "64802821849525198654594823838587160795688367705370150005583834569110585243022"
+          ],
+          "yes_token": "16971068639386640502659657646781431904217162229211786665483266631137687560030",
+          "no_token": "64802821849525198654594823838587160795688367705370150005583834569110585243022",
+          "lower": null,
+          "upper": 3.25,
+          "lower_inclusive": false,
+          "upper_inclusive": true,
+          "measurement": "lower bound percent",
+          "early_decision": {
+            "if": "verified lower bound <= upper at any point",
+            "then": "Yes",
+            "otherwise": "pending"
+          }
+        }
+      ]
+    }
+  ]
 }

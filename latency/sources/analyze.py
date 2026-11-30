@@ -89,6 +89,8 @@ def evaluate(m, f, events, boundary, book_end):
     previous = f.get("previous_ms")
     if type(previous) is int and previous < at:
         result["poll_interval_ms"] = at - previous
+    if m.get("kind") == "binance" and f.get("source_timing") == "binance_clock_bracket":
+        result["bounded_timing"] = binance_timing(result, m, events, boundary, book_end)
     if type(reference) is int and at - 60_000 <= reference <= at:
         return replay(
             result, m, reference, reference + 60_000, events, boundary, book_end
@@ -111,7 +113,53 @@ def evaluate(m, f, events, boundary, book_end):
     return result
 
 
-def replay(result, m, reference, deadline, events, boundary, book_end):
+def binance_timing(result, m, events, boundary, book_end):
+    """Test attribution for every possible local time of an exact UTC candle close."""
+    close, at = result["source_ms"], result["received_ms"]
+    bounds = result.get("source_time_bounds_ms")
+    if (
+        result.get("source") != "Binance Spot closed 1m candle"
+        or result.get("final") is not True
+        or type(close) is not int
+        or close != m.get("end_ms")
+        or close % 60000
+        or not isinstance(bounds, (tuple, list))
+        or len(bounds) != 2
+        or any(type(t) is not int for t in bounds)
+        or not at - 60000 <= bounds[0] <= bounds[1] <= at
+    ):
+        return {"quality": "invalid_candle_clock_bounds"}
+    lo, hi = bounds
+    # Baselines are sampled immediately before each candidate timestamp. Verify
+    # the entire book stays unchanged across every frame up to and including hi.
+    # Then every intermediate anchor sees the same book, and a move after hi that's
+    # inside the earliest 60s horizon is also inside every later candidate horizon.
+    early = replay(
+        result.copy(), m, lo, lo + 60000, events, boundary, book_end, stable_through=hi
+    )
+    if early["quality"] != "observed":
+        return {"quality": early["quality"]}
+    late = replay(result.copy(), m, hi, hi + 60000, events, boundary, book_end)
+    if late["quality"] != "observed":
+        return {"quality": late["quality"]}
+    move = early["first_move_ms"]
+    if move > book_end:
+        return {"quality": "overlap_or_incomplete_capture"}
+    if move <= hi or move != late["first_move_ms"]:
+        return {"quality": "ambiguous_first_move"}
+    # Both receipt timestamps are floored local milliseconds. The measured signal
+    # is the local arrival of the candle message, not its scheduled publication.
+    lag = at - move
+    return {
+        "quality": "verified",
+        "first_move_ms": move,
+        "lag_bounds_ms": [lag - 1, lag + 1],
+    }
+
+
+def replay(
+    result, m, reference, deadline, events, boundary, book_end, stable_through=None
+):
     at = result["received_ms"]
     # METAR observation time can predate its public issuance by minutes; censor rather than claim a lead.
     if boundary <= at or book_end < at:
@@ -125,7 +173,7 @@ def replay(result, m, reference, deadline, events, boundary, book_end):
         return result
     book = {"bid": {}, "ask": {}}
     synced = False
-    baseline = None
+    baseline = stable_book = None
     cap = None
     prev = None
     receipt = continuous = None
@@ -145,6 +193,8 @@ def replay(result, m, reference, deadline, events, boundary, book_end):
                 result["quality"] = "no_pre_fact_book"
                 return result
             baseline = top(book)
+            if stable_through is not None:
+                stable_book = {side: levels.copy() for side, levels in book.items()}
             prev = baseline
             cap = baseline[1]
             if cap is None:
@@ -203,6 +253,9 @@ def replay(result, m, reference, deadline, events, boundary, book_end):
             continue
         if baseline is None:
             continue
+        if stable_book is not None and ts <= stable_through and book != stable_book:
+            result["quality"] = "anchor_book_changed"
+            return result
         if any_move is None and now != prev:
             any_move = ts
         is_rise = (

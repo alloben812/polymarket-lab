@@ -132,6 +132,43 @@ def counts_text(counts):
     return ", ".join(f"{k} {v}" for k, v in sorted(counts.items())) or "—"
 
 
+def bounded_summary(rows):
+    verified = []
+    for r in rows:
+        tested = r.get("bounded_timing") or {}
+        interval = tested.get("lag_bounds_ms")
+        if (
+            tested.get("quality") == "verified"
+            and r.get("source_timing") == "binance_clock_bracket"
+            and r.get("source") == "Binance Spot closed 1m candle"
+            and r.get("final") is True
+            and isinstance(interval, list)
+            and len(interval) == 2
+            and all(type(v) is int for v in interval)
+            and interval[0] <= interval[1]
+        ):
+            verified.append(r)
+    # Unweighted events are the units sampled by bootstrap. For both bounds the
+    # same rows, event order and seeded draws are used.
+    ends = [
+        event_values(verified, lambda r: r["bounded_timing"]["lag_bounds_ms"][i])
+        for i in (0, 1)
+    ]
+    moments = len({(r["event"], r.get("moment", r["key"])) for r in verified})
+    events = len(ends[0])
+    cells = [len(rows), f"{moments} / {events}", spread(ends[0]), spread(ends[1])]
+    if moments < 30 or events < 5:
+        return [*cells, "—", "—", "мало данных"]
+    low_ci, high_ci = [bootstrap(values) for values in ends]
+    if low_ci[1] < 0 and high_ci[1] < 0:
+        verdict = "Mac получил источник раньше движения"
+    elif low_ci[0] > 0 and high_ci[0] > 0:
+        verdict = "Mac получил источник позже движения"
+    else:
+        verdict = "порядок не установлен"
+    return [*cells, *(f"[{lo:.2f}, {hi:.2f}]" for lo, hi in (low_ci, high_ci)), verdict]
+
+
 def daily(day):
     groups = defaultdict(list)
     active_families = set()
@@ -140,6 +177,7 @@ def daily(day):
     coverage = defaultdict(Counter)
     reasons = defaultdict(Counter)
     chunks = legacy = 0
+    candle_history = {}
     for path in sorted((DATA / "reduced").glob("*.json")):
         chunk = json.loads(path.read_text())
 
@@ -159,9 +197,12 @@ def daily(day):
                     coverage[kind].update(a["counts"])
                     reasons[kind].update(a["reasons"])
         for row in chunk["facts"]:
-            if fmt(row["received_ms"]) != day:
-                continue
+            date = fmt(row["received_ms"])
             key = (row["condition_id"], row["source"], row["key"])
+            if date <= day and row["source"] == "Binance Spot closed 1m candle":
+                candle_history.setdefault(key, row)
+            if date != day:
+                continue
             if key not in seen:
                 seen.add(key)
                 groups[(row["family"], row["source"], row["independent"])].append(row)
@@ -210,6 +251,11 @@ def daily(day):
                 f"описательный, точность не проверена (95% ДИ [{lo:.2f}, {hi:.2f}])"
             )
         quality = Counter(r["quality"] for r in rows)
+        quality.update(
+            "timing_" + r["bounded_timing"]["quality"]
+            for r in rows
+            if "bounded_timing" in r
+        )
         quality.update(
             "missing_" + x for r in rows for x in r.get("missing_inputs", [])
         )
@@ -295,6 +341,22 @@ def daily(day):
     )
     for kind in sorted(coverage):
         table_row(out, [kind, counts_text(coverage[kind]), counts_text(reasons[kind])])
+    if candle_history:
+        out.extend(
+            [
+                "",
+                "## Закрытия минутных свечей Binance с проверенными границами времени",
+                "",
+                "Расчёт использует пары с одним и тем же исходным стаканом и первым движением для всего интервала времени закрытия. Лаг измерен между двумя моментами получения на Mac с погрешностью округления ±1 мс. Квартили и 95% бутстреп-интервалы рассчитаны по событиям.",
+                "",
+                "| Период UTC | Всего строк | Проверенные моменты / события | Нижняя граница лага, мс | Верхняя граница, мс | 95% ДИ нижней | 95% ДИ верхней | Порядок получения |",
+                "|---|---:|---:|---|---|---|---|---|",
+            ]
+        )
+        history = list(candle_history.values())
+        today = [r for r in history if fmt(r["received_ms"]) == day]
+        for label, sample in ((day, today), (f"С начала записи по {day}", history)):
+            table_row(out, [label, *bounded_summary(sample)])
     return "\n".join(out) + "\n"
 
 

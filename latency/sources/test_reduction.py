@@ -196,3 +196,120 @@ def test_one_sided_event_bootstrap_does_not_certify_timing_with_unchecked_precis
     report = daily.daily("1970-01-01")
     assert "описательный, точность не проверена (95% ДИ [-20.00, -20.00])" in report
     assert "источник раньше" not in report
+
+
+def candle_case():
+    m = market("Binance Spot closed 1m candle", kind="binance", end_ms=120000)
+    f = fact(m, "Yes", 120000, 120040, "BTCUSDT/120000", True, 60002)
+    f.update(
+        source_timing="binance_clock_bracket", source_time_bounds_ms=[119990, 120010]
+    )
+    return m, f
+
+
+def test_exact_candle_verified_over_all_possible_anchor_times():
+    m, f = candle_case()
+    # Repeated unchanged snapshot inside the bracket preserves the entire book.
+    events = [snapshot(119000), snapshot(120005), snapshot(120070, bid="0.45")]
+    r = analyze.evaluate(m, f, events, 190000, 190000)
+    assert r["lag_ms"] == -30
+    assert r["bounded_timing"] == {
+        "quality": "verified",
+        "first_move_ms": 120070,
+        "lag_bounds_ms": [-31, -29],
+    }
+
+
+def test_candle_changing_or_reverting_baseline_censors_attribution():
+    m, f = candle_case()
+    initial = snapshot(119000)
+    move = snapshot(120070, bid="0.45")
+    for modifications in (
+        [snapshot(120001, "0.55")],
+        [snapshot(120001, size="9"), snapshot(120005)],
+    ):
+        obs = analyze.evaluate(m, f, [initial, *modifications, move], 190000, 190000)
+        assert obs["bounded_timing"] == {"quality": "anchor_book_changed"}
+    gap = analyze.evaluate(
+        m, f, [initial, (120001, None), snapshot(120005), move], 190000, 190000
+    )
+    assert gap["bounded_timing"] == {"quality": "gap_after_baseline"}
+
+
+def test_bounds_are_restricted_to_valid_final_exact_candle_and_complete_window():
+    m, f = candle_case()
+    events = [snapshot(119000), snapshot(120070, bid="0.45")]
+    for changes in [
+        dict(source_time_bounds_ms=[119990, 120041]),
+        dict(final=False),
+        dict(source_ms=119999),
+        dict(source="Other"),
+    ]:
+        row = analyze.evaluate(m, {**f, **changes}, events, 190000, 190000)
+        assert row["bounded_timing"]["quality"] == "invalid_candle_clock_bounds"
+    assert "bounded_timing" not in analyze.evaluate(
+        {**m, "kind": "xtracker"}, f, events, 190000, 190000
+    )
+    missing = analyze.evaluate(m, f, events, 190000, 120035)
+    assert missing["bounded_timing"]["quality"] == "overlap_or_incomplete_capture"
+
+
+def test_event_bootstrap_of_both_bounds_and_distinct_moment_threshold():
+    _, f = candle_case()
+
+    def cohort(interval):
+        return [
+            {
+                **f,
+                "event": str(e),
+                "key": str(i),
+                "bounded_timing": {"quality": "verified", "lag_bounds_ms": interval},
+            }
+            for e in range(5)
+            for i in range(6)
+        ]
+
+    early = cohort([-31, -29])
+    assert daily.bounded_summary(early)[-1] == "Mac получил источник раньше движения"
+    assert (
+        daily.bounded_summary(cohort([9, 11]))[-1]
+        == "Mac получил источник позже движения"
+    )
+    assert daily.bounded_summary(cohort([-1, 1]))[-1] == "порядок не установлен"
+    assert daily.bounded_summary(early[:-1] + [early[0]] * 10)[-1] == "мало данных"
+    assert (
+        daily.bounded_summary([{**r, "source_timing": "poll"} for r in early])[-1]
+        == "мало данных"
+    )
+
+
+def test_study_to_date_bound_inference_has_no_lookahead(tmp_path, monkeypatch):
+    _, f = candle_case()
+    rows = []
+    for day in range(6):
+        for i in range(6):
+            rows.append(
+                {
+                    **f,
+                    "condition_id": f"{day}/{i}",
+                    "event": str(day),
+                    "key": str(i),
+                    "received_ms": day * 86400000 + 120040,
+                    "quality": "observed",
+                    "lag_ms": -30,
+                    "bounded_timing": {
+                        "quality": "verified",
+                        "lag_bounds_ms": [-31, -29],
+                    },
+                }
+            )
+    dest = tmp_path / "reduced"
+    dest.mkdir()
+    (dest / "100.json").write_text(
+        json.dumps(dict(start=100, end=6 * 86400000, families=["test"], facts=rows))
+    )
+    monkeypatch.setattr(daily, "DATA", tmp_path)
+    assert "Mac получил источник раньше движения" not in daily.daily("1970-01-04")
+    report = daily.daily("1970-01-05")
+    line = next(x for x in report.splitlines() if "С начала записи по" in x)
+    assert "30 / 5" in line and "Mac получил источник раньше движения" in line

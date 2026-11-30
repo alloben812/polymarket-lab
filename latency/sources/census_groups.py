@@ -223,15 +223,17 @@ def main():
     print(
         f"Уникальных {len(rows)}, оборот {sum(amounts.values())}, SHA-256 {digest.hexdigest()}"
     )
-    print("| Семейство | Контрактов | Оборот выборки, $ млн | Пример из выборки |")
-    print("|---|---:|---:|---|")
+    print(
+        "| Семейство | Контрактов | Оборот выборки, $ млн | Пример из выборки | Дата снимка |"
+    )
+    print("|---|---:|---:|---|---|")
     for label, volume in amounts.most_common():
         if label != UNKNOWN and volume >= 1_000_000:
             slug = events[label].most_common(1)[0][0]
             # Round down so even the displayed figure is a lower bound.
             amount = (volume * 100 // 1_000_000) / 100
             print(
-                f"| {label} | {counts[label]} | {amount:.2f} | [Правила](https://polymarket.com/event/{slug}) |"
+                f"| {label} | {counts[label]} | {amount:.2f} | [Правила](https://polymarket.com/event/{slug}) | 30.11.2026 |"
             )
     sub = sum(
         (v for k, v in amounts.items() if v < 1_000_000 and k != UNKNOWN), Decimal()

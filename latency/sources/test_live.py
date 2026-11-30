@@ -119,3 +119,17 @@ def test_gap_and_unverified_delay_cannot_create_fills():
     assert (
         evaluate(market(delay_s=None), f, [(990, book())], 3000, 3000)["paper"] is None
     )
+
+
+def test_revision_sensitive_threshold_is_provisional_and_removals_are_excluded():
+    from latency.sources.quakes import transition
+
+    m = market(upper=6, lower=0)
+    prev = {str(i): (100, 110) for i in range(6)}
+    new = {**prev, "x": (140, 180)}
+    row = transition([m], prev, new, 150, 210)[0]
+    assert (
+        row["outcome"] == "No" and row["source_ms"] == 180 and row["origin_ms"] == 140
+    )
+    assert row["provisional"] and not row["final"]
+    assert not transition([m], new, prev, 210, 300)

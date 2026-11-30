@@ -22,6 +22,7 @@ from websockets.sync.client import connect
 from websockets.exceptions import InvalidStatus, WebSocketException
 from latency.market_capture import ReceiptConnection, WS, safe_events
 from latency.sources.bindings import binding, instant
+from latency.sources import quakes
 from latency.sources.feeds import candle_facts, sports_facts, weather_facts
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -94,7 +95,9 @@ def discover(stamp):
             "limit": 100,
             "tag_slug": tag,
             "end_date_min": fmt(stamp - 4 * 3600),
-            "end_date_max": fmt(stamp + 26 * 3600),
+            "end_date_max": fmt(
+                stamp + (7 * 86400 if tag == "tweets-markets" else 26 * 3600)
+            ),
             "order": "endDate",
             "ascending": "true",
         }
@@ -110,6 +113,15 @@ def discover(stamp):
                     if not m:
                         continue
                     dt = m["scheduled_ms"] / 1000 - stamp
+                    if (
+                        m["kind"] == "xtracker"
+                        and not m["count_start_ms"]
+                        <= stamp * 1000
+                        <= m["end_ms"] + 900000
+                    ):
+                        continue
+                    if m["kind"] == "openliga" and not -10800 <= dt <= 120:
+                        continue
                     if m["kind"] == "sports" and not -4 * 3600 <= dt <= 1800:
                         continue
                     if m["kind"] == "binance" and not -90 <= dt <= 1800:
@@ -141,6 +153,15 @@ def discover(stamp):
                 if err.code != 404:
                     raise
             time.sleep(2.05)
+    try:
+        e = fetch("https://gamma-api.polymarket.com/events/slug/" + quakes.SLUG)
+        for raw in e.get("markets", []):
+            m = binding(e, raw)
+            if m and m["kind"] == "usgs":
+                by_family[m["family"]][m["condition_id"]] = m
+    except HTTPError as exc:
+        if exc.code != 404:
+            raise
     selected = []
     for fam, items in sorted(by_family.items()):
         ranked = sorted(
@@ -250,7 +271,15 @@ def run_chunk(markets, audit, seconds, extra=None):
         if stop.is_set():
             raise RuntimeError("storage limit")
         stream = row.get("feed") or "source"
-        if stream not in {"book", "sports", "binance", "metar", "openliga", "xtracker"}:
+        if stream not in {
+            "book",
+            "sports",
+            "binance",
+            "metar",
+            "openliga",
+            "xtracker",
+            "usgs",
+        }:
             raise ValueError("unknown feed")
         with locks:
             if stream not in handles:
@@ -385,6 +414,7 @@ def run_chunk(markets, audit, seconds, extra=None):
                 pool.submit(score_worker),
                 pool.submit(candle_worker),
                 pool.submit(weather_worker),
+                pool.submit(quakes.record, markets, emit, end),
             ]
             if extra:
                 futures.append(pool.submit(extra, markets, emit, end))
@@ -451,7 +481,9 @@ def watch():
                     },
                 )
                 if markets:
-                    run_chunk(markets, audit, 600)
+                    from latency.sources.extra import record
+
+                    run_chunk(markets, audit, 600, extra=record)
                 else:
                     until(min(END, time.time() + 180))
             except (OSError, ValueError, KeyError) as exc:

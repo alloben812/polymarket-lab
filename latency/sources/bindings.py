@@ -101,6 +101,13 @@ def binding(e, m):
         "delay_s": m.get("secondsDelay"),
         "question": m["question"],
     }
+    from latency.sources.extra import bind
+
+    from latency.sources.quakes import bind as quake
+
+    extra = bind(e, m, base) or quake(e, m, base)
+    if extra:
+        return extra
     if (
         m.get("sportsMarketType") == "moneyline"
         and family in SPORTS

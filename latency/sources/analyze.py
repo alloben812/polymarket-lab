@@ -208,7 +208,7 @@ def reduce_chunk(folder):
     markets = {m["condition_id"]: m for m in manifest["markets"]}
     done = json.loads((folder / "done.json").read_text())
     facts = []
-    for channel in ("sports", "binance", "metar", "openliga", "xtracker"):
+    for channel in ("sports", "binance", "metar", "openliga", "xtracker", "usgs"):
         facts.extend(
             r["f"]
             for r in read_feed(folder / (channel + ".jsonl.gz"))

@@ -86,3 +86,15 @@ def test_utc_order_coverage_horizon_and_new_york_enddate():
         score([fill(1), fill(1)])
     with pytest.raises(ValueError, match="outside"):
         score([fill(0, 45)], as_of_ms=START + 44 * DAY)
+
+
+def test_same_poll_after_last_needed_ticket_cannot_reverse_verdict():
+    rows = [fill(i, i // 5, won=i >= 3) for i in range(271)]
+    rows[-1]["t_d"] = rows[-2]["t_d"]
+    rows[-1]["won"] = False
+    report = score(rows)
+    assert report["sample"]["filled"] == 270
+    assert report["sample"]["losses"] == 3
+    assert report["full_archive"]["losses"] == 4
+    assert report["verdict"] == "ARCHIVE-PASS"
+    assert report["sample_cutoff_market"] == rows[-2]["condition_id"]

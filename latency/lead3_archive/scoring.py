@@ -134,7 +134,7 @@ def summarize(
     totals, all_totals = Totals(), Totals()
     groups = defaultdict(lambda: defaultdict(Totals))
     invalid, unresolved, seen_fills = [], set(), set()
-    previous = cutoff = fourth_at = None
+    previous = cutoff_key = fourth_at = None
     slip = missed_net = D(0)
     price_pairs = hypothetical_n = 0
     for row in rows if ordered else sorted(rows, key=key):
@@ -148,7 +148,9 @@ def summarize(
         if not state:
             raise ValueError("empty decision status")
         all_counts[state] += 1
-        in_sample = fourth_at is None and (cutoff is None or td <= cutoff)
+        in_sample = fourth_at is None and (
+            cutoff_key is None or (td, market) <= cutoff_key
+        )
         if in_sample:
             counts[state] += 1
         if state not in ENTRY:
@@ -212,9 +214,13 @@ def summarize(
             price_pairs += 1
         if len(totals.losses) >= 4:
             fourth_at = td
-        if cutoff is None and totals.n >= 270 and len(totals.by_cluster) >= 120:
-            cutoff = max(START + 42 * DAY, td)
+        if cutoff_key is None and totals.n >= 270 and len(totals.by_cluster) >= 120:
+            calendar = START + 42 * DAY
+            # If the calendar gate completes later, the cohort is already full
+            # before the next poll. Otherwise this exact ticket closes the cohort.
+            cutoff_key = (calendar, "") if td < calendar else (td, market)
     bbo_ok = bool(bbo_checked) and bbo_matched * 100 >= 97 * bbo_checked
+    cutoff = cutoff_key[0] if cutoff_key else None
     end = min(as_of_ms, fourth_at if fourth_at is not None else cutoff or as_of_ms)
     days = (end - START) / DAY
     volume = totals.n >= 270 and len(totals.by_cluster) >= 120 and days >= 42
@@ -248,6 +254,7 @@ def summarize(
         full_archive=all_totals.report(),
         ordered_stop_ms=fourth_at,
         sample_end_ms=end,
+        sample_cutoff_market=cutoff_key[1] if cutoff_key and not fourth_at else None,
         elapsed_calendar_days=days,
         tickets_per_day=totals.n / days if days else None,
         fill_fraction=counts["filled"] / entries if entries else None,

@@ -123,3 +123,19 @@ def test_match_phase_boundaries_and_missing_exit():
     assert primary["v_exit10"] is None and primary["v_exit10_unknown_fills"] == 1
     assert primary["price_over_best_ask"] == pytest.approx(0.01)
     assert any(g["label"] == "75+" and g["fills"] == 1 for g in groups)
+
+
+def test_bounded_csv_parts_retain_all_rows_and_repeat_header(tmp_path):
+    from latency.round1_fade.report import tabular
+    import csv
+    import hashlib
+
+    path = tmp_path / "matches.csv"
+    rows = [{"match": "m" + str(i), "value": i} for i in range(20)]
+    pages = tabular(path, ["match", "value"], rows, size_limit=50)
+    actual = []
+    for page in pages:
+        raw = (tmp_path / page["file"]).read_bytes()
+        assert len(raw) < 50 and hashlib.sha256(raw).hexdigest() == page["sha256"]
+        actual.extend(csv.DictReader(raw.decode().splitlines()))
+    assert len(pages) > 1 and [x["match"] for x in actual] == [r["match"] for r in rows]

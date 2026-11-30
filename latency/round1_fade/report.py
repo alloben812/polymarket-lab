@@ -329,15 +329,40 @@ def atomic(path, body):
             temp.unlink(missing_ok=True)
 
 
-def tabular(path, fields, rows):
-    buf = io.StringIO(newline="")
-    writer = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
+def tabular(path, fields, rows, *, size_limit=1_000_000):
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=fields, lineterminator="\n")
     writer.writeheader()
-    writer.writerows(rows)
-    body = buf.getvalue().encode()
-    if len(body) >= 1_000_000:
-        raise ValueError("table exceeds frozen publication size")
-    atomic(path, body)
+    header = buffer.getvalue().encode()
+    part = bytearray(header)
+    manifest = []
+
+    def seal():
+        name = (
+            path
+            if not manifest
+            else path.with_name(f"{path.stem}-{len(manifest) + 1:03}.csv")
+        )
+        atomic(name, part)
+        manifest.append(
+            dict(
+                file=name.name, bytes=len(part), sha256=hashlib.sha256(part).hexdigest()
+            )
+        )
+
+    for row in rows:
+        buffer.seek(0)
+        buffer.truncate()
+        writer.writerow(row)
+        line = buffer.getvalue().encode()
+        if len(header) + len(line) >= size_limit:
+            raise ValueError("one CSV row exceeds publication cap")
+        if len(part) + len(line) >= size_limit:
+            seal()
+            part = bytearray(header)
+        part.extend(line)
+    seal()
+    return manifest
 
 
 def readable_report(summary, final):
@@ -407,8 +432,10 @@ def checkpoint(root, *, order=None, final=False):
     out = root / "report"
     out.mkdir(parents=True, exist_ok=True)
     metric_columns = list(measure([]))
-    tabular(out / "matches.csv", ["match_id", "kickoff_utc", *metric_columns], matches)
-    tabular(
+    files = tabular(
+        out / "matches.csv", ["match_id", "kickoff_utc", *metric_columns], matches
+    )
+    files += tabular(
         out / "strata.csv",
         ["delay_s", "stake_usd", "liveness", "group", "label", *metric_columns],
         strata,
@@ -418,8 +445,9 @@ def checkpoint(root, *, order=None, final=False):
         summary["freshness_ruling"] = ruling
     atomic(out / "results.md", readable_report(summary, summary["final"]).encode())
     cells = summary["cells"]
-    tabular(out / "cells.csv", list(cells[0]), cells)
-    tabular(out / "hours.csv", list(coverage[0]), coverage)
+    files += tabular(out / "cells.csv", list(cells[0]), cells)
+    files += tabular(out / "hours.csv", list(coverage[0]), coverage)
+    summary["tables"] = files
     atomic(
         out / "summary.json",
         (

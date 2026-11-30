@@ -1,0 +1,140 @@
+{
+ "id": "rehearsal-fomc-20261130",
+ "title": "REHEARSAL of fomc-2026-12 against http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm",
+ "T_utc": "2026-11-30T11:55:47Z",
+ "ref": {
+  "release_date": "October 28, 2026",
+  "prev_upper": "4",
+  "prev_upper_source": "FOMC statement of October 28, 2026: target range 3-3/4 to 4 percent (fixtures/fomc/monetary20261028a.htm)"
+ },
+ "sources": [
+  {
+   "name": "local test server (rehearsal)",
+   "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm",
+   "parser": "fed_statement",
+   "bust": true
+  }
+ ],
+ "max_rps_per_site": 4.0,
+ "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+ "require_cross_check": false,
+ "tables": [
+  {
+   "key": "decision",
+   "quantity": "fomc_upper_change_bps",
+   "event_slug": "fed-decision-in-december-20260729232808632",
+   "event_id": "770450",
+   "event_title": "Fed Decision in December?",
+   "kind": "point",
+   "unit": "25",
+   "label_kind": "fed_bps",
+   "guard": "0",
+   "tie_rule": null,
+   "buckets": [
+    {
+     "label": "50+ bps decrease",
+     "question": "Will the Fed decrease interest rates by 50+ bps after the December 2026 meeting?",
+     "market_slug": "will-the-fed-decrease-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808633",
+     "condition_id": "0xb9aee520bf51ac5f00b5c43e54ef9245bc9fcdef866ce8a33025f9a441cc651d",
+     "yes_token": "17640596861394454242836532536014033416733783473450136742726948856144855149507",
+     "no_token": "104236736263775307891497202874191911203963566711959725788584750440530976742193",
+     "lo": null,
+     "lo_incl": false,
+     "hi": "-50",
+     "hi_incl": true,
+     "tick": "0.001",
+     "min_size": "5",
+     "neg_risk": true,
+     "seconds_delay": 0,
+     "fee_rate": "0.01",
+     "rules_sha256": "fdb210318474078daa855d747ed941b2113f64d186318fe4a0e4776c7737e4e6",
+     "rules_clause": "rounded up to the nearest 25"
+    },
+    {
+     "label": "25 bps decrease",
+     "question": "Will the Fed decrease interest rates by 25 bps after the December 2026 meeting?",
+     "market_slug": "will-the-fed-decrease-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808634",
+     "condition_id": "0xf17ad24eb4ad57926495b114149c765b9b95bc286eadc91cbbfa901ceb10d0b8",
+     "yes_token": "77367448845023382525249480243608609306658725883285195065573683809293972009019",
+     "no_token": "23677896678650147625251750117853328843601853501710889530409633595389256242910",
+     "lo": "-25",
+     "lo_incl": true,
+     "hi": "-25",
+     "hi_incl": true,
+     "tick": "0.001",
+     "min_size": "5",
+     "neg_risk": true,
+     "seconds_delay": 0,
+     "fee_rate": "0.01",
+     "rules_sha256": "fdb210318474078daa855d747ed941b2113f64d186318fe4a0e4776c7737e4e6",
+     "rules_clause": "rounded up to the nearest 25"
+    },
+    {
+     "label": "No change",
+     "question": "Will there be no change in Fed interest rates after the December 2026 meeting?",
+     "market_slug": "will-there-be-no-change-in-fed-interest-rates-after-the-december-2026-meeting-20260729232808635",
+     "condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0",
+     "yes_token": "42865728742506860386768556888821101266630139112044622335353850919229585308601",
+     "no_token": "8077351031134730167836761678618167504307708651130165095377248922919635337796",
+     "lo": "0",
+     "lo_incl": true,
+     "hi": "0",
+     "hi_incl": true,
+     "tick": "0.001",
+     "min_size": "5",
+     "neg_risk": true,
+     "seconds_delay": 0,
+     "fee_rate": "0.01",
+     "rules_sha256": "fdb210318474078daa855d747ed941b2113f64d186318fe4a0e4776c7737e4e6",
+     "rules_clause": "rounded up to the nearest 25"
+    },
+    {
+     "label": "25 bps increase",
+     "question": "Will the Fed increase interest rates by 25 bps after the December 2026 meeting?",
+     "market_slug": "will-the-fed-increase-interest-rates-by-25-bps-after-the-december-2026-meeting-20260729232808636",
+     "condition_id": "0x8a4196617dcb703e49d9bb36d3847bf6a75fd364dbd19f8d408ac944bf1a03d8",
+     "yes_token": "111662129652828266889360374468657435151479595863413519836161861837506140152890",
+     "no_token": "94483965432909797688470702512207472940215538148754820061518518664128018848687",
+     "lo": "25",
+     "lo_incl": true,
+     "hi": "25",
+     "hi_incl": true,
+     "tick": "0.01",
+     "min_size": "5",
+     "neg_risk": true,
+     "seconds_delay": 0,
+     "fee_rate": "0.01",
+     "rules_sha256": "fdb210318474078daa855d747ed941b2113f64d186318fe4a0e4776c7737e4e6",
+     "rules_clause": "rounded up to the nearest 25"
+    },
+    {
+     "label": "50+ bps increase",
+     "question": "Will the Fed increase interest rates by 50+ bps after the December 2026 meeting?",
+     "market_slug": "will-the-fed-increase-interest-rates-by-50-bps-after-the-december-2026-meeting-20260729232808637",
+     "condition_id": "0xa5f8a44504de30fa36fff2406b2b27b3d15476ed50448e4fc3ead4861d8a5e3e",
+     "yes_token": "35090254409399344650860070211816464534198960801264823587796928404808383727584",
+     "no_token": "17037715451587457598270390992151934195448806241696976473961259598235638233970",
+     "lo": "50",
+     "lo_incl": true,
+     "hi": null,
+     "hi_incl": false,
+     "tick": "0.001",
+     "min_size": "5",
+     "neg_risk": true,
+     "seconds_delay": 0,
+     "fee_rate": "0.01",
+     "rules_sha256": "fdb210318474078daa855d747ed941b2113f64d186318fe4a0e4776c7737e4e6",
+     "rules_clause": "rounded up to the nearest 25"
+    }
+   ]
+  }
+ ],
+ "frozen_utc": "2026-11-30T11:54:12Z",
+ "frozen_by": "exp_release 1.0 (2026-11-30)",
+ "table_sha256": "f074ca900c63a4e35cc16cfd9033f5addc44f2fb63075e00c39e78346dfeb298",
+ "rehearsal": true,
+ "rehearsal_of": {
+  "config": "fomc-2026-12",
+  "table_sha256": "f074ca900c63a4e35cc16cfd9033f5addc44f2fb63075e00c39e78346dfeb298"
+ }
+}

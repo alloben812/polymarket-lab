@@ -1,7 +1,7 @@
 """Live latency of public feeds (no outcome statistic): how soon after its own timestamp does a filing / release
 become readable by a program polling from this sandbox?
 
-- EDGAR "current events" Atom feed (8-K), polled every 10 s: first-seen time vs the entry's acceptance time.
+- EDGAR "current events" Atom feed (8-K), polled every 3 s (10 s in the first 8 minutes of the run): first-seen time vs the entry's acceptance time.
 - data.sec.gov submissions JSON: for each new 8-K seen in the Atom feed, one fetch right away to see whether the
   per-company JSON already lists it (and, if not, one retry 60 s later).
 - PR Newswire earnings RSS, polled every 30 s: first-seen vs pubDate.
@@ -105,7 +105,7 @@ def main() -> None:
             except Exception as e:  # noqa: BLE001
                 log({"src": "prn_rss", "error": str(e)[:200], "seen": time.time()})
             next_prn = time.time() + 30
-        time.sleep(max(0.0, 10 - (time.time() - now)))
+        time.sleep(max(0.0, 3 - (time.time() - now)))
 
 
 if __name__ == "__main__":

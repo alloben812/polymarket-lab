@@ -1,0 +1,767 @@
+Verification of pilot/exp_release.py and pilot/EXP-RELEASE.md, 2026-11-30 (UTC), lab sandbox (US IP, no account, no key).
+Nothing authenticated was sent; no order was posted (paper mode only; the live path was exercised only against a fake
+exchange inside the offline selftest). Only the SDK pinned in pilot/requirements.txt (polymarket-client 0.20.1 in
+pilot/.venv, Python 3.13) and official endpoints were used: gamma / CLOB / data API (public), GET clob.polymarket.com/time,
+federalreserve.gov (statement pages), data.bls.gov (series pages). No git commit or push.
+
+==================================================================================== 0. what answers from this sandbox
+(one request each, honest User-Agent "polymarket-lab-research/1.0", 2026-11-30 11:20-11:30 UTC)
+  https://www.bls.gov/news.release/archives/jolts_11032026.htm      403 (Akamai)  -> BLS release archive refused
+  https://www.bls.gov/news.release/pdf/jolts.pdf                     403
+  https://download.bls.gov/pub/time.series/jt/jt.series              403
+  https://api.bls.gov/publicAPI/v1/timeseries/data/JTS000000000000000JOL  200 but "daily threshold ... reached"
+  https://data.bls.gov/timeseries/JTS000000000000000JOL              200 (series page: current vintage, not first prints)
+  http://archive.org/wayback/available?url=bls.gov/news.release/...   200 (snapshots exist, e.g. 20261129083951)
+  https://web.archive.org/web/<ts>id_/https://www.bls.gov/...         connection reset by the egress proxy (not reachable);
+                                                                     the WebFetch tool also refuses web.archive.org
+  https://fred.stlouisfed.org / alfred.stlouisfed.org                connection failed; api.stlouisfed.org needs a key
+  https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm   200
+  (An earlier probe with a browser User-Agent against bls.gov was stopped by the session's permission system; it was not
+   retried: the program sends a browser-like User-Agent by design, but no attempt was made to get around BLS's refusal
+   from this sandbox.)
+Consequence: the Fed parser is verified on real archived statements; the BLS parsers are verified on SYNTHETIC pages in
+the documented layout, and the mapping tables are checked against BLS's own data pages where those equal the first
+print. Pages to save on a residential connection: section 6 and EXP-RELEASE.md.
+
+==================================================================================== 1. fixtures saved (real documents)
+$ for d in 20251210 20260128 20260318 20260429 20260617 20260729 20260916 20261028; do curl -s -A polymarket-lab-research/1.0 \
+    -o releases/fixtures/fomc/monetary${d}a.htm https://www.federalreserve.gov/newsevents/pressreleases/monetary${d}a.htm; done
+  all 200, 81-83 KB each (8 statements, December 2025 - October 2026; the page layout changed in June 2026)
+$ for s in CUSR0000SA0 CUUR0000SA0 CUSR0000SA0L1E CUUR0000SA0L1E LNS14000000 CES0000000001 JTS000000000000000JOL; do
+    curl -s -A polymarket-lab-research/1.0 -o releases/fixtures/bls_series/$s.html https://data.bls.gov/timeseries/$s; done
+  all 200 ("Data extracted on: November 30, 2026 (6:28 AM)")
+
+==================================================================================== 2. mapping tables frozen from the LIVE market list
+$ .venv/bin/python -I exp_release.py freeze --all        (11:40 UTC; jolts re-frozen with --force at 11:40:47 after
+                                                          bounds were written as integers, 7200 instead of 7200.0)
+Each bucket: interval from the market's own title AND question (both must agree), the tie rule from its rules text
+("If the reported value falls exactly between two brackets, ... the higher range bracket" -> [lo, hi)), token ids,
+tick, fee rate, taker delay; the buckets must partition the value line; sha256 over the tables.
+Frozen tables as written (printed from the config files):
+releases/cpi-2026-11.json: id cpi-2026-11, T 2026-12-10T13:30:00Z, frozen 2026-11-30T11:40:39.425Z, table sha256 065a8600184681687ed7e53d986d8f1007be102ad23a8510ac08d1b0f08e2977
+  ref {'month': 'November', 'year': 2026, 'release_date': 'December 10, 2026'}
+  sources [('https://www.bls.gov/news.release/cpi.nr0.htm', 'bls_cpi', 'conditional')], require_cross_check False
+  table cpi_mom: event november-inflation-us-monthly (id 1375477), quantity cpi_mom_sa, point, unit 0.1, guard 0, rules clause: "one decimal"
+    ≤-0.3%            (-inf, -0.3]       q: Will November 2026 CPI MoM be -0.3% or lower?  | yes ..5349671051 cond ..22af7f82 tick 0.001 fee 0.01 delay 0
+    -0.2%             [-0.2, -0.2]       q: Will November 2026 CPI MoM be -0.2%?  | yes ..3425184818 cond ..f36ba9fd tick 0.01 fee 0.01 delay 0
+    -0.1%             [-0.1, -0.1]       q: Will November 2026 CPI MoM be -0.1%?  | yes ..2790277439 cond ..cde72deb tick 0.01 fee 0.01 delay 0
+    0.0%              [0.0, 0.0]         q: Will November 2026 CPI MoM be 0.0%?  | yes ..3347774300 cond ..e6488f7e tick 0.01 fee 0.01 delay 0
+    0.1%              [0.1, 0.1]         q: Will November 2026 CPI MoM be 0.1%?  | yes ..9254063213 cond ..fc8dccdc tick 0.001 fee 0.01 delay 0
+    0.2%              [0.2, 0.2]         q: Will November 2026 CPI MoM be 0.2%?  | yes ..0720516538 cond ..7b57e9e0 tick 0.001 fee 0.01 delay 0
+    0.3%              [0.3, 0.3]         q: Will November 2026 CPI MoM be 0.3%?  | yes ..5241138962 cond ..34cab02b tick 0.001 fee 0.01 delay 0
+    0.4%              [0.4, 0.4]         q: Will November 2026 CPI MoM be 0.4%?  | yes ..9887883896 cond ..cd61783e tick 0.001 fee 0.01 delay 0
+    0.5%              [0.5, 0.5]         q: Will November 2026 CPI MoM be 0.5%?  | yes ..4864651521 cond ..881eba55 tick 0.001 fee 0.01 delay 0
+    ≥0.6%             [0.6, +inf)        q: Will November 2026 CPI MoM be 0.6% or higher?  | yes ..5807756099 cond ..8a173f00 tick 0.001 fee 0.01 delay 0
+  table cpi_yoy: event november-inflation-us-annual (id 1376034), quantity cpi_yoy_nsa, point, unit 0.1, guard 0, rules clause: "one decimal"
+    ≤3.3%             (-inf, 3.3]        q: Will annual inflation be 3.3% or less in November?  | yes ..3863996611 cond ..bbf8a3f8 tick 0.001 fee 0.01 delay 0
+    3.4%              [3.4, 3.4]         q: Will annual inflation be 3.4% in November?  | yes ..7659969439 cond ..359679a4 tick 0.001 fee 0.01 delay 0
+    3.5%              [3.5, 3.5]         q: Will annual inflation be 3.5% in November?  | yes ..8991838478 cond ..6672a865 tick 0.001 fee 0.01 delay 0
+    3.6%              [3.6, 3.6]         q: Will annual inflation be 3.6% in November?  | yes ..2980620944 cond ..9a47df0c tick 0.01 fee 0.01 delay 0
+    3.7%              [3.7, 3.7]         q: Will annual inflation be 3.7% in November?  | yes ..4185030785 cond ..94dbc003 tick 0.01 fee 0.01 delay 0
+    3.8%              [3.8, 3.8]         q: Will annual inflation be 3.8% in November?  | yes ..5808283505 cond ..8e310121 tick 0.01 fee 0.01 delay 0
+    3.9%              [3.9, 3.9]         q: Will annual inflation be 3.9% in November?  | yes ..8305086437 cond ..9be8255c tick 0.001 fee 0.01 delay 0
+    4.0%              [4.0, 4.0]         q: Will annual inflation be 4.0% in November?  | yes ..2709474344 cond ..26b0a549 tick 0.001 fee 0.01 delay 0
+    4.1%              [4.1, 4.1]         q: Will annual inflation be 4.1% in November?  | yes ..2451584748 cond ..53a50c49 tick 0.001 fee 0.01 delay 0
+    4.2%              [4.2, 4.2]         q: Will annual inflation be 4.2% in November?  | yes ..8058342127 cond ..60803434 tick 0.001 fee 0.01 delay 0
+    4.3%              [4.3, 4.3]         q: Will annual inflation be 4.3% in November?  | yes ..9828928520 cond ..c4a54297 tick 0.001 fee 0.01 delay 0
+    ≥4.4%             [4.4, +inf)        q: Will annual inflation be 4.4% or more in November?  | yes ..2130247194 cond ..4b8001a3 tick 0.001 fee 0.01 delay 0
+  table core_mom: event core-cpi-mom-november-2026 (id 1366218), quantity core_mom_sa, point, unit 0.1, guard 0, rules clause: "one decimal"
+    ≤0.1%             (-inf, 0.1]        q: Will November 2026 Core CPI MoM be 0.1% or lower?  | yes ..8384206473 cond ..2e52d972 tick 0.01 fee 0.01 delay 0
+    0.2%              [0.2, 0.2]         q: Will November 2026 Core CPI MoM be 0.2%?  | yes ..9274358944 cond ..3af0880d tick 0.01 fee 0.01 delay 0
+    0.3%              [0.3, 0.3]         q: Will November 2026 Core CPI MoM be 0.3%?  | yes ..0096142205 cond ..2561a268 tick 0.01 fee 0.01 delay 0
+    0.4%              [0.4, 0.4]         q: Will November 2026 Core CPI MoM be 0.4%?  | yes ..1044945908 cond ..a16c6f7d tick 0.01 fee 0.01 delay 0
+    0.5%              [0.5, 0.5]         q: Will November 2026 Core CPI MoM be 0.5%?  | yes ..8416129855 cond ..2a85dfca tick 0.001 fee 0.01 delay 0
+    0.6%              [0.6, 0.6]         q: Will November 2026 Core CPI MoM be 0.6%?  | yes ..3631290746 cond ..737143a2 tick 0.001 fee 0.01 delay 0
+    0.7%+             [0.7, +inf)        q: Will November 2026 Core CPI MoM be 0.7% or higher?  | yes ..7994573099 cond ..2fdd27ec tick 0.001 fee 0.01 delay 0
+  table core_yoy: event core-cpi-yoy-november-2026 (id 1366219), quantity core_yoy_nsa, point, unit 0.1, guard 0, rules clause: "one decimal"
+    ≤2.3%             (-inf, 2.3]        q: Will November 2026 Core CPI YoY be 2.3% or lower?  | yes ..3551484303 cond ..3b2860e6 tick 0.001 fee 0.01 delay 0
+    2.4%              [2.4, 2.4]         q: Will November 2026 Core CPI YoY be 2.4%?  | yes ..7501840487 cond ..1ad48a9b tick 0.001 fee 0.01 delay 0
+    2.5%              [2.5, 2.5]         q: Will November 2026 Core CPI YoY be 2.5%?  | yes ..0547024468 cond ..b5d5308d tick 0.001 fee 0.01 delay 0
+    2.6%              [2.6, 2.6]         q: Will November 2026 Core CPI YoY be 2.6%?  | yes ..7140183632 cond ..07b88f53 tick 0.001 fee 0.01 delay 0
+    2.7%              [2.7, 2.7]         q: Will November 2026 Core CPI YoY be 2.7%?  | yes ..8049475678 cond ..33c9f2fe tick 0.001 fee 0.01 delay 0
+    2.8%              [2.8, 2.8]         q: Will November 2026 Core CPI YoY be 2.8%?  | yes ..7995898926 cond ..98e9ed2e tick 0.01 fee 0.01 delay 0
+    2.9%              [2.9, 2.9]         q: Will November 2026 Core CPI YoY be 2.9%?  | yes ..9257815952 cond ..5c458bdb tick 0.01 fee 0.01 delay 0
+    3.0%              [3.0, 3.0]         q: Will November 2026 Core CPI YoY be 3.0%?  | yes ..8433709599 cond ..a8b4dbca tick 0.01 fee 0.01 delay 0
+    3.1%              [3.1, 3.1]         q: Will November 2026 Core CPI YoY be 3.1%?  | yes ..0717198066 cond ..e9764c82 tick 0.001 fee 0.01 delay 0
+    ≥3.2%             [3.2, +inf)        q: Will November 2026 Core CPI YoY be 3.2% or higher?  | yes ..8188536601 cond ..7f0edec7 tick 0.001 fee 0.01 delay 0
+releases/empsit-2026-11.json: id empsit-2026-11, T 2026-12-04T13:30:00Z, frozen 2026-11-30T11:40:38.631Z, table sha256 7a4d51fdc32ad05b6202dca25323139b3cd4c69c77ab59d220c7ccdd86abb854
+  ref {'month': 'November', 'year': 2026, 'release_date': 'December 4, 2026'}
+  sources [('https://www.bls.gov/news.release/empsit.nr0.htm', 'bls_empsit', 'conditional')], require_cross_check False
+  table unemployment: event november-unemployment-rate-2026 (id 1357780), quantity unemployment_rate, point, unit 0.1, guard 0, rules clause: "one decimal"
+    ≤3.8%             (-inf, 3.8]        q: Will the November 2026 unemployment rate be ≤3.8%?  | yes ..9997604912 cond ..becb9e73 tick 0.001 fee 0.01 delay 0
+    3.9%              [3.9, 3.9]         q: Will the November 2026 unemployment rate be 3.9%?  | yes ..6449753642 cond ..c97f3155 tick 0.001 fee 0.01 delay 0
+    4.0%              [4.0, 4.0]         q: Will the November 2026 unemployment rate be 4.0%?  | yes ..5458761522 cond ..90dd1bfc tick 0.01 fee 0.01 delay 0
+    4.1%              [4.1, 4.1]         q: Will the November 2026 unemployment rate be 4.1%?  | yes ..9940487385 cond ..1086741d tick 0.01 fee 0.01 delay 0
+    4.2%              [4.2, 4.2]         q: Will the November 2026 unemployment rate be 4.2%?  | yes ..8593962624 cond ..3893076d tick 0.01 fee 0.01 delay 0
+    4.3%              [4.3, 4.3]         q: Will the November 2026 unemployment rate be 4.3%?  | yes ..8952183295 cond ..b328b44d tick 0.01 fee 0.01 delay 0
+    4.4%              [4.4, 4.4]         q: Will the November 2026 unemployment rate be 4.4%?  | yes ..5356851447 cond ..665e5013 tick 0.001 fee 0.01 delay 0
+    4.5%              [4.5, 4.5]         q: Will the November 2026 unemployment rate be 4.5%?  | yes ..5430657768 cond ..5125472c tick 0.001 fee 0.01 delay 0
+    ≥4.6%             [4.6, +inf)        q: Will the November 2026 unemployment rate be ≥4.6%?  | yes ..4306881293 cond ..ae25b987 tick 0.001 fee 0.01 delay 0
+  table payrolls: event how-many-jobs-added-in-november-2026 (id 1357781), quantity payrolls_change_k, range, unit 1, guard 0.5, rules clause: "exactly between two brackets, then this market will resolve to the higher"
+    <25k              (-inf, 25)         q: Will the US add less than 25k jobs in November?  | yes ..7847761820 cond ..b19cce77 tick 0.01 fee 0.01 delay 0
+    25k to 50k        [25, 50)           q: Will the US add between 25k and 50k jobs in November?  | yes ..0282297280 cond ..afe91b6d tick 0.001 fee 0.01 delay 0
+    50k to 75k        [50, 75)           q: Will the US add between 50k and 75k jobs in November?  | yes ..0238937659 cond ..143f95dd tick 0.01 fee 0.01 delay 0
+    75k to 100k       [75, 100)          q: Will the US add between 75k and 100k jobs in November?  | yes ..8386449689 cond ..a06640a6 tick 0.01 fee 0.01 delay 0
+    100k to 125k      [100, 125)         q: Will the US add between 100k and 125k jobs in November?  | yes ..3994456891 cond ..7abdd120 tick 0.01 fee 0.01 delay 0
+    125k to 150k      [125, 150)         q: Will the US add between 125k and 150k jobs in November?  | yes ..6304557797 cond ..3666f17f tick 0.01 fee 0.01 delay 0
+    150k+             [150, +inf)        q: Will the US add at least 150k jobs in November?  | yes ..7501888755 cond ..d7be5618 tick 0.01 fee 0.01 delay 0
+releases/fomc-2026-12.json: id fomc-2026-12, T 2026-12-09T19:00:00Z, frozen 2026-11-30T11:40:39.066Z, table sha256 f074ca900c63a4e35cc16cfd9033f5addc44f2fb63075e00c39e78346dfeb298
+  ref {'release_date': 'December 9, 2026', 'prev_upper': '4', 'prev_upper_source': 'FOMC statement of October 28, 2026: target range 3-3/4 to 4 percent (fixtures/fomc/monetary20261028a.htm)'}
+  sources [('https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm', 'fed_statement', 'bust')], require_cross_check False
+  table decision: event fed-decision-in-december-20260729232808632 (id 770450), quantity fomc_upper_change_bps, point, unit 25, guard 0, rules clause: "rounded up to the nearest 25"
+    50+ bps decrease  (-inf, -50]        q: Will the Fed decrease interest rates by 50+ bps after the December 2026 meeting?  | yes ..4855149507 cond ..41cc651d tick 0.001 fee 0.01 delay 0
+    25 bps decrease   [-25, -25]         q: Will the Fed decrease interest rates by 25 bps after the December 2026 meeting?  | yes ..3972009019 cond ..eb10d0b8 tick 0.001 fee 0.01 delay 0
+    No change         [0, 0]             q: Will there be no change in Fed interest rates after the December 2026 meeting?  | yes ..9585308601 cond ..4f1011c0 tick 0.001 fee 0.01 delay 0
+    25 bps increase   [25, 25]           q: Will the Fed increase interest rates by 25 bps after the December 2026 meeting?  | yes ..6140152890 cond ..bf1a03d8 tick 0.01 fee 0.01 delay 0
+    50+ bps increase  [50, +inf)         q: Will the Fed increase interest rates by 50+ bps after the December 2026 meeting?  | yes ..8383727584 cond ..1d8a5e3e tick 0.001 fee 0.01 delay 0
+releases/jolts-2026-10.json: id jolts-2026-10, T 2026-12-01T15:00:00Z, frozen 2026-11-30T11:40:47.559Z, table sha256 3a57bb8eb3b6f0e3b1441f79cab1cb265195dfc7045681c4f4d5388014fc6cd2
+  ref {'month': 'October', 'year': 2026, 'release_date': 'December 1, 2026'}
+  sources [('https://www.bls.gov/news.release/jolts.nr0.htm', 'bls_jolts', 'conditional')], require_cross_check True
+  table openings: event jolts-job-openings-october-2026 (id 1309104), quantity jolts_openings_k, range, unit 1, guard 0.5, rules clause: "exactly between two brackets, this market will resolve to the higher"
+    <7.2M             (-inf, 7200)       q: Will JOLTS Job Openings be below 7.2M in October?  | yes ..9854975676 cond ..75285ad2 tick 0.01 fee 0.01 delay 0
+    7.2M to 7.3M      [7200, 7300)       q: Will JOLTS Job Openings be between 7.2M and 7.3M in October?  | yes ..7164496265 cond ..ef6eb6a3 tick 0.001 fee 0.01 delay 0
+    7.3M to 7.4M      [7300, 7400)       q: Will JOLTS Job Openings be between 7.3M and 7.4M in October?  | yes ..9936480284 cond ..5af2db5a tick 0.01 fee 0.01 delay 0
+    7.4M to 7.5M      [7400, 7500)       q: Will JOLTS Job Openings be between 7.4M and 7.5M in October?  | yes ..6913476180 cond ..2feba5e8 tick 0.001 fee 0.01 delay 0
+    7.5M to 7.6M      [7500, 7600)       q: Will JOLTS Job Openings be between 7.5M and 7.6M in October?  | yes ..5833425223 cond ..755e957f tick 0.001 fee 0.01 delay 0
+    7.6M to 7.7M      [7600, 7700)       q: Will JOLTS Job Openings be between 7.6M and 7.7M in October?  | yes ..4408509910 cond ..e8623a7e tick 0.001 fee 0.01 delay 0
+    7.7M to 7.8M      [7700, 7800)       q: Will JOLTS Job Openings be between 7.7M and 7.8M in October?  | yes ..7712320795 cond ..b0c17dc5 tick 0.001 fee 0.01 delay 0
+    7.8M+             [7800, +inf)       q: Will JOLTS Job Openings be at least 7.8M in October?  | yes ..7474026169 cond ..5bde6d02 tick 0.001 fee 0.01 delay 0
+
+==================================================================================== 3. selftest (offline, network disabled, throwaway key)
+$ .venv/bin/python -I exp_release.py selftest
+=== exp_release.py selftest  2026-11-30 12:02:31 UTC (exp_release 1.0 (2026-11-30))
+selftest: offline (network disabled for this process), throwaway key, temp folder for records and locks
+-- 1. Fed statement parser on real archived statements (fixtures/fomc, federalreserve.gov, saved 2026-11-30)
+  [PASS] monetary20251210a.htm: date December 10, 2025, range ['3.5', '3.75'], change -25 bps -> 25 bps decrease
+  [PASS] monetary20260128a.htm: date January 28, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260318a.htm: date March 18, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260429a.htm: date April 29, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260617a.htm: date June 17, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260729a.htm: date July 29, 2026, range ['3.5', '3.75'], change 0 bps -> No change
+  [PASS] monetary20260916a.htm: date September 16, 2026, range ['3.75', '4'], change 25 bps -> 25 bps increase
+  [PASS] monetary20261028a.htm: date October 28, 2026, range ['3.75', '4'], change 0 bps -> No change
+  [PASS] previous (October) statement fetched on 9 December is NOT a detection: ["release date 'October 28, 2026' is not 'December 9, 2026': not this release"]
+  [PASS] tampered statement (range 3-3/4 to 4-1/8, not 25 bp) not exact: ['target range 3-3/4 to 4-1/8 is not a 25 bp range', "'maintain' but the upper bound moved from 4 to 4.125"]
+  [PASS] tampered statement ('raise' with an unchanged range) not exact: ["'raise' but the upper bound did not rise (4 -> 4)"]
+  [PASS] 'maintain' with a different previous bound is a contradiction -> not exact: ["'maintain' but the upper bound moved from 3.75 to 4"]
+  [PASS] Fed change of 12.5 bps (not a multiple of 25) -> no bucket: value -12.5 is not a multiple of the resolution unit 25: not an exact match
+-- 2. BLS parsers on SYNTHETIC fixtures in the documented layout (no real BLS page reachable from here)
+  [PASS] CPI new release: 4 values, exact, Table A agrees: {'cpi_mom_sa': '0.3', 'cpi_yoy_nsa': '3.6', 'core_mom_sa': '0.2', 'core_yoy_nsa': '2.7'}
+  [PASS] CPI: the 'after rising 0.4 percent in October' revision is not taken
+  [PASS] CPI previous release (mentions the next release date) is NOT new: ["release date 'November 10, 2026' is not 'December 10, 2026': not this release", "reference month 'October' is not 'November': not this release"]
+  [PASS] CPI negative m/m and unchanged core parsed with signs: {'cpi_mom_sa': '-0.1', 'cpi_yoy_nsa': '3.4', 'core_mom_sa': '0.0', 'core_yoy_nsa': '2.7'}
+  [PASS] CPI headline 0.3 vs Table A 0.4 -> not exact (nothing sent): ["cpi_mom_sa: headline 0.3 but Table A 'All items' shows 0.4"]
+  [PASS] CPI value with two decimals -> format mismatch, not exact: ["cpi_mom_sa: '0.25' is not one decimal", 'missing: cpi_mom_sa']
+  [PASS] CPI without Table A: headline values still exact, cross-check marked unavailable: {'All items': None, 'All items less food and energy': None}
+  [PASS] Employment: payrolls 64, rate 4.3, exact; the revision sentence for October not taken: {'payrolls_change_k': '64', 'unemployment_rate': '4.3'}
+  [PASS] Employment: 'changed little in November (+64,000)' wording -> 64: {'payrolls_change_k': '64', 'unemployment_rate': '4.3'}
+  [PASS] Employment: 'changed little' without a number -> not exact: ["payrolls_change_k: 'changed little' without a number", 'missing: payrolls_change_k']
+  [PASS] Employment in an HTML-table rendering (no dot leaders) still parsed and cross-checked: {'Unemployment rate': 'agrees', 'Total nonfarm': 'agrees'}
+  [PASS] Employment: negative payrolls parsed as -32: {'payrolls_change_k': '-32', 'unemployment_rate': '4.4'}
+  [PASS] Employment previous release is NOT new: ["Summary table A row 'Unemployment rate' not recognised (cross-check unavailable)", "Summary table B row 'Total nonfarm' not recognised (cross-check unavailable)", "release date 'November 6, 2026' is not 'December 4, 20
+  [PASS] Employment headline 4.3 vs Summary table 4.2 -> not exact: ['unemployment_rate: headline 4.3 but Summary table A shows 4.2']
+  [PASS] JOLTS: Table A total 7,670 thousand, headline 7.7 million, exact: {'value': '7670', 'unit': '1', 'text': 'JOB OPENINGS Total......................... 7,744 7,523 7,670'}
+  [PASS] JOLTS without Table A: headline only, unit 100 thousand: {'value': '7700.0', 'unit': '100', 'text': 'The number of job openings was little changed at 7.7 million on the last business day of October'}
+  [PASS] JOLTS headline-only 7.7M -> skipped (spans 7.6-7.7 and 7.7-7.8): value 7700.0 (interval 7649.5..7750.5) touches ['7600-7700', '7700-7800']: within rounding distance of a bucket boundary, skipped
+  [PASS] JOLTS table 7,670 does not round to headline 7.6 -> not exact: ["Table A total 7670 thousand does not round to the headline ['7.6'] million", 'missing: jolts_openings_k']
+  [PASS] JOLTS previous release (September) is NOT new: ["release date 'November 3, 2026' is not 'December 1, 2026': not this release", "reference month 'September' is not 'October': not this release"]
+  [PASS] JOLTS title month differs from headline month -> not exact: ['title month September differs from headline month October']
+-- 3. real BLS releases in fixtures/bls/ (saved on a residential connection; see EXP-RELEASE.md)
+  SKIP (not saved yet): jolts_09012026.htm, jolts_09292026.htm, jolts_11032026.htm, empsit_09042026.htm, empsit_10022026.htm, empsit_11062026.htm, cpi_09112026.htm, cpi_10142026.htm, cpi_11102026.htm
+-- 4. mapping edge cases (synthetic tables of the December shapes)
+  [PASS] table openings partitions the line: returned None
+  [PASS] table unemployment partitions the line: returned None
+  [PASS] table payrolls partitions the line: returned None
+  [PASS] table decision partitions the line: returned None
+  [PASS] table cpi_mom_sa partitions the line: returned None
+  [PASS] map openings 7299 (unit 1) -> 7200-7300: 7200-7300
+  [PASS] map openings 7300 (unit 1) -> None: value 7300 (interval 7299.5..7300.5) touches ['7200-7300', '7300-7400']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7301 (unit 1) -> 7300-7400: 7300-7400
+  [PASS] map openings 7199 (unit 1) -> <7.2M: <7.2M
+  [PASS] map openings 7200 (unit 1) -> None: value 7200 (interval 7199.5..7200.5) touches ['<7.2M', '7200-7300']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7800 (unit 1) -> None: value 7800 (interval 7799.5..7800.5) touches ['7700-7800', '7.8M+']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7801 (unit 1) -> 7.8M+: 7.8M+
+  [PASS] map openings 9000 (unit 1) -> 7.8M+: 7.8M+
+  [PASS] map openings 7250 (unit 100) -> None: value 7250 (interval 7199.5..7300.5) touches ['<7.2M', '7200-7300', '7300-7400']: within rounding distance of a bucket boundary, skipped
+  [PASS] map openings 7350.5 (unit 1) -> None: value 7350.5 is not a multiple of the resolution unit 1: not an exact match
+  [PASS] map payrolls 50 (unit 1) -> None: value 50 (interval 49.5..50.5) touches ['25k to 50k', '50k to 75k']: within rounding distance of a bucket boundary, skipped
+  [PASS] map payrolls 49 (unit 1) -> 25k to 50k: 25k to 50k
+  [PASS] map payrolls -32 (unit 1) -> <25k: <25k
+  [PASS] map payrolls 150 (unit 1) -> None: value 150 (interval 149.5..150.5) touches ['125k to 150k', '150k+']: within rounding distance of a bucket boundary, skipped
+  [PASS] map payrolls 151 (unit 1) -> 150k+: 150k+
+  [PASS] map payrolls 64 (unit 1000) -> None: value 64 (interval -436.5..564.5) touches ['<25k', '25k to 50k', '50k to 75k', '75k to 100k', '100k to 125k', '125k to 150k', '150k+']: within rounding distance of a bucket boundary, skipped
+  [PASS] map unemployment 3.8 (unit 0.1) -> ≤3.8%: ≤3.8%
+  [PASS] map unemployment 3.9 (unit 0.1) -> 3.9%: 3.9%
+  [PASS] map unemployment 4.6 (unit 0.1) -> ≥4.6%: ≥4.6%
+  [PASS] map unemployment 5.2 (unit 0.1) -> ≥4.6%: ≥4.6%
+  [PASS] map unemployment 4.25 (unit 0.01) -> None: value printed to 0.01 but the market resolves on 0.1: format mismatch
+  [PASS] map unemployment 4.3 (unit 1) -> None: value 4.3 (interval 3.8..4.8) touches ['≤3.8%', '3.9%', '4.0%', '4.1%', '4.2%', '4.3%', '4.4%', '4.5%', '≥4.6%']: within rounding distance of a bucket boundary, skipped
+  [PASS] map decision -75 (unit 25) -> 50+ bps decrease: 50+ bps decrease
+  [PASS] map decision 0 (unit 25) -> No change: No change
+  [PASS] map decision 25 (unit 25) -> 25 bps increase: 25 bps increase
+  [PASS] map cpi_mom_sa -0.3 (unit 0.1) -> ≤-0.3%: ≤-0.3%
+  [PASS] map cpi_mom_sa 0.0 (unit 0.1) -> 0.0%: 0.0%
+  [PASS] map cpi_mom_sa 0.6 (unit 0.1) -> ≥0.6%: ≥0.6%
+  [PASS] table with a gap refused: refused: table openings: gap or overlap between '7300-7400' and '7400-7500'
+  [PASS] table with a duplicated grid value refused: refused: table unemployment: grid gap or overlap between '3.9%' and '4.0%'
+  [PASS] table with a duplicated token refused: refused: table unemployment: duplicate token or condition id
+  [PASS] label/question disagreement refused: refused: question 'Will JOLTS Job Openings be between 7.3M and 7.4M in October?' does not state the bucket of its title '7.2M to 7.3M'
+  [PASS] label '7.2M to 7.3M' -> [7200, 7300): returned {'lo': '7200', 'lo_incl': True, 'hi': '7300', 'hi_incl': False}
+  [PASS] label '≥4.6%' -> [4.6, inf): returned {'lo': '4.6', 'lo_incl': True, 'hi': None, 'hi_incl': False}
+  [PASS] label '0.7%+' -> [0.7, inf): returned {'lo': '0.7', 'lo_incl': True, 'hi': None, 'hi_incl': False}
+  [PASS] percent label with two decimals refused: refused: label '0.25%': bound 0.25 is not one decimal
+  [PASS] range table without the 'exactly between two brackets -> higher' clause refused: refused: None: rules text lacks the clause the range table relies on ('exactly between two brackets[^.]*higher'); not mapped
+-- 5. config: frozen table and its hash
+  [PASS] config with matching hash loads: returned selftest
+  [PASS] edited table (hash mismatch) refused: refused: config /tmp/pm-release-selftest-_e83iylx/cfg2.json: mapping table hash mismatch (edited after freezing?); nothing runs
+  [PASS] table frozen after T refused: refused: config /tmp/pm-release-selftest-_e83iylx/cfg3.json: table frozen at 2026-12-01T15:00:01Z, not before T 2026-12-01T15:00:00Z
+  [PASS] rehearsal config refused in live mode: refused: config /tmp/pm-release-selftest-_e83iylx/cfg4.json is a rehearsal config; never live
+  [PASS] config asking for 6 requests/s per site refused: refused: config /tmp/pm-release-selftest-_e83iylx/cfg5.json: max_rps_per_site above 4.0
+-- 6. decision gates and caps (pure function used by the run loop)
+  [PASS] exact JOLTS 7,670 at T+0.3 s -> one order, bucket 7600-7700: [{'table': 'openings', 'quantity': 'jolts_openings_k', 'value': '7670', 'unit': '1', 'bucket': '7600-7700', 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '1000000000000000
+  [PASS] detection at T+1.51 s -> nothing sent: ['detection at T+1.51 s (exchange clock, late bound) is later than T+1.5 s']
+  [PASS] detection at exactly T+1.5 s -> allowed: []
+  [PASS] clock offset uncertain by 0.8 s -> nothing sent: ['clock offset uncertainty 0.8 s > 0.5 s']
+  [PASS] no clock offset -> nothing sent: ['detection at T+None s (exchange clock, late bound) is later than T+1.5 s', 'clock offset uncertainty None s > 0.5 s']
+  [PASS] parse not exact -> nothing sent: ['parse not exact: ["Table A total 7670 thousand does not round to the headline [\'7.6\'] million", \'missing: jolts_openings_k\']']
+  [PASS] previous release -> nothing sent: ['document is not the configured release (date or reference month)']
+  [PASS] JOLTS exactly 7,700 (on a boundary) -> skipped, nothing sent: [{'table': 'openings', 'value': '7700', 'why': "value 7700 (interval 7699.5..7700.5) touches ['7600-7700', '7700-7800']: within rounding distance of a bucket boundary, skipped"}]
+  [PASS] JOLTS without the table (cross-check required) -> nothing sent: ["cross-check against the release table required but {'Table A Total': None}", '[{\'table\': \'openings\', \'value\': \'7700.0\', \'why\': "value 7700.0 (interval 7649.5..7750.5) touches [\'7600-7700\', \'7700-7800\']: w
+  [PASS] market already used -> one order per market: [{'table': 'openings', 'bucket': '7600-7700', 'why': 'one order per market: already used'}]
+  [PASS] halt in the ledger -> nothing sent: ['halt: test halt']
+  [PASS] ticket 10 accepted: returned 10
+  [PASS] ticket 7.5 accepted (lowered): returned 7.5
+  [PASS] ticket 10.01 refused (never raised): refused: --ticket 10.01 > 10: the ticket can be lowered, never raised
+  [PASS] ticket 50 refused: refused: --ticket 50 > 10: the ticket can be lowered, never raised
+  [PASS] ticket 4 refused (below 5): refused: --ticket 4 < 5: below the smallest ticket (5 shares at 0.95)
+  [PASS] ticket 5.555 refused (3 decimals): refused: --ticket must be a USD amount with at most 2 decimals
+  [PASS] five mapped markets -> 4 orders (cap), 40 USD: ['cap 4 orders']
+-- 7. final guard on the signed order (official SDK, offline signing with a throwaway key)
+  [PASS] pre-signed FAK BUY 10 USD at <= 0.95 passes the guard: returned ['10', '0.9500014250021375032062548094']
+  [PASS] same order against a 7.5 USD ticket refused: refused: signed order would spend 10 pUSD > cap 7.5; not posted
+  [PASS] same order for another token refused: refused: signed token differs from the mapped token; not posted
+  [PASS] FAK BUY at limit 0.97 refused: refused: signed price 0.970007 above the limit 0.95; not posted
+  [PASS] GTC limit order refused (not FAK): refused: signed order type GTC is not FAK; not posted
+  [PASS] SELL refused: refused: internal: expected a BUY order
+-- 8. paper fill against a recorded book
+  [PASS] fill takes 0.62 x 8 and 0.70 x 5 (all offered), stops before 0.96: 13 sh for 8.46 USD: {'filled': True, 'shares': '13', 'avg_price': '0.650769', 'cost': '8.460000', 'fee': '0.02935', 'levels': [['0.62', '8'], ['0.70', '5']], 'reason': ''}
+  [PASS] fill stops when the ticket is spent: 8 + 7.2 sh: {'filled': True, 'shares': '15.2000', 'avg_price': '0.657895', 'cost': '10.000000', 'fee': '0.03397', 'levels': [['0.62', '8'], ['0.70', '7.2000']], 'reason': ''}
+  [PASS] only asks above 0.95 -> no fill: fillable 0 < market minimum 5
+  [PASS] fee 0.01 x 10 sh x 0.6 x 0.4 = 0.024
+-- 9. ledger (stops across releases), STOP, FLOOR, locks
+  [PASS] fill in a bucket that resolved No -> permanent stop: fill in a bucket that did not resolve Yes (1 market(s))
+  [PASS] four unfilled orders, all resolved -> no stop: {'loss': Decimal('0'), 'halt': None, 'unresolved': [], 'markets': {'0x02', '0x00', '0x01', '0x03'}, 'n_orders': 4}
+  [PASS] uncertain post outcome counts as open until resolved: ['0xbb']
+  [PASS] uncertain post in a losing bucket counts as a wrong fill -> stop: fill in a bucket that did not resolve Yes (1 market(s))
+  [PASS] winning fill -> no loss, no stop: 0
+  [PASS] STOP_LOSS constant is 30 USD
+  [PASS] FLOOR missing -> no live orders: refused: balance floor file /tmp/pm-release-selftest-_e83iylx/FLOOR is missing; no live orders without it; write one number of USD into it, e.g. `mkdir -p /tmp/pm-release-selftest-_e83iylx && echo 36 > /tmp/pm
+  [PASS] FLOOR malformed -> no live orders: refused: balance floor file /tmp/pm-release-selftest-_e83iylx/FLOOR must hold one plain non-negative number, got 'abc'; write one number of USD into it, e.g. `mkdir -p /tmp/pm-release-selftest-_e83iylx && echo
+  [PASS] FLOOR 36 read: returned 36
+  [PASS] balance 70 - budget 40 >= floor 30 passes: returned None
+  [PASS] balance 60 - budget 40 < floor 30 refused: refused: balance floor: free 60.00 - release budget 40.00 = 20.00 USD < floor 30 USD (/tmp/pm-release-selftest-_e83iylx/FLOOR)
+  [PASS] second exp_release instance refused by the lock: refused: another exp_release.py session is running (lock /tmp/pm-release-selftest-_e83iylx/exp_release.lock); one session at a time
+  [PASS] live run refused while exp_fav/exp_bids hold the live lock: refused: a live exp_fav.py or exp_bids.py session is running; never two live programs on one account (lock /tmp/pm-release-selftest-_e83iylx/exp_bids.live.lock); one session at a time
+  [PASS] STOP file present -> run refused: refused: STOP file present (/tmp/pm-release-selftest-_e83iylx/STOP); remove it to start
+  [PASS] halt file present -> live run refused: refused: halt file present (/tmp/pm-release-selftest-_e83iylx/HALT): permanent stop
+  [PASS] earlier live order unresolved -> live run refused: refused: 1 earlier live order(s) not resolved yet; run `report --fetch` on the earlier release first
+  [PASS] earlier wrong-bucket fill -> live run refused and halt file written: refused: permanent stop: fill in a bucket that did not resolve Yes (1 market(s)) (halt file written)
+  [PASS] halt file now exists
+  [PASS] live run without a key file refused (geoblock and key come before anything is sent): refused: key file not found: /root/.polymarket-pilot/key  (set PM_KEY_FILE or create it, see README)
+-- 10. live session path with a fake exchange: posts only what decide() allows, once, no retry
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 1 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] fake live detection at T+0.3 s -> exactly one post: [{'live': True, 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '10000000000000000000000000000000000000000000000000000000000000000000012', 'bucket': '7600-7700', 'table': 'o
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 0 order(s) accepted, 1 refused/rejected/unknown
+  [PASS] uncertain post (timeout) -> recorded 'unknown', not retried: [{'live': True, 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '10000000000000000000000000000000000000000000000000000000000000000000012', 'bucket': '7600-7700', 'table': 'o
+  DETECTED at local T+1.700 s, exchange clock T+1.700 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    REFUSAL: detection at T+1.8 s (exchange clock, late bound) is later than T+1.5 s
+    LIVE: 0 order(s) accepted, 0 refused/rejected/unknown
+  [PASS] fake live detection at T+1.7 s -> no post: ['detection at T+1.8 s (exchange clock, late bound) is later than T+1.5 s']
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    LIVE: 0 order(s) accepted, 1 refused/rejected/unknown
+  [PASS] STOP file appearing before the post -> refused at the post: [{'live': True, 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '10000000000000000000000000000000000000000000000000000000000000000000012', 'bucket': '7600-7700', 'table': 'o
+  DETECTED at local T+0.300 s, exchange clock T+0.300 s (+-0.1) from https://example.invalid/x
+    parsed: {jolts_openings_k: 7670 (unit 1)} exact=True problems=[]
+    mapped openings: 7670 -> bucket '7600-7700' (yes ..00000012)
+    paper: would send 1 order(s); nothing posted
+  [PASS] paper detection -> nothing posted, decision says it would send: [{'table': 'openings', 'quantity': 'jolts_openings_k', 'value': '7670', 'unit': '1', 'bucket': '7600-7700', 'condition_id': '0x0000000000000000000000000000000000000000000000000000000000000006', 'token': '1000000000000000
+-- 11. clock offset from integer-second answers; records hold no address or key
+  [PASS] offset bounds intersect: lo = max(sent - s - 1) = 0.0, hi = min(recv - s) = 0.7, offset 0.35 +- 0.35: {'offset': 0.35, 'unc': 0.35, 'lo': 0.0, 'hi': 0.7, 'n': 3, 'rtt_median': 0.3}
+  [PASS] record scrubbed of addresses and the key
+  [PASS] first stale print: a No print at 0.20 = Yes 0.80 at block +5: {'token': '2', 'outcome': 'No', 'side': 'SELL', 'price': '0.20', 'size': '5', 'ts': 1004, 'yes_price': '0.80'}
+  [PASS] private key absent from the selftest log
+selftest: 136 checks, ALL PASS
+exit 0
+
+==================================================================================== 4. history: earlier months, value -> bucket vs the bucket that resolved Yes
+$ .venv/bin/python -I exp_release.py history        (tables built by the same builder from the closed gamma events)
+=== exp_release.py history  2026-11-30 12:02:33 UTC (exp_release 1.0 (2026-11-30))
+Earlier months: mapping the value through a table built from the market's own text, compared with the bucket that resolved Yes (gamma outcomePrices). Values: Fed = this program's parser on the real statement page; BLS = the release parser on a real saved release where fixtures/bls/ has it, otherwise the agency's data page (data.bls.gov, current vintage: equals the first print only where no revision happened).
+  JOLTS        July 2026          value 7335 -> '7.3M-7.4M'      resolved Yes ['7.2M-7.3M']  NOT A CHECK (revised vintage; differs: the revision moved the bucket)
+      source: data.bls.gov JTS000000000000000JOL 2026-07 = 7335 (extracted November 30, 2026 (6:28:36 AM))
+  JOLTS        August 2026        value 7190 -> '7.1M to 7.2M'   resolved Yes ['7.0M to 7.1M']  NOT A CHECK (revised vintage; differs: the revision moved the bucket)
+      source: data.bls.gov JTS000000000000000JOL 2026-08 = 7190 (extracted November 30, 2026 (6:28:36 AM))
+  JOLTS        September 2026     value 7523 -> '7.4M+'          resolved Yes ['7.4M+']  MATCH
+      source: data.bls.gov JTS000000000000000JOL 2026-09 = 7523 (extracted November 30, 2026 (6:28:36 AM))
+  EMP rate     August 2026        value 4.1 -> '4.1%'           resolved Yes ['4.1%']  MATCH
+      source: data.bls.gov LNS14000000 2026-08 = 4.1 (extracted November 30, 2026 (6:28:31 AM))
+  EMP rate     September 2026     value 4.2 -> '4.2%'           resolved Yes ['4.2%']  MATCH
+      source: data.bls.gov LNS14000000 2026-09 = 4.2 (extracted November 30, 2026 (6:28:31 AM))
+  EMP rate     October 2026       value 4.1 -> '4.1%'           resolved Yes ['4.1%']  MATCH
+      source: data.bls.gov LNS14000000 2026-10 = 4.1 (extracted November 30, 2026 (6:28:31 AM))
+  EMP payrolls August 2026        value 186 -> '150k+'          resolved Yes ['150k+']  NOT A CHECK (revised vintage; would match)
+      source: data.bls.gov CES0000000001 level 2026-08 159068 - 158882 = 186 (CURRENT vintage)
+  EMP payrolls September 2026     value 60 -> '50k to 100k'    resolved Yes ['0 to 50k']  NOT A CHECK (revised vintage; differs: the revision moved the bucket)
+      source: data.bls.gov CES0000000001 level 2026-09 159128 - 159068 = 60 (CURRENT vintage)
+  EMP payrolls October 2026       value 165 -> '100k+'          resolved Yes ['100k+']  MATCH
+      source: data.bls.gov CES0000000001 level 2026-10 159293 - 159128 = 165 (CURRENT vintage)
+  CPI m/m      August 2026        value 0.4 -> '0.4%'           resolved Yes ['0.4%']  MATCH
+      source: data.bls.gov CUSR0000SA0 index 334.131 / 332.813: 0.3960% -> 0.4
+  CPI m/m      September 2026     value 0.6 -> '0.6%'           resolved Yes ['0.6%']  MATCH
+      source: data.bls.gov CUSR0000SA0 index 336.298 / 334.131: 0.6485% -> 0.6 (within 0.01 of a rounding edge)
+  CPI m/m      October 2026       value 0.4 -> '0.4%'           resolved Yes ['0.4%']  MATCH
+      source: data.bls.gov CUSR0000SA0 index 337.476 / 336.298: 0.3503% -> 0.4 (within 0.01 of a rounding edge)
+  CPI y/y      August 2026        value 3.4 -> '3.4%'           resolved Yes ['3.4%']  MATCH
+      source: data.bls.gov CUUR0000SA0 index 334.980 / 323.976: 3.3965% -> 3.4
+  CPI y/y      September 2026     value 3.7 -> '3.7%'           resolved Yes ['3.7%']  MATCH
+      source: data.bls.gov CUUR0000SA0 index 336.940 / 324.800: 3.7377% -> 3.7
+  CPI y/y      October 2026       value unavailable (data.bls.gov CUUR0000SA0: index missing); resolved Yes: ['3.7%']
+  core m/m     August 2026        value 0.3 -> '0.3%'           resolved Yes ['0.3%']  MATCH
+      source: data.bls.gov CUSR0000SA0L1E index 337.765 / 336.789: 0.2898% -> 0.3
+  core m/m     September 2026     value 0.3 -> '0.3%'           resolved Yes ['0.3%']  MATCH
+      source: data.bls.gov CUSR0000SA0L1E index 338.896 / 337.765: 0.3348% -> 0.3
+  core m/m     October 2026       value 0.3 -> '0.3%'           resolved Yes ['0.3%']  MATCH
+      source: data.bls.gov CUSR0000SA0L1E index 339.900 / 338.896: 0.2963% -> 0.3
+  core y/y     August 2026        value 2.4 -> '2.4%'           resolved Yes ['2.4%']  MATCH
+      source: data.bls.gov CUUR0000SA0L1E index 338.041 / 329.970: 2.4460% -> 2.4 (within 0.01 of a rounding edge)
+  core y/y     September 2026     value 2.6 -> '2.6%'           resolved Yes ['2.6%']  MATCH
+      source: data.bls.gov CUUR0000SA0L1E index 339.287 / 330.804: 2.5644% -> 2.6
+  core y/y     October 2026       value unavailable (data.bls.gov CUUR0000SA0L1E: index missing); resolved Yes: ['2.6%']
+  FOMC         June 17, 2026      value 0 -> 'No change'      resolved Yes ['No change']  MATCH
+      source: parser on the real statement monetary20260617a.htm: maintain ['3.5', '3.75'] exact=True
+  FOMC         July 29, 2026      value 0 -> 'No change'      resolved Yes ['No change']  MATCH
+      source: parser on the real statement monetary20260729a.htm: maintain ['3.5', '3.75'] exact=True
+  FOMC         September 16, 2026 value 25 -> '25 bps increase' resolved Yes ['25 bps increase']  MATCH
+      source: parser on the real statement monetary20260916a.htm: raise ['3.75', '4'] exact=True
+  FOMC         October 28, 2026   value 0 -> 'No change'      resolved Yes ['No change']  MATCH
+      source: parser on the real statement monetary20261028a.htm: maintain ['3.75', '4'] exact=True
+history: 19 match, 0 mismatch, 6 not checkable/skipped
+exit 0
+How to read: FOMC values come from this program's parser on the real statement pages (4 of 4 match). BLS values come
+from BLS's data pages, not from the release parser (no release page reachable): unemployment rate (revised only once a
+year) 3/3, CPI from index levels (SA indexes revised only in February, NSA never) 10/10 checkable, JOLTS September and
+payrolls October (still the first print) match. October CPI 12-month changes cannot be computed: October 2025 index is
+missing (2025 lapse in appropriations). JOLTS July/August and payrolls August/September are revised vintages; in 3 of 4
+the revision moved the value into another bucket - the reason the parser insists on the headline of the reference
+month and never on a revised number.
+
+==================================================================================== 5. paper rehearsals against a local server that swaps the document at a set second
+Both rehearsals use the frozen December tables (real tokens: the books, asks and tape are real, the document is not).
+The rehearsal config is a copy marked rehearsal=true (refused in live mode) with the source replaced by the local server.
+
+--- 5a. Fed: 404 until T, then the REAL statement of October 28, 2026 (prev upper bound 4 -> change 0 -> "No change")
+$ T=$(date -u -d "+95 seconds" +%Y-%m-%dT%H:%M:%SZ)
+$ .venv/bin/python -I exp_release.py make-rehearsal --base releases/fomc-2026-12.json --id rehearsal-fomc-20261130 \
+    --url http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm --T "$T" --release-date "October 28, 2026" \
+    --prev-upper 4 --out releases/rehearsal/rehearsal-fomc-20261130.json
+$ .venv/bin/python -I exp_release.py testserver --port 8765 --switch-at "$T" --before 404 \
+    --after releases/fixtures/fomc/monetary20261028a.htm --linger 150 &
+$ .venv/bin/python -I exp_release.py run --config releases/rehearsal/rehearsal-fomc-20261130.json
+T=2026-11-30T11:55:47Z
+=== exp_release.py make-rehearsal  2026-11-30 11:54:12 UTC (exp_release 1.0 (2026-11-30))
+  rehearsal config releases/rehearsal/rehearsal-fomc-20261130.json: T 2026-11-30T11:55:47Z, source http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm, table sha256 f074ca900c63a4e3.. (same table as fomc-2026-12)
+=== exp_release.py run  2026-11-30 11:54:13 UTC (exp_release 1.0 (2026-11-30))
+  paper: public data only; the would-be orders are signed with a throwaway in-memory key
+  release rehearsal-fomc-20261130 T 2026-11-30T11:55:47Z  mode paper  ticket 10 USD  table sha256 f074ca900c63a4e3.. OK
+  preflight at T-60.0 s
+  market check: frozen table matches the live market list
+  clock offset (preflight): local - exchange = -0.0328 s +- 0.1411 s (12 GET /time, median round trip 0.1192 s)
+  baseline http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm: HTTP 404, 0 bytes, 0.002 s
+  pre-signed 5 FAK BUY orders at limit 0.95 for 10 USD each (never posted: paper)
+  DETECTED at local T+0.077 s, exchange clock T+0.110 s (+-0.1411) from http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm
+    parsed: {fomc_upper_change_bps: 0 (unit 25)} exact=True problems=[]
+    mapped decision: 0 -> bucket 'No change' (yes ..85308601)
+    paper: would send 1 order(s); nothing posted
+    decision/No change: best ask 0.026 x 10919.79 -> would-be fill 384.6153 sh @ 0.026000 (fee 0.09740)
+  clock offset (after detection): local - exchange = -0.008 s +- 0.0902 s (12 GET /time, median round trip 0.1253 s)
+  record: /home/user/polymarket-lab/pilot/out/exp-release-rehearsal-fomc-20261130.paper.jsonl
+test server log:
+=== exp_release.py testserver  2026-11-30 11:54:12 UTC (exp_release 1.0 (2026-11-30))
+  test server on http://127.0.0.1:8765/ : 404 until 2026-11-30T11:55:47.000Z, then releases/fixtures/fomc/monetary20261028a.htm; stops at switch + 150.0 s
+  served 68 requests; switch at 2026-11-30T11:55:47.000Z; first request after the switch at 2026-11-30T11:55:47.076Z
+
+Full record out/exp-release-rehearsal-fomc-20261130.paper.jsonl (every line; poll = one request to the source,
+books = all 5 bucket books once a second, T-30 s .. T+60 s):
+{"T_utc": "2026-11-30T11:55:47Z", "code_sha256": "09cbeb5a6eae32a5505a09f75c356c7eab6498e1e7531c6fc51eace88008a355", "dt": -92.8215, "frozen_utc": "2026-11-30T11:54:12Z", "mode": "paper", "rehearsal": true, "release": "rehearsal-fomc-20261130", "sources": ["http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"], "t": 1796039654.1785, "table_sha256": "f074ca900c63a4e35cc16cfd9033f5addc44f2fb63075e00c39e78346dfeb298", "ticket": "10", "type": "session", "version": "exp_release 1.0 (2026-11-30)"}
+{"dt": -59.9432, "problems": [], "t": 1796039687.0568, "type": "market_check"}
+{"dt": -57.0139, "hi": 0.1084, "lo": -0.1739, "n": 12, "offset": -0.0328, "rtt_median": 0.1192, "t": 1796039689.9861, "type": "offset", "unc": 0.1411, "when": "preflight"}
+{"code": 404, "dt": -56.9981, "h": null, "hdr": {"date": "Mon, 30 Nov 2026 11:54:50 GMT"}, "len": 0, "parse": null, "t": 1796039690.0019, "ttfb": 0.0022, "type": "baseline", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"dt": -56.9693, "limit": "0.95", "n": 5, "of": 5, "posted": false, "t": 1796039690.0307, "type": "presigned", "usd": "10"}
+{"age": null, "cache": null, "code": 404, "dt": -56.953, "h": null, "len": 0, "recv_dt": -56.953, "sent_dt": -56.9547, "t": 1796039690.047, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -55.9525, "h": null, "len": 0, "recv_dt": -55.9525, "sent_dt": -55.9545, "t": 1796039691.0475, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -54.9523, "h": null, "len": 0, "recv_dt": -54.9523, "sent_dt": -54.9543, "t": 1796039692.0477, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -53.9524, "h": null, "len": 0, "recv_dt": -53.9524, "sent_dt": -53.9542, "t": 1796039693.0476, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -52.9521, "h": null, "len": 0, "recv_dt": -52.9521, "sent_dt": -52.954, "t": 1796039694.0479, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -51.952, "h": null, "len": 0, "recv_dt": -51.952, "sent_dt": -51.9538, "t": 1796039695.048, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -50.9507, "h": null, "len": 0, "recv_dt": -50.9507, "sent_dt": -50.9536, "t": 1796039696.0493, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -49.9512, "h": null, "len": 0, "recv_dt": -49.9513, "sent_dt": -49.9534, "t": 1796039697.0488, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -48.9511, "h": null, "len": 0, "recv_dt": -48.9511, "sent_dt": -48.9532, "t": 1796039698.0489, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -47.9515, "h": null, "len": 0, "recv_dt": -47.9515, "sent_dt": -47.953, "t": 1796039699.0485, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -46.9516, "h": null, "len": 0, "recv_dt": -46.9516, "sent_dt": -46.9529, "t": 1796039700.0484, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -45.9513, "h": null, "len": 0, "recv_dt": -45.9513, "sent_dt": -45.9528, "t": 1796039701.0487, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -44.951, "h": null, "len": 0, "recv_dt": -44.951, "sent_dt": -44.9527, "t": 1796039702.049, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -43.9501, "h": null, "len": 0, "recv_dt": -43.9501, "sent_dt": -43.9525, "t": 1796039703.0499, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -42.9501, "h": null, "len": 0, "recv_dt": -42.9501, "sent_dt": -42.9524, "t": 1796039704.0499, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -41.9502, "h": null, "len": 0, "recv_dt": -41.9502, "sent_dt": -41.9522, "t": 1796039705.0498, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -40.9345, "h": null, "len": 0, "recv_dt": -40.9345, "sent_dt": -40.9367, "t": 1796039706.0655, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -39.9349, "h": null, "len": 0, "recv_dt": -39.9349, "sent_dt": -39.9365, "t": 1796039707.0651, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -38.9344, "h": null, "len": 0, "recv_dt": -38.9345, "sent_dt": -38.9363, "t": 1796039708.0656, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -37.9343, "h": null, "len": 0, "recv_dt": -37.9343, "sent_dt": -37.9361, "t": 1796039709.0657, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -36.933, "h": null, "len": 0, "recv_dt": -36.9331, "sent_dt": -36.9359, "t": 1796039710.067, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -35.9338, "h": null, "len": 0, "recv_dt": -35.9338, "sent_dt": -35.9357, "t": 1796039711.0662, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -34.9339, "h": null, "len": 0, "recv_dt": -34.9339, "sent_dt": -34.9355, "t": 1796039712.0661, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -33.9334, "h": null, "len": 0, "recv_dt": -33.9334, "sent_dt": -33.9353, "t": 1796039713.0666, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -32.9334, "h": null, "len": 0, "recv_dt": -32.9334, "sent_dt": -32.9351, "t": 1796039714.0666, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -31.9329, "h": null, "len": 0, "recv_dt": -31.9329, "sent_dt": -31.9349, "t": 1796039715.0671, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -30.9328, "h": null, "len": 0, "recv_dt": -30.9328, "sent_dt": -30.9347, "t": 1796039716.0672, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -29.9327, "h": null, "len": 0, "recv_dt": -29.9327, "sent_dt": -29.9345, "t": 1796039717.0673, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039695028"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039717185"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039700025"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039700025"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039713957"}}, "dt": -29.7401, "sent_dt": -29.9032, "t": 1796039717.2599, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -28.9326, "h": null, "len": 0, "recv_dt": -28.9326, "sent_dt": -28.9343, "t": 1796039718.0674, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039695028"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039717185"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039700025"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039700025"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039713957"}}, "dt": -28.7798, "sent_dt": -28.9031, "t": 1796039718.2202, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -27.9322, "h": null, "len": 0, "recv_dt": -27.9322, "sent_dt": -27.9341, "t": 1796039719.0678, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039695028"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039717185"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039700025"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039700025"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039713957"}}, "dt": -27.7782, "sent_dt": -27.903, "t": 1796039719.2218, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -26.9319, "h": null, "len": 0, "recv_dt": -26.932, "sent_dt": -26.9339, "t": 1796039720.0681, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039719815"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039719848"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -26.7741, "sent_dt": -26.9028, "t": 1796039720.2259, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -25.9319, "h": null, "len": 0, "recv_dt": -25.932, "sent_dt": -25.9337, "t": 1796039721.0681, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039719815"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039719848"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -25.7806, "sent_dt": -25.9027, "t": 1796039721.2194, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -24.9319, "h": null, "len": 0, "recv_dt": -24.932, "sent_dt": -24.9336, "t": 1796039722.0681, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039719815"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039719848"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -24.7809, "sent_dt": -24.9026, "t": 1796039722.2191, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -23.9316, "h": null, "len": 0, "recv_dt": -23.9316, "sent_dt": -23.9333, "t": 1796039723.0684, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039722273"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039719848"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -23.7742, "sent_dt": -23.9025, "t": 1796039723.2258, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -22.9306, "h": null, "len": 0, "recv_dt": -22.9306, "sent_dt": -22.9331, "t": 1796039724.0694, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039722273"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039719848"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -22.7799, "sent_dt": -22.9024, "t": 1796039724.2201, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -21.9306, "h": null, "len": 0, "recv_dt": -21.9306, "sent_dt": -21.9329, "t": 1796039725.0694, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039722273"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039724715"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -21.7653, "sent_dt": -21.9022, "t": 1796039725.2347, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -20.931, "h": null, "len": 0, "recv_dt": -20.931, "sent_dt": -20.9328, "t": 1796039726.069, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039722273"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039724715"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -20.7756, "sent_dt": -20.9021, "t": 1796039726.2244, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -19.9309, "h": null, "len": 0, "recv_dt": -19.9309, "sent_dt": -19.9326, "t": 1796039727.0691, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039722273"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039724715"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -19.7821, "sent_dt": -19.902, "t": 1796039727.2179, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -18.93, "h": null, "len": 0, "recv_dt": -18.9301, "sent_dt": -18.9324, "t": 1796039728.07, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039719846"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039722273"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039724715"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039719840"}}, "dt": -18.7791, "sent_dt": -18.9018, "t": 1796039728.2209, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -17.9304, "h": null, "len": 0, "recv_dt": -17.9304, "sent_dt": -17.9323, "t": 1796039729.0696, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039728541"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039729000"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -17.7839, "sent_dt": -17.9016, "t": 1796039729.2161, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -16.9302, "h": null, "len": 0, "recv_dt": -16.9302, "sent_dt": -16.9321, "t": 1796039730.0698, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039728541"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039729725"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -16.7709, "sent_dt": -16.9014, "t": 1796039730.2291, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -15.9301, "h": null, "len": 0, "recv_dt": -15.9301, "sent_dt": -15.932, "t": 1796039731.0699, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039728541"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039729725"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -15.779, "sent_dt": -15.9013, "t": 1796039731.221, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -14.9295, "h": null, "len": 0, "recv_dt": -14.9295, "sent_dt": -14.9315, "t": 1796039732.0705, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039728541"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039729725"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -14.7741, "sent_dt": -14.9011, "t": 1796039732.2259, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -13.9275, "h": null, "len": 0, "recv_dt": -13.9276, "sent_dt": -13.9312, "t": 1796039733.0725, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138403.64", "b": "0.95", "ts": "1796039733005"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039729725"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -13.775, "sent_dt": -13.901, "t": 1796039733.225, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -12.929, "h": null, "len": 0, "recv_dt": -12.9291, "sent_dt": -12.931, "t": 1796039734.071, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138403.64", "b": "0.95", "ts": "1796039733005"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -12.7682, "sent_dt": -12.8984, "t": 1796039734.2318, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -11.9285, "h": null, "len": 0, "recv_dt": -11.9285, "sent_dt": -11.9308, "t": 1796039735.0715, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138403.64", "b": "0.95", "ts": "1796039733005"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -11.7673, "sent_dt": -11.8982, "t": 1796039735.2327, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -10.9289, "h": null, "len": 0, "recv_dt": -10.929, "sent_dt": -10.9306, "t": 1796039736.0711, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138403.64", "b": "0.95", "ts": "1796039733005"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -10.7766, "sent_dt": -10.8981, "t": 1796039736.2234, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -9.9287, "h": null, "len": 0, "recv_dt": -9.9287, "sent_dt": -9.9304, "t": 1796039737.0713, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138403.64", "b": "0.95", "ts": "1796039733005"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -9.7736, "sent_dt": -9.898, "t": 1796039737.2264, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -8.9285, "h": null, "len": 0, "recv_dt": -8.9285, "sent_dt": -8.9302, "t": 1796039738.0715, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138103.64", "b": "0.95", "ts": "1796039738109"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -8.7736, "sent_dt": -8.8979, "t": 1796039738.2264, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -7.9282, "h": null, "len": 0, "recv_dt": -7.9282, "sent_dt": -7.9301, "t": 1796039739.0718, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039738208"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -7.7769, "sent_dt": -7.8978, "t": 1796039739.2231, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -6.9284, "h": null, "len": 0, "recv_dt": -6.9284, "sent_dt": -6.9299, "t": 1796039740.0716, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039738208"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -6.7709, "sent_dt": -6.8976, "t": 1796039740.2291, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -5.9279, "h": null, "len": 0, "recv_dt": -5.9279, "sent_dt": -5.9297, "t": 1796039741.0721, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039738208"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -5.7791, "sent_dt": -5.8975, "t": 1796039741.2209, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -4.9281, "h": null, "len": 0, "recv_dt": -4.9281, "sent_dt": -4.9296, "t": 1796039742.0719, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039738208"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039733559"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -4.7762, "sent_dt": -4.8973, "t": 1796039742.2238, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -3.9275, "h": null, "len": 0, "recv_dt": -3.9275, "sent_dt": -3.9294, "t": 1796039743.0725, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039743132"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -3.7721, "sent_dt": -3.8972, "t": 1796039743.2279, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -2.9255, "h": null, "len": 0, "recv_dt": -2.9256, "sent_dt": -2.9292, "t": 1796039744.0745, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039743171"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -2.7748, "sent_dt": -2.8971, "t": 1796039744.2252, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -2.6764, "h": null, "len": 0, "recv_dt": -2.6764, "sent_dt": -2.679, "t": 1796039744.3236, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -2.4262, "h": null, "len": 0, "recv_dt": -2.4262, "sent_dt": -2.4288, "t": 1796039744.5738, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -2.1768, "h": null, "len": 0, "recv_dt": -2.1768, "sent_dt": -2.1787, "t": 1796039744.8232, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -1.926, "h": null, "len": 0, "recv_dt": -1.926, "sent_dt": -1.9284, "t": 1796039745.074, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039743171"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -1.7567, "sent_dt": -1.897, "t": 1796039745.2433, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -1.6757, "h": null, "len": 0, "recv_dt": -1.6757, "sent_dt": -1.6783, "t": 1796039745.3243, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -1.4259, "h": null, "len": 0, "recv_dt": -1.4259, "sent_dt": -1.428, "t": 1796039745.5741, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -1.1737, "h": null, "len": 0, "recv_dt": -1.1737, "sent_dt": -1.1763, "t": 1796039745.8263, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -0.9236, "h": null, "len": 0, "recv_dt": -0.9236, "sent_dt": -0.9259, "t": 1796039746.0764, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039743171"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": -0.7686, "sent_dt": -0.8968, "t": 1796039746.2314, "type": "books"}
+{"age": null, "cache": null, "code": 404, "dt": -0.6738, "h": null, "len": 0, "recv_dt": -0.6738, "sent_dt": -0.6758, "t": 1796039746.3262, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -0.4236, "h": null, "len": 0, "recv_dt": -0.4237, "sent_dt": -0.4256, "t": 1796039746.5764, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "code": 404, "dt": -0.1728, "h": null, "len": 0, "recv_dt": -0.1728, "sent_dt": -0.1753, "t": 1796039746.8272, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"age": null, "cache": null, "changed": true, "code": 200, "dt": 0.0802, "h": "878875f0e9eea24a", "is_new": true, "len": 83055, "parse_ms": 2.59, "recv_dt": 0.0775, "ref_month": null, "release_date": "October 28, 2026", "sent_dt": 0.0749, "t": 1796039747.0802, "type": "poll", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"decide_ms": 3.06, "decision": {"orders": [{"bucket": "No change", "condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "limit": "0.95", "quantity": "fomc_upper_change_bps", "table": "decision", "token": "42865728742506860386768556888821101266630139112044622335353850919229585308601", "unit": "25", "usd": "10", "value": "0"}], "refusals": [], "send": true, "skipped": [], "would_send": true}, "dt": 0.0861, "early_s": -0.0309, "exch_dt": 0.1103, "late_s": 0.2514, "offset": -0.0328, "offset_unc": 0.1411, "parse": {"action": "maintain", "cross_check": null, "exact": true, "is_new": true, "notes": [], "parser": "fed_statement", "problems": [], "ref_month": null, "release_date": "October 28, 2026", "target_range": ["3.75", "4"], "values": {"fomc_upper_change_bps": {"text": "decided to maintain the target range for the federal funds rate at 3-3/4 to 4 percent", "unit": "25", "value": "0"}}}, "recv_local_dt": 0.0775, "saved_body": "rehearsal-fomc-20261130-878875f0e9ee.htm", "sent_local_dt": 0.0749, "t": 1796039747.0861, "type": "detection", "url": "http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039728577"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "12976.59", "b": "0.017", "ts": "1796039743171"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 0.2283, "sent_dt": 0.1034, "t": 1796039747.2283, "type": "books"}
+{"books": {"42865728742506860386768556888821101266630139112044622335353850919229585308601": {"ask_size": "10919.79", "asks": [["0.026", "10919.79"], ["0.027", "5668.99"], ["0.028", "11020"], ["0.029", "8064.62"], ["0.03", "70062.83"]], "best_ask": "0.026", "best_bid": "0.025", "bid_size": "2558.98", "t": 1796039747.2894, "ts": "1796039728489"}}, "dt": 0.2897, "rtt": 0.1583, "sent_dt": 0.1314, "t": 1796039747.2897, "type": "winner_books"}
+{"book": {"ask_size": "10919.79", "asks": [["0.026", "10919.79"], ["0.027", "5668.99"], ["0.028", "11020"], ["0.029", "8064.62"], ["0.03", "70062.83"]], "best_ask": "0.026", "best_bid": "0.025", "bid_size": "2558.98", "t": 1796039747.2894, "ts": "1796039728489"}, "bucket": "No change", "condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 0.2904, "fill": {"avg_price": "0.026000", "cost": "9.999998", "fee": "0.09740", "filled": true, "levels": [["0.026", "384.6153"]], "reason": "", "shares": "384.6153"}, "signed": {"implied_price": "0.950001", "limit": "0.95", "posted": false, "side": "BUY", "signed_at_detection_ms": 5.09, "spend": "10", "type": "FAK"}, "t": 1796039747.2904, "table": "decision", "taker_delay_s": 0, "token": "42865728742506860386768556888821101266630139112044622335353850919229585308601", "type": "paper_fill"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 1.2296, "sent_dt": 1.1035, "t": 1796039748.2296, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039719842"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 2.2272, "sent_dt": 2.1037, "t": 1796039749.2272, "type": "books"}
+{"dt": 2.9412, "hi": 0.0821, "lo": -0.0982, "n": 12, "offset": -0.008, "rtt_median": 0.1253, "t": 1796039749.9412, "type": "offset", "unc": 0.0902, "when": "after detection"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 3.2375, "sent_dt": 3.1038, "t": 1796039750.2375, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 4.2439, "sent_dt": 4.104, "t": 1796039751.2439, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 5.2285, "sent_dt": 5.1041, "t": 1796039752.2285, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 6.2278, "sent_dt": 6.1042, "t": 1796039753.2278, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 7.2276, "sent_dt": 7.1044, "t": 1796039754.2276, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039742825"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 8.2355, "sent_dt": 8.1045, "t": 1796039755.2355, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039755279"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 9.2395, "sent_dt": 9.1046, "t": 1796039756.2395, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039755279"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039747538"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 10.2259, "sent_dt": 10.1048, "t": 1796039757.2259, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039755279"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039757695"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 11.2333, "sent_dt": 11.1049, "t": 1796039758.2333, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039755279"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039757695"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 12.2343, "sent_dt": 12.105, "t": 1796039759.2343, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039755279"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039757695"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 13.2374, "sent_dt": 13.1052, "t": 1796039760.2374, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039755279"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 14.2291, "sent_dt": 14.1053, "t": 1796039761.2291, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039755279"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 15.2266, "sent_dt": 15.1055, "t": 1796039762.2266, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039762710"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 16.2942, "sent_dt": 16.1057, "t": 1796039763.2942, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039762710"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 17.2263, "sent_dt": 17.1058, "t": 1796039764.2263, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039762710"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 18.2268, "sent_dt": 18.1059, "t": 1796039765.2268, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039762710"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039728489"}}, "dt": 19.2302, "sent_dt": 19.106, "t": 1796039766.2302, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 20.2254, "sent_dt": 20.1061, "t": 1796039767.2254, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 21.2359, "sent_dt": 21.1096, "t": 1796039768.2359, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 22.2373, "sent_dt": 22.1097, "t": 1796039769.2373, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 23.2504, "sent_dt": 23.1098, "t": 1796039770.2504, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 24.232, "sent_dt": 24.1099, "t": 1796039771.232, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039760822"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 25.234, "sent_dt": 25.11, "t": 1796039772.234, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039772447"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 26.2386, "sent_dt": 26.1102, "t": 1796039773.2386, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039767106"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039772447"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 27.2357, "sent_dt": 27.1103, "t": 1796039774.2357, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039772447"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 28.2338, "sent_dt": 28.1105, "t": 1796039775.2338, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039772447"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 29.2342, "sent_dt": 29.1106, "t": 1796039776.2342, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039772447"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 30.2609, "sent_dt": 30.1108, "t": 1796039777.2609, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039778137"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 31.2336, "sent_dt": 31.1117, "t": 1796039778.2336, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039778182"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 32.2373, "sent_dt": 32.1118, "t": 1796039779.2373, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039780009"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 33.2404, "sent_dt": 33.1119, "t": 1796039780.2404, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039780009"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 34.236, "sent_dt": 34.1121, "t": 1796039781.236, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039780009"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 35.2452, "sent_dt": 35.1123, "t": 1796039782.2452, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039749769"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 36.2408, "sent_dt": 36.1125, "t": 1796039783.2408, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039783449"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 37.2379, "sent_dt": 37.1127, "t": 1796039784.2379, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039783449"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 38.2362, "sent_dt": 38.1129, "t": 1796039785.2362, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039783449"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 39.2468, "sent_dt": 39.1131, "t": 1796039786.2468, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039775055"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039783449"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 40.2405, "sent_dt": 40.1136, "t": 1796039787.2405, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039788007"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039783449"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 41.2707, "sent_dt": 41.1166, "t": 1796039788.2707, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039788007"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12527.58", "b": "0.001", "ts": "1796039783449"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 42.2372, "sent_dt": 42.1167, "t": 1796039789.2372, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039788007"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 43.2403, "sent_dt": 43.1168, "t": 1796039790.2403, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039788007"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039767114"}}, "dt": 44.2403, "sent_dt": 44.117, "t": 1796039791.2403, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039792030"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039792023"}}, "dt": 45.2465, "sent_dt": 45.1171, "t": 1796039792.2465, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039792030"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039792023"}}, "dt": 46.251, "sent_dt": 46.1173, "t": 1796039793.251, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039792030"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039792023"}}, "dt": 47.2392, "sent_dt": 47.1178, "t": 1796039794.2392, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039792030"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039792023"}}, "dt": 48.2467, "sent_dt": 48.118, "t": 1796039795.2467, "type": "books"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 48.9717, "t": 1796039795.9717, "type": "tape_error", "why": "HTTPStatusError"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202759.73", "b": "0.001", "ts": "1796039747715"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039792030"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039792023"}}, "dt": 49.243, "sent_dt": 49.1182, "t": 1796039796.243, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039796283"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039797147"}}, "dt": 50.2636, "sent_dt": 50.1183, "t": 1796039797.2636, "type": "books"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 50.9714, "t": 1796039797.9714, "type": "tape_error", "why": "HTTPStatusError"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039796283"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039797147"}}, "dt": 51.2432, "sent_dt": 51.1185, "t": 1796039798.2432, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039797147"}}, "dt": 52.2407, "sent_dt": 52.1187, "t": 1796039799.2407, "type": "books"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 52.9781, "t": 1796039799.9781, "type": "tape_error", "why": "HTTPStatusError"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039782487"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039799808"}}, "dt": 53.236, "sent_dt": 53.1189, "t": 1796039800.236, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039800304"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039799808"}}, "dt": 54.2506, "sent_dt": 54.1191, "t": 1796039801.2506, "type": "books"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 54.9758, "t": 1796039801.9758, "type": "tape_error", "why": "HTTPStatusError"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039800304"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039799808"}}, "dt": 55.2504, "sent_dt": 55.1192, "t": 1796039802.2504, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039800304"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039802546"}}, "dt": 56.2522, "sent_dt": 56.1194, "t": 1796039803.2522, "type": "books"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 56.9731, "t": 1796039803.9731, "type": "tape_error", "why": "HTTPStatusError"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039800304"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039802546"}}, "dt": 57.2408, "sent_dt": 57.1196, "t": 1796039804.2408, "type": "books"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039800304"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039802546"}}, "dt": 58.2528, "sent_dt": 58.1198, "t": 1796039805.2528, "type": "books"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 58.9717, "t": 1796039805.9717, "type": "tape_error", "why": "HTTPStatusError"}
+{"books": {"decision/25 bps decrease": {"a": "0.002", "as": "202869.29", "b": "0.001", "ts": "1796039796600"}, "decision/25 bps increase": {"a": "0.96", "as": "138433.64", "b": "0.95", "ts": "1796039798674"}, "decision/50+ bps decrease": {"a": "0.002", "as": "12637.14", "b": "0.001", "ts": "1796039789750"}, "decision/50+ bps increase": {"a": "0.018", "as": "13001.59", "b": "0.017", "ts": "1796039800304"}, "decision/No change": {"a": "0.026", "as": "10919.79", "b": "0.025", "ts": "1796039802546"}}, "dt": 59.2462, "sent_dt": 59.1199, "t": 1796039806.2462, "type": "books"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 60.9742, "t": 1796039807.9742, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 62.9724, "t": 1796039809.9724, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 64.9732, "t": 1796039811.9732, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 66.9728, "t": 1796039813.9728, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 68.9801, "t": 1796039815.9801, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 70.9714, "t": 1796039817.9714, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 72.974, "t": 1796039819.974, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 74.9781, "t": 1796039821.9781, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 76.9731, "t": 1796039823.9731, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 78.974, "t": 1796039825.974, "type": "tape_error", "why": "HTTPStatusError"}
+{"condition_id": "0x723822eb2b143cee54c0bd7c1efba322b21f0051984c266df8879c394f1011c0", "dt": 80.9739, "t": 1796039827.9739, "type": "tape_error", "why": "HTTPStatusError"}
+{"det": {"early_s": -0.0309, "exch_dt": 0.1103, "late_s": 0.2514, "offset": -0.0328, "offset_unc": 0.1411, "recv_local_dt": 0.0775, "sent_local_dt": 0.0749}, "detected": true, "dt": 122.9517, "orders": 1, "posted": 0, "t": 1796039869.9517, "type": "end"}
+
+$ .venv/bin/python -I exp_release.py report --config releases/rehearsal/rehearsal-fomc-20261130.json \
+    --record out/exp-release-rehearsal-fomc-20261130.paper.jsonl --fetch
+=== exp_release.py report  2026-11-30 12:02:19 UTC (exp_release 1.0 (2026-11-30))
+Report rehearsal-fomc-20261130 (REHEARSAL of fomc-2026-12 against http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm), mode paper, record exp-release-rehearsal-fomc-20261130.paper.jsonl
+T = 2026-11-30T11:55:47Z; table sha256 f074ca900c63a4e3.. frozen 2026-11-30T11:54:12Z; code 09cbeb5a6eae..; rehearsal=True
+clock offset (preflight): local - exchange -0.0328 s +- 0.1411 s, 12 samples, median round trip 0.1192 s
+clock offset (after detection): local - exchange -0.008 s +- 0.0902 s, 12 samples, median round trip 0.1253 s
+baseline http://127.0.0.1:8765/newsevents/pressreleases/monetary20261028a.htm: HTTP 404, 0 bytes, ttfb 0.0022 s, parse None
+polls: 67 requests, HTTP codes {'404': 66, '200': 1}, response time median 0.002 s, max 0.004 s; first -56.95 s, last +0.07 s after T
+detection: local receive T+0.077 s; exchange clock T+0.110 s (late bound T+0.251, early bound T-0.031, offset +-0.1411 s); request sent at T+0.075 s; map+decide 3.06 ms
+parsed (fed_statement): fomc_upper_change_bps = 0 (unit 25); release date October 28, 2026, month None, exact=True
+decision: would send (paper, nothing posted); refusals none
+  REHEARSAL: the document came from a local test server; books, asks and the would-be fill are those of the real market at that moment and say nothing about a real release
+market decision: value 0 -> bucket 'No change'
+  ask at detection: 0.026 x 10919.79 (book read at T+0.289 s); top asks [['0.026', '10919.79'], ['0.027', '5668.99'], ['0.028', '11020'], ['0.029', '8064.62'], ['0.03', '70062.83']]
+  first stale print (Yes-equivalent < 0.95) after T: block T+97 s (match about T+94.0 s, earliest T+93.67 s) at 0.026 x 3846.153847; our detection ahead of it: True
+  would-be FAK BUY 10 USD at <= 0.95: 384.6153 sh @ 0.026000, fee 0.09740, net if Yes 374.5179 USD
+  resolution: not resolved yet
+pass rule pieces: detection <= T+0.6 s (late bound): True; ahead of the first stale print: True; mapped bucket(s) resolved Yes: None
+resolutions of all buckets: decision/50+ bps decrease=?, decision/25 bps decrease=?, decision/No change=?, decision/25 bps increase=?, decision/50+ bps increase=?
+  report written: out/exp-release-rehearsal-fomc-20261130.paper.report.txt
+
+--- 5b. JOLTS: the previous release (SYNTHETIC September page that mentions the 1 December release date) until T, then a
+SYNTHETIC October page (Table A total 7,612 thousand). Shows the BLS path, conditional requests (304) and that the
+previous release served as baseline is not taken for the new one.
+$ T=$(date -u -d "+95 seconds" +%Y-%m-%dT%H:%M:%SZ)
+$ .venv/bin/python -I exp_release.py make-rehearsal --base releases/jolts-2026-10.json --id rehearsal-jolts-20261130 \
+    --url http://127.0.0.1:8766/news.release/jolts.nr0.htm --T "$T" --out releases/rehearsal/rehearsal-jolts-20261130.json
+$ .venv/bin/python -I exp_release.py testserver --port 8766 --switch-at "$T" \
+    --before releases/rehearsal/SYNTHETIC-jolts-september-previous.htm --after releases/rehearsal/SYNTHETIC-jolts-october-new.htm &
+$ .venv/bin/python -I exp_release.py run --config releases/rehearsal/rehearsal-jolts-20261130.json
+T=2026-11-30T11:59:40Z
+=== exp_release.py make-rehearsal  2026-11-30 11:58:05 UTC (exp_release 1.0 (2026-11-30))
+  rehearsal config releases/rehearsal/rehearsal-jolts-20261130.json: T 2026-11-30T11:59:40Z, source http://127.0.0.1:8766/news.release/jolts.nr0.htm, table sha256 3a57bb8eb3b6f0e3.. (same table as jolts-2026-10)
+=== exp_release.py run  2026-11-30 11:58:06 UTC (exp_release 1.0 (2026-11-30))
+  paper: public data only; the would-be orders are signed with a throwaway in-memory key
+  release rehearsal-jolts-20261130 T 2026-11-30T11:59:40Z  mode paper  ticket 10 USD  table sha256 3a57bb8eb3b6f0e3.. OK
+  preflight at T-60.0 s
+  market check: frozen table matches the live market list
+  clock offset (preflight): local - exchange = -0.0156 s +- 0.1543 s (12 GET /time, median round trip 0.1211 s)
+  baseline http://127.0.0.1:8766/news.release/jolts.nr0.htm: HTTP 200, 854 bytes, 0.002 s, parser sees release date November 3, 2026 month September
+  pre-signed 8 FAK BUY orders at limit 0.95 for 10 USD each (never posted: paper)
+  DETECTED at local T+0.090 s, exchange clock T+0.106 s (+-0.1543) from http://127.0.0.1:8766/news.release/jolts.nr0.htm
+    parsed: {jolts_openings_k: 7612 (unit 1)} exact=True problems=[]
+    mapped openings: 7612 -> bucket '7.6M to 7.7M' (yes ..08509910)
+    paper: would send 1 order(s); nothing posted
+    openings/7.6M to 7.7M: best ask 0.099 x 20 -> would-be fill 100.2000 sh @ 0.099800 (fee 0.09002)
+  clock offset (after detection): local - exchange = 0.0598 s +- 0.1509 s (12 GET /time, median round trip 0.1279 s)
+  record: /home/user/polymarket-lab/pilot/out/exp-release-rehearsal-jolts-20261130.paper.jsonl
+test server log:
+=== exp_release.py testserver  2026-11-30 11:58:05 UTC (exp_release 1.0 (2026-11-30))
+  test server on http://127.0.0.1:8766/ : releases/rehearsal/SYNTHETIC-jolts-september-previous.htm until 2026-11-30T11:59:40.000Z, then releases/rehearsal/SYNTHETIC-jolts-october-new.htm; stops at switch + 150.0 s
+  served 68 requests; switch at 2026-11-30T11:59:40.000Z; first request after the switch at 2026-11-30T11:59:40.089Z
+
+Record out/exp-release-rehearsal-jolts-20261130.paper.jsonl, every line except the 'books' lines (8 buckets x 90 s):
+{"T_utc": "2026-11-30T11:59:40Z", "code_sha256": "09cbeb5a6eae32a5505a09f75c356c7eab6498e1e7531c6fc51eace88008a355", "dt": -92.57, "frozen_utc": "2026-11-30T11:58:05Z", "mode": "paper", "rehearsal": true, "release": "rehearsal-jolts-20261130", "sources": ["http://127.0.0.1:8766/news.release/jolts.nr0.htm"], "t": 1796039887.43, "table_sha256": "3a57bb8eb3b6f0e3b1441f79cab1cb265195dfc7045681c4f4d5388014fc6cd2", "ticket": "10", "type": "session", "version": "exp_release 1.0 (2026-11-30)"}
+{"dt": -59.925, "problems": [], "t": 1796039920.075, "type": "market_check"}
+{"dt": -56.9842, "hi": 0.1387, "lo": -0.1699, "n": 12, "offset": -0.0156, "rtt_median": 0.1211, "t": 1796039923.0158, "type": "offset", "unc": 0.1543, "when": "preflight"}
+{"code": 200, "dt": -56.9668, "h": "d828e43b2eb151e5", "hdr": {"cache-control": "no-cache, no-store", "date": "Mon, 30 Nov 2026 11:58:43 GMT", "etag": "\"8bef8461c099a6a1\"", "last-modified": "Mon, 02 Nov 2026 13:30:00 GMT"}, "len": 854, "parse": {"exact": false, "is_new": false, "ref_month": "September", "release_date": "November 3, 2026"}, "t": 1796039923.0332, "ttfb": 0.002, "type": "baseline", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"dt": -56.9338, "limit": "0.95", "n": 8, "of": 8, "posted": false, "t": 1796039923.0662, "type": "presigned", "usd": "10"}
+{"age": null, "cache": null, "code": 200, "dt": -56.9212, "h": "d828e43b2eb151e5", "len": 854, "recv_dt": -56.9212, "sent_dt": -56.9228, "t": 1796039923.0788, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -55.9206, "h": null, "len": 0, "recv_dt": -55.9207, "sent_dt": -55.9226, "t": 1796039924.0794, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -54.9199, "h": null, "len": 0, "recv_dt": -54.9199, "sent_dt": -54.9224, "t": 1796039925.0801, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -53.9203, "h": null, "len": 0, "recv_dt": -53.9203, "sent_dt": -53.9223, "t": 1796039926.0797, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -52.92, "h": null, "len": 0, "recv_dt": -52.92, "sent_dt": -52.9221, "t": 1796039927.08, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -51.9197, "h": null, "len": 0, "recv_dt": -51.9198, "sent_dt": -51.922, "t": 1796039928.0803, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -50.9198, "h": null, "len": 0, "recv_dt": -50.9198, "sent_dt": -50.9218, "t": 1796039929.0802, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -49.919, "h": null, "len": 0, "recv_dt": -49.9191, "sent_dt": -49.9216, "t": 1796039930.081, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -48.9193, "h": null, "len": 0, "recv_dt": -48.9193, "sent_dt": -48.9213, "t": 1796039931.0807, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -47.9189, "h": null, "len": 0, "recv_dt": -47.9189, "sent_dt": -47.9212, "t": 1796039932.0811, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -46.9193, "h": null, "len": 0, "recv_dt": -46.9193, "sent_dt": -46.9211, "t": 1796039933.0807, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -45.9193, "h": null, "len": 0, "recv_dt": -45.9193, "sent_dt": -45.9209, "t": 1796039934.0807, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -44.9192, "h": null, "len": 0, "recv_dt": -44.9192, "sent_dt": -44.9208, "t": 1796039935.0808, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -43.9189, "h": null, "len": 0, "recv_dt": -43.9189, "sent_dt": -43.9207, "t": 1796039936.0811, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -42.9188, "h": null, "len": 0, "recv_dt": -42.9188, "sent_dt": -42.9206, "t": 1796039937.0812, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -41.9188, "h": null, "len": 0, "recv_dt": -41.9189, "sent_dt": -41.9205, "t": 1796039938.0812, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -40.9184, "h": null, "len": 0, "recv_dt": -40.9185, "sent_dt": -40.9204, "t": 1796039939.0816, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -39.9187, "h": null, "len": 0, "recv_dt": -39.9187, "sent_dt": -39.9203, "t": 1796039940.0813, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -38.9181, "h": null, "len": 0, "recv_dt": -38.9182, "sent_dt": -38.9201, "t": 1796039941.0819, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -37.9182, "h": null, "len": 0, "recv_dt": -37.9182, "sent_dt": -37.92, "t": 1796039942.0818, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -36.9177, "h": null, "len": 0, "recv_dt": -36.9177, "sent_dt": -36.9198, "t": 1796039943.0823, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -35.9172, "h": null, "len": 0, "recv_dt": -35.9172, "sent_dt": -35.9196, "t": 1796039944.0828, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -34.9173, "h": null, "len": 0, "recv_dt": -34.9173, "sent_dt": -34.9194, "t": 1796039945.0827, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -33.9172, "h": null, "len": 0, "recv_dt": -33.9172, "sent_dt": -33.9192, "t": 1796039946.0828, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -32.9174, "h": null, "len": 0, "recv_dt": -32.9174, "sent_dt": -32.9191, "t": 1796039947.0826, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -31.9169, "h": null, "len": 0, "recv_dt": -31.9169, "sent_dt": -31.9189, "t": 1796039948.0831, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -30.917, "h": null, "len": 0, "recv_dt": -30.917, "sent_dt": -30.9188, "t": 1796039949.083, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -29.9166, "h": null, "len": 0, "recv_dt": -29.9166, "sent_dt": -29.9186, "t": 1796039950.0834, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -28.9161, "h": null, "len": 0, "recv_dt": -28.9161, "sent_dt": -28.9184, "t": 1796039951.0839, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -27.9164, "h": null, "len": 0, "recv_dt": -27.9164, "sent_dt": -27.9182, "t": 1796039952.0836, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -26.9166, "h": null, "len": 0, "recv_dt": -26.9166, "sent_dt": -26.9181, "t": 1796039953.0834, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -25.9163, "h": null, "len": 0, "recv_dt": -25.9163, "sent_dt": -25.918, "t": 1796039954.0837, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -24.9163, "h": null, "len": 0, "recv_dt": -24.9164, "sent_dt": -24.9179, "t": 1796039955.0837, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -23.916, "h": null, "len": 0, "recv_dt": -23.916, "sent_dt": -23.9178, "t": 1796039956.084, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -22.916, "h": null, "len": 0, "recv_dt": -22.9161, "sent_dt": -22.9177, "t": 1796039957.084, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -21.9156, "h": null, "len": 0, "recv_dt": -21.9157, "sent_dt": -21.9175, "t": 1796039958.0844, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -20.9148, "h": null, "len": 0, "recv_dt": -20.9148, "sent_dt": -20.917, "t": 1796039959.0852, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -19.9151, "h": null, "len": 0, "recv_dt": -19.9151, "sent_dt": -19.9169, "t": 1796039960.0849, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -18.9149, "h": null, "len": 0, "recv_dt": -18.9149, "sent_dt": -18.9167, "t": 1796039961.0851, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -17.9149, "h": null, "len": 0, "recv_dt": -17.9149, "sent_dt": -17.9166, "t": 1796039962.0851, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -16.9145, "h": null, "len": 0, "recv_dt": -16.9145, "sent_dt": -16.9164, "t": 1796039963.0855, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -15.9143, "h": null, "len": 0, "recv_dt": -15.9143, "sent_dt": -15.9163, "t": 1796039964.0857, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -14.9143, "h": null, "len": 0, "recv_dt": -14.9143, "sent_dt": -14.9161, "t": 1796039965.0857, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -13.9131, "h": null, "len": 0, "recv_dt": -13.9131, "sent_dt": -13.916, "t": 1796039966.0869, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -12.9138, "h": null, "len": 0, "recv_dt": -12.9139, "sent_dt": -12.9158, "t": 1796039967.0862, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -11.9134, "h": null, "len": 0, "recv_dt": -11.9134, "sent_dt": -11.9153, "t": 1796039968.0866, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -10.9136, "h": null, "len": 0, "recv_dt": -10.9136, "sent_dt": -10.9152, "t": 1796039969.0864, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -9.9136, "h": null, "len": 0, "recv_dt": -9.9136, "sent_dt": -9.9151, "t": 1796039970.0864, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -8.9132, "h": null, "len": 0, "recv_dt": -8.9132, "sent_dt": -8.915, "t": 1796039971.0868, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -7.913, "h": null, "len": 0, "recv_dt": -7.913, "sent_dt": -7.9148, "t": 1796039972.087, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -6.9132, "h": null, "len": 0, "recv_dt": -6.9132, "sent_dt": -6.9147, "t": 1796039973.0868, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -5.913, "h": null, "len": 0, "recv_dt": -5.913, "sent_dt": -5.9146, "t": 1796039974.087, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -4.913, "h": null, "len": 0, "recv_dt": -4.913, "sent_dt": -4.9145, "t": 1796039975.087, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -3.9128, "h": null, "len": 0, "recv_dt": -3.9128, "sent_dt": -3.9143, "t": 1796039976.0872, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -2.9125, "h": null, "len": 0, "recv_dt": -2.9125, "sent_dt": -2.9142, "t": 1796039977.0875, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -2.6623, "h": null, "len": 0, "recv_dt": -2.6623, "sent_dt": -2.664, "t": 1796039977.3377, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -2.4119, "h": null, "len": 0, "recv_dt": -2.4119, "sent_dt": -2.4139, "t": 1796039977.5881, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -2.1617, "h": null, "len": 0, "recv_dt": -2.1617, "sent_dt": -2.1636, "t": 1796039977.8383, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -1.9118, "h": null, "len": 0, "recv_dt": -1.9118, "sent_dt": -1.9135, "t": 1796039978.0882, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -1.6615, "h": null, "len": 0, "recv_dt": -1.6616, "sent_dt": -1.6633, "t": 1796039978.3385, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -1.4112, "h": null, "len": 0, "recv_dt": -1.4112, "sent_dt": -1.4131, "t": 1796039978.5888, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -1.1612, "h": null, "len": 0, "recv_dt": -1.1612, "sent_dt": -1.163, "t": 1796039978.8388, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -0.911, "h": null, "len": 0, "recv_dt": -0.911, "sent_dt": -0.9128, "t": 1796039979.089, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -0.6607, "h": null, "len": 0, "recv_dt": -0.6608, "sent_dt": -0.6626, "t": 1796039979.3393, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -0.4108, "h": null, "len": 0, "recv_dt": -0.4108, "sent_dt": -0.4125, "t": 1796039979.5892, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "code": 304, "dt": -0.1604, "h": null, "len": 0, "recv_dt": -0.1605, "sent_dt": -0.1623, "t": 1796039979.8396, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"age": null, "cache": null, "changed": true, "code": 200, "dt": 0.0903, "h": "49e02581f113ec53", "is_new": true, "len": 705, "parse_ms": 0.28, "recv_dt": 0.09, "ref_month": "October", "release_date": "December 1, 2026", "sent_dt": 0.0879, "t": 1796039980.0903, "type": "poll", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"decide_ms": 0.68, "decision": {"orders": [{"bucket": "7.6M to 7.7M", "condition_id": "0x907e38c434b9b23c15f0ca13c35506a7f16b1d6bf781224908f46262e8623a7e", "limit": "0.95", "quantity": "jolts_openings_k", "table": "openings", "token": "45117931434808233650469208082213332717169511049359378207156992737334408509910", "unit": "1", "usd": "10", "value": "7612"}], "refusals": [], "send": true, "skipped": [], "would_send": true}, "dt": 0.0969, "early_s": -0.0487, "exch_dt": 0.1056, "late_s": 0.2599, "offset": -0.0156, "offset_unc": 0.1543, "parse": {"action": null, "cross_check": {"Table A Total": "JOB OPENINGS Total......................... 7,744 7,523 7,612"}, "exact": true, "is_new": true, "notes": [], "parser": "bls_jolts", "problems": [], "ref_month": "October", "release_date": "December 1, 2026", "target_range": null, "values": {"jolts_openings_k": {"text": "JOB OPENINGS Total......................... 7,744 7,523 7,612", "unit": "1", "value": "7612"}}}, "recv_local_dt": 0.09, "saved_body": "rehearsal-jolts-20261130-49e02581f113.htm", "sent_local_dt": 0.0879, "t": 1796039980.0969, "type": "detection", "url": "http://127.0.0.1:8766/news.release/jolts.nr0.htm"}
+{"books": {"45117931434808233650469208082213332717169511049359378207156992737334408509910": {"ask_size": "20", "asks": [["0.099", "20"], ["0.1", "170"], ["0.102", "20"], ["0.103", "87.89"], ["0.104", "46.54"]], "best_ask": "0.099", "best_bid": "0.087", "bid_size": "20", "t": 1796039980.6646, "ts": "1796039980258"}}, "dt": 0.6647, "rtt": 0.5639, "sent_dt": 0.1009, "t": 1796039980.6647, "type": "winner_books"}
+{"book": {"ask_size": "20", "asks": [["0.099", "20"], ["0.1", "170"], ["0.102", "20"], ["0.103", "87.89"], ["0.104", "46.54"]], "best_ask": "0.099", "best_bid": "0.087", "bid_size": "20", "t": 1796039980.6646, "ts": "1796039980258"}, "bucket": "7.6M to 7.7M", "condition_id": "0x907e38c434b9b23c15f0ca13c35506a7f16b1d6bf781224908f46262e8623a7e", "dt": 0.6655, "fill": {"avg_price": "0.099800", "cost": "10.000000", "fee": "0.09002", "filled": true, "levels": [["0.099", "20"], ["0.1", "80.2000"]], "reason": "", "shares": "100.2000"}, "signed": {"implied_price": "0.950001", "limit": "0.95", "posted": false, "side": "BUY", "signed_at_detection_ms": 5.62, "spend": "10", "type": "FAK"}, "t": 1796039980.6655, "table": "openings", "taker_delay_s": 0, "token": "45117931434808233650469208082213332717169511049359378207156992737334408509910", "type": "paper_fill"}
+{"dt": 3.3137, "hi": 0.2106, "lo": -0.0911, "n": 12, "offset": 0.0598, "rtt_median": 0.1279, "t": 1796039983.3137, "type": "offset", "unc": 0.1509, "when": "after detection"}
+{"det": {"early_s": -0.0487, "exch_dt": 0.1056, "late_s": 0.2599, "offset": -0.0156, "offset_unc": 0.1543, "recv_local_dt": 0.09, "sent_local_dt": 0.0879}, "detected": true, "dt": 123.3461, "orders": 1, "posted": 0, "t": 1796040103.3461, "type": "end"}
+
+$ .venv/bin/python -I exp_release.py report --config releases/rehearsal/rehearsal-jolts-20261130.json \
+    --record out/exp-release-rehearsal-jolts-20261130.paper.jsonl --fetch
+=== exp_release.py report  2026-11-30 12:02:20 UTC (exp_release 1.0 (2026-11-30))
+Report rehearsal-jolts-20261130 (REHEARSAL of jolts-2026-10 against http://127.0.0.1:8766/news.release/jolts.nr0.htm), mode paper, record exp-release-rehearsal-jolts-20261130.paper.jsonl
+T = 2026-11-30T11:59:40Z; table sha256 3a57bb8eb3b6f0e3.. frozen 2026-11-30T11:58:05Z; code 09cbeb5a6eae..; rehearsal=True
+clock offset (preflight): local - exchange -0.0156 s +- 0.1543 s, 12 samples, median round trip 0.1211 s
+clock offset (after detection): local - exchange 0.0598 s +- 0.1509 s, 12 samples, median round trip 0.1279 s
+baseline http://127.0.0.1:8766/news.release/jolts.nr0.htm: HTTP 200, 854 bytes, ttfb 0.002 s, parse {'exact': False, 'is_new': False, 'ref_month': 'September', 'release_date': 'November 3, 2026'}
+polls: 67 requests, HTTP codes {'200': 2, '304': 65}, response time median 0.002 s, max 0.003 s; first -56.92 s, last +0.09 s after T
+detection: local receive T+0.090 s; exchange clock T+0.106 s (late bound T+0.260, early bound T-0.049, offset +-0.1543 s); request sent at T+0.088 s; map+decide 0.68 ms
+parsed (bls_jolts): jolts_openings_k = 7612 (unit 1); release date December 1, 2026, month October, exact=True
+  cross-check: {'Table A Total': 'JOB OPENINGS Total......................... 7,744 7,523 7,612'}
+decision: would send (paper, nothing posted); refusals none
+  REHEARSAL: the document came from a local test server; books, asks and the would-be fill are those of the real market at that moment and say nothing about a real release
+market openings: value 7612 -> bucket '7.6M to 7.7M'
+  ask at detection: 0.099 x 20 (book read at T+0.665 s); top asks [['0.099', '20'], ['0.1', '170'], ['0.102', '20'], ['0.103', '87.89'], ['0.104', '46.54']]
+  first stale print (Yes-equivalent < 0.95) after T: none on the tape; our detection ahead of it: True
+  would-be FAK BUY 10 USD at <= 0.95: 100.2000 sh @ 0.099800, fee 0.09002, net if Yes 90.1100 USD
+  resolution: not resolved yet
+pass rule pieces: detection <= T+0.6 s (late bound): True; ahead of the first stale print: True; mapped bucket(s) resolved Yes: None
+resolutions of all buckets: openings/<7.2M=?, openings/7.2M to 7.3M=?, openings/7.3M to 7.4M=?, openings/7.4M to 7.5M=?, openings/7.5M to 7.6M=?, openings/7.6M to 7.7M=?, openings/7.7M to 7.8M=?, openings/7.8M+=?
+  report written: out/exp-release-rehearsal-jolts-20261130.paper.report.txt
+
+--- 5c. first-stale-print logic on a real past tape (CPI October 2026, released 2026-11-10 13:30 UTC, winner "0.4%")
+$ (python snippet: gamma event october-inflation-us-monthly, data API trades?condition=<0.4% market>&start=T-60, first_stale())
+rows in [T-60, ...]: 12 span 6.0 1533.0
+first stale print: {'ts': 1794317406, 'outcome': 'Yes', 'side': 'BUY', 'price': '0.6856666667', 'size': '30.0', 'yes_price': '0.6856666667'} block T+6 s
+  -> block T+6 s (match about T+3 s), consistent with the study's "nothing stale before block +4 s on BLS releases".
+
+==================================================================================== 6. not verified here (needs a residential machine)
+- The BLS parsers on real release pages. Save into pilot/releases/fixtures/bls/ (browser, "HTML only"):
+  jolts_09012026.htm  jolts_09292026.htm  jolts_11032026.htm  empsit_09042026.htm  empsit_10022026.htm
+  empsit_11062026.htm  cpi_09112026.htm  cpi_10142026.htm  cpi_11102026.htm
+  from https://www.bls.gov/news.release/archives/<name>, plus the current jolts.nr0.htm, empsit.nr0.htm, cpi.nr0.htm from
+  https://www.bls.gov/news.release/<name>. Then `selftest` (section 3 checks them against fixtures/bls/expected.json,
+  whose values are the first prints known from the resolved one-decimal markets) and `history`.
+- Whether bls.gov answers 200 to the owner's Mac (or the eu-west-1 box) at all, and whether its page is live at T+0.
+- The Table A layout of the CPI release and the Summary tables of the Employment Situation: cross-checks are written
+  for the documented layout, are advisory for CPI and employment (require_cross_check false), required for JOLTS.
+- Whether the exchange accepts an order signed long before posting (the live path signs again at detection, 3.5 ms
+  median offline, so this does not matter for the program).
+- Order-entry latency and the live path against the real exchange (no account, US IP).
+
+code: pilot/exp_release.py sha256 (recompute with sha256sum):
+09cbeb5a6eae32a5505a09f75c356c7eab6498e1e7531c6fc51eace88008a355  exp_release.py

@@ -1,0 +1,12 @@
+{
+ "_about": "Expected first-print values of the BLS releases to be saved here on a residential connection (file names = the BLS archive names). 'values' are exact first prints known from the one-decimal markets that resolved Yes (gamma, read 2026-11-30) or from a series value that has not been revised since; 'ranges' are [low, high) brackets known only from the resolved bucket. The selftest checks every file that is present and skips the others.",
+ "jolts_09012026.htm": {"month": "July", "release_date": "September 1, 2026", "ranges": {"jolts_openings_k": ["7200", "7300"]}},
+ "jolts_09292026.htm": {"month": "August", "release_date": "September 29, 2026", "ranges": {"jolts_openings_k": ["7000", "7100"]}},
+ "jolts_11032026.htm": {"month": "September", "release_date": "November 3, 2026", "values": {"jolts_openings_k": "7523"}},
+ "empsit_09042026.htm": {"month": "August", "release_date": "September 4, 2026", "values": {"unemployment_rate": "4.1"}, "ranges": {"payrolls_change_k": ["150", null]}},
+ "empsit_10022026.htm": {"month": "September", "release_date": "October 2, 2026", "values": {"unemployment_rate": "4.2"}, "ranges": {"payrolls_change_k": ["0", "50"]}},
+ "empsit_11062026.htm": {"month": "October", "release_date": "November 6, 2026", "values": {"unemployment_rate": "4.1"}, "ranges": {"payrolls_change_k": ["100", null]}},
+ "cpi_09112026.htm": {"month": "August", "release_date": "September 11, 2026", "values": {"cpi_mom_sa": "0.4", "cpi_yoy_nsa": "3.4", "core_mom_sa": "0.3", "core_yoy_nsa": "2.4"}},
+ "cpi_10142026.htm": {"month": "September", "release_date": "October 14, 2026", "values": {"cpi_mom_sa": "0.6", "cpi_yoy_nsa": "3.7", "core_mom_sa": "0.3", "core_yoy_nsa": "2.6"}},
+ "cpi_11102026.htm": {"month": "October", "release_date": "November 10, 2026", "values": {"cpi_mom_sa": "0.4", "cpi_yoy_nsa": "3.7", "core_mom_sa": "0.3", "core_yoy_nsa": "2.6"}}
+}

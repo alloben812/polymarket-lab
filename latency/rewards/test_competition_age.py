@@ -25,6 +25,8 @@ def gamma(cid, created="2026-12-01T01:00:00.123456+01:00"):
 def test_authoritative_timestamp_id_epoch_and_orientation():
     m = c.market_metadata(gamma(A))
     assert (m["created_ms"], m["tokens"]) == (1796083200123, ["1", "2"])
+    unrouted = c.market_metadata({**gamma(A), "clobTokenIds": None})
+    assert unrouted["created_ms"] == m["created_ms"] and unrouted["tokens"] == []
     with pytest.raises(ValueError, match="timezone"):
         c.market_metadata(gamma(A, "2026-12-01T00:00:00"))
     with pytest.raises(ValueError, match="conditionId"):

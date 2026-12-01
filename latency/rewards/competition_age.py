@@ -33,20 +33,22 @@ def market_metadata(row):
     stamp = datetime.fromisoformat(row["createdAt"])
     if stamp.tzinfo is None:
         raise ValueError("Gamma createdAt lacks timezone")
-    tokens, names = row["clobTokenIds"], row["outcomes"]
-    tokens = json.loads(tokens) if isinstance(tokens, str) else tokens
-    names = json.loads(names) if isinstance(names, str) else names
-    if (
-        not isinstance(tokens, list)
-        or not isinstance(names, list)
-        or len(tokens) != 2
-        or len(set(tokens)) != 2
-        or len(names) != 2
-        or not all(ASSET.fullmatch(t) for t in tokens)
-    ):
-        raise ValueError("invalid binary market")
-    if [str(n).lower() for n in names] == ["no", "yes"]:
-        tokens = tokens[::-1]
+    tokens, names = row.get("clobTokenIds"), row.get("outcomes")
+    try:
+        tokens = json.loads(tokens) if isinstance(tokens, str) else tokens
+        names = json.loads(names) if isinstance(names, str) else names
+        if not (
+            isinstance(tokens, list)
+            and isinstance(names, list)
+            and len(tokens) == len(names) == 2
+            and len(set(tokens)) == 2
+            and all(isinstance(t, str) and ASSET.fullmatch(t) for t in tokens)
+        ):
+            tokens = []
+        elif [str(n).lower() for n in names] == ["no", "yes"]:
+            tokens = tokens[::-1]
+    except (ValueError, TypeError):
+        tokens = []
     return dict(
         createdAt=row["createdAt"],
         created_ms=(stamp - datetime(1970, 1, 1, tzinfo=UTC))
@@ -449,6 +451,9 @@ def measure(root, start, end):
         listed_or_configured=cohort["listed_or_configured"],
         unknown_creation_count=len(cohort["missing_creation_ids"]),
         born_in_listing=len(result),
+        born_lacking_binary_token_route=sum(
+            not m["tokens"] for m in cohort["born"].values()
+        ),
         born_with_positive_config=len(rows),
         ever_scored=sum(bool(r["scored_minutes"]) for r in rows.values()),
         thresholds={key: threshold_summary(rows, key) for key in ("10", "100")},

@@ -1,0 +1,2988 @@
+{
+  "start": 29934525,
+  "end_exclusive": 29935003,
+  "sealed_minutes": 478,
+  "listing_minutes": {
+    "expected": 478,
+    "receipt_minutes": 478,
+    "current_complete": 478,
+    "both_lists_complete": 463
+  },
+  "listed_or_configured": 9112,
+  "unknown_creation_count": 23,
+  "born_in_listing": 147,
+  "born_lacking_binary_token_route": 0,
+  "born_with_positive_config": 147,
+  "ever_scored": 146,
+  "thresholds": {
+    "10": {
+      "hits": 74,
+      "at_threshold_on_first_score": 1,
+      "hits_with_earlier_missing_minutes": 74,
+      "observed_below_without_hit": 72,
+      "never_scored": 1,
+      "earliest_observed_minutes": 20.702983333333332,
+      "median_observed_minutes_among_hits": 140.7698,
+      "latest_observed_minutes": 368.7352333333333
+    },
+    "100": {
+      "hits": 37,
+      "at_threshold_on_first_score": 0,
+      "hits_with_earlier_missing_minutes": 37,
+      "observed_below_without_hit": 109,
+      "never_scored": 1,
+      "earliest_observed_minutes": 45.6156,
+      "median_observed_minutes_among_hits": 156.78138333333334,
+      "latest_observed_minutes": 408.54693333333336
+    }
+  },
+  "interpretation": "First observed at or above, using receipt time of paired books. Earlier crossings between snapshots or during unsampled minutes are possible. Null means no observed crossing before the cutoff. Unknown creation dates were excluded.",
+  "markets": {
+    "0x0102d5ee39cded5e655dab434874c35b10000000000000000000000000000000": {
+      "created_ms": 1796086747800,
+      "createdAt": "2026-12-01T00:59:07.800017Z",
+      "slug": "israel-military-action-against-lebanon-on-december-13",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095456298,
+          "elapsed_ms": 8708498,
+          "elapsed_whole_minutes": 145,
+          "score": 10.26587771203156,
+          "prior_scored_minutes": 136,
+          "prior_last_below_ms": 1796095386166,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0103d15858abf892b147761156318bdc61000000000000000000000000000000": {
+      "created_ms": 1796089367020,
+      "createdAt": "2026-12-01T01:42:47.020873Z",
+      "slug": "will-anthropic-ant-2027-revenue-be-above-160b",
+      "first_scored_ms": 1796089749056,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 169,
+      "positive_config_minutes": 176,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000": {
+      "created_ms": 1796084404551,
+      "createdAt": "2026-12-01T00:20:04.551945Z",
+      "slug": "okx-delists-wlfi-by-march-31-2027",
+      "first_scored_ms": 1796084836539,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 251,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796088251164,
+          "elapsed_ms": 3846613,
+          "elapsed_whole_minutes": 64,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 57,
+          "prior_last_below_ms": 1796088188122,
+          "missing_earlier_minutes": 7
+        },
+        "100": {
+          "received_ms": 1796090904067,
+          "elapsed_ms": 6499516,
+          "elapsed_whole_minutes": 108,
+          "score": 101.32489151873767,
+          "prior_scored_minutes": 101,
+          "prior_last_below_ms": 1796090836529,
+          "missing_earlier_minutes": 7
+        }
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x010aeb81a7b460361a24d510f47a2a62a6000000000000000000000000000000": {
+      "created_ms": 1796086759823,
+      "createdAt": "2026-12-01T00:59:19.823763Z",
+      "slug": "israel-military-action-against-lebanon-on-december-30",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 208,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 16
+    },
+    "0x011a3b548a8e36bf5cd3d9405f943ac749000000000000000000000000000000": {
+      "created_ms": 1796089362558,
+      "createdAt": "2026-12-01T01:42:42.558461Z",
+      "slug": "will-anthropic-ant-2027-revenue-be-above-120b",
+      "first_scored_ms": 1796089636561,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 171,
+      "positive_config_minutes": 176,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 10
+    },
+    "0x011a5f499130e994cb8af4b20f4e9ad107000000000000000000000000000000": {
+      "created_ms": 1796087919703,
+      "createdAt": "2026-12-01T01:18:39.703918Z",
+      "slug": "polynomial-time-classical-factoring-algorithm-found-by-december-31-2026",
+      "first_scored_ms": 1796088262070,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 193,
+      "positive_config_minutes": 202,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x011c58992146daa27241351d95fd6d059c000000000000000000000000000000": {
+      "created_ms": 1796089364777,
+      "createdAt": "2026-12-01T01:42:44.777564Z",
+      "slug": "will-anthropic-ant-2027-revenue-be-above-140b",
+      "first_scored_ms": 1796089749056,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 169,
+      "positive_config_minutes": 176,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x0124b0cbf5818aa689d35a2e6dcdb0a048000000000000000000000000000000": {
+      "created_ms": 1796086752013,
+      "createdAt": "2026-12-01T00:59:12.013225Z",
+      "slug": "israel-military-action-against-lebanon-on-december-21",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095525489,
+          "elapsed_ms": 8773476,
+          "elapsed_whole_minutes": 146,
+          "score": 12.562327416173567,
+          "prior_scored_minutes": 137,
+          "prior_last_below_ms": 1796095456298,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0126bb6085f63222cb9133cb797af3ead3000000000000000000000000000000": {
+      "created_ms": 1796086754091,
+      "createdAt": "2026-12-01T00:59:14.091466Z",
+      "slug": "israel-military-action-against-lebanon-on-december-25",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0127a3713cb8577284cc755c43200e1067000000000000000000000000000000": {
+      "created_ms": 1796086776997,
+      "createdAt": "2026-12-01T00:59:36.997971Z",
+      "slug": "kim-jong-un-visits-china-by-january-31-2027",
+      "first_scored_ms": 1796087238698,
+      "last_scored_ms": 1796090417165,
+      "scored_minutes": 53,
+      "positive_config_minutes": 59,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796089873246,
+          "elapsed_ms": 3096249,
+          "elapsed_whole_minutes": 51,
+          "score": 11.943786982248518,
+          "prior_scored_minutes": 44,
+          "prior_last_below_ms": 1796089812917,
+          "missing_earlier_minutes": 8
+        },
+        "100": {
+          "received_ms": 1796090189660,
+          "elapsed_ms": 3412663,
+          "elapsed_whole_minutes": 56,
+          "score": 167.33491124260354,
+          "prior_scored_minutes": 48,
+          "prior_last_below_ms": 1796090048756,
+          "missing_earlier_minutes": 9
+        }
+      },
+      "unscored_minutes_since_creation": 171
+    },
+    "0x012bdc4487bae5ddfc6ddb3aac787959c6000000000000000000000000000000": {
+      "created_ms": 1796086742918,
+      "createdAt": "2026-12-01T00:59:02.918574Z",
+      "slug": "israel-military-action-against-lebanon-on-december-6",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x012e2c8035616787dcffc573329e29e304000000000000000000000000000000": {
+      "created_ms": 1796084417884,
+      "createdAt": "2026-12-01T00:20:17.884586Z",
+      "slug": "usd1-delisted-by-major-exchange-by-december-31-2026",
+      "first_scored_ms": 1796085128110,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 246,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796087720712,
+          "elapsed_ms": 3302828,
+          "elapsed_whole_minutes": 55,
+          "score": 10.011834319526624,
+          "prior_scored_minutes": 43,
+          "prior_last_below_ms": 1796087653155,
+          "missing_earlier_minutes": 12
+        },
+        "100": {
+          "received_ms": 1796095748037,
+          "elapsed_ms": 11330153,
+          "elapsed_whole_minutes": 188,
+          "score": 105.70611439842209,
+          "prior_scored_minutes": 177,
+          "prior_last_below_ms": 1796095697932,
+          "missing_earlier_minutes": 12
+        }
+      },
+      "unscored_minutes_since_creation": 17
+    },
+    "0x01372ab1da4d1c224a1c576b065b5cd6ed000000000000000000000000000000": {
+      "created_ms": 1796084406870,
+      "createdAt": "2026-12-01T00:20:06.870373Z",
+      "slug": "bybit-delists-wlfi-by-march-31-2027",
+      "first_scored_ms": 1796084836539,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 251,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796089937231,
+          "elapsed_ms": 5530361,
+          "elapsed_whole_minutes": 92,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 85,
+          "prior_last_below_ms": 1796089873246,
+          "missing_earlier_minutes": 7
+        },
+        "100": {
+          "received_ms": 1796098101214,
+          "elapsed_ms": 13694344,
+          "elapsed_whole_minutes": 228,
+          "score": 102.29238658777122,
+          "prior_scored_minutes": 221,
+          "prior_last_below_ms": 1796098029482,
+          "missing_earlier_minutes": 7
+        }
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x0139f2f7850df1328618cdf445a0a16458000000000000000000000000000000": {
+      "created_ms": 1796086744602,
+      "createdAt": "2026-12-01T00:59:04.602347Z",
+      "slug": "israel-military-action-against-lebanon-on-december-8",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796094790642,
+          "elapsed_ms": 8046040,
+          "elapsed_whole_minutes": 134,
+          "score": 17.48027613412229,
+          "prior_scored_minutes": 125,
+          "prior_last_below_ms": 1796094726922,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000": {
+      "created_ms": 1796084406386,
+      "createdAt": "2026-12-01T00:20:06.386296Z",
+      "slug": "kraken-delists-wlfi-by-march-31-2027",
+      "first_scored_ms": 1796084836539,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 251,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796089331399,
+          "elapsed_ms": 4925013,
+          "elapsed_whole_minutes": 82,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 75,
+          "prior_last_below_ms": 1796089275965,
+          "missing_earlier_minutes": 7
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x0149cd573f9d73d44eef6114414668fb4a000000000000000000000000000000": {
+      "created_ms": 1796087920344,
+      "createdAt": "2026-12-01T01:18:40.344072Z",
+      "slug": "polynomial-time-classical-factoring-algorithm-found-by-march-31-2027",
+      "first_scored_ms": 1796088262070,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 193,
+      "positive_config_minutes": 202,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x014b7cf4021e252ed42a6e6a885e63340e000000000000000000000000000000": {
+      "created_ms": 1796087921033,
+      "createdAt": "2026-12-01T01:18:41.033407Z",
+      "slug": "polynomial-time-classical-factoring-algorithm-found-by-december-31-2027",
+      "first_scored_ms": 1796088262070,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 193,
+      "positive_config_minutes": 202,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x014fbf5865635982e3d78972d4f1f36d31000000000000000000000000000000": {
+      "created_ms": 1796086991017,
+      "createdAt": "2026-12-01T01:03:11.01721Z",
+      "slug": "will-the-total-us-effective-tariff-rate-for-q4-be-at-least-7",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796090904067,
+          "elapsed_ms": 3913050,
+          "elapsed_whole_minutes": 65,
+          "score": 12.828402366863903,
+          "prior_scored_minutes": 60,
+          "prior_last_below_ms": 1796090836529,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796094726922,
+          "elapsed_ms": 7735905,
+          "elapsed_whole_minutes": 128,
+          "score": 101.0777909270217,
+          "prior_scored_minutes": 124,
+          "prior_last_below_ms": 1796094675359,
+          "missing_earlier_minutes": 5
+        }
+      },
+      "unscored_minutes_since_creation": 10
+    },
+    "0x015d4a44522fe72f4594e79d8e4692dd64000000000000000000000000000000": {
+      "created_ms": 1796086748364,
+      "createdAt": "2026-12-01T00:59:08.364543Z",
+      "slug": "israel-military-action-against-lebanon-on-december-14",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095525489,
+          "elapsed_ms": 8777125,
+          "elapsed_whole_minutes": 146,
+          "score": 10.164497041420116,
+          "prior_scored_minutes": 137,
+          "prior_last_below_ms": 1796095456298,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x016775ee522ddb74f3d2845a3fc02834f6000000000000000000000000000000": {
+      "created_ms": 1796086752536,
+      "createdAt": "2026-12-01T00:59:12.536815Z",
+      "slug": "israel-military-action-against-lebanon-on-december-22",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0167ed1ce8a27c95896ea0f30a8376afa8000000000000000000000000000000": {
+      "created_ms": 1796086746537,
+      "createdAt": "2026-12-01T00:59:06.537468Z",
+      "slug": "israel-military-action-against-lebanon-on-december-11",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796099062097,
+          "elapsed_ms": 12315560,
+          "elapsed_whole_minutes": 205,
+          "score": 14.161735700197237,
+          "prior_scored_minutes": 196,
+          "prior_last_below_ms": 1796098992745,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0169a270d9d3e62b88053896d8a5b86c47000000000000000000000000000000": {
+      "created_ms": 1796086750980,
+      "createdAt": "2026-12-01T00:59:10.980318Z",
+      "slug": "israel-military-action-against-lebanon-on-december-19",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095525489,
+          "elapsed_ms": 8774509,
+          "elapsed_whole_minutes": 146,
+          "score": 10.024654832347139,
+          "prior_scored_minutes": 137,
+          "prior_last_below_ms": 1796095456298,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x016a8734bda73757cfd17847c04e39eaf5000000000000000000000000000000": {
+      "created_ms": 1796084403337,
+      "createdAt": "2026-12-01T00:20:03.337378Z",
+      "slug": "binance-delists-wlfi-by-march-31-2027",
+      "first_scored_ms": 1796084836539,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 251,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796086099680,
+          "elapsed_ms": 1696343,
+          "elapsed_whole_minutes": 28,
+          "score": 13.579881656804732,
+          "prior_scored_minutes": 21,
+          "prior_last_below_ms": 1796086032504,
+          "missing_earlier_minutes": 7
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x016b5cf51310d9f8be8bf73dcf0ccdeda7000000000000000000000000000000": {
+      "created_ms": 1796086755387,
+      "createdAt": "2026-12-01T00:59:15.387931Z",
+      "slug": "israel-military-action-against-lebanon-on-december-27",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0170151e6eb8395041e020b2f85455eb9f000000000000000000000000000000": {
+      "created_ms": 1796086741204,
+      "createdAt": "2026-12-01T00:59:01.204588Z",
+      "slug": "israel-military-action-against-lebanon-on-december-4",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x0170b228db3a96b78eb163511aea8aa080000000000000000000000000000000": {
+      "created_ms": 1796086750467,
+      "createdAt": "2026-12-01T00:59:10.467767Z",
+      "slug": "israel-military-action-against-lebanon-on-december-18",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095344771,
+          "elapsed_ms": 8594304,
+          "elapsed_whole_minutes": 143,
+          "score": 11.872189349112427,
+          "prior_scored_minutes": 134,
+          "prior_last_below_ms": 1796095277475,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01777d71df47c7986c520cdc2cdf16fe51000000000000000000000000000000": {
+      "created_ms": 1796086749942,
+      "createdAt": "2026-12-01T00:59:09.942547Z",
+      "slug": "israel-military-action-against-lebanon-on-december-17",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095525489,
+          "elapsed_ms": 8775547,
+          "elapsed_whole_minutes": 146,
+          "score": 10.023668639053252,
+          "prior_scored_minutes": 137,
+          "prior_last_below_ms": 1796095456298,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x017ec810f07e4d1fb719f2fcf5160623e9000000000000000000000000000000": {
+      "created_ms": 1796086745272,
+      "createdAt": "2026-12-01T00:59:05.272545Z",
+      "slug": "israel-military-action-against-lebanon-on-december-9",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 209,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095525489,
+          "elapsed_ms": 8780217,
+          "elapsed_whole_minutes": 146,
+          "score": 10.16410256410256,
+          "prior_scored_minutes": 136,
+          "prior_last_below_ms": 1796095456298,
+          "missing_earlier_minutes": 10
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 15
+    },
+    "0x01830bb55a5f06a369a3f60ff9446f7bfe000000000000000000000000000000": {
+      "created_ms": 1796086761569,
+      "createdAt": "2026-12-01T00:59:21.569075Z",
+      "slug": "israel-military-action-against-lebanon-on-december-31",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01830bef19aa396d49ea8fbc5b042846a5000000000000000000000000000000": {
+      "created_ms": 1796086776401,
+      "createdAt": "2026-12-01T00:59:36.401356Z",
+      "slug": "kim-jong-un-visits-china-by-december-31-2026",
+      "first_scored_ms": 1796087238698,
+      "last_scored_ms": 1796090417165,
+      "scored_minutes": 53,
+      "positive_config_minutes": 59,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796089873246,
+          "elapsed_ms": 3096845,
+          "elapsed_whole_minutes": 51,
+          "score": 10.376331360946747,
+          "prior_scored_minutes": 44,
+          "prior_last_below_ms": 1796089812917,
+          "missing_earlier_minutes": 8
+        },
+        "100": {
+          "received_ms": 1796090189660,
+          "elapsed_ms": 3413259,
+          "elapsed_whole_minutes": 56,
+          "score": 155.87218934911243,
+          "prior_scored_minutes": 48,
+          "prior_last_below_ms": 1796090048756,
+          "missing_earlier_minutes": 9
+        }
+      },
+      "unscored_minutes_since_creation": 171
+    },
+    "0x018922b67cb924621fc7525b02d1505537000000000000000000000000000000": {
+      "created_ms": 1796086742181,
+      "createdAt": "2026-12-01T00:59:02.181768Z",
+      "slug": "israel-military-action-against-lebanon-on-december-5",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x018e37557428436cc737f188cfbd235a4e000000000000000000000000000000": {
+      "created_ms": 1796084413978,
+      "createdAt": "2026-12-01T00:20:13.978097Z",
+      "slug": "wlfi-delisted-by-major-exchange-by-march-31-2027",
+      "first_scored_ms": 1796085075176,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 247,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796092877834,
+          "elapsed_ms": 8463856,
+          "elapsed_whole_minutes": 141,
+          "score": 23.82642998027613,
+          "prior_scored_minutes": 130,
+          "prior_last_below_ms": 1796092811818,
+          "missing_earlier_minutes": 11
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 16
+    },
+    "0x0194e8eb014d3c9115f5db8e838afb7324000000000000000000000000000000": {
+      "created_ms": 1796087434217,
+      "createdAt": "2026-12-01T01:10:34.217484Z",
+      "slug": "will-ukraine-re-enter-the-royal-cafe-alex-in-kostyantynivka-by-march-31-2027",
+      "first_scored_ms": 1796089812917,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 168,
+      "positive_config_minutes": 210,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 45
+    },
+    "0x01963c16d4f2c07b3a56fcc37bd36035d3000000000000000000000000000000": {
+      "created_ms": 1796086988802,
+      "createdAt": "2026-12-01T01:03:08.802101Z",
+      "slug": "will-the-total-us-effective-tariff-rate-for-q4-be-at-least-4",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 209,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796088503348,
+          "elapsed_ms": 1514546,
+          "elapsed_whole_minutes": 25,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 20,
+          "prior_last_below_ms": 1796088448727,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796091083737,
+          "elapsed_ms": 4094935,
+          "elapsed_whole_minutes": 68,
+          "score": 103.61189349112425,
+          "prior_scored_minutes": 63,
+          "prior_last_below_ms": 1796091018407,
+          "missing_earlier_minutes": 5
+        }
+      },
+      "unscored_minutes_since_creation": 11
+    },
+    "0x0199e3bf3280b18c17be8aa193b9e767f2000000000000000000000000000000": {
+      "created_ms": 1796086739155,
+      "createdAt": "2026-12-01T00:58:59.15599Z",
+      "slug": "israel-military-action-against-lebanon-on-december-1",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 15
+    },
+    "0x019c3097dc947c5446fc5f8f40c630cecb000000000000000000000000000000": {
+      "created_ms": 1796086749424,
+      "createdAt": "2026-12-01T00:59:09.424838Z",
+      "slug": "israel-military-action-against-lebanon-on-december-16",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01a01340d6f63d45081c726082b21d6869000000000000000000000000000000": {
+      "created_ms": 1796086753591,
+      "createdAt": "2026-12-01T00:59:13.591224Z",
+      "slug": "israel-military-action-against-lebanon-on-december-24",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01a95818f603e1cc758410eed5349764c5000000000000000000000000000000": {
+      "created_ms": 1796086747193,
+      "createdAt": "2026-12-01T00:59:07.193167Z",
+      "slug": "israel-military-action-against-lebanon-on-december-12",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095344771,
+          "elapsed_ms": 8597578,
+          "elapsed_whole_minutes": 143,
+          "score": 11.744378698224853,
+          "prior_scored_minutes": 134,
+          "prior_last_below_ms": 1796095277475,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01b67d225641c73d24bcbadd984ba9d59f000000000000000000000000000000": {
+      "created_ms": 1796086751475,
+      "createdAt": "2026-12-01T00:59:11.475364Z",
+      "slug": "israel-military-action-against-lebanon-on-december-20",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095525489,
+          "elapsed_ms": 8774014,
+          "elapsed_whole_minutes": 146,
+          "score": 10.023274161735696,
+          "prior_scored_minutes": 137,
+          "prior_last_below_ms": 1796095456298,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01b9b29f2e26ebcff86211933b6b5d1864000000000000000000000000000000": {
+      "created_ms": 1796086748908,
+      "createdAt": "2026-12-01T00:59:08.908974Z",
+      "slug": "israel-military-action-against-lebanon-on-december-15",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796094790642,
+          "elapsed_ms": 8041734,
+          "elapsed_whole_minutes": 134,
+          "score": 11.407100591715977,
+          "prior_scored_minutes": 125,
+          "prior_last_below_ms": 1796094726922,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01ba6623696f791aaf68c9b246d0968b8e000000000000000000000000000000": {
+      "created_ms": 1796086754600,
+      "createdAt": "2026-12-01T00:59:14.600552Z",
+      "slug": "israel-military-action-against-lebanon-on-december-26",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01ba75c9261059d2c73239ec473634358b000000000000000000000000000000": {
+      "created_ms": 1796086753060,
+      "createdAt": "2026-12-01T00:59:13.060109Z",
+      "slug": "israel-military-action-against-lebanon-on-december-23",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01bbea8694524146ea445e52c8c3026c57000000000000000000000000000000": {
+      "created_ms": 1796089367907,
+      "createdAt": "2026-12-01T01:42:47.907285Z",
+      "slug": "will-anthropic-ant-2027-revenue-be-above-180b",
+      "first_scored_ms": 1796089749056,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 169,
+      "positive_config_minutes": 176,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796090721164,
+          "elapsed_ms": 1353257,
+          "elapsed_whole_minutes": 22,
+          "score": 12.426035502958579,
+          "prior_scored_minutes": 16,
+          "prior_last_below_ms": 1796090655577,
+          "missing_earlier_minutes": 7
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x01bd365e779a25e9e63fee7711464c2d20000000000000000000000000000000": {
+      "created_ms": 1796084413172,
+      "createdAt": "2026-12-01T00:20:13.172702Z",
+      "slug": "wlfi-delisted-by-major-exchange-by-december-31-2026",
+      "first_scored_ms": 1796085075176,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 247,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796091737356,
+          "elapsed_ms": 7324184,
+          "elapsed_whole_minutes": 122,
+          "score": 21.951873767258384,
+          "prior_scored_minutes": 111,
+          "prior_last_below_ms": 1796091668328,
+          "missing_earlier_minutes": 11
+        },
+        "100": {
+          "received_ms": 1796093185227,
+          "elapsed_ms": 8772055,
+          "elapsed_whole_minutes": 146,
+          "score": 138.75108481262328,
+          "prior_scored_minutes": 135,
+          "prior_last_below_ms": 1796093118504,
+          "missing_earlier_minutes": 11
+        }
+      },
+      "unscored_minutes_since_creation": 16
+    },
+    "0x01bf95f492d3930c6a45ba88045c27b1a5000000000000000000000000000000": {
+      "created_ms": 1796080151183,
+      "createdAt": "2026-11-30T23:09:11.183398Z",
+      "slug": "cheng-li-wun-announced-resignation-or-removal-by-december-31-2026",
+      "first_scored_ms": 1796080453383,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 323,
+      "positive_config_minutes": 331,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796083097630,
+          "elapsed_ms": 2946447,
+          "elapsed_whole_minutes": 49,
+          "score": 50.203155818540424,
+          "prior_scored_minutes": 44,
+          "prior_last_below_ms": 1796083031927,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796092573438,
+          "elapsed_ms": 12422255,
+          "elapsed_whole_minutes": 207,
+          "score": 136.42982248520713,
+          "prior_scored_minutes": 201,
+          "prior_last_below_ms": 1796092512932,
+          "missing_earlier_minutes": 6
+        }
+      },
+      "unscored_minutes_since_creation": 11
+    },
+    "0x01c192e1abce8136b414c1f6ecfe31586b000000000000000000000000000000": {
+      "created_ms": 1796086743903,
+      "createdAt": "2026-12-01T00:59:03.903786Z",
+      "slug": "israel-military-action-against-lebanon-on-december-7",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796094373596,
+          "elapsed_ms": 7629693,
+          "elapsed_whole_minutes": 127,
+          "score": 20.03944773175542,
+          "prior_scored_minutes": 118,
+          "prior_last_below_ms": 1796094307297,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000": {
+      "created_ms": 1796084403880,
+      "createdAt": "2026-12-01T00:20:03.880705Z",
+      "slug": "coinbase-delists-wlfi-by-march-31-2027",
+      "first_scored_ms": 1796084836539,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 251,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796087171436,
+          "elapsed_ms": 2767556,
+          "elapsed_whole_minutes": 46,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 39,
+          "prior_last_below_ms": 1796087125124,
+          "missing_earlier_minutes": 7
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000": {
+      "created_ms": 1796084418530,
+      "createdAt": "2026-12-01T00:20:18.530709Z",
+      "slug": "usd1-delisted-by-major-exchange-by-march-31-2027",
+      "first_scored_ms": 1796085128110,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 246,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796090354789,
+          "elapsed_ms": 5936259,
+          "elapsed_whole_minutes": 98,
+          "score": 16.82445759368836,
+          "prior_scored_minutes": 87,
+          "prior_last_below_ms": 1796090290898,
+          "missing_earlier_minutes": 12
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 17
+    },
+    "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000": {
+      "created_ms": 1796080152802,
+      "createdAt": "2026-11-30T23:09:12.80219Z",
+      "slug": "cheng-li-wun-announced-resignation-or-removal-by-june-30-2027",
+      "first_scored_ms": 1796080578787,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 321,
+      "positive_config_minutes": 331,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796090601331,
+          "elapsed_ms": 10448529,
+          "elapsed_whole_minutes": 174,
+          "score": 10.256410256410257,
+          "prior_scored_minutes": 166,
+          "prior_last_below_ms": 1796090529481,
+          "missing_earlier_minutes": 8
+        },
+        "100": {
+          "received_ms": 1796097141468,
+          "elapsed_ms": 16988666,
+          "elapsed_whole_minutes": 283,
+          "score": 102.06043392504932,
+          "prior_scored_minutes": 275,
+          "prior_last_below_ms": 1796097085295,
+          "missing_earlier_minutes": 8
+        }
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x01ce58c49042e8161f74bd8bf8ba4b60fb000000000000000000000000000000": {
+      "created_ms": 1796089361297,
+      "createdAt": "2026-12-01T01:42:41.297131Z",
+      "slug": "will-anthropic-ant-2027-revenue-be-above-100b",
+      "first_scored_ms": 1796089636561,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 171,
+      "positive_config_minutes": 176,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796092281160,
+          "elapsed_ms": 2919863,
+          "elapsed_whole_minutes": 48,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 44,
+          "prior_last_below_ms": 1796092219923,
+          "missing_earlier_minutes": 5
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 10
+    },
+    "0x01d0cfb4443d972622c9a1619634575900000000000000000000000000000000": {
+      "created_ms": 1796086739946,
+      "createdAt": "2026-12-01T00:58:59.94606Z",
+      "slug": "israel-military-action-against-lebanon-on-december-2",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 15
+    },
+    "0x01d16f387b882f4b094e094e8bccc6d5cf000000000000000000000000000000": {
+      "created_ms": 1796087433507,
+      "createdAt": "2026-12-01T01:10:33.507683Z",
+      "slug": "will-ukraine-re-enter-the-royal-cafe-alex-in-kostyantynivka-by-december-31-2026",
+      "first_scored_ms": 1796089812917,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 167,
+      "positive_config_minutes": 210,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 46
+    },
+    "0x01d26b2f5dad5bdc6eecce79069b26f415000000000000000000000000000000": {
+      "created_ms": 1796086740591,
+      "createdAt": "2026-12-01T00:59:00.591109Z",
+      "slug": "israel-military-action-against-lebanon-on-december-3",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01d740459e706c4795c40d8f73dc910bb8000000000000000000000000000000": {
+      "created_ms": 1796086992235,
+      "createdAt": "2026-12-01T01:03:12.235897Z",
+      "slug": "will-the-total-us-effective-tariff-rate-for-q4-be-at-least-9",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796088318072,
+          "elapsed_ms": 1325837,
+          "elapsed_whole_minutes": 22,
+          "score": 14.934674556213015,
+          "prior_scored_minutes": 17,
+          "prior_last_below_ms": 1796088251164,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796093895484,
+          "elapsed_ms": 6903249,
+          "elapsed_whole_minutes": 115,
+          "score": 103.77751479289941,
+          "prior_scored_minutes": 110,
+          "prior_last_below_ms": 1796093848839,
+          "missing_earlier_minutes": 5
+        }
+      },
+      "unscored_minutes_since_creation": 10
+    },
+    "0x01e1b247227f00c44a6b4991259eda65a5000000000000000000000000000000": {
+      "created_ms": 1796086990379,
+      "createdAt": "2026-12-01T01:03:10.3793Z",
+      "slug": "will-the-total-us-effective-tariff-rate-for-q4-be-at-least-6",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796089331399,
+          "elapsed_ms": 2341020,
+          "elapsed_whole_minutes": 39,
+          "score": 10.593136094674557,
+          "prior_scored_minutes": 34,
+          "prior_last_below_ms": 1796089275965,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796092811818,
+          "elapsed_ms": 5821439,
+          "elapsed_whole_minutes": 97,
+          "score": 102.39147928994082,
+          "prior_scored_minutes": 92,
+          "prior_last_below_ms": 1796092755209,
+          "missing_earlier_minutes": 5
+        }
+      },
+      "unscored_minutes_since_creation": 10
+    },
+    "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000": {
+      "created_ms": 1796086991543,
+      "createdAt": "2026-12-01T01:03:11.543184Z",
+      "slug": "will-the-total-us-effective-tariff-rate-for-q4-be-at-least-8",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 209,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796088448727,
+          "elapsed_ms": 1457184,
+          "elapsed_whole_minutes": 24,
+          "score": 10.061893491124259,
+          "prior_scored_minutes": 19,
+          "prior_last_below_ms": 1796088382347,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796093048877,
+          "elapsed_ms": 6057334,
+          "elapsed_whole_minutes": 100,
+          "score": 133.26579881656806,
+          "prior_scored_minutes": 96,
+          "prior_last_below_ms": 1796092986990,
+          "missing_earlier_minutes": 5
+        }
+      },
+      "unscored_minutes_since_creation": 11
+    },
+    "0x01e4a06977a3126cade7bcbc1e5b330cf0000000000000000000000000000000": {
+      "created_ms": 1796086989603,
+      "createdAt": "2026-12-01T01:03:09.603533Z",
+      "slug": "will-the-total-us-effective-tariff-rate-for-q4-be-at-least-5",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 187,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796089331399,
+          "elapsed_ms": 2341796,
+          "elapsed_whole_minutes": 39,
+          "score": 10.56544378698225,
+          "prior_scored_minutes": 11,
+          "prior_last_below_ms": 1796089275965,
+          "missing_earlier_minutes": 28
+        },
+        "100": {
+          "received_ms": 1796090721164,
+          "elapsed_ms": 3731561,
+          "elapsed_whole_minutes": 62,
+          "score": 110.45364891518736,
+          "prior_scored_minutes": 34,
+          "prior_last_below_ms": 1796090655577,
+          "missing_earlier_minutes": 28
+        }
+      },
+      "unscored_minutes_since_creation": 33
+    },
+    "0x01e6036bdbc33201dd7a067a34df2a7d46000000000000000000000000000000": {
+      "created_ms": 1796080153698,
+      "createdAt": "2026-11-30T23:09:13.698538Z",
+      "slug": "cheng-li-wun-announced-resignation-or-removal-by-december-31-2027",
+      "first_scored_ms": 1796080578787,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 320,
+      "positive_config_minutes": 331,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796090601331,
+          "elapsed_ms": 10447633,
+          "elapsed_whole_minutes": 174,
+          "score": 12.938856015779095,
+          "prior_scored_minutes": 165,
+          "prior_last_below_ms": 1796090529481,
+          "missing_earlier_minutes": 9
+        },
+        "100": {
+          "received_ms": 1796093848839,
+          "elapsed_ms": 13695141,
+          "elapsed_whole_minutes": 228,
+          "score": 150.09676528599604,
+          "prior_scored_minutes": 219,
+          "prior_last_below_ms": 1796093775564,
+          "missing_earlier_minutes": 9
+        }
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01e734b725ba3b6b837a70f8176944bbac000000000000000000000000000000": {
+      "created_ms": 1796086745896,
+      "createdAt": "2026-12-01T00:59:05.896454Z",
+      "slug": "israel-military-action-against-lebanon-on-december-10",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796095344771,
+          "elapsed_ms": 8598875,
+          "elapsed_whole_minutes": 143,
+          "score": 11.75147928994083,
+          "prior_scored_minutes": 134,
+          "prior_last_below_ms": 1796095277475,
+          "missing_earlier_minutes": 9
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000": {
+      "created_ms": 1796080152001,
+      "createdAt": "2026-11-30T23:09:12.001967Z",
+      "slug": "cheng-li-wun-announced-resignation-or-removal-by-march-31-2027",
+      "first_scored_ms": 1796080578787,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 321,
+      "positive_config_minutes": 331,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796083214136,
+          "elapsed_ms": 3062135,
+          "elapsed_whole_minutes": 51,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 44,
+          "prior_last_below_ms": 1796083165103,
+          "missing_earlier_minutes": 7
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x01ec28df7a24d4f5d4a08a2719c5c11c8f000000000000000000000000000000": {
+      "created_ms": 1796086755889,
+      "createdAt": "2026-12-01T00:59:15.889537Z",
+      "slug": "israel-military-action-against-lebanon-on-december-28",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000": {
+      "created_ms": 1796084405079,
+      "createdAt": "2026-12-01T00:20:05.079854Z",
+      "slug": "upbit-delists-wlfi-by-march-31-2027",
+      "first_scored_ms": 1796084836539,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 251,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796092512932,
+          "elapsed_ms": 8107853,
+          "elapsed_whole_minutes": 135,
+          "score": 10.065088757396449,
+          "prior_scored_minutes": 128,
+          "prior_last_below_ms": 1796092459780,
+          "missing_earlier_minutes": 7
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x01f8ae242aea557d4d509284934ee8ac6a000000000000000000000000000000": {
+      "created_ms": 1796086757921,
+      "createdAt": "2026-12-01T00:59:17.92178Z",
+      "slug": "israel-military-action-against-lebanon-on-december-29",
+      "first_scored_ms": 1796087294211,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 210,
+      "positive_config_minutes": 215,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 14
+    },
+    "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000": {
+      "created_ms": 1796084405656,
+      "createdAt": "2026-12-01T00:20:05.656352Z",
+      "slug": "bithumb-delists-wlfi-by-march-31-2027",
+      "first_scored_ms": 1796084836539,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 251,
+      "positive_config_minutes": 256,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796091194066,
+          "elapsed_ms": 6788410,
+          "elapsed_whole_minutes": 113,
+          "score": 19.650887573964496,
+          "prior_scored_minutes": 106,
+          "prior_last_below_ms": 1796091132060,
+          "missing_earlier_minutes": 7
+        },
+        "100": {
+          "received_ms": 1796094018213,
+          "elapsed_ms": 9612557,
+          "elapsed_whole_minutes": 160,
+          "score": 112.82418145956606,
+          "prior_scored_minutes": 153,
+          "prior_last_below_ms": 1796093950353,
+          "missing_earlier_minutes": 7
+        }
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x02090757ed09712f4479b994e473dc4fd015c66f9754cb479f3b030f2ecdcb9a": {
+      "created_ms": 1796072234971,
+      "createdAt": "2026-11-30T20:57:14.971799Z",
+      "slug": "will-the-cirg-publish-a-statement-by-january-31-2027",
+      "first_scored_ms": 1796072554688,
+      "last_scored_ms": 1796078841118,
+      "scored_minutes": 92,
+      "positive_config_minutes": 120,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 374
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000000": {
+      "created_ms": 1796092181729,
+      "createdAt": "2026-12-01T02:29:41.729094Z",
+      "slug": "will-lu-shiow-yen-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 126,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000100": {
+      "created_ms": 1796092182378,
+      "createdAt": "2026-12-01T02:29:42.378466Z",
+      "slug": "will-eric-chu-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 126,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000200": {
+      "created_ms": 1796092182872,
+      "createdAt": "2026-12-01T02:29:42.872152Z",
+      "slug": "will-chiang-wan-an-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 126,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000300": {
+      "created_ms": 1796092183363,
+      "createdAt": "2026-12-01T02:29:43.363234Z",
+      "slug": "will-lo-chih-chiang-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 126,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000400": {
+      "created_ms": 1796092183853,
+      "createdAt": "2026-12-01T02:29:43.853928Z",
+      "slug": "will-wang-hung-wei-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 125,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000500": {
+      "created_ms": 1796092184335,
+      "createdAt": "2026-12-01T02:29:44.33541Z",
+      "slug": "will-hsieh-lung-chieh-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 100,
+      "positive_config_minutes": 110,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796097253255,
+          "elapsed_ms": 5068920,
+          "elapsed_whole_minutes": 84,
+          "score": 14.319526627218934,
+          "prior_scored_minutes": 72,
+          "prior_last_below_ms": 1796097214755,
+          "missing_earlier_minutes": 13
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 34
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000600": {
+      "created_ms": 1796092184834,
+      "createdAt": "2026-12-01T02:29:44.834702Z",
+      "slug": "will-hung-meng-kai-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796093054828,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 113,
+      "positive_config_minutes": 125,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 21
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000700": {
+      "created_ms": 1796092185326,
+      "createdAt": "2026-12-01T02:29:45.326986Z",
+      "slug": "will-ko-chih-en-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 125,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000800": {
+      "created_ms": 1796092185828,
+      "createdAt": "2026-12-01T02:29:45.828125Z",
+      "slug": "will-wu-tsung-hsien-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 125,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000900": {
+      "created_ms": 1796092186323,
+      "createdAt": "2026-12-01T02:29:46.32394Z",
+      "slug": "will-cheng-li-wun-be-the-next-kmt-chairperson",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 125,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x023ff3dd04b1b53390771073ab6b31cfda008000000000000000000000000a00": {
+      "created_ms": 1796092186822,
+      "createdAt": "2026-12-01T02:29:46.822856Z",
+      "slug": "will-no-one-be-elected-kmt-chairperson-by-june-30-2028",
+      "first_scored_ms": 1796092947427,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 115,
+      "positive_config_minutes": 125,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 19
+    },
+    "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000": {
+      "created_ms": 1796085379318,
+      "createdAt": "2026-12-01T00:36:19.318364Z",
+      "slug": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-less-than-20m",
+      "first_scored_ms": 1796086344513,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 224,
+      "positive_config_minutes": 238,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 23
+    },
+    "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": {
+      "created_ms": 1796085379951,
+      "createdAt": "2026-12-01T00:36:19.951845Z",
+      "slug": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-20m-and-22pt5m",
+      "first_scored_ms": 1796086344513,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 223,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796094726922,
+          "elapsed_ms": 9346971,
+          "elapsed_whole_minutes": 155,
+          "score": 17.041420118343197,
+          "prior_scored_minutes": 138,
+          "prior_last_below_ms": 1796094675359,
+          "missing_earlier_minutes": 18
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 24
+    },
+    "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": {
+      "created_ms": 1796085380505,
+      "createdAt": "2026-12-01T00:36:20.505398Z",
+      "slug": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-22pt5m-and-25m",
+      "first_scored_ms": 1796086344513,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 225,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 22
+    },
+    "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300": {
+      "created_ms": 1796085385489,
+      "createdAt": "2026-12-01T00:36:25.489511Z",
+      "slug": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-25m-and-27pt5m",
+      "first_scored_ms": 1796086344513,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 224,
+      "positive_config_minutes": 238,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 23
+    },
+    "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000400": {
+      "created_ms": 1796085386144,
+      "createdAt": "2026-12-01T00:36:26.144736Z",
+      "slug": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-27pt5m-and-30m",
+      "first_scored_ms": 1796086344513,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 223,
+      "positive_config_minutes": 238,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796090664685,
+          "elapsed_ms": 5278541,
+          "elapsed_whole_minutes": 87,
+          "score": 17.041420118343197,
+          "prior_scored_minutes": 72,
+          "prior_last_below_ms": 1796090601331,
+          "missing_earlier_minutes": 16
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 24
+    },
+    "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000500": {
+      "created_ms": 1796085386908,
+      "createdAt": "2026-12-01T00:36:26.908583Z",
+      "slug": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-at-least-30m",
+      "first_scored_ms": 1796086344513,
+      "last_scored_ms": 1796099860977,
+      "scored_minutes": 221,
+      "positive_config_minutes": 235,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796099533189,
+          "elapsed_ms": 14146281,
+          "elapsed_whole_minutes": 235,
+          "score": 11.979289940828401,
+          "prior_scored_minutes": 218,
+          "prior_last_below_ms": 1796099479482,
+          "missing_earlier_minutes": 18
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 26
+    },
+    "0x02b00182e05d74fe888179c05923bef09a53b3d06378f2293b73f72bf8fb85a9": {
+      "created_ms": 1796072209209,
+      "createdAt": "2026-11-30T20:56:49.209504Z",
+      "slug": "cirg-announces-rsa-2048-factored-by-december-7-2026",
+      "first_scored_ms": 1796072554688,
+      "last_scored_ms": 1796080290433,
+      "scored_minutes": 116,
+      "positive_config_minutes": 131,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796075492883,
+          "elapsed_ms": 3283674,
+          "elapsed_whole_minutes": 54,
+          "score": 11.538461538461535,
+          "prior_scored_minutes": 42,
+          "prior_last_below_ms": 1796075418555,
+          "missing_earlier_minutes": 13
+        },
+        "100": {
+          "received_ms": 1796076684839,
+          "elapsed_ms": 4475630,
+          "elapsed_whole_minutes": 74,
+          "score": 160.6739621301775,
+          "prior_scored_minutes": 62,
+          "prior_last_below_ms": 1796076628233,
+          "missing_earlier_minutes": 13
+        }
+      },
+      "unscored_minutes_since_creation": 351
+    },
+    "0x02b970ce73c88f4f086a60c9689191fd9d000600000000000000000000000000": {
+      "created_ms": 1796085441205,
+      "createdAt": "2026-12-01T00:37:21.205386Z",
+      "slug": "will-above-the-below-opening-weekend-box-office-be-less-than-1m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796099730988,
+      "scored_minutes": 145,
+      "positive_config_minutes": 216,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796096961298,
+          "elapsed_ms": 11520093,
+          "elapsed_whole_minutes": 192,
+          "score": 14.319526627218934,
+          "prior_scored_minutes": 118,
+          "prior_last_below_ms": 1796096892014,
+          "missing_earlier_minutes": 74
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 101
+    },
+    "0x02b970ce73c88f4f086a60c9689191fd9d000600000000000000000000000100": {
+      "created_ms": 1796085442095,
+      "createdAt": "2026-12-01T00:37:22.095972Z",
+      "slug": "will-above-the-below-opening-weekend-box-office-be-between-1m-and-2m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 137,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 109
+    },
+    "0x02b970ce73c88f4f086a60c9689191fd9d000600000000000000000000000200": {
+      "created_ms": 1796085443099,
+      "createdAt": "2026-12-01T00:37:23.099891Z",
+      "slug": "will-above-the-below-opening-weekend-box-office-be-between-2m-and-3m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 220,
+      "positive_config_minutes": 225,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 26
+    },
+    "0x02b970ce73c88f4f086a60c9689191fd9d000600000000000000000000000300": {
+      "created_ms": 1796085443970,
+      "createdAt": "2026-12-01T00:37:23.970519Z",
+      "slug": "will-above-the-below-opening-weekend-box-office-be-between-3m-and-4m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x02b970ce73c88f4f086a60c9689191fd9d000600000000000000000000000400": {
+      "created_ms": 1796085445211,
+      "createdAt": "2026-12-01T00:37:25.211837Z",
+      "slug": "will-above-the-below-opening-weekend-box-office-be-between-4m-and-5m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 197,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 49
+    },
+    "0x02b970ce73c88f4f086a60c9689191fd9d000600000000000000000000000500": {
+      "created_ms": 1796085445902,
+      "createdAt": "2026-12-01T00:37:25.902375Z",
+      "slug": "will-above-the-below-opening-weekend-box-office-be-at-least-5m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 12
+    },
+    "0x02d8db02822487b6276190afb3c29d8e22000700000000000000000000000000": {
+      "created_ms": 1796085415013,
+      "createdAt": "2026-12-01T00:36:55.013934Z",
+      "slug": "will-behemoth-opening-weekend-box-office-be-less-than-2m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x02d8db02822487b6276190afb3c29d8e22000700000000000000000000000100": {
+      "created_ms": 1796085415700,
+      "createdAt": "2026-12-01T00:36:55.700651Z",
+      "slug": "will-behemoth-opening-weekend-box-office-be-between-2m-and-3m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x02d8db02822487b6276190afb3c29d8e22000700000000000000000000000200": {
+      "created_ms": 1796085416303,
+      "createdAt": "2026-12-01T00:36:56.303845Z",
+      "slug": "will-behemoth-opening-weekend-box-office-be-between-3m-and-4m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796097500667,
+          "elapsed_ms": 12084364,
+          "elapsed_whole_minutes": 201,
+          "score": 17.041420118343197,
+          "prior_scored_minutes": 194,
+          "prior_last_below_ms": 1796097473315,
+          "missing_earlier_minutes": 8
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x02d8db02822487b6276190afb3c29d8e22000700000000000000000000000300": {
+      "created_ms": 1796085416864,
+      "createdAt": "2026-12-01T00:36:56.864182Z",
+      "slug": "will-behemoth-opening-weekend-box-office-be-between-4m-and-5m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x02d8db02822487b6276190afb3c29d8e22000700000000000000000000000400": {
+      "created_ms": 1796085417455,
+      "createdAt": "2026-12-01T00:36:57.455389Z",
+      "slug": "will-behemoth-opening-weekend-box-office-be-between-5m-and-6m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x02d8db02822487b6276190afb3c29d8e22000700000000000000000000000500": {
+      "created_ms": 1796085418039,
+      "createdAt": "2026-12-01T00:36:58.039241Z",
+      "slug": "will-behemoth-opening-weekend-box-office-be-between-6m-and-7m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x02d8db02822487b6276190afb3c29d8e22000700000000000000000000000600": {
+      "created_ms": 1796085418638,
+      "createdAt": "2026-12-01T00:36:58.63833Z",
+      "slug": "will-behemoth-opening-weekend-box-office-be-at-least-7m",
+      "first_scored_ms": 1796085862896,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 234,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x02e10169cffa9a303cac5b6a7576dc35fda44f059381e76a46f45b90b7bdf1c8": {
+      "created_ms": 1796071596939,
+      "createdAt": "2026-11-30T20:46:36.939241Z",
+      "slug": "collatz-conjecture-solved-by-end-of-2028",
+      "first_scored_ms": 1796071893598,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 449,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796085011852,
+          "elapsed_ms": 13414913,
+          "elapsed_whole_minutes": 223,
+          "score": 18.145956607495066,
+          "prior_scored_minutes": 202,
+          "prior_last_below_ms": 1796084958808,
+          "missing_earlier_minutes": 22
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 28
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000000": {
+      "created_ms": 1796085392955,
+      "createdAt": "2026-12-01T00:36:32.955116Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-less-than-400m-higher-brackets",
+      "first_scored_ms": null,
+      "last_scored_ms": null,
+      "scored_minutes": 0,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 247
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000100": {
+      "created_ms": 1796085393671,
+      "createdAt": "2026-12-01T00:36:33.671235Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-between-400m-and-415m-higher-brackets",
+      "first_scored_ms": 1796095344771,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 76,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 171
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000200": {
+      "created_ms": 1796085394191,
+      "createdAt": "2026-12-01T00:36:34.191407Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-between-415m-and-430m-higher-brackets",
+      "first_scored_ms": 1796095344771,
+      "last_scored_ms": 1796099978255,
+      "scored_minutes": 75,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 172
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000300": {
+      "created_ms": 1796085394738,
+      "createdAt": "2026-12-01T00:36:34.738581Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-between-430m-and-445m-higher-brackets",
+      "first_scored_ms": 1796095344771,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 76,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 171
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000400": {
+      "created_ms": 1796085395279,
+      "createdAt": "2026-12-01T00:36:35.27924Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-between-445m-and-460m-higher-brackets",
+      "first_scored_ms": 1796095344771,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 76,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 171
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000500": {
+      "created_ms": 1796085395801,
+      "createdAt": "2026-12-01T00:36:35.80121Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-between-460m-and-475m-higher-brackets",
+      "first_scored_ms": 1796095344771,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 76,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 171
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000600": {
+      "created_ms": 1796085396353,
+      "createdAt": "2026-12-01T00:36:36.353779Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-between-475m-and-490m-higher-brackets",
+      "first_scored_ms": 1796095344771,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 76,
+      "positive_config_minutes": 239,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 171
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000700": {
+      "created_ms": 1796085396943,
+      "createdAt": "2026-12-01T00:36:36.943129Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-between-490m-and-505m-higher-brackets",
+      "first_scored_ms": 1796095344771,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 71,
+      "positive_config_minutes": 234,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796098958688,
+          "elapsed_ms": 13561745,
+          "elapsed_whole_minutes": 226,
+          "score": 14.319526627218934,
+          "prior_scored_minutes": 60,
+          "prior_last_below_ms": 1796098897815,
+          "missing_earlier_minutes": 166
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 176
+    },
+    "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": {
+      "created_ms": 1796085397453,
+      "createdAt": "2026-12-01T00:36:37.453523Z",
+      "slug": "will-avengers-doomsday-opening-weekend-box-office-be-at-least-505m-higher-brackets",
+      "first_scored_ms": 1796098970757,
+      "last_scored_ms": 1796099736209,
+      "scored_minutes": 8,
+      "positive_config_minutes": 231,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796098970757,
+          "elapsed_ms": 13573304,
+          "elapsed_whole_minutes": 226,
+          "score": 14.319526627218934,
+          "prior_scored_minutes": 0,
+          "prior_last_below_ms": null,
+          "missing_earlier_minutes": 226
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 239
+    },
+    "0x0a341f9ab93f8ab0ef5223b7064663849444368225f00242732af4ba30a293d8": {
+      "created_ms": 1796071955992,
+      "createdAt": "2026-11-30T20:52:35.992144Z",
+      "slug": "hodge-conjecture-solved-by-end-of-2027",
+      "first_scored_ms": 1796072623039,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 447,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796080453383,
+          "elapsed_ms": 8497391,
+          "elapsed_whole_minutes": 141,
+          "score": 19.561597796143253,
+          "prior_scored_minutes": 124,
+          "prior_last_below_ms": 1796080386056,
+          "missing_earlier_minutes": 18
+        },
+        "100": {
+          "received_ms": 1796081602533,
+          "elapsed_ms": 9646541,
+          "elapsed_whole_minutes": 160,
+          "score": 179.3546005509642,
+          "prior_scored_minutes": 143,
+          "prior_last_below_ms": 1796081549902,
+          "missing_earlier_minutes": 18
+        }
+      },
+      "unscored_minutes_since_creation": 24
+    },
+    "0x0bc61c9f24568e1200ce15ff397758fbc3711e04f2c9598aa4bd6752a533a5ce": {
+      "created_ms": 1796071957536,
+      "createdAt": "2026-11-30T20:52:37.53681Z",
+      "slug": "birch-and-swinnerton-dyer-solved-by-end-of-2027",
+      "first_scored_ms": 1796072623039,
+      "last_scored_ms": 1796100047479,
+      "scored_minutes": 447,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796080386056,
+          "elapsed_ms": 8428520,
+          "elapsed_whole_minutes": 140,
+          "score": 37.10446280991736,
+          "prior_scored_minutes": 123,
+          "prior_last_below_ms": 1796080330196,
+          "missing_earlier_minutes": 18
+        },
+        "100": {
+          "received_ms": 1796080633485,
+          "elapsed_ms": 8675949,
+          "elapsed_whole_minutes": 144,
+          "score": 120.32352617079889,
+          "prior_scored_minutes": 127,
+          "prior_last_below_ms": 1796080579164,
+          "missing_earlier_minutes": 18
+        }
+      },
+      "unscored_minutes_since_creation": 24
+    },
+    "0x0c3b0350ecaa45daa07ab9e19dfb9585e9141921a977c7107bedb8a3bde07786": {
+      "created_ms": 1796071549752,
+      "createdAt": "2026-11-30T20:45:49.752901Z",
+      "slug": "p-vs-np-proven-equal-by-end-of-2027",
+      "first_scored_ms": 1796071968615,
+      "last_scored_ms": 1796099978831,
+      "scored_minutes": 396,
+      "positive_config_minutes": 418,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796083050926,
+          "elapsed_ms": 11501174,
+          "elapsed_whole_minutes": 191,
+          "score": 16.84418145956607,
+          "prior_scored_minutes": 168,
+          "prior_last_below_ms": 1796082983293,
+          "missing_earlier_minutes": 24
+        },
+        "100": {
+          "received_ms": 1796084254291,
+          "elapsed_ms": 12704539,
+          "elapsed_whole_minutes": 211,
+          "score": 119.15061143984218,
+          "prior_scored_minutes": 187,
+          "prior_last_below_ms": 1796084189011,
+          "missing_earlier_minutes": 25
+        }
+      },
+      "unscored_minutes_since_creation": 82
+    },
+    "0x167e98fa48cebfceedbea0b52e10725dc67d61432bc06d44204b46a7324f26e0": {
+      "created_ms": 1796071964575,
+      "createdAt": "2026-11-30T20:52:44.575748Z",
+      "slug": "hadamard-matrix-conjecture-solved-by-end-of-2027",
+      "first_scored_ms": 1796072624119,
+      "last_scored_ms": 1796100048348,
+      "scored_minutes": 436,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796088076108,
+          "elapsed_ms": 16111533,
+          "elapsed_whole_minutes": 268,
+          "score": 11.311845730027548,
+          "prior_scored_minutes": 239,
+          "prior_last_below_ms": 1796088012477,
+          "missing_earlier_minutes": 30
+        },
+        "100": {
+          "received_ms": 1796095164839,
+          "elapsed_ms": 23200264,
+          "elapsed_whole_minutes": 386,
+          "score": 153.85495867768594,
+          "prior_scored_minutes": 357,
+          "prior_last_below_ms": 1796095096936,
+          "missing_earlier_minutes": 30
+        }
+      },
+      "unscored_minutes_since_creation": 35
+    },
+    "0x1bc0544f74c0af60d9c006cd329914978d7147b2ba2508a801e55532a5bd851a": {
+      "created_ms": 1796072233645,
+      "createdAt": "2026-11-30T20:57:13.64535Z",
+      "slug": "will-the-cirg-publish-a-statement-by-december-7-2026",
+      "first_scored_ms": 1796072556216,
+      "last_scored_ms": 1796079140122,
+      "scored_minutes": 89,
+      "positive_config_minutes": 120,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 377
+    },
+    "0x258545be634157e17ab3ce0d257ce88f416b36cd6c05bbddc74c8b18a1f8e0e5": {
+      "created_ms": 1796071599490,
+      "createdAt": "2026-11-30T20:46:39.490713Z",
+      "slug": "legendres-conjecture-solved-by-end-of-2028",
+      "first_scored_ms": 1796071895789,
+      "last_scored_ms": 1796099980911,
+      "scored_minutes": 445,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 32
+    },
+    "0x2a955e871223a94a5f2ddab285ccba2e52001d560ee0d2d695e0566bd5e817c2": {
+      "created_ms": 1796071959733,
+      "createdAt": "2026-11-30T20:52:39.733999Z",
+      "slug": "strong-goldbach-conjecture-solved-by-end-of-2027",
+      "first_scored_ms": 1796072625361,
+      "last_scored_ms": 1796100165762,
+      "scored_minutes": 447,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796093895835,
+          "elapsed_ms": 21936102,
+          "elapsed_whole_minutes": 365,
+          "score": 11.881542699724518,
+          "prior_scored_minutes": 345,
+          "prior_last_below_ms": 1796093848839,
+          "missing_earlier_minutes": 21
+        },
+        "100": {
+          "received_ms": 1796094917011,
+          "elapsed_ms": 22957278,
+          "elapsed_whole_minutes": 382,
+          "score": 122.51768595041322,
+          "prior_scored_minutes": 362,
+          "prior_last_below_ms": 1796094859033,
+          "missing_earlier_minutes": 21
+        }
+      },
+      "unscored_minutes_since_creation": 24
+    },
+    "0x2babfad04bfc361eb85f62620b5cab6ffc8a0164e5a2b1ded9338d2ad156460f": {
+      "created_ms": 1796073760418,
+      "createdAt": "2026-11-30T21:22:40.418684Z",
+      "slug": "us-x-iran-effective-ceasefire-continues-through-december-31-20261130",
+      "first_scored_ms": 1796073899241,
+      "last_scored_ms": 1796100165762,
+      "scored_minutes": 428,
+      "positive_config_minutes": 439,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796075238447,
+          "elapsed_ms": 1478029,
+          "elapsed_whole_minutes": 24,
+          "score": 12.6159670781893,
+          "prior_scored_minutes": 17,
+          "prior_last_below_ms": 1796075182399,
+          "missing_earlier_minutes": 8
+        },
+        "100": {
+          "received_ms": 1796076497354,
+          "elapsed_ms": 2736936,
+          "elapsed_whole_minutes": 45,
+          "score": 165.43827160493828,
+          "prior_scored_minutes": 38,
+          "prior_last_below_ms": 1796076435582,
+          "missing_earlier_minutes": 8
+        }
+      },
+      "unscored_minutes_since_creation": 13
+    },
+    "0x2cffd387c37b1dbdeef35c9a82abf001b181c897b3b325ce902a8ba6a413fbed": {
+      "created_ms": 1796071596195,
+      "createdAt": "2026-11-30T20:46:36.195654Z",
+      "slug": "birch-and-swinnerton-dyer-solved-by-end-of-2028",
+      "first_scored_ms": 1796071896258,
+      "last_scored_ms": 1796099981619,
+      "scored_minutes": 446,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 31
+    },
+    "0x2f7ff9382d72cee7f58808c4544877db1f82d7ca26bb3d9afca3368c436be4d4": {
+      "created_ms": 1796071598207,
+      "createdAt": "2026-11-30T20:46:38.207316Z",
+      "slug": "twin-prime-conjecture-solved-by-end-of-2028",
+      "first_scored_ms": 1796071896258,
+      "last_scored_ms": 1796099981619,
+      "scored_minutes": 444,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796084908463,
+          "elapsed_ms": 13310256,
+          "elapsed_whole_minutes": 221,
+          "score": 11.502958579881655,
+          "prior_scored_minutes": 195,
+          "prior_last_below_ms": 1796084843563,
+          "missing_earlier_minutes": 27
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 33
+    },
+    "0x2ffb63a2ceb297518c711311bede86acd9902874b138d338b1fee1614acb2221": {
+      "created_ms": 1796071597606,
+      "createdAt": "2026-11-30T20:46:37.606251Z",
+      "slug": "strong-goldbach-conjecture-solved-by-end-of-2028",
+      "first_scored_ms": 1796071896258,
+      "last_scored_ms": 1796099982249,
+      "scored_minutes": 444,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796085084080,
+          "elapsed_ms": 13486474,
+          "elapsed_whole_minutes": 224,
+          "score": 17.333333333333332,
+          "prior_scored_minutes": 198,
+          "prior_last_below_ms": 1796085014995,
+          "missing_earlier_minutes": 27
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 33
+    },
+    "0x3004c6b89f3e80f4c9e6c02b06aba0135dfb42df5150aceec4243b5725062c31": {
+      "created_ms": 1796072001327,
+      "createdAt": "2026-11-30T20:53:21.327894Z",
+      "slug": "birch-and-swinnerton-dyer-solved-next-by-end-of-2030",
+      "first_scored_ms": 1796072625361,
+      "last_scored_ms": 1796099982249,
+      "scored_minutes": 432,
+      "positive_config_minutes": 465,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 38
+    },
+    "0x327e3b227625e85a70c4a38d2f91134111195ee7b17e3b7a7b0c1617409f3fac": {
+      "created_ms": 1796071547400,
+      "createdAt": "2026-11-30T20:45:47.400553Z",
+      "slug": "p-vs-np-proven-unequal-by-end-of-2027",
+      "first_scored_ms": 1796071970368,
+      "last_scored_ms": 1796099982249,
+      "scored_minutes": 445,
+      "positive_config_minutes": 471,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796084256645,
+          "elapsed_ms": 12709245,
+          "elapsed_whole_minutes": 211,
+          "score": 10.007100591715977,
+          "prior_scored_minutes": 185,
+          "prior_last_below_ms": 1796084191694,
+          "missing_earlier_minutes": 27
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 33
+    },
+    "0x49f527b704f9f4bd5d80f4a8bf2dbf00033e5817d4c61dcf5798babebc25b169": {
+      "created_ms": 1796072210301,
+      "createdAt": "2026-11-30T20:56:50.301386Z",
+      "slug": "cirg-announces-rsa-2048-factored-by-january-31-2027",
+      "first_scored_ms": 1796072509234,
+      "last_scored_ms": 1796100165762,
+      "scored_minutes": 439,
+      "positive_config_minutes": 462,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796080579672,
+          "elapsed_ms": 8369371,
+          "elapsed_whole_minutes": 139,
+          "score": 11.581854043392507,
+          "prior_scored_minutes": 116,
+          "prior_last_below_ms": 1796080520218,
+          "missing_earlier_minutes": 24
+        },
+        "100": {
+          "received_ms": 1796080880279,
+          "elapsed_ms": 8669978,
+          "elapsed_whole_minutes": 144,
+          "score": 109.82530571992109,
+          "prior_scored_minutes": 121,
+          "prior_last_below_ms": 1796080817174,
+          "missing_earlier_minutes": 24
+        }
+      },
+      "unscored_minutes_since_creation": 28
+    },
+    "0x5d428828fd9d03a88231e53788c66493f4672f9ac3011a5df42339ada6089482": {
+      "created_ms": 1796071595313,
+      "createdAt": "2026-11-30T20:46:35.313656Z",
+      "slug": "yang-mills-mass-gap-solved-by-end-of-2028",
+      "first_scored_ms": 1796071898678,
+      "last_scored_ms": 1796099965453,
+      "scored_minutes": 445,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 32
+    },
+    "0x5d5752f22dc3ec8d0bf8a72be2cbbd08edf99afeb800cfadfe9b04e7e4800ee5": {
+      "created_ms": 1796071600136,
+      "createdAt": "2026-11-30T20:46:40.136239Z",
+      "slug": "hadwiger-nelson-problem-solved-by-end-of-2028",
+      "first_scored_ms": 1796071898678,
+      "last_scored_ms": 1796099965453,
+      "scored_minutes": 446,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 31
+    },
+    "0x64d53cbcd3a37d72cfc48be34a1a9fd53162f76dd478313e5c2f6537be46daff": {
+      "created_ms": 1796071956518,
+      "createdAt": "2026-11-30T20:52:36.51876Z",
+      "slug": "yang-mills-mass-gap-solved-by-end-of-2027",
+      "first_scored_ms": 1796072629144,
+      "last_scored_ms": 1796100165762,
+      "scored_minutes": 448,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796080452658,
+          "elapsed_ms": 8496140,
+          "elapsed_whole_minutes": 141,
+          "score": 18.77685950413223,
+          "prior_scored_minutes": 123,
+          "prior_last_below_ms": 1796080386448,
+          "missing_earlier_minutes": 19
+        },
+        "100": {
+          "received_ms": 1796081363401,
+          "elapsed_ms": 9406883,
+          "elapsed_whole_minutes": 156,
+          "score": 129.6304132231405,
+          "prior_scored_minutes": 138,
+          "prior_last_below_ms": 1796081298212,
+          "missing_earlier_minutes": 19
+        }
+      },
+      "unscored_minutes_since_creation": 23
+    },
+    "0x66a217e805b817df3f65850e8e0013916d70db18446801adc7377b291900bbc3": {
+      "created_ms": 1796072005652,
+      "createdAt": "2026-11-30T20:53:25.65202Z",
+      "slug": "hodge-conjecture-solved-next-by-end-of-2030",
+      "first_scored_ms": 1796072629144,
+      "last_scored_ms": 1796099965793,
+      "scored_minutes": 434,
+      "positive_config_minutes": 464,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 36
+    },
+    "0x6933436659473bfd39accfa653af69399430a52e6bd35a42019b46aa187e8c72": {
+      "created_ms": 1796071551739,
+      "createdAt": "2026-11-30T20:45:51.739566Z",
+      "slug": "p-vs-np-not-solved-by-end-of-2027",
+      "first_scored_ms": 1796071957593,
+      "last_scored_ms": 1796099966093,
+      "scored_minutes": 446,
+      "positive_config_minutes": 470,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796072926811,
+          "elapsed_ms": 1375072,
+          "elapsed_whole_minutes": 22,
+          "score": 28.994082840236686,
+          "prior_scored_minutes": 16,
+          "prior_last_below_ms": 1796072878992,
+          "missing_earlier_minutes": 7
+        },
+        "100": {
+          "received_ms": 1796078003056,
+          "elapsed_ms": 6451317,
+          "elapsed_whole_minutes": 107,
+          "score": 106.92094674556213,
+          "prior_scored_minutes": 88,
+          "prior_last_below_ms": 1796077941394,
+          "missing_earlier_minutes": 20
+        }
+      },
+      "unscored_minutes_since_creation": 32
+    },
+    "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8": {
+      "created_ms": 1796071961054,
+      "createdAt": "2026-11-30T20:52:41.054947Z",
+      "slug": "odd-perfect-number-problem-solved-by-end-of-2027",
+      "first_scored_ms": 1796072629144,
+      "last_scored_ms": 1796100168327,
+      "scored_minutes": 430,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796087237872,
+          "elapsed_ms": 15276818,
+          "elapsed_whole_minutes": 254,
+          "score": 26.0294214876033,
+          "prior_scored_minutes": 218,
+          "prior_last_below_ms": 1796087170732,
+          "missing_earlier_minutes": 37
+        },
+        "100": {
+          "received_ms": 1796091431782,
+          "elapsed_ms": 19470728,
+          "elapsed_whole_minutes": 324,
+          "score": 121.55702479338842,
+          "prior_scored_minutes": 288,
+          "prior_last_below_ms": 1796091368321,
+          "missing_earlier_minutes": 37
+        }
+      },
+      "unscored_minutes_since_creation": 41
+    },
+    "0x74bf823d65bc750e7452cd976389c917746e999aca6d8fea4b823d432fe09484": {
+      "created_ms": 1796071960450,
+      "createdAt": "2026-11-30T20:52:40.450257Z",
+      "slug": "twin-prime-conjecture-solved-by-end-of-2027",
+      "first_scored_ms": 1796072615005,
+      "last_scored_ms": 1796100168327,
+      "scored_minutes": 449,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796091431782,
+          "elapsed_ms": 19471332,
+          "elapsed_whole_minutes": 324,
+          "score": 14.839889807162535,
+          "prior_scored_minutes": 307,
+          "prior_last_below_ms": 1796091368321,
+          "missing_earlier_minutes": 18
+        },
+        "100": {
+          "received_ms": 1796092336207,
+          "elapsed_ms": 20375757,
+          "elapsed_whole_minutes": 339,
+          "score": 128.9914600550964,
+          "prior_scored_minutes": 322,
+          "prior_last_below_ms": 1796092280403,
+          "missing_earlier_minutes": 18
+        }
+      },
+      "unscored_minutes_since_creation": 22
+    },
+    "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7": {
+      "created_ms": 1796075361486,
+      "createdAt": "2026-11-30T21:49:21.486956Z",
+      "slug": "us-x-iran-effective-ceasefire-continues-through-december-7-20261130",
+      "first_scored_ms": 1796075546968,
+      "last_scored_ms": 1796100168327,
+      "scored_minutes": 405,
+      "positive_config_minutes": 411,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796092946712,
+          "elapsed_ms": 17585226,
+          "elapsed_whole_minutes": 293,
+          "score": 12.244897959183673,
+          "prior_scored_minutes": 288,
+          "prior_last_below_ms": 1796092878578,
+          "missing_earlier_minutes": 5
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 9
+    },
+    "0x8ad3e00e036952d627c9fceaffb42d39f7d2f5e83a1cf61619dc0b4108cfa4e6": {
+      "created_ms": 1796071600941,
+      "createdAt": "2026-11-30T20:46:40.941096Z",
+      "slug": "hadamard-matrix-conjecture-solved-by-end-of-2028",
+      "first_scored_ms": 1796071901349,
+      "last_scored_ms": 1796099968255,
+      "scored_minutes": 450,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 27
+    },
+    "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97": {
+      "created_ms": 1796071955328,
+      "createdAt": "2026-11-30T20:52:35.328999Z",
+      "slug": "p-vs-np-solved-by-end-of-2027",
+      "first_scored_ms": 1796072616093,
+      "last_scored_ms": 1796100168327,
+      "scored_minutes": 448,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796081891121,
+          "elapsed_ms": 9935793,
+          "elapsed_whole_minutes": 165,
+          "score": 31.292011019283745,
+          "prior_scored_minutes": 148,
+          "prior_last_below_ms": 1796081832915,
+          "missing_earlier_minutes": 18
+        },
+        "100": {
+          "received_ms": 1796084358714,
+          "elapsed_ms": 12403386,
+          "elapsed_whole_minutes": 206,
+          "score": 113.37520661157022,
+          "prior_scored_minutes": 188,
+          "prior_last_below_ms": 1796084298570,
+          "missing_earlier_minutes": 19
+        }
+      },
+      "unscored_minutes_since_creation": 23
+    },
+    "0x8dfbd53bee27975a73a3bfaf292ba322a6c336a3a0332d127c36c92c4627146e": {
+      "created_ms": 1796071593831,
+      "createdAt": "2026-11-30T20:46:33.831545Z",
+      "slug": "p-vs-np-solved-by-end-of-2028",
+      "first_scored_ms": 1796071901349,
+      "last_scored_ms": 1796099968255,
+      "scored_minutes": 450,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 27
+    },
+    "0x8e0d720d29b013b580c0000005c40760250d9535df0e3ca1d26bd21a82873781": {
+      "created_ms": 1796071594547,
+      "createdAt": "2026-11-30T20:46:34.547942Z",
+      "slug": "hodge-conjecture-solved-by-end-of-2028",
+      "first_scored_ms": 1796071901349,
+      "last_scored_ms": 1796099968255,
+      "scored_minutes": 450,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 27
+    },
+    "0x8eeae53562c06fa81b784175cbe3b8f95fdcaa6ee066271a3c0b3b26fe8a3266": {
+      "created_ms": 1796072009925,
+      "createdAt": "2026-11-30T20:53:29.925387Z",
+      "slug": "yang-mills-mass-gap-solved-next-by-end-of-2030",
+      "first_scored_ms": 1796072374449,
+      "last_scored_ms": 1796099968255,
+      "scored_minutes": 442,
+      "positive_config_minutes": 466,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 28
+    },
+    "0xa1aec12210b1dc58fda34b46378c9e0c14e77cbfd97fa0f0ec203ba9db4c95ef": {
+      "created_ms": 1796071965243,
+      "createdAt": "2026-11-30T20:52:45.243089Z",
+      "slug": "beals-conjecture-solved-by-end-of-2027",
+      "first_scored_ms": 1796072617219,
+      "last_scored_ms": 1796100168327,
+      "scored_minutes": 442,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796084837659,
+          "elapsed_ms": 12872416,
+          "elapsed_whole_minutes": 214,
+          "score": 26.92608815426997,
+          "prior_scored_minutes": 190,
+          "prior_last_below_ms": 1796084771644,
+          "missing_earlier_minutes": 25
+        },
+        "100": {
+          "received_ms": 1796085074756,
+          "elapsed_ms": 13109513,
+          "elapsed_whole_minutes": 218,
+          "score": 113.44115702479336,
+          "prior_scored_minutes": 194,
+          "prior_last_below_ms": 1796085008156,
+          "missing_earlier_minutes": 25
+        }
+      },
+      "unscored_minutes_since_creation": 29
+    },
+    "0xa43a72ab23184a7cb3b1d6d6dcbf6c0a9146e5036504dbf6fd03ac3e7f2a726d": {
+      "created_ms": 1796071601620,
+      "createdAt": "2026-11-30T20:46:41.620831Z",
+      "slug": "beals-conjecture-solved-by-end-of-2028",
+      "first_scored_ms": 1796071902296,
+      "last_scored_ms": 1796100054519,
+      "scored_minutes": 447,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 30
+    },
+    "0xa535b7842b2280520dad25be202f47034d5f7bb37cd5f734779460338d463815": {
+      "created_ms": 1796071598773,
+      "createdAt": "2026-11-30T20:46:38.773422Z",
+      "slug": "odd-perfect-number-problem-solved-by-end-of-2028",
+      "first_scored_ms": 1796071902296,
+      "last_scored_ms": 1796100054519,
+      "scored_minutes": 449,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 28
+    },
+    "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a": {
+      "created_ms": 1796071961975,
+      "createdAt": "2026-11-30T20:52:41.975243Z",
+      "slug": "legendres-conjecture-solved-by-end-of-2027",
+      "first_scored_ms": 1796072617219,
+      "last_scored_ms": 1796100168327,
+      "scored_minutes": 442,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796083720230,
+          "elapsed_ms": 11758255,
+          "elapsed_whole_minutes": 195,
+          "score": 25.408264462809914,
+          "prior_scored_minutes": 170,
+          "prior_last_below_ms": 1796083653661,
+          "missing_earlier_minutes": 26
+        },
+        "100": {
+          "received_ms": 1796088502766,
+          "elapsed_ms": 16540791,
+          "elapsed_whole_minutes": 275,
+          "score": 103.69674931129477,
+          "prior_scored_minutes": 250,
+          "prior_last_below_ms": 1796088448414,
+          "missing_earlier_minutes": 26
+        }
+      },
+      "unscored_minutes_since_creation": 29
+    },
+    "0xa61a94b6744681fc76126a1da4b3027efebc60f3bcc18e5d4757b059e7b19ac3": {
+      "created_ms": 1796073760928,
+      "createdAt": "2026-11-30T21:22:40.92873Z",
+      "slug": "us-x-iran-effective-ceasefire-continues-through-january-31-2027-20261130",
+      "first_scored_ms": 1796073891678,
+      "last_scored_ms": 1796100168327,
+      "scored_minutes": 431,
+      "positive_config_minutes": 439,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796075948963,
+          "elapsed_ms": 2188035,
+          "elapsed_whole_minutes": 36,
+          "score": 20.754567901234566,
+          "prior_scored_minutes": 32,
+          "prior_last_below_ms": 1796075903686,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796076619659,
+          "elapsed_ms": 2858731,
+          "elapsed_whole_minutes": 47,
+          "score": 105.59226337448561,
+          "prior_scored_minutes": 43,
+          "prior_last_below_ms": 1796076553593,
+          "missing_earlier_minutes": 5
+        }
+      },
+      "unscored_minutes_since_creation": 10
+    },
+    "0xb22dae83934027f295a502ebfa2926be8d699250cc609b7077c948652c5d01cc": {
+      "created_ms": 1796072009111,
+      "createdAt": "2026-11-30T20:53:29.111957Z",
+      "slug": "p-vs-np-solved-next-by-end-of-2030",
+      "first_scored_ms": 1796072550559,
+      "last_scored_ms": 1796099972686,
+      "scored_minutes": 438,
+      "positive_config_minutes": 466,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 32
+    },
+    "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49": {
+      "created_ms": 1796071963355,
+      "createdAt": "2026-11-30T20:52:43.355736Z",
+      "slug": "hadwiger-nelson-problem-solved-by-end-of-2027",
+      "first_scored_ms": 1796072618201,
+      "last_scored_ms": 1796100172580,
+      "scored_minutes": 446,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796094087469,
+          "elapsed_ms": 22124114,
+          "elapsed_whole_minutes": 368,
+          "score": 13.730027548209362,
+          "prior_scored_minutes": 346,
+          "prior_last_below_ms": 1796094017932,
+          "missing_earlier_minutes": 23
+        },
+        "100": {
+          "received_ms": 1796096476171,
+          "elapsed_ms": 24512816,
+          "elapsed_whole_minutes": 408,
+          "score": 104.96969696969697,
+          "prior_scored_minutes": 386,
+          "prior_last_below_ms": 1796096411640,
+          "missing_earlier_minutes": 23
+        }
+      },
+      "unscored_minutes_since_creation": 25
+    },
+    "0xd0e283a1d2e919c07bc0d26c582087e59fda8902deb3f9c9be5b13a21faf27a3": {
+      "created_ms": 1796072234369,
+      "createdAt": "2026-11-30T20:57:14.369135Z",
+      "slug": "will-the-cirg-publish-a-statement-by-december-31-2026",
+      "first_scored_ms": 1796072517252,
+      "last_scored_ms": 1796079258664,
+      "scored_minutes": 98,
+      "positive_config_minutes": 120,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796079258664,
+          "elapsed_ms": 7024295,
+          "elapsed_whole_minutes": 117,
+          "score": 56.36544378698225,
+          "prior_scored_minutes": 97,
+          "prior_last_below_ms": 1796079017104,
+          "missing_earlier_minutes": 20
+        },
+        "100": null
+      },
+      "unscored_minutes_since_creation": 368
+    },
+    "0xd270c7eabf93eb5ee56d82433dc8dc51e95cbe4db71d63c6459319381ab9c455": {
+      "created_ms": 1796072010528,
+      "createdAt": "2026-11-30T20:53:30.52829Z",
+      "slug": "none-of-these-4-solved-by-end-of-2030",
+      "first_scored_ms": 1796072552332,
+      "last_scored_ms": 1796099974532,
+      "scored_minutes": 439,
+      "positive_config_minutes": 466,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 31
+    },
+    "0xdcb85a5cab63a414caf21479223350456f45a0778bb51ffc3b3baff277d90c7b": {
+      "created_ms": 1796071602218,
+      "createdAt": "2026-11-30T20:46:42.218981Z",
+      "slug": "ramsey-number-r-5-5-solved-by-end-of-2028",
+      "first_scored_ms": 1796071905856,
+      "last_scored_ms": 1796099976120,
+      "scored_minutes": 450,
+      "positive_config_minutes": 472,
+      "first_at_or_above": {
+        "10": null,
+        "100": null
+      },
+      "unscored_minutes_since_creation": 27
+    },
+    "0xeae6d971ac25c65e7a8165dd694a772f35b76bff20189aafa701408d2aa54600": {
+      "created_ms": 1796072209811,
+      "createdAt": "2026-11-30T20:56:49.811134Z",
+      "slug": "cirg-announces-rsa-2048-factored-by-december-31-2026",
+      "first_scored_ms": 1796072518911,
+      "last_scored_ms": 1796100172580,
+      "scored_minutes": 444,
+      "positive_config_minutes": 462,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796079080547,
+          "elapsed_ms": 6870736,
+          "elapsed_whole_minutes": 114,
+          "score": 14.201183431952664,
+          "prior_scored_minutes": 95,
+          "prior_last_below_ms": 1796079008218,
+          "missing_earlier_minutes": 20
+        },
+        "100": {
+          "received_ms": 1796080453017,
+          "elapsed_ms": 8243206,
+          "elapsed_whole_minutes": 137,
+          "score": 139.85686390532544,
+          "prior_scored_minutes": 118,
+          "prior_last_below_ms": 1796080386056,
+          "missing_earlier_minutes": 20
+        }
+      },
+      "unscored_minutes_since_creation": 23
+    },
+    "0xeed5013a4667c690e17cfd2101b8c42c55cd2fe2fcfa9f8bb27590293deb4a23": {
+      "created_ms": 1796073759715,
+      "createdAt": "2026-11-30T21:22:39.715453Z",
+      "slug": "us-x-iran-effective-ceasefire-continues-through-december-15-20261130",
+      "first_scored_ms": 1796073895511,
+      "last_scored_ms": 1796100172580,
+      "scored_minutes": 432,
+      "positive_config_minutes": 439,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796075001894,
+          "elapsed_ms": 1242179,
+          "elapsed_whole_minutes": 20,
+          "score": 15.314238683127574,
+          "prior_scored_minutes": 16,
+          "prior_last_below_ms": 1796074954888,
+          "missing_earlier_minutes": 5
+        },
+        "100": {
+          "received_ms": 1796078313946,
+          "elapsed_ms": 4554231,
+          "elapsed_whole_minutes": 75,
+          "score": 107.06378600823047,
+          "prior_scored_minutes": 70,
+          "prior_last_below_ms": 1796078228448,
+          "missing_earlier_minutes": 6
+        }
+      },
+      "unscored_minutes_since_creation": 9
+    },
+    "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa": {
+      "created_ms": 1796071965888,
+      "createdAt": "2026-11-30T20:52:45.888465Z",
+      "slug": "ramsey-number-r-5-5-solved-by-end-of-2027",
+      "first_scored_ms": 1796072621944,
+      "last_scored_ms": 1796100172580,
+      "scored_minutes": 449,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796087720712,
+          "elapsed_ms": 15754824,
+          "elapsed_whole_minutes": 262,
+          "score": 11.225454545454545,
+          "prior_scored_minutes": 243,
+          "prior_last_below_ms": 1796087653155,
+          "missing_earlier_minutes": 20
+        },
+        "100": {
+          "received_ms": 1796094858648,
+          "elapsed_ms": 22892760,
+          "elapsed_whole_minutes": 381,
+          "score": 103.15812672176308,
+          "prior_scored_minutes": 362,
+          "prior_last_below_ms": 1796094791767,
+          "missing_earlier_minutes": 20
+        }
+      },
+      "unscored_minutes_since_creation": 22
+    },
+    "0xfd70300d4fd5e79daa4f084b84600b7a7420a2e5fc73123ae04be42bd301d437": {
+      "created_ms": 1796071958451,
+      "createdAt": "2026-11-30T20:52:38.451892Z",
+      "slug": "collatz-conjecture-solved-by-end-of-2027",
+      "first_scored_ms": 1796072622277,
+      "last_scored_ms": 1796100172580,
+      "scored_minutes": 448,
+      "positive_config_minutes": 467,
+      "first_at_or_above": {
+        "10": {
+          "received_ms": 1796080330196,
+          "elapsed_ms": 8371745,
+          "elapsed_whole_minutes": 139,
+          "score": 10.077823691460056,
+          "prior_scored_minutes": 122,
+          "prior_last_below_ms": 1796080271631,
+          "missing_earlier_minutes": 18
+        },
+        "100": {
+          "received_ms": 1796081777099,
+          "elapsed_ms": 9818648,
+          "elapsed_whole_minutes": 163,
+          "score": 130.21231404958678,
+          "prior_scored_minutes": 146,
+          "prior_last_below_ms": 1796081723271,
+          "missing_earlier_minutes": 18
+        }
+      },
+      "unscored_minutes_since_creation": 23
+    }
+  }
+}

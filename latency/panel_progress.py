@@ -13,7 +13,8 @@ KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
 signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
-paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists""".split()
+paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists
+precip-settlement-source annual-side-books""".split()
 LIMIT = 256 * 1024
 
 
@@ -599,6 +600,28 @@ def dated_progress(data, result):
                     and running("recording", poll, 15) == ACTIVE
                 )
         result[key] = item(counter, stamp, ACTIVE if active else WAITING)
+
+    settlement = read(folder / "precipitation-review.json")
+    if settlement:
+        stamp = utc(settlement.get("as_of_utc"))
+        counter = (
+            f"Правил корзин — {num(settlement.get('rule_markets'))}"
+            f" · подтверждён диапазон — {num(settlement.get('closed_winning_ladders'))}"
+            f" из {num(settlement.get('observed_ladders'))} городов"
+            f" · точная цифра расчёта — у {num(settlement.get('exact_values_confirmed'))}"
+        )
+        if settlement.get("conflicts"):
+            counter += f" · противоречий — {num(settlement['conflicts'])}"
+        result["precip-settlement-source"] = item(counter, stamp, result["dated-precip"]["state"])
+
+    annual = read(folder / "annual-review.json")
+    if annual:
+        stamp = utc(annual.get("sealed_through_ns"), 10**9)
+        counter = (
+            f"Проверено окон после сделок кандидатов — {num(annual.get('windows_observed'))}"
+            f" · подтверждённых победителей главных рынков — {num(annual.get('winner_tokens_confirmed'))}"
+        )
+        result["annual-side-books"] = item(counter, stamp, result["dated-lists"]["state"])
 
 
 def progress(data: Path) -> dict[str, dict]:

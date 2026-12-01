@@ -33,6 +33,21 @@ def test_dated_tasks_require_evidence_for_their_own_markets(tmp_path):
     assert progress(tmp_path)["dated-precip"]["state"] == WAITING
 
 
+def test_dated_review_counters_keep_candidates_and_confirmed_results_separate(tmp_path):
+    base = tmp_path / "dated-records"
+    now = datetime.now(UTC)
+    write(base / "annual-review.json", sealed_through_ns=int(now.timestamp() * 10**9),
+          windows_observed=1, winner_tokens_confirmed=0)
+    write(base / "precipitation-review.json", as_of_utc=now.isoformat(), rule_markets=20,
+          observed_ladders=3, closed_winning_ladders=1, exact_values_confirmed=0, conflicts=1)
+    rows = progress(tmp_path)
+    assert "кандидатов — 1" in rows["annual-side-books"]["counter"]
+    assert "победителей главных рынков — 0" in rows["annual-side-books"]["counter"]
+    assert "диапазон — 1 из 3" in rows["precip-settlement-source"]["counter"]
+    assert "точная цифра расчёта — у 0" in rows["precip-settlement-source"]["counter"]
+    assert "противоречий — 1" in rows["precip-settlement-source"]["counter"]
+
+
 def test_two_day_archive_keeps_completed_hours_visible_after_restart(tmp_path):
     folder = tmp_path / "lead3-archive/semantic-2051"
     name = "hours/2026-08-18/2026-08-18T14"

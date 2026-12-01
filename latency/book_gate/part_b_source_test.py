@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 from decimal import Decimal
-from hashlib import sha256
+from hashlib import sha1, sha256
 import io
 import json
 from urllib.error import HTTPError
@@ -157,3 +157,80 @@ def test_common_refusal_persists_for_every_archive_consumer(tmp_path, monkeypatc
     assert len(calls) == 1
     state = json.loads((tmp_path / net.POLICY).read_bytes())
     assert state["huggingface.co"]["stop"] == "HTTP 403"
+
+
+class ManifestReader:
+    hour = "2026-10-27T02"
+    location = "2026-10-27/02"
+    name = hour + ".manifest.json"
+
+    def __init__(self, size, *, lfs=False):
+        self.calls = []
+        document = json.dumps(
+            {"hour": self.location, "layout_check": "PASS", "sub_tag_rows": {}}
+        ).encode()
+        self.raw = document.ljust(size)
+        spec = {
+            "type": "file",
+            "path": f"v3.1/{self.location}/{self.name}",
+            "size": size,
+        }
+        if lfs:
+            spec["lfs"] = {"oid": sha256(self.raw).hexdigest(), "size": size}
+        else:
+            spec["oid"] = sha1(f"blob {size}\0".encode() + self.raw).hexdigest()
+        self.listing = [spec]
+        self.shorten_at = None
+
+    def fetch(self, url, limit, byte_range=None):
+        self.calls.append((url, limit, byte_range))
+        assert limit <= src.INDEX_RESPONSE_LIMIT
+        if url == src.API + self.location + "?limit=1000":
+            return json.dumps(self.listing).encode()
+        assert url == src.ROOT + "/" + self.location + "/" + self.name
+        if not self.listing:
+            raise HTTPError(url, 404, "absent", {}, None)
+        if byte_range is None:
+            assert len(self.raw) <= limit
+            return self.raw
+        start, end, size = byte_range
+        assert size == len(self.raw) and end - start + 1 == limit
+        data = self.raw[start : end + 1]
+        return data[:-1] if start == self.shorten_at else data
+
+
+@pytest.mark.parametrize(
+    "size,lfs", [(500, False), (5_499_453, True), (5_499_453, False)]
+)
+def test_index_checks_manifest_identity_in_bounded_requests(size, lfs):
+    reader = ManifestReader(size, lfs=lfs)
+    _, doc, digest, _ = src.index(reader, reader.hour)
+    assert doc["hour"] == reader.location and digest == sha256(reader.raw).hexdigest()
+    assert len(reader.calls) == (2 if size == 500 else 3)
+    assert [call[2] for call in reader.calls[1:]] == (
+        [None] if size == 500 else [(0, 3_999_999, size), (4_000_000, size - 1, size)]
+    )
+
+
+@pytest.mark.parametrize("lfs", [False, True])
+def test_index_fails_closed_on_wrong_manifest_hash(lfs):
+    reader = ManifestReader(500, lfs=lfs)
+    reader.raw = reader.raw.replace(b"PASS", b"pass")
+    with pytest.raises(ValueError, match="differs from pinned Git object"):
+        src.index(reader, reader.hour)
+
+
+def test_index_rejects_partial_or_oversize_manifest_and_preserves_404():
+    reader = ManifestReader(5_499_453)
+    reader.shorten_at = 4_000_000
+    with pytest.raises(ValueError, match="incomplete archive manifest range"):
+        src.index(reader, reader.hour)
+    reader.calls.clear()
+    reader.listing[0]["size"] = src.MANIFEST_SIZE_LIMIT + 1
+    with pytest.raises(ValueError, match="outside bounded read"):
+        src.index(reader, reader.hour)
+    assert len(reader.calls) == 1
+    reader.listing.clear()
+    with pytest.raises(HTTPError) as caught:
+        src.index(reader, reader.hour)
+    assert caught.value.code == 404

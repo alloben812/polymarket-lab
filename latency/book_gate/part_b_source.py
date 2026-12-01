@@ -3,7 +3,7 @@
 from collections import Counter
 from datetime import datetime, UTC, timedelta
 from decimal import Decimal
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 from pathlib import Path
 import re
@@ -23,6 +23,8 @@ ENDS = {
 }
 PROTO = "97e1b3f"
 API = "https://huggingface.co/api/datasets/" + DATASET + "/tree/" + REVISION + "/v3.1/"
+INDEX_RESPONSE_LIMIT = 4_000_000
+MANIFEST_SIZE_LIMIT = 16_000_000
 GAMMA = "https://gamma-api.polymarket.com/markets"
 MENTION = re.compile(r"(?<![a-z0-9])(say|says|said|mention|mentions)(?![a-z0-9])")
 
@@ -47,7 +49,42 @@ def hash_json(obj):
 def index(r, hour):
     loc = hour[:10] + "/" + hour[11:]
     base = ROOT + "/" + loc + "/"
-    doc = r.fetch(base + hour + ".manifest.json", 4_000_000)
+    listing = json.loads(r.fetch(API + loc + "?limit=1000", INDEX_RESPONSE_LIMIT))
+    if len(listing) >= 1000:
+        raise ValueError("archive listing reached pagination limit")
+    tree = {v["path"].split("/")[-1]: v for v in listing if v["type"] == "file"}
+    name = hour + ".manifest.json"
+    spec = tree.get(name)
+    if spec is None:
+        # Preserve the runner's historical HTTP 404 / missing-hour checkpoint.
+        r.fetch(base + name, INDEX_RESPONSE_LIMIT)
+        raise ValueError("archive manifest missing from pinned directory listing")
+    if spec["path"] != f"v3.1/{loc}/{name}":
+        raise ValueError("wrong archive manifest path")
+    size = spec["size"]
+    if type(size) is not int or not 0 < size <= MANIFEST_SIZE_LIMIT:
+        raise ValueError(f"archive manifest size outside bounded read: {size}")
+    if size <= INDEX_RESPONSE_LIMIT:
+        doc = r.fetch(base + name, size)
+    else:
+        doc = bytearray()
+        for start in range(0, size, INDEX_RESPONSE_LIMIT):
+            end = min(start + INDEX_RESPONSE_LIMIT, size)
+            part = r.fetch(base + name, end - start, (start, end - 1, size))
+            if len(part) != end - start:
+                raise ValueError("incomplete archive manifest range")
+            doc.extend(part)
+    digest = sha256(doc).hexdigest()
+    if spec.get("lfs"):
+        matches = (
+            digest == spec["lfs"].get("oid") and spec["lfs"].get("size", size) == size
+        )
+    else:
+        blob = sha1(f"blob {size}\0".encode())
+        blob.update(doc)
+        matches = blob.hexdigest() == spec.get("oid")
+    if len(doc) != size or not matches:
+        raise ValueError("archive manifest differs from pinned Git object")
     m = json.loads(doc)
     if (
         m["hour"] != loc
@@ -55,11 +92,7 @@ def index(r, hour):
         or not isinstance(m.get("sub_tag_rows"), dict)
     ):
         raise ValueError("archive manifest hour, layout or tag coverage is invalid")
-    listing = json.loads(r.fetch(API + loc + "?limit=1000", 4_000_000))
-    if len(listing) >= 1000:
-        raise ValueError("archive listing reached pagination limit")
-    tree = {v["path"].split("/")[-1]: v for v in listing if v["type"] == "file"}
-    return base, m, sha256(doc).hexdigest(), tree
+    return base, m, digest, tree
 
 
 def descriptor(f, tree):

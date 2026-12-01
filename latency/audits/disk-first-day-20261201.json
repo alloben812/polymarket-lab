@@ -1,0 +1,33 @@
+{
+  "total": {
+    "observed_utc": "2026-12-01T18:36:45.045+00:00",
+    "allocated_bytes": 24150548480,
+    "quota_bytes": 50000000000,
+    "quota_headroom_bytes": 25849451520,
+    "filesystem_free_bytes": 690535542784,
+    "scan_elapsed_ms": 74,
+    "daily_threshold_bytes": 3000000000,
+    "daily_comparison": {
+      "from_utc": "2026-11-30T18:34:55.396+00:00",
+      "from_allocated_bytes": 2220703744,
+      "elapsed_seconds": 86509.649,
+      "net_change_bytes": 21929844736,
+      "net_change_bytes_per_24h": 21902049053
+    },
+    "above_daily_threshold": true,
+    "state": "measured"
+  },
+  "baseline_ns": 1796063695396387000,
+  "end_ns": 1796150205045809000,
+  "retained_C12_sealed_minutes": {
+    "first_minute": 29934525,
+    "last_elapsed_minute": 29935835,
+    "files": 1291,
+    "allocated_bytes": 10130112512
+  },
+  "retained_5_2_completed_session": {
+    "path": "c4-legacy/runs/c9fc535483462d9707a462d4dba4936e658bf9d5d80aec1247e8d0861b3b9e27/20261130T194911Z-383d25",
+    "files": 1145,
+    "allocated_bytes": 4849729536
+  }
+}

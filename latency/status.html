@@ -65,7 +65,10 @@
     .filter-options span{display:block;padding:7px clamp(9px,2vw,17px);border-radius:6px;color:var(--muted);font-size:.9rem;font-weight:650}
     .sr-only,.filter-options input{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
     .filter-options input:checked+span{background:var(--ink);color:var(--panel)}
-    .filter-options input:focus-visible+span{outline:2px solid var(--active);outline-offset:2px}
+    #filter-remaining+span{background:var(--warn-bg);color:var(--warn)}
+    #filter-remaining:checked+span{outline:2px solid var(--warn);outline-offset:-2px}
+    #remaining-count{font:inherit;font-variant-numeric:tabular-nums}
+    #work-filter input:focus-visible+span{outline:2px solid var(--active);outline-offset:2px}
     #filter-hint{margin:6px 0 0;color:var(--muted);font-size:.84rem}
     @media(max-width:390px){.filter-options span{padding:7px 6px;font-size:.85rem}}
     .service-heading{margin:0 0 10px;font-size:1.07rem}
@@ -103,7 +106,7 @@
     <fieldset id="work-filter"><legend class="sr-only">Фильтр задач и процессов по состоянию</legend>
       <div class="filter-options">
         <label><input type="radio" name="work-filter" id="filter-all" value="all" checked><span>Все</span></label>
-        <label><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось</span></label>
+        <label><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось<small id="remaining-count" title="Задачи в очереди или в ожидании"></small></span></label>
         <label><input type="radio" name="work-filter" id="filter-active" value="active"><span>В процессе</span></label>
         <label><input type="radio" name="work-filter" id="filter-done" value="done"><span>Готово</span></label>
       </div>
@@ -237,6 +240,7 @@
     function showCoordinator(data) {
       const now = Date.now();
       const tasks = Array.isArray(data?.tasks) ? [...data.tasks,...(data.backlog || []),...(data.plan_backlog || [])].filter(task => task && typeof task === 'object') : null;
+      byId('remaining-count').textContent = tasks ? ' · '+tasks.filter(task => taskGroup(task.state) === 'remaining').length : '';
       const fresh = (tasks || []).map(task => {
         const age = now - utcMillis(task.accepted_utc || (task.state === 'в очереди' && task.source_utc));
         return age >= 0 && age < 2*60*60*1000;

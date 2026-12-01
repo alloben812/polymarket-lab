@@ -1995,8 +1995,8 @@ def cmd_selftest(a) -> int:  # noqa: C901
                                               / 3600, 2)) < 0.01, json.dumps(fq[:1]))
         bk_ = recs("book")
         expect("minute record: adjusted spread, band, own score, others' in-band score, in-band sides",
-               bk_ and all(k in bk_[1] for k in ("adj_spread", "band", "own_score", "others_score", "in_band"))
-               and bk_[1]["adj_spread"] == "0.02" and bk_[1]["in_band"] == "both", json.dumps(bk_[1])[:200])
+               bk_ and all(k in bk_[-1] for k in ("adj_spread", "band", "own_score", "others_score", "in_band"))
+               and bk_[-1]["adj_spread"] == "0.02" and bk_[-1]["in_band"] == "both", json.dumps(bk_[-1])[:200])
         check("end_utc more than 50 h away refused",
               lambda: run_cfg(FakeEnv(client, False, T0, {cid: spec(1)}), False, [cid], end_h=51), True)
 
@@ -2146,42 +2146,73 @@ def cmd_selftest(a) -> int:  # noqa: C901
         expect(f"held position: mark {MAX_MARK_AGE_S} s old -> no stop; older -> stop (loss stop cannot value it)",
                ok_before and sm.stopping and "no book read" in sm.stop_reason, sm.stop_reason)
 
-        # filled cap: filled + resting + new <= 100
-        m_ = Mkt(cid, "x", {"size": Decimal(20), "yes_token": "1", "no_token": "2"})
+        # caps on constructed states. check_caps order: per-order, per-market, all resting, filled, worst case, loss
+        # stop, daily placements; each refusal names its cap, so a removed or raised check changes the message.
+        P = Decimal
+
+        def qq(k, c, side, price, size, **kw):
+            return Quote(k, c, side, "1" if side == "yes" else "2", P(price), P(size), P("0.5"), T0, 0, **kw)
+
+        def filled_q(k, c, side, price, size):
+            return qq(k, c, side, price, size, status="posted", closed=True, matched=P(size))
+        half = {"yes": P("0.5"), "no": P("0.5")}
         s_ = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)
+        m_, m2_ = Mkt(cid, "x", {"size": P(20)}), Mkt(cid2, "y", {"size": P(20)})
+        m_.mark = m2_.mark = half
+        m_.quotes = [qq("r1", cid, "yes", "0.50", 54, status="posted")]                       # resting 27
         s_.markets = [m_]
-        q_ = Quote("k", cid, "yes", "1", Decimal("0.45"), Decimal(200), Decimal("0.5"), T0, 0, status="posted",
-                   closed=True, matched=Decimal(200))
-        m_.quotes.append(q_)
-        check("filled cap: filled 90 + new 10.00 = 100 accepted", lambda: s_.check_caps(m_, Decimal("10")), False)
-        check("filled cap: filled 90 + new 10.01 > 100 refused", lambda: s_.check_caps(m_, Decimal("10.01")), True)
-        q_.matched = Decimal(100)
-        m_.quotes.append(Quote("k2", cid, "no", "2", Decimal("0.50"), Decimal(60), Decimal("0.5"), T0, 0,
-                               status="posted"))
-        check_msg("filled cap: filled 45 + resting 30 + new 25.01 > 100 refused (resting counted as if filled)",
-                  lambda: s_.check_caps(Mkt("c9", "r", {}), Decimal("25.01")), "filled cap")
-        check_msg("per-order cap: 30.01 refused", lambda: s_.check_caps(Mkt("c9", "r", {}), Decimal("30.01")),
+        check_msg("per-order cap: 30.01 refused", lambda: s_.check_caps(Mkt("c9", "r", {}), P("30.01")),
                   "per-order cap")
-        check_msg("per-market cap: resting 30 + 25.01 > 55 refused", lambda: s_.check_caps(m_, Decimal("25.01")),
+        check_msg("per-market cap: resting 27 + 28.01 > 55 refused", lambda: s_.check_caps(m_, P("28.01"), "no"),
                   "per-market cap")
-        q_.matched = Decimal(0)
-        m2_ = Mkt(cid2, "y", {"size": Decimal(20)})
-        m2_.quotes = [Quote("k3", cid2, "yes", "3", Decimal("0.50"), Decimal(54), Decimal("0.5"), T0, 0,
-                            status="posted"),
-                      Quote("k4", cid2, "no", "4", Decimal("0.50"), Decimal(54), Decimal("0.5"), T0, 0,
-                            status="posted")]
-        m3_ = Mkt("c3", "z", {"size": Decimal(20)})
-        m3_.quotes = [Quote("k5", "c3", "yes", "5", Decimal("0.50"), Decimal(100), Decimal("0.5"), T0, 0,
-                            status="dry-run")]
-        s_.markets = [m_, m2_, m3_]
-        check_msg("total cap: resting 30 + 54 + 50 + new 30 = 164 > 150 refused",
-                  lambda: s_.check_caps(Mkt("c4", "w", {}), Decimal("30")), "all markets resting")
+        m_.quotes.append(qq("r2", cid, "no", "0.50", 54, status="posted"))                    # resting 54
+        s_.markets = [m_, m2_]
+        check_msg("all-markets resting cap 60: resting 54 + new 6.01 = 60.01 refused",
+                  lambda: s_.check_caps(m2_, P("6.01"), "yes"), "all markets resting")
+        # filled cap 60: Yes 15 / No 15 bought in m_, Yes 15 / No 12.50 in m2_: filled 57.50, worst case 15 + 15 = 30
+        m_.quotes = [filled_q("f1", cid, "yes", "0.50", 30), filled_q("f2", cid, "no", "0.50", 30)]
+        m2_.quotes = [filled_q("f3", cid2, "yes", "0.50", 30), filled_q("f4", cid2, "no", "0.50", 25)]
+        check("filled cap: filled 57.50 + new No 2.50 = 60 (worst case exactly 30) accepted",
+              lambda: s_.check_caps(m2_, P("2.50"), "no"), False)
+        check_msg("filled cap: filled 57.50 + new 2.51 = 60.01 > 60 refused",
+                  lambda: s_.check_caps(m2_, P("2.51"), "no"), "filled cap")
+        m_.quotes = [qq("f5", cid, "yes", "0.50", 54, status="posted"), qq("f6", cid, "no", "0.50", 54, status="posted")]
+        m2_.quotes = [filled_q("f7", cid2, "yes", "0.50", 2)]
+        check_msg("filled cap counts resting as if filled: filled 1 + resting 54 + new 5.50 = 60.50 > 60 refused",
+                  lambda: s_.check_caps(m2_, P("5.50"), "no"), "filled cap")
+        # worst-case cap 30
+        m_.quotes = [filled_q("w1", cid, "yes", "0.50", 50)]                                    # Yes bought for 25
         s_.markets = [m_]
+        check("worst case: Yes bought for 25 + a new No order of 25 in the same market -> max(25, 25) = 25 accepted "
+              "(if Yes loses, the No shares cannot)", lambda: s_.check_caps(m_, P("25"), "no"), False)
+        check("worst case: Yes 25 + new Yes 5.00 = 30 accepted", lambda: s_.check_caps(m_, P("5"), "yes"), False)
+        check_msg("worst case: Yes 25 + new Yes 5.01 = 30.01 > 30 refused", lambda: s_.check_caps(m_, P("5.01"), "yes"),
+                  "worst-case cap")
+        m3_ = Mkt("0x" + "3c" * 32, "z", {"size": P(20)})
+        m_.quotes = [filled_q("w2", cid, "yes", "0.40", 40)]                                    # 16, then retired
+        m_.retired, m_.mark = "not on the reward list", {"yes": P("0.40"), "no": P("0.60")}
+        m2_.quotes = [qq("w3", cid2, "no", "0.50", 20, status="post-error")]                   # unknown outcome: 10
+        s_.markets = [m_, m2_, m3_]
+        expect("worst case: a post-error order with unknown outcome counts in full (resting and, worse, filled)",
+               m2_.worst_case() == 10 and s_.worst_case() == 26, f"{m2_.worst_case()} / {s_.worst_case()}")
+        check("worst case: retired market's Yes 16 + other market's unknown order 10 + new 4.00 in a third = 30 accepted",
+              lambda: s_.check_caps(m3_, P("4"), "yes"), False)
+        check_msg("worst case: ... + new 4.01 = 30.01 refused (retired market and unknown order both counted)",
+                  lambda: s_.check_caps(m3_, P("4.01"), "yes"), "worst-case cap")
+        # N3: the loss stop is checked before every new order
+        s_.markets = [m_, m3_]
+        m_.mark = {"yes": P("0"), "no": P("1")}                                                # Yes 40 sh: loss 16
+        check("loss stop before an order: loss 16 < 20 -> accepted", lambda: s_.check_caps(m3_, P("1"), "yes"), False)
+        m_.quotes = [filled_q("w4", cid, "yes", "0.50", 40)]                                    # cost 20, mark 0
+        check_msg("loss stop before an order (review N3): loss 20.00 >= 20 -> refused",
+                  lambda: s_.check_caps(m3_, P("1"), "yes"), "loss stop")
+        m_.retired = ""
+        s_.markets = []
         STOP_FILE.write_text("")
-        check("STOP file -> order refused", lambda: s_.check_caps(Mkt("c5", "v", {}), Decimal("1")), True)
+        check("STOP file -> order refused", lambda: s_.check_caps(Mkt("c5", "v", {}), P("1")), True)
         STOP_FILE.unlink()
         s_.env.t = T0 + 3601
-        check("end time passed -> order refused", lambda: s_.check_caps(Mkt("c6", "u", {}), Decimal("1")), True)
+        check("end time passed -> order refused", lambda: s_.check_caps(Mkt("c6", "u", {}), P("1")), True)
 
         # daily placement cap from earlier files
         clean()

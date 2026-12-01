@@ -39,3 +39,17 @@ def test_missed_order_records_no_exposure():
     verify_fill(row, 5)
     with pytest.raises(ValueError):
         verify_fill({**row, "cost_usd": ".01"}, 5)
+
+
+def test_fee_matches_registered_per_level_rounding_at_decimal_half_step():
+    row = dict(
+        status="filled",
+        shares="10.26666666666666666666666667",
+        cost_usd="10.00260",
+        fee_usd="0.00260",
+        limit="0.975",
+        fill_levels=[["0.974", "10"], ["0.975", "0.2666666666666666666666666667"]],
+    )
+    verify_fill(row, 5)
+    with pytest.raises(ValueError, match="fee or cost"):
+        verify_fill({**row, "cost_usd": "10.00259", "fee_usd": "0.00259"}, 5)

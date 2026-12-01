@@ -1,4 +1,4 @@
-"""Offline audit of the sealed August 18 cohort against the coordinator's published rows."""
+"""Offline audit of the sealed daily cohort against the coordinator's published rows."""
 
 import argparse
 from collections import Counter
@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 import sqlite3
 import subprocess
+
+from pmlab.fees import taker_fee
 
 DAY = "2026-08-18"
 HOUR = 3_600_000
@@ -42,7 +44,7 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def catalog(root):
+def catalog(root, day=DAY):
     bounds = json.loads((root / "bounds.json").read_bytes())
     markets, excluded, hours = {}, {}, {}
     uri = (root / "catalog-v2.sqlite").resolve().as_uri() + "?mode=ro"
@@ -51,7 +53,7 @@ def catalog(root):
         for (text,) in conn.execute("SELECT body FROM markets"):
             m = json.loads(text)
             end, close = m["end_ms"], m["close_ms"]
-            if iso(end)[:10] != DAY:
+            if iso(end)[:10] != day:
                 continue
             start = end - HOUR
             if start < bounds["start_ms"]:
@@ -84,13 +86,13 @@ def verify_hours(root, expected, receipt):
         set(expected) == set(manifests), "planned hours differ from decision receipt"
     )
     for label, ids in sorted(expected.items()):
-        base = root / "hours" / DAY
+        base = root / "hours" / receipt["day"]
         note = json.loads((base / (label + ".json")).read_bytes())
         own = note.pop("receipt_sha256")
         require(json_digest(note) == own, "hour receipt hash mismatch")
         require(
             note["hour"] == label
-            and note["day"] == DAY
+            and note["day"] == receipt["day"]
             and note["archive"] == manifests[label],
             "hour not bound to the decision receipt",
         )
@@ -131,13 +133,13 @@ def verify_hours(root, expected, receipt):
     return result, observed
 
 
-def reference(journal_repo):
+def reference(journal_repo, day=DAY):
     raw = subprocess.check_output(
         ["git", "-C", str(journal_repo), "show", f"{REF}:{JOURNAL}"]
     )
     rows = {}
     for line in raw.decode().splitlines():
-        if not line.startswith("| 08-18 "):
+        if not line.startswith(f"| {day[5:]} "):
             continue
         at, slug, status, ask, won, side = [
             s.strip() for s in line.strip("|").split("|")
@@ -146,12 +148,18 @@ def reference(journal_repo):
         key = (millis(utc), slug)
         require(key not in rows, "duplicate reference key")
         rows[key] = dict(
-            status=status,
+            status=status.split(" ", 1)[0],
             ask=ask,
             won={"да": True, "нет": False, "-": None}[won],
             view={"своя": "native", "зеркало": "complement"}[side],
         )
-    require(len(rows) == 5, "unexpected published first-date table")
+        if "двух missed" in status:
+            rows[key]["prior_attempts"] = ["missed", "missed"]
+        elif "после below_min" in status:
+            rows[key]["prior_attempts"] = ["below_min"]
+    require(
+        len(rows) == {DAY: 5, "2026-08-19": 15}[day], "unexpected published date table"
+    )
     return rows, digest(raw)
 
 
@@ -159,7 +167,11 @@ def verify_fill(row, min_size):
     levels = [(Decimal(p), Decimal(q)) for p, q in row.get("fill_levels", [])]
     if row["status"] != "filled":
         require(
-            not levels and Decimal(row["cost_usd"]) == Decimal(row["shares"]) == 0,
+            not levels
+            and Decimal(row.get("fee_usd", "0"))
+            == Decimal(row["cost_usd"])
+            == Decimal(row["shares"])
+            == 0,
             "cost in unfilled row",
         )
         return
@@ -169,10 +181,7 @@ def verify_fill(row, min_size):
     require(
         principal <= Decimal("10") + Decimal("1e-20"), "fill exceeds principal budget"
     )
-    fee = sum(
-        (q * Decimal("0.01") * p * (1 - p)).quantize(Decimal("0.00001"))
-        for p, q in levels
-    )
+    fee = sum(Decimal(str(taker_fee(float(q), float(p), 0.01))) for p, q in levels)
     require(
         all(0 < p <= Decimal(row["limit"]) and q > 0 for p, q in levels),
         "fill above limit or invalid size",
@@ -188,16 +197,16 @@ def verify_fill(row, min_size):
     )
 
 
-def audit(root, journal_repo):
-    receipt_file = root / "days" / (DAY + ".json")
+def audit(root, journal_repo, day=DAY):
+    receipt_file = root / "days" / (day + ".json")
     receipt = json.loads(receipt_file.read_bytes())
-    require(receipt["day"] == DAY, "wrong decision date")
+    require(receipt["day"] == day, "wrong decision date")
     tape = receipt_file.parent / receipt["file"]
     require(
         digest(tape.read_bytes()) == receipt["sha256"],
         "decision ledger checksum mismatch",
     )
-    market_map, excluded, planned = catalog(root)
+    market_map, excluded, planned = catalog(root, day)
     require(
         excluded == {o["slug"]: o["reason"] for o in receipt["excluded"]},
         "exclusion set differs",
@@ -213,6 +222,9 @@ def audit(root, journal_repo):
             item = json.loads(line)
             m, grid = item["market"], item["grids"][0]
             cid = m["condition_id"]
+            require(
+                Decimal(m["fixed_rate"]) == Decimal("0.01"), "unexpected protocol rate"
+            )
             require(
                 cid not in ids and all(m[k] == v for k, v in market_map[cid].items()),
                 "decision catalog identity mismatch",
@@ -301,7 +313,7 @@ def audit(root, journal_repo):
         "coverage counters differ",
     )
 
-    peer, peer_sha = reference(journal_repo)
+    peer, peer_sha = reference(journal_repo, day)
     rows = []
     for key, expected in sorted(peer.items()):
         actual = decisions.get(key)
@@ -310,9 +322,16 @@ def audit(root, journal_repo):
             flags = {
                 k: actual[k] == v
                 for k, v in expected.items()
-                if v is not None and k != "ask"
+                if v is not None and k not in ("ask", "prior_attempts")
             }
             flags["ask"] = Decimal(str(actual["ask"])) == Decimal(expected["ask"])
+            if "prior_attempts" in expected:
+                prior = [
+                    r["status"]
+                    for (t, slug), r in sorted(decisions.items())
+                    if t < key[0] and slug == key[1]
+                ]
+                flags["prior_attempts"] = prior == expected["prior_attempts"]
         rows.append(
             dict(
                 utc=iso(key[0]),
@@ -329,7 +348,7 @@ def audit(root, journal_repo):
     ]
     denominator = sum(bbo.values())
     return dict(
-        day=DAY,
+        day=day,
         phase_seconds=0,
         receipt_sha256=digest(receipt_file.read_bytes()),
         decision_tape_sha256=receipt["sha256"],
@@ -362,7 +381,11 @@ def audit(root, journal_repo):
         local_without_published_row=[
             d for k, d in sorted(decisions.items()) if k not in peer
         ],
-        scope_note="First date only. Published rows are individually checked. Unlisted local retries have no peer row. Two-date stop and final data-quality gate remain open.",
+        scope_note=(
+            "First date only. Published rows are individually checked. Unlisted local retries have no peer row. Two-date stop and final data-quality gate remain open."
+            if day == DAY
+            else "Second date only. Local retries absent from the printed table are listed separately; the joint stop is calculated across both dates."
+        ),
     )
 
 

@@ -1,0 +1,252 @@
+{
+  "cutoff": "2026-12-01T16:50:00.014215000Z",
+  "inputs_sha256": {
+    "seattle-gamma-1646.json.gz": "8d3f68faf9cc5da787304008d5b8200bdd6a5348da856afcc52bea1fd41a5dd5",
+    "catalog-20261201T002203Z.json.gz": "b284c515c029ed24825e506d04f55fec2cc0b4482b3a8621f32d7f5798dd0ef5",
+    "seatac-cli-0221-20261201.json": "651989231c73d7e3093e26af0d6fa49e99af8a338c8c7bab413035ce42eae754",
+    "seattle-clm-1131-20261201.json": "d669aca831112b8b1f628827b1f50cada84c9feca8a7556e370f5df321045e98",
+    "01796143500025737000.jsonl.zst": "e550fd1659eeacc2a2eb5ce40ce136b90e2b23271a4e400c55f23b5d355fe4e3",
+    "01796143680081411000.jsonl.zst": "429b342c9ee9ed9fdded4ac3b170bd7352fd75a918ef37d45145ac0f50cc09a7"
+  },
+  "gamma": {
+    "request": "/events/1283558",
+    "last_direct_open": "2026-12-01T14:43:40.733000000Z",
+    "prior_response_sha256": "3e48e22753b31fe04f26f784b37f350c4f58ffbcc5d4ac36d224d24f7ed108c0",
+    "event_close": "2026-12-01T15:11:49Z",
+    "first_direct_terminal": "2026-12-01T16:46:18.705000000Z",
+    "response_sha256": "693f2a6db8454b19a18eaa85dc24d653b118a05a77d885e9307b6acc9ad98777",
+    "normalized_state_sha256": "ca8ce28dbd8693cb293ae6cbf47973209e16b0991396ba27fc7a6722963cb732"
+  },
+  "seven_contracts": [
+    {
+      "market_id": "6422691",
+      "condition_id": "0xf5206dfa43e17a1739dedd776c7af260729f6823469e0ebf26becfd6e277ffd9",
+      "bracket": "<3\"",
+      "payout": "No",
+      "token_payouts": [
+        "0",
+        "1"
+      ],
+      "market_closed_utc": "2026-12-01T15:11:52.574140+00:00"
+    },
+    {
+      "market_id": "6422692",
+      "condition_id": "0x02567e8a96831e31bb0bb1c0270e96b4ca0a22957ee335d22c9eecc442331512",
+      "bracket": "3-4.5\"",
+      "payout": "No",
+      "token_payouts": [
+        "0",
+        "1"
+      ],
+      "market_closed_utc": "2026-12-01T15:11:52.577377+00:00"
+    },
+    {
+      "market_id": "6422693",
+      "condition_id": "0x97e3b639ccf6e6b575759cb010975bbb437ebccb744f2904b675ff5929fbc2c9",
+      "bracket": "4.5-5\"",
+      "payout": "No",
+      "token_payouts": [
+        "0",
+        "1"
+      ],
+      "market_closed_utc": "2026-12-01T15:11:52.580428+00:00"
+    },
+    {
+      "market_id": "6422694",
+      "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+      "bracket": "5-5.75\"",
+      "payout": "Yes",
+      "token_payouts": [
+        "1",
+        "0"
+      ],
+      "market_closed_utc": "2026-12-01T15:11:52.586337+00:00"
+    },
+    {
+      "market_id": "6422695",
+      "condition_id": "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69",
+      "bracket": "5.75-6.75\"",
+      "payout": "No",
+      "token_payouts": [
+        "0",
+        "1"
+      ],
+      "market_closed_utc": "2026-12-01T15:11:52.589231+00:00"
+    },
+    {
+      "market_id": "6422696",
+      "condition_id": "0xbc75316cae1610c11b2bf9c06e1479ab70a1268a58398d188ff4977245f41f41",
+      "bracket": "6.75-7.75\"",
+      "payout": "No",
+      "token_payouts": [
+        "0",
+        "1"
+      ],
+      "market_closed_utc": "2026-12-01T15:11:52.583232+00:00"
+    },
+    {
+      "market_id": "6422697",
+      "condition_id": "0xf7801c32b3a756dec0a032b2cc8a0a7ab027c3a33e5af3d1f9513509de57de73",
+      "bracket": ">7.75\"",
+      "payout": "No",
+      "token_payouts": [
+        "0",
+        "1"
+      ],
+      "market_closed_utc": "2026-12-01T15:11:52.592292+00:00"
+    }
+  ],
+  "station_documents": {
+    "SEW": {
+      "station": "SEATTLE WA WFO",
+      "value_inches": "5.32",
+      "text_sha256": "dc96a698d6508a9ce2a22ca281071b9a4b9710c5842cfa2add2213c79531d910",
+      "first_received": "2026-12-01T11:34:39.299515000Z",
+      "bracket": "5-5.75\"",
+      "official_token_outcome": "Yes",
+      "finalized": false
+    },
+    "SEA": {
+      "station": "SEATTLE-TACOMA WA AIRPORT",
+      "value_inches": "6.07",
+      "text_sha256": "67eb9cacf349f619422a9485307fc0707298e547bb15aab47d9c81d0e8003fb7",
+      "first_received": "2026-12-01T11:42:18.864903000Z",
+      "bracket": "5.75-6.75\"",
+      "official_token_outcome": "No",
+      "finalized": false
+    }
+  },
+  "contract_source_exhibits_at_cutoff": 0,
+  "exact_finalized_NOAA_value": null,
+  "modeled_single_wallet": {
+    "start_usd": "50",
+    "earlier_NO": {
+      "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+      "token": "71436554573447760225030674058911702445843897018294025768960515196515348578858",
+      "side": "No",
+      "bracket": "5-5.75\"",
+      "first_available_grid": "2026-12-01T02:42:00.000000000Z",
+      "shares": "109.626841",
+      "legs": [
+        [
+          "0.44",
+          "15.000000"
+        ],
+        [
+          "0.45",
+          "40.000000"
+        ],
+        [
+          "0.46",
+          "54.626841"
+        ]
+      ],
+      "spend_before_fee_usd": "49.728347",
+      "fee_usd": "0.271653",
+      "total_usd": "50.000000",
+      "payout_usd": "0.000000",
+      "net_usd": "-50.000000"
+    },
+    "later_YES_shares": "0",
+    "ending_cash_usd": "0",
+    "net_usd": "-50.000000"
+  },
+  "alternative_hold_same_starting_cash_until_CLM": {
+    "condition_id": "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69",
+    "token": "103231816104270770427841836899453019625360731019134738550685605880641395588993",
+    "side": "Yes",
+    "bracket": "5.75-6.75\"",
+    "first_available_grid": "2026-12-01T11:43:00.000000000Z",
+    "shares": "1373.910600",
+    "legs": [
+      [
+        "0.01",
+        "70.000000"
+      ],
+      [
+        "0.011",
+        "60.000000"
+      ],
+      [
+        "0.014",
+        "150.000000"
+      ],
+      [
+        "0.015",
+        "190.000000"
+      ],
+      [
+        "0.017",
+        "23.000000"
+      ],
+      [
+        "0.019",
+        "20.000000"
+      ],
+      [
+        "0.02",
+        "20.000000"
+      ],
+      [
+        "0.021",
+        "26.000000"
+      ],
+      [
+        "0.029",
+        "191.630000"
+      ],
+      [
+        "0.043",
+        "87.000000"
+      ],
+      [
+        "0.058",
+        "230.000000"
+      ],
+      [
+        "0.059",
+        "85.000000"
+      ],
+      [
+        "0.06",
+        "107.000000"
+      ],
+      [
+        "0.065",
+        "114.280600"
+      ]
+    ],
+    "spend_before_fee_usd": "49.528509",
+    "fee_usd": "0.471491",
+    "total_usd": "50.000000",
+    "payout_usd": "0.000000",
+    "net_usd": "-50.000000"
+  },
+  "dated_rotation": {
+    "prior_seattle_markets": 7,
+    "new_seattle_markets": 0,
+    "last_old_receipt": "2026-12-01T16:47:56.519841000Z",
+    "first_new_receipt": "2026-12-01T16:48:00.197169000Z",
+    "gap_ns": 3677328000,
+    "spotify": {
+      "headline": {
+        "registered": 46,
+        "ever_seeded": 10,
+        "valid": 10,
+        "first_at": "2026-12-01T16:48:02.766897000Z",
+        "all_seeded_at": "2026-12-01T16:49:09.214503000Z",
+        "first_48h": "2026-12-03T16:48:02.766897000Z",
+        "all_48h": "2026-12-03T16:49:09.214503000Z"
+      },
+      "side": {
+        "registered": 526,
+        "ever_seeded": 131,
+        "valid": 131,
+        "first_at": "2026-12-01T16:48:02.766897000Z",
+        "all_seeded_at": "2026-12-01T16:49:09.214503000Z",
+        "first_48h": "2026-12-03T16:48:02.766897000Z",
+        "all_48h": "2026-12-03T16:49:59.851992000Z"
+      }
+    }
+  }
+}

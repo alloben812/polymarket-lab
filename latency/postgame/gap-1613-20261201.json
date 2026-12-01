@@ -1,0 +1,148 @@
+{
+  "cutoff_exclusive": "2026-12-01T16:15:00.000000000Z",
+  "windows": [
+    {
+      "last_wire": {
+        "segment": "01796141580025871000.jsonl.zst",
+        "row": 14069,
+        "kind": "price_change",
+        "received": "2026-12-01T16:13:12.031432000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796141580025871000.jsonl.zst",
+          "row": 14070,
+          "kind": "gap",
+          "received": "2026-12-01T16:13:12.031432000Z",
+          "reason": "no_receipts",
+          "detected": "2026-12-01T16:13:28.523890000Z"
+        }
+      ],
+      "connected": {
+        "segment": "01796141612961143000.jsonl.zst",
+        "row": 1,
+        "kind": "connected",
+        "received": "2026-12-01T16:13:33.070280000Z"
+      },
+      "elapsed_seconds": "21.038848",
+      "first_data": {
+        "segment": "01796141612961143000.jsonl.zst",
+        "row": 2,
+        "kind": "book",
+        "received": "2026-12-01T16:13:33.070280000Z"
+      }
+    }
+  ],
+  "bounded_wire_audit": {
+    "segments": 2,
+    "global_gaps": 1,
+    "suspect_count": 0,
+    "suspect_gaps": [],
+    "last_wire_ns": 1796141639996323000
+  },
+  "files_sha256": {
+    "01796141580025871000.jsonl.zst": "4bf1a8e4bae3f41db5edd23337c9a22265ed02024595f8fb5c85299997c68d99",
+    "01796141612961143000.jsonl.zst": "84f630d1c895e93059d7ae3b3d0824850d4bd46ed6c3212f925e72fdf4b25edb"
+  },
+  "affected_ledger_rows_sha256": "31c016180f46356ef3f4ca0f2e495c41ff2cb2982a11cc0528e1bb4652195760",
+  "per_control": [
+    {
+      "segment": "01796141580025871000.jsonl.zst",
+      "markets_receiving_ledger_gap": 191,
+      "newly_unknown_scenario_orders": 118
+    }
+  ],
+  "distinct_markets_with_unknown_fills": 19,
+  "confirmed_positions": {},
+  "per_scenario": {
+    "1000|0.995|conservative": {
+      "unknown_orders": 11,
+      "max_extra_cost_usd": "549.98625",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.995|estimated_cancels": {
+      "unknown_orders": 11,
+      "max_extra_cost_usd": "549.98625",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.990|conservative": {
+      "unknown_orders": 11,
+      "max_extra_cost_usd": "549.94500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.990|estimated_cancels": {
+      "unknown_orders": 11,
+      "max_extra_cost_usd": "549.94500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.995|conservative": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.97750",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.995|estimated_cancels": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.97750",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.990|conservative": {
+      "unknown_orders": 19,
+      "max_extra_cost_usd": "949.90500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.990|estimated_cancels": {
+      "unknown_orders": 19,
+      "max_extra_cost_usd": "949.90500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    }
+  },
+  "first_resumed_segment": {
+    "subscribed_tokens": 400,
+    "tokens_with_books": 384,
+    "markets_with_both_books": 192
+  },
+  "distinct_markets": {
+    "previous": {
+      "gaps-1151-20261201.json": {
+        "affected": 62,
+        "shared_with_current": 0
+      },
+      "gap-1405-20261201.json": {
+        "affected": 49,
+        "shared_with_current": 0
+      },
+      "jolts-recovery-20261201.json": {
+        "affected": 18,
+        "shared_with_current": 0
+      }
+    },
+    "current": 19,
+    "shared_with_prior": 0,
+    "all_four": 148
+  },
+  "ledger_rows_from_last_wire_to_cutoff": {
+    "censored": 118,
+    "gap": 191,
+    "order_end": 0,
+    "eligible_print": 0,
+    "settled": 0,
+    "placed": 0,
+    "not_placed": 0
+  }
+}

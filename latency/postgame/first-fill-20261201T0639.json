@@ -1,0 +1,263 @@
+{
+  "first_cutoff_exclusive_utc": "2026-12-01T06:40:00.000000000Z",
+  "primary_market": {
+    "condition_id": "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03",
+    "slug": "itf-shirok1-toshmu1-2026-12-01",
+    "outcomes": [
+      "Dmitrii Shirokii",
+      "Akhmadjon Toshmukhamedov"
+    ],
+    "purchased_token": "70856802457217778641141625958337802820125140783259777280412682712664535295166",
+    "purchased_outcome": "Dmitrii Shirokii",
+    "metadata_utc": "2026-12-01T06:34:12.190001000Z",
+    "metadata_segment": "01796106840000608000.jsonl.zst",
+    "metadata_row": 4994
+  },
+  "signal_utc": "2026-12-01T06:37:53.407424000Z",
+  "placement_utc": "2026-12-01T06:37:54.407424000Z",
+  "signal_alive": true,
+  "placement_source": {
+    "segment": "01796107050010583000.jsonl.zst",
+    "row": 7309,
+    "received_utc": "2026-12-01T06:37:46.012900000Z",
+    "venue_utc": "2026-12-01T06:37:46.023000000Z",
+    "best_public_bid": "0.994",
+    "displayed_bid_levels": [
+      [
+        "0.994",
+        "25"
+      ],
+      [
+        "0.99",
+        "4376.55"
+      ],
+      [
+        "0.45",
+        "178"
+      ],
+      [
+        "0.36",
+        "307.77"
+      ],
+      [
+        "0.31",
+        "499.99"
+      ]
+    ]
+  },
+  "first_fill_delay_seconds": "67.971172",
+  "prints": [
+    {
+      "segment": "01796107140967767000.jsonl.zst",
+      "row": 1130,
+      "transaction_hash": "93d4e61daf5a75bcd1006c915ef138c98faf32ec14e4f2952af4fde15aa80972",
+      "token": "70856802457217778641141625958337802820125140783259777280412682712664535295166",
+      "venue_utc": "2026-12-01T06:39:02.363000000Z",
+      "received_utc": "2026-12-01T06:39:02.378596000Z",
+      "side": "SELL",
+      "price": "0.992",
+      "size": "40.92",
+      "paper_fill_shares": "40.92"
+    },
+    {
+      "segment": "01796107140967767000.jsonl.zst",
+      "row": 1871,
+      "transaction_hash": "d2d42934aad263b1472f933726c80cebd1b708b2bd3f375004bf968bce56ac98",
+      "token": "70856802457217778641141625958337802820125140783259777280412682712664535295166",
+      "venue_utc": "2026-12-01T06:39:06.557000000Z",
+      "received_utc": "2026-12-01T06:39:06.556427000Z",
+      "side": "SELL",
+      "price": "0.99",
+      "size": "581.37",
+      "paper_fill_shares": "9.33"
+    }
+  ],
+  "cells": {
+    "1000|0.995|conservative": {
+      "order_shares": "50.25",
+      "limit": "0.995",
+      "initial_queue": "0",
+      "eligible_prints": [
+        {
+          "wire_row": 1130,
+          "queue_before": "0",
+          "fill": "40.92"
+        },
+        {
+          "wire_row": 1871,
+          "queue_before": "0",
+          "fill": "9.33"
+        }
+      ],
+      "filled_shares": "50.25",
+      "open_cost_usd": "49.99875"
+    },
+    "1000|0.995|estimated_cancels": {
+      "order_shares": "50.25",
+      "limit": "0.995",
+      "initial_queue": "0",
+      "eligible_prints": [
+        {
+          "wire_row": 1130,
+          "queue_before": "0",
+          "fill": "40.92"
+        },
+        {
+          "wire_row": 1871,
+          "queue_before": "0",
+          "fill": "9.33"
+        }
+      ],
+      "filled_shares": "50.25",
+      "open_cost_usd": "49.99875"
+    },
+    "1000|0.990|conservative": {
+      "order_shares": "50.50",
+      "limit": "0.990",
+      "initial_queue": "4376.55",
+      "eligible_prints": [
+        {
+          "wire_row": 1871,
+          "queue_before": "4376.55",
+          "fill": "0.00"
+        }
+      ],
+      "filled_shares": "0",
+      "open_cost_usd": "0.000"
+    },
+    "1000|0.990|estimated_cancels": {
+      "order_shares": "50.50",
+      "limit": "0.990",
+      "initial_queue": "4376.55",
+      "eligible_prints": [
+        {
+          "wire_row": 1871,
+          "queue_before": "4360.63",
+          "fill": "0.00"
+        }
+      ],
+      "filled_shares": "0",
+      "open_cost_usd": "0.000"
+    },
+    "5000|0.995|conservative": {
+      "order_shares": "50.25",
+      "limit": "0.995",
+      "initial_queue": "0",
+      "eligible_prints": [
+        {
+          "wire_row": 1130,
+          "queue_before": "0",
+          "fill": "40.92"
+        },
+        {
+          "wire_row": 1871,
+          "queue_before": "0",
+          "fill": "9.33"
+        }
+      ],
+      "filled_shares": "50.25",
+      "open_cost_usd": "49.99875"
+    },
+    "5000|0.995|estimated_cancels": {
+      "order_shares": "50.25",
+      "limit": "0.995",
+      "initial_queue": "0",
+      "eligible_prints": [
+        {
+          "wire_row": 1130,
+          "queue_before": "0",
+          "fill": "40.92"
+        },
+        {
+          "wire_row": 1871,
+          "queue_before": "0",
+          "fill": "9.33"
+        }
+      ],
+      "filled_shares": "50.25",
+      "open_cost_usd": "49.99875"
+    },
+    "5000|0.990|conservative": {
+      "order_shares": "50.50",
+      "limit": "0.990",
+      "initial_queue": "4376.55",
+      "eligible_prints": [
+        {
+          "wire_row": 1871,
+          "queue_before": "4376.55",
+          "fill": "0.00"
+        }
+      ],
+      "filled_shares": "0",
+      "open_cost_usd": "0.000"
+    },
+    "5000|0.990|estimated_cancels": {
+      "order_shares": "50.50",
+      "limit": "0.990",
+      "initial_queue": "4376.55",
+      "eligible_prints": [
+        {
+          "wire_row": 1871,
+          "queue_before": "4360.63",
+          "fill": "0.00"
+        }
+      ],
+      "filled_shares": "0",
+      "open_cost_usd": "0.000"
+    }
+  },
+  "settled_at_cutoff": false,
+  "observed_settlement_pnl_usd": null,
+  "conditional_per_filled_scenario": {
+    "filled_shares": "50.25",
+    "cost_usd": "49.99875",
+    "if_winner_net_usd": "0.25125",
+    "if_loser_net_usd": "-49.99875"
+  },
+  "followup": {
+    "cutoff_exclusive_utc": "2026-12-01T06:42:00.000000000Z",
+    "second_market": {
+      "condition_id": "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04",
+      "slug": "itf-qabaza1-selezn1-2026-12-01",
+      "outcomes": [
+        "Essa Qabazard",
+        "Bogdan Seleznev"
+      ],
+      "purchased_token": "93467726966693391365946043826627446129703315645022252317741912526069750588767",
+      "purchased_outcome": "Essa Qabazard",
+      "metadata_utc": "2026-12-01T06:17:40.846673000Z",
+      "metadata_segment": "01796105850013653000.jsonl.zst",
+      "metadata_row": 4186
+    },
+    "public_print": {
+      "segment": "01796107290000841000.jsonl.zst",
+      "row": 485,
+      "transaction_hash": "ea08413be584c34c06e711047c5783a1d169f7e61defd247bf2e28ab205464f3",
+      "token": "93467726966693391365946043826627446129703315645022252317741912526069750588767",
+      "venue_utc": "2026-12-01T06:41:31.780000000Z",
+      "received_utc": "2026-12-01T06:41:31.839686000Z",
+      "side": "SELL",
+      "price": "0.992",
+      "size": "0.24",
+      "paper_fill_shares": "0.24"
+    },
+    "distinct_filled_markets_per_scenario": {
+      "1000|0.995|conservative": 2,
+      "1000|0.995|estimated_cancels": 2,
+      "1000|0.990|conservative": 0,
+      "1000|0.990|estimated_cancels": 0,
+      "5000|0.995|conservative": 2,
+      "5000|0.995|estimated_cancels": 2,
+      "5000|0.990|conservative": 0,
+      "5000|0.990|estimated_cancels": 0
+    },
+    "observed_settlement_pnl_usd": null
+  },
+  "sealed_file_sha256": {
+    "01796106840000608000.jsonl.zst": "bf7cbe75f5264e07842a347076698175e3dd1c23ee2e223171df4a59d38e325d",
+    "01796105850013653000.jsonl.zst": "8402bf92883d733f92cc7b19428c0856607d361455a978e4c42f6c2aa566cc92",
+    "01796107050010583000.jsonl.zst": "3e2c4727475a205718aa9f930d1ebc1eb77bf63544033d9ca34e2741425275e3",
+    "01796107140967767000.jsonl.zst": "000c5ec357de26f5b6d2a6b74174b955a8a26e6e770b83010ab7c0272c67053e",
+    "01796107290000841000.jsonl.zst": "e13509a979d88146713f25f7c222159fdbc504fa5bf660fc39eb14dce688c68b"
+  }
+}

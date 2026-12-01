@@ -1,6 +1,7 @@
 """Cross-check four sealed minutes of BTC market, reference and C-12 feeds."""
 
 from collections import Counter
+from datetime import UTC, datetime
 import gzip
 from hashlib import sha256
 import json
@@ -28,11 +29,12 @@ def pauses(stamps, units_per_second):
     ]
 
 
-def main():
-    before, until = START * 60_000, STOP * 60_000
+def measure(start, stop, *, include_observations=False):
+    before, until = start * 60_000, stop * 60_000
     legacy_frames, market_frames, trades, seconds = [], [], [], set()
     socket_gaps, forward_markers, inputs, minutes = [], [], {}, []
-    for n in range(START, STOP):
+    second_rows, public_prints = [], []
+    for n in range(start, stop):
         old = DATA / "c4-legacy/runs" / LEGACY / RUN / f"{n:012}.jsonl.gz"
         new = DATA / "forward-paper/raw" / f"{n}.{SESSION}.jsonl.zst"
         slot = DATA / "rewards/slots" / f"{n}.json"
@@ -54,7 +56,9 @@ def main():
                 if not before * 1_000_000 <= row["recv_ns"] < until * 1_000_000:
                     continue
                 kind = row["kind"]
-                if kind == "ws":
+                if kind == "ws" and row.get("source") == "rest_checkpoint":
+                    counts["rest_checkpoint_rows"] += 1
+                elif kind == "ws":
                     at = row["frame_recv_ns"]
                     if before * 1_000_000 <= at < until * 1_000_000:
                         legacy_frames.append(at)
@@ -86,6 +90,8 @@ def main():
                     trades.append((at, d["T"], d["t"]))
                 elif kind == "second":
                     seconds.add(row["s"])
+                    if include_observations:
+                        second_rows.append((row["s"], row["t_d"], row["carried"]))
                 elif kind in (
                     "connect",
                     "gap",
@@ -119,6 +125,8 @@ def main():
             and t["bracket_older_s"] < n * 60
         ):
             raise ValueError(f"Unbracketed public tape at {n}")
+        if include_observations:
+            public_prints.extend(t["rewarded_prints"])
         minutes.append(
             dict(
                 minute=n,
@@ -164,8 +172,12 @@ def main():
         if s[2] != r[2] + 1
     ]
     result = dict(
-        start_utc="2026-12-01T11:50:00Z",
-        end_exclusive_utc="2026-12-01T11:54:00Z",
+        start_utc=datetime.fromtimestamp(start * 60, UTC).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        ),
+        end_exclusive_utc=datetime.fromtimestamp(stop * 60, UTC).strftime(
+            "%Y-%m-%dT%H:%M:%SZ"
+        ),
         minutes=minutes,
         legacy_market_interreceipt_at_least_10s_ns=pauses(legacy_frames, 1_000_000_000),
         legacy_socket_markers_ns=socket_gaps,
@@ -177,7 +189,19 @@ def main():
         forward_markers=forward_markers,
         input_sha256=inputs,
     )
-    print(json.dumps(result, indent=2, sort_keys=True))
+    if include_observations:
+        result["observations"] = dict(
+            legacy=legacy_frames,
+            market=market_frames,
+            trades=trades,
+            seconds=second_rows,
+            public_prints=public_prints,
+        )
+    return result
+
+
+def main():
+    print(json.dumps(measure(START, STOP), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

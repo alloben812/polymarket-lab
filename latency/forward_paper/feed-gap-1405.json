@@ -1,0 +1,571 @@
+{
+  "during_postgame": {
+    "binance_full_window": {
+      "distinct_ids": 31632,
+      "first": [
+        1796133780500,
+        1796133780326,
+        6937242829
+      ],
+      "last": [
+        1796134079764,
+        1796134078932,
+        6937274460
+      ],
+      "rows": 31632
+    },
+    "end_exclusive_utc": "2026-12-01T14:08:00Z",
+    "focus": {
+      "binance_first_last_receipt_exchange_ms_and_id": [
+        [
+          1796133934355,
+          1796133934225,
+          6937258815
+        ],
+        [
+          1796134000201,
+          1796134000078,
+          6937268277
+        ]
+      ],
+      "binance_local_ms": {
+        "distinct_stamps": 926,
+        "first": 1796133934355,
+        "last": 1796134000201,
+        "max_internal_pause": 1593,
+        "rows": 9463
+      },
+      "c12_rewarded_distinct_cids_in_full_provider_seconds": 51,
+      "c12_rewarded_rows_in_full_provider_seconds": 129,
+      "carried_closes_by_decision_clock": 0,
+      "closed_seconds_by_decision_clock": 66,
+      "forward_market_receipt_ms": {
+        "distinct_stamps": 10575,
+        "first": 1796133934203,
+        "last": 1796134000800,
+        "max_internal_pause": 1130,
+        "rows": 64768
+      },
+      "fully_contained_second_keys": 65,
+      "interval_ns": [
+        1796133934201654000,
+        1796134000814523000
+      ],
+      "legacy_market_receipt_ns": {
+        "distinct_stamps": 50505,
+        "first": 1796133934202655000,
+        "last": 1796134000813214000,
+        "max_internal_pause": 1133407000,
+        "rows": 50505
+      },
+      "missing_fully_contained_second_keys": []
+    },
+    "forward_binance_inside_market_pauses": [],
+    "forward_binance_interreceipt_at_least_10s_ms": [],
+    "forward_binance_trade_id_jumps": [],
+    "forward_markers": [],
+    "forward_market_interreceipt_at_least_10s_ms": [],
+    "forward_missing_second_keys": [],
+    "input_sha256": {
+      "29935563": {
+        "5.2": "91572074a4d72e8c743e78edb9e9f1f56577c389b060993f7380792ca76bc2de",
+        "5.3": "cb97ff94f026ee47c59afa1982f28a85470e6945f7b3985d89146c1426d5dcf6",
+        "C12_slot": "f985e5b330468e163933879e839ef27afcb779abd31c698953ff41f9279584dc",
+        "C12_tape": "943384b299e4f2c346ec5bb757b6a69894c29db9aaf1f1c4fad295c31ee6a4f1"
+      },
+      "29935564": {
+        "5.2": "9a6e744ec283c8321458a3c6e6a30905432bb903967ed88fbcb7c6fe5d3fbca1",
+        "5.3": "daa6ceabd57b99a9411fdde8d6eeb491374058ad8291169ae9d3a533d42942be",
+        "C12_slot": "b3bd346065d412edb0025788633f31e0edbe9d66fde4d0cb1652e3eeb330facf",
+        "C12_tape": "5e0258d529a016c78a80c179a6da715e75ba5af70f336c5b0d6cbefce95600e3"
+      },
+      "29935565": {
+        "5.2": "94699b1698b1911a51d89996ad712ba3c70e088ce12b4dd7a5164456bf27a710",
+        "5.3": "357d2a71ae51436bece18996bb30f3a2a94869f7be29c70450425982b0c0be5b",
+        "C12_slot": "290e75c8ac81b9ebc3500d8c41e75af7f0d3058f7cc14c3ccca90520060bf2b4",
+        "C12_tape": "85de5227feb3daae899f1bc69fe41d1ce3cb3b75b86caeeab9dab7d52ad2e9c8"
+      },
+      "29935566": {
+        "5.2": "15cdecdcec4be5d61ed84b08acba5fd5c6faf8cefa1db6dc4ffe855140a10173",
+        "5.3": "a4491458de509dbd1f2ae50214eafbf8b7751d057e0be20c06a9caace7b5d2c4",
+        "C12_slot": "8a53b0e91f1f9caf07f3ed9c7eaedeadb7e5c077c114d8c32843285b6e1e2fa0",
+        "C12_tape": "9d8d9643cfc5fff90e6985fdedbf45648aaf773c7b60d10035799b3a3662478e"
+      },
+      "29935567": {
+        "5.2": "872dbf71e1ddc4d909f27ba9aab6673ff26c52f54c06c16d4ec003d3cc60d179",
+        "5.3": "ceb6cb674484beea6be3952ed767e5f40a26ff41ab502924b0488090a9480a69",
+        "C12_slot": "92c3c3397c6835906130312aff2183587523bd83ecfa7942c0ef5b868dddb7bb",
+        "C12_tape": "139201da948603efb5c40c83dd3bbf9977bcfed231caa1b3c8fc1a2ee27b2aa5"
+      }
+    },
+    "legacy_market_interreceipt_at_least_10s_ns": [],
+    "legacy_socket_markers_ns": [
+      [
+        1796133901033496000,
+        1796133901033494000,
+        "unsubscribed",
+        2
+      ],
+      [
+        1796134013700098000,
+        1796134004979581000,
+        "rest_book_disagrees",
+        1
+      ],
+      [
+        1796134013701000000,
+        1796134004981089000,
+        "rest_book_disagrees",
+        1
+      ],
+      [
+        1796134068049096000,
+        1796134066046422000,
+        "socket_TimeoutError",
+        4
+      ]
+    ],
+    "minutes": [
+      {
+        "forward": {
+          "binance": 8073,
+          "binance_late": 919,
+          "market": 37933,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_rest": 18,
+          "ws_market_rows": 25267
+        },
+        "minute": 29935563,
+        "slot": {
+          "both_books": 8429,
+          "eligible": 8430,
+          "errors": [
+            {
+              "reason": "late_response",
+              "retry_after_s": 0,
+              "stage": "gamma"
+            }
+          ],
+          "last_response_ms": 1796133839710,
+          "multi_closed": true,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 178,
+          "identified_prints": 1519,
+          "rewarded_prints_with_seconds": 128,
+          "sealed_at_ms": 1796134142666,
+          "unassigned_rows": 7
+        }
+      },
+      {
+        "forward": {
+          "binance": 4769,
+          "binance_late": 209,
+          "market": 43913,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_rest": 17,
+          "ws_market_rows": 30445
+        },
+        "minute": 29935564,
+        "slot": {
+          "both_books": 8424,
+          "eligible": 8425,
+          "errors": [],
+          "last_response_ms": 1796133894302,
+          "multi_closed": true,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 184,
+          "identified_prints": 804,
+          "rewarded_prints_with_seconds": 106,
+          "sealed_at_ms": 1796134142035,
+          "unassigned_rows": 15
+        }
+      },
+      {
+        "forward": {
+          "binance": 6113,
+          "binance_late": 4,
+          "market": 49007,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_rest": 19,
+          "ws_market_rows": 36822
+        },
+        "minute": 29935565,
+        "slot": {
+          "both_books": 8424,
+          "eligible": 8425,
+          "errors": [],
+          "last_response_ms": 1796133951013,
+          "multi_closed": true,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 176,
+          "identified_prints": 872,
+          "rewarded_prints_with_seconds": 115,
+          "sealed_at_ms": 1796134141608,
+          "unassigned_rows": 12
+        }
+      },
+      {
+        "forward": {
+          "binance": 7750,
+          "binance_late": 118,
+          "market": 55805,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_rest": 17,
+          "rest_checkpoint_rows": 2,
+          "ws_market_rows": 42969
+        },
+        "minute": 29935566,
+        "slot": {
+          "both_books": 8430,
+          "eligible": 8431,
+          "errors": [
+            {
+              "reason": "late_response",
+              "retry_after_s": 0,
+              "stage": "gamma"
+            }
+          ],
+          "last_response_ms": 1796134019463,
+          "multi_closed": true,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 166,
+          "identified_prints": 961,
+          "rewarded_prints_with_seconds": 101,
+          "sealed_at_ms": 1796134141608,
+          "unassigned_rows": 9
+        }
+      },
+      {
+        "forward": {
+          "binance": 4927,
+          "binance_late": 3747,
+          "market": 58868,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_rest": 6,
+          "reference_error_binance_rest": 2,
+          "ws_market_rows": 30978
+        },
+        "minute": 29935567,
+        "slot": {
+          "both_books": 3599,
+          "eligible": 8430,
+          "errors": [
+            {
+              "reason": "TimeoutError",
+              "retry_after_s": 0,
+              "stage": "multi"
+            },
+            {
+              "reason": "late_response",
+              "retry_after_s": 0,
+              "stage": "books"
+            }
+          ],
+          "last_response_ms": 1796134079789,
+          "multi_closed": false,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 164,
+          "identified_prints": 795,
+          "rewarded_prints_with_seconds": 85,
+          "sealed_at_ms": 1796134197618,
+          "unassigned_rows": 22
+        }
+      }
+    ],
+    "paper_ledger_rows_in_receipt_window": 0,
+    "second_keys_in_receipt_files": [
+      1796133779,
+      1796134078,
+      300
+    ],
+    "start_utc": "2026-12-01T14:03:00Z"
+  },
+  "earlier_market_gap": {
+    "binance_full_window": {
+      "distinct_ids": 7731,
+      "first": [
+        1796133360698,
+        1796133360300,
+        6937192094
+      ],
+      "last": [
+        1796133539670,
+        1796133539550,
+        6937199824
+      ],
+      "rows": 7731
+    },
+    "end_exclusive_utc": "2026-12-01T13:59:00Z",
+    "focus": {
+      "binance_first_last_receipt_exchange_ms_and_id": [
+        [
+          1796133422335,
+          1796133413021,
+          6937194383
+        ],
+        [
+          1796133434233,
+          1796133433853,
+          6937196709
+        ]
+      ],
+      "binance_local_ms": {
+        "distinct_stamps": 91,
+        "first": 1796133422335,
+        "last": 1796133434233,
+        "max_internal_pause": 2353,
+        "rows": 2327
+      },
+      "c12_rewarded_distinct_cids_in_full_provider_seconds": 8,
+      "c12_rewarded_rows_in_full_provider_seconds": 10,
+      "carried_closes_by_decision_clock": 14,
+      "closed_seconds_by_decision_clock": 16,
+      "forward_market_receipt_ms": {
+        "distinct_stamps": 0,
+        "first": null,
+        "last": null,
+        "max_internal_pause": null,
+        "rows": 0
+      },
+      "fully_contained_second_keys": 14,
+      "interval_ns": [
+        1796133419031000000,
+        1796133434575000000
+      ],
+      "legacy_market_receipt_ns": {
+        "distinct_stamps": 3268,
+        "first": 1796133419031015000,
+        "last": 1796133434570730000,
+        "max_internal_pause": 7659891000,
+        "rows": 3271
+      },
+      "missing_fully_contained_second_keys": []
+    },
+    "forward_binance_inside_market_pauses": [
+      {
+        "first_last": [
+          [
+            1796133422335,
+            1796133413021,
+            6937194383
+          ],
+          [
+            1796133434233,
+            1796133433853,
+            6937196709
+          ]
+        ],
+        "market_gap_ms": [
+          1796133419031,
+          1796133434837
+        ],
+        "received_trades": 2327
+      }
+    ],
+    "forward_binance_interreceipt_at_least_10s_ms": [],
+    "forward_binance_trade_id_jumps": [],
+    "forward_markers": [
+      {
+        "feed": "market",
+        "reason": "ConnectionClosedError",
+        "since_ms": 1796133419031,
+        "ts_ms": 1796133422125,
+        "type": "disconnect"
+      },
+      {
+        "feed": "market",
+        "reason": "TimeoutError",
+        "since_ms": 1796133419031,
+        "ts_ms": 1796133430507,
+        "type": "disconnect"
+      },
+      {
+        "feed": "market",
+        "ts_ms": 1796133434575,
+        "type": "connect"
+      },
+      {
+        "end_ms": 1796133434575,
+        "feed": "market",
+        "start_ms": 1796133419031,
+        "ts_ms": 1796133434575,
+        "type": "gap"
+      }
+    ],
+    "forward_market_interreceipt_at_least_10s_ms": [
+      [
+        1796133419031,
+        1796133434837
+      ]
+    ],
+    "forward_missing_second_keys": [],
+    "input_sha256": {
+      "29935556": {
+        "5.2": "ed07d60212a55b136d7dc03c5bdcf6c10ba7958b152bcb8bb306a93afc5fe932",
+        "5.3": "bbc425b43cac877b63e51127bcf2e7fc8f4dd574626055fad34820023894f316",
+        "C12_slot": "1677e8b78b2449f134af616792f9d0b90050d18258e933231800c106e209d70f",
+        "C12_tape": "ee177f45098fc490753f10c0550a620356f2e42ebc5b8413978ee227a8cb1f27"
+      },
+      "29935557": {
+        "5.2": "37f76b1f30d86a179109e36f218fc2e59893acabed991d63ce2bb251a8ee2630",
+        "5.3": "39404dd8797e80e9779ba2de80c2d5180f1c6c81deadbef5a47c5c3628aa1b2d",
+        "C12_slot": "51b56cbb3d082fb55db9ca18a82c2f7f7ddc26a48a9fe74251838fb9c2e4555f",
+        "C12_tape": "9078281c8d5a15348d3dc93be67748f5217b275b62cf376cc16230f5191e5c77"
+      },
+      "29935558": {
+        "5.2": "7320ad620e26777e277077a75b7fe3f21d038c2c410131a16d497fefec962c4f",
+        "5.3": "44e83296a266faf7eb2314339f0fe09dae91e267686f2f9c0b30f0ecf4286d18",
+        "C12_slot": "f8ccfec9a63ecfcf6af4473a58e92e47ff4e6ecb0b465663379d7d7b8ed4c164",
+        "C12_tape": "c864e22b9a5ccacbfc2b808141c36bee2e0ec80d0d5ae01041375626ccfc3761"
+      }
+    },
+    "legacy_market_interreceipt_at_least_10s_ns": [],
+    "legacy_socket_markers_ns": [
+      [
+        1796133427156817000,
+        1796133425153744000,
+        "socket_TimeoutError",
+        4
+      ]
+    ],
+    "minutes": [
+      {
+        "forward": {
+          "binance": 2289,
+          "binance_late": 1994,
+          "market": 36084,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_ws": 53,
+          "reference_error_binance_rest": 1,
+          "ws_market_rows": 33378
+        },
+        "minute": 29935556,
+        "slot": {
+          "both_books": 960,
+          "eligible": 8414,
+          "errors": [
+            {
+              "reason": "TimeoutError",
+              "retry_after_s": 0,
+              "stage": "multi"
+            },
+            {
+              "reason": "TimeoutError",
+              "retry_after_s": 0,
+              "stage": "books"
+            },
+            {
+              "reason": "minute_deadline",
+              "retry_after_s": 0,
+              "stage": "books"
+            }
+          ],
+          "last_response_ms": 1796133419770,
+          "multi_closed": false,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 159,
+          "identified_prints": 897,
+          "rewarded_prints_with_seconds": 65,
+          "sealed_at_ms": 1796133537062,
+          "unassigned_rows": 9
+        }
+      },
+      {
+        "forward": {
+          "binance": 4016,
+          "binance_late": 2717,
+          "market": 35588,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_rest": 12,
+          "reference_error_binance_rest": 1,
+          "reference_error_binance_ws": 1,
+          "ws_market_rows": 29689
+        },
+        "minute": 29935557,
+        "slot": {
+          "both_books": 8417,
+          "eligible": 8418,
+          "errors": [
+            {
+              "reason": "minute_deadline",
+              "retry_after_s": 0,
+              "stage": "gamma"
+            }
+          ],
+          "last_response_ms": 1796133479978,
+          "multi_closed": true,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 157,
+          "identified_prints": 961,
+          "rewarded_prints_with_seconds": 35,
+          "sealed_at_ms": 1796133600304,
+          "unassigned_rows": 10
+        }
+      },
+      {
+        "forward": {
+          "binance": 1426,
+          "binance_late": 16,
+          "market": 37039,
+          "second": 60
+        },
+        "legacy": {
+          "reference_binance_rest": 18,
+          "ws_market_rows": 28210
+        },
+        "minute": 29935558,
+        "slot": {
+          "both_books": 8415,
+          "eligible": 8416,
+          "errors": [],
+          "last_response_ms": 1796133535789,
+          "multi_closed": true,
+          "universe_closed": true
+        },
+        "tape": {
+          "identified_cids": 192,
+          "identified_prints": 901,
+          "rewarded_prints_with_seconds": 72,
+          "sealed_at_ms": 1796133844529,
+          "unassigned_rows": 12
+        }
+      }
+    ],
+    "paper_ledger_rows_in_receipt_window": 0,
+    "second_keys_in_receipt_files": [
+      1796133359,
+      1796133538,
+      180
+    ],
+    "start_utc": "2026-12-01T13:56:00Z"
+  },
+  "sports_receipt_sha256": "48227cf3e7c4a74e8b48b56fcb0a24d7afc7630b188d96e42428bc69a8387222"
+}

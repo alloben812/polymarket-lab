@@ -1,0 +1,511 @@
+{
+  "absent_complete_minutes": 25,
+  "c8_first_provider_seconds": {
+    "sports": "2026-08-31T01:10:37+00:00",
+    "weather": "2026-08-31T01:10:28+00:00"
+  },
+  "c8_receipt_sha256": "edb3ba934cca8ed9ee9b5efdcf8cebf64dfd858937882b0ab8024b3ac5068a34",
+  "control_day": {
+    "categories": {
+      "ai": {
+        "cids_first": 1,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 54
+      },
+      "business": {
+        "cids_first": 1,
+        "first_trade_01": "01:07",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 16
+      },
+      "crypto": {
+        "cids_first": 34,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 60
+      },
+      "earnings": {
+        "cids_first": 1,
+        "first_trade_01": "01:04",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 5
+      },
+      "economy": {
+        "cids_first": 2,
+        "first_trade_01": "01:01",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 34
+      },
+      "elections": {
+        "cids_first": 13,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 60
+      },
+      "esports": {
+        "cids_first": 10,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 60
+      },
+      "finance": {
+        "cids_first": 5,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 55
+      },
+      "geopolitics": {
+        "cids_first": 6,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 59
+      },
+      "politics": {
+        "cids_first": 2,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:58",
+        "quote_minutes": 60,
+        "trading_minutes": 50
+      },
+      "pop-culture": {
+        "cids_first": 6,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 60
+      },
+      "science": {
+        "cids_first": 1,
+        "first_trade_01": "01:11",
+        "last_trade_00": "00:58",
+        "quote_minutes": 60,
+        "trading_minutes": 19
+      },
+      "sports": {
+        "cids_first": 73,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 60
+      },
+      "tech": {
+        "cids_first": 1,
+        "first_trade_01": "01:01",
+        "last_trade_00": "00:58",
+        "quote_minutes": 60,
+        "trading_minutes": 24
+      },
+      "uncategorised": {
+        "cids_first": 1,
+        "first_trade_01": "01:04",
+        "last_trade_00": "00:57",
+        "quote_minutes": 60,
+        "trading_minutes": 3
+      },
+      "weather": {
+        "cids_first": 42,
+        "first_trade_01": "01:00",
+        "last_trade_00": "00:59",
+        "quote_minutes": 60,
+        "trading_minutes": 60
+      },
+      "world": {
+        "cids_first": 1,
+        "first_trade_01": "01:01",
+        "last_trade_00": "00:58",
+        "quote_minutes": 60,
+        "trading_minutes": 49
+      }
+    },
+    "distinct_cids_first_ten": {
+      "quotes": 165802,
+      "trades": 877
+    },
+    "hour": "2026-08-26T01",
+    "manifest_sha256": "cfa0aeb06783446ae2272b8c520b017d8f822ed01553892c2129d9925b63e659",
+    "minute_cids": {
+      "01:00": {
+        "quotes": 53206,
+        "trades": 192
+      },
+      "01:01": {
+        "quotes": 57351,
+        "trades": 171
+      },
+      "01:02": {
+        "quotes": 79568,
+        "trades": 175
+      },
+      "01:03": {
+        "quotes": 82090,
+        "trades": 174
+      },
+      "01:04": {
+        "quotes": 83133,
+        "trades": 214
+      },
+      "01:05": {
+        "quotes": 62949,
+        "trades": 178
+      },
+      "01:06": {
+        "quotes": 60777,
+        "trades": 189
+      },
+      "01:07": {
+        "quotes": 60512,
+        "trades": 172
+      },
+      "01:08": {
+        "quotes": 85066,
+        "trades": 168
+      },
+      "01:09": {
+        "quotes": 91110,
+        "trades": 159
+      },
+      "01:10": {
+        "quotes": 86673,
+        "trades": 195
+      },
+      "01:11": {
+        "quotes": 71602,
+        "trades": 170
+      }
+    },
+    "summary_mask_sha256": {
+      "ai": [
+        "fc9d6df9edfa252c437ee6ced1f8ddf71209f614579cbe18c5a062ed9fef3d95",
+        "c0bf042aafadb05c3c226315fdb0f343517af485fdb864d5c0293f6b40693772"
+      ],
+      "business": [
+        "d3ed046132781804f5e0516672d3301c25b577da587d524dbfa1d2edf391190b",
+        "cc7dd1b4aa22dbf4dd72ef703133bc4519042d10bec6bb9bf8a68d4bf0e7f333"
+      ],
+      "crypto": [
+        "efb61312525987b791eae9b2686f42cf44696390203ed238171217f726ca3f37",
+        "1ee192b66d30629bdb69a042a1ab2cd3d3c0af359dae494e50e4b02f8bb03178"
+      ],
+      "earnings": [
+        "6a937547270d4fa3a043284adb8bb5fdb59378e563781eeadc935b786eee222a",
+        "c6c39b3f1e13b8cfee2bae27933031b4aed40d44270f864e3b289e1f6e3e0566"
+      ],
+      "economy": [
+        "f549e49b0efb9cfbb8c44e2ca0e77edcd1932f2a2ee246c2d5ede13e973c85b2",
+        "97b3a33e0ac48a295db51931e8553eb4f74967ab927f4f5b3dbc0f0e1e319b2d"
+      ],
+      "elections": [
+        "392c068da9c594220c98e53cf8fb8209089a1bddeaa0860095f12414207aa333",
+        "27612cfb6f91ec28399d8b90156a924ceb0f55fa7ae00317990ca9a777b1ffff"
+      ],
+      "esports": [
+        "9f54a7310d2e87a82ccc3fa1fa06e7409ee59fd21cb42de7fe5eed9c4003a2ab",
+        "ac08a2f4420d23860089016fe2ae820e6be02e73c76a37b038d98ce9455c25c7"
+      ],
+      "finance": [
+        "60d05cc5b85902f345346c1df81bc1e2db28a518aa3eda3f1bd764302d8664d3",
+        "fab4ac70b7a39b5af22cd19b61a90c6e3cb8edfd9300a0ee4eb7210bd3657aae"
+      ],
+      "geopolitics": [
+        "5641d28a0fda6277a077b26427b7221969651b4e006236b76384edb0add556c4",
+        "9bddae2c5b543072f44540a4013f13233505595be495eb8e4ce6c905808324cc"
+      ],
+      "politics": [
+        "335c9a4a09b36eb330210a50c7564a5d680e101295ed99d56a8f51d52e604ada",
+        "f76bf222965cbbc1bc27780f255d44aa84567e1eb5a3e8695094e438721595e7"
+      ],
+      "pop-culture": [
+        "8db31bb79833153fa06dd2e07ee51e0ddd93fbb10eed60eeef3ea4e5c0eaae7c",
+        "9fe10535651611fd41d8afa0de52ec3b91b4888ed7fa4bbdc392e9eebc3c71cc"
+      ],
+      "science": [
+        "9542d78ee7317e09e6055d149fee6a3dc8caa2318c41aec782ce9c1316dc8286",
+        "95be531d4a1a6816018f2c7eb675e4aea75e6a5192d2b291892aae0222c7a461"
+      ],
+      "sports": [
+        "d12612b18900354a961070f29cac87cddef3d152357ff05593b366540a850d71",
+        "543b1c92c2ee79a6d62cc3fade004aa33a0400d27aaf25d9843134e2a1899abb"
+      ],
+      "tech": [
+        "9026d88945b2b983209ef618a36a01fb8025621d7792b832874a9b30e403d35d",
+        "9b431aa16e0b857cfe5971b2813959f38202e1b7521e2dc73ff1b035f529e6cd"
+      ],
+      "uncategorised": [
+        "2c6c73411491640645cd10c570d74b2fcd3c9702adb80a6120d86df3eb5811fa",
+        "f8c05d0b4a1ff5cc82b9eedddb9e5c4b399e6aab9d65b1b179075d8d4ce07ea9"
+      ],
+      "weather": [
+        "5a64d414f4858762559382e6bbf649f27d01534b6070dc82c4c1bd1c5ad28c5f",
+        "6e573225851dadd2656ee302ceef6379e96624decb44d57ec9640a312545517d"
+      ],
+      "world": [
+        "3daba379cec2e9d34f07617860e3761be7162bddc3d86e82015470c35cff2a90",
+        "5895c9f7972faae7b0c6c01eab6638bbea68c83e74ea819d22f8073be7d489ae"
+      ]
+    }
+  },
+  "earlier_receipt_sha256": "8fec37860552c7b7dc1f707b99e14f43a7e06374edb75b773e86cdd688f1a079",
+  "first_after": "01:10",
+  "last_before": "00:44",
+  "previous_0044_category_market_pairs": 115,
+  "revision": "2409b990b55e0ec107c0720a2d6ab54efac08c09",
+  "source_day": {
+    "categories": {
+      "ai": {
+        "cids_first": 4,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 43
+      },
+      "business": {
+        "cids_first": 1,
+        "first_trade_01": "01:14",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 18
+      },
+      "crypto": {
+        "cids_first": 100,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 50
+      },
+      "earnings": {
+        "cids_first": 0,
+        "first_trade_01": null,
+        "last_trade_00": "00:12",
+        "quote_minutes": 59,
+        "trading_minutes": 0
+      },
+      "economy": {
+        "cids_first": 1,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:42",
+        "quote_minutes": 60,
+        "trading_minutes": 37
+      },
+      "elections": {
+        "cids_first": 8,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 50
+      },
+      "esports": {
+        "cids_first": 13,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 50
+      },
+      "finance": {
+        "cids_first": 15,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 49
+      },
+      "geopolitics": {
+        "cids_first": 10,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 50
+      },
+      "politics": {
+        "cids_first": 2,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:43",
+        "quote_minutes": 60,
+        "trading_minutes": 39
+      },
+      "pop-culture": {
+        "cids_first": 23,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 49
+      },
+      "science": {
+        "cids_first": 1,
+        "first_trade_01": "01:12",
+        "last_trade_00": "00:37",
+        "quote_minutes": 59,
+        "trading_minutes": 14
+      },
+      "sports": {
+        "cids_first": 135,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 50
+      },
+      "tech": {
+        "cids_first": 3,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:43",
+        "quote_minutes": 60,
+        "trading_minutes": 31
+      },
+      "uncategorised": {
+        "cids_first": 1,
+        "first_trade_01": "01:11",
+        "last_trade_00": "00:09",
+        "quote_minutes": 60,
+        "trading_minutes": 5
+      },
+      "weather": {
+        "cids_first": 95,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:44",
+        "quote_minutes": 60,
+        "trading_minutes": 50
+      },
+      "world": {
+        "cids_first": 1,
+        "first_trade_01": "01:10",
+        "last_trade_00": "00:43",
+        "quote_minutes": 60,
+        "trading_minutes": 46
+      }
+    },
+    "distinct_cids_first_ten": {
+      "quotes": 147042,
+      "trades": 0
+    },
+    "hour": "2026-08-31T01",
+    "manifest_sha256": "bcc23db7ed9de6f51af8f90658c8793baac331b2b976121cd4090c9148c6c9d8",
+    "minute_cids": {
+      "01:00": {
+        "quotes": 2248,
+        "trades": 0
+      },
+      "01:01": {
+        "quotes": 16780,
+        "trades": 0
+      },
+      "01:02": {
+        "quotes": 15021,
+        "trades": 0
+      },
+      "01:03": {
+        "quotes": 42275,
+        "trades": 0
+      },
+      "01:04": {
+        "quotes": 116734,
+        "trades": 0
+      },
+      "01:05": {
+        "quotes": 55537,
+        "trades": 0
+      },
+      "01:06": {
+        "quotes": 40751,
+        "trades": 0
+      },
+      "01:07": {
+        "quotes": 37051,
+        "trades": 0
+      },
+      "01:08": {
+        "quotes": 18109,
+        "trades": 0
+      },
+      "01:09": {
+        "quotes": 37261,
+        "trades": 0
+      },
+      "01:10": {
+        "quotes": 65731,
+        "trades": 410
+      },
+      "01:11": {
+        "quotes": 72850,
+        "trades": 265
+      }
+    },
+    "summary_mask_sha256": {
+      "ai": [
+        "d7dc042ebf77f32d5c0013644073ed4d916e37433aab814493df844f19f8a1b4",
+        "d37e091d009ed6f31425997c84fe3a2f8a366544e29a4a0619ae93d70906d8de"
+      ],
+      "business": [
+        "63503aba8e465d5b75b238539bf825983818e2044a5eeb6a985fa2ea620a4084",
+        "67ed469d2d91366b498bb8fd288d012f04912a2693b6319802b443ed0831d79d"
+      ],
+      "crypto": [
+        "828eec8836750f0531635afa36129fee748ee5784aacc638c2043792ba346314",
+        "537126f282833ed018dfd172a80af6dcb8a3fb2628792cc99600d6e4c30fb8d3"
+      ],
+      "earnings": [
+        "ac05a3f78f9347355d8166f7b3f18e222c155d7fc0873d261c8a381ec2ad7470",
+        "95568d0fe353ee1f267cc729635187e3efd05c21a55275c9ff2cfae5b2a41432"
+      ],
+      "economy": [
+        "ec2fb2212644496e660f8b81330218bd95e32f0ff5fd8b8219dfd1f3a918f24e",
+        "1da3f7e36457f31bcdd089dac0bc54b491bd7876d0780fe6eede6b4c9c98340b"
+      ],
+      "elections": [
+        "a9ef5288f96566e15fbff962d1883e913695bdfa87344602ba699e6c848b21eb",
+        "8f55a1c924419d9c55e107049def0bb69ec056df14c1608afe70a472f1300742"
+      ],
+      "esports": [
+        "d929b44c8fd1485dab99301de5ace50a8ea71870738cb6dabf9810aa217f5288",
+        "05b4b5bccf38de1a24a84435160275f790346d5a10d60ea6f1567834fb2a677d"
+      ],
+      "finance": [
+        "78f7cb5b6d752af1796f34b89a6fc89882687ab295924b84168c8560d94ce38a",
+        "506d1b1049016d6a0815885ca7dc5034a0f9462fc621524ba980f6baeebcc5cc"
+      ],
+      "geopolitics": [
+        "60ea860fe3bb00095daebbdae6525c96e6491586a2a085099ff843294ea14f48",
+        "256a256693945bbaf659a979923420b986533004b8b8dc10589491925296f6d9"
+      ],
+      "politics": [
+        "9f5b56909c9d2bfecaa5e88e889a365f53da43ba21d1238656f6b38d3efa1d85",
+        "92486cfa6653dc90a4c3a00f8a7c2053ade4a6574f57b9bd30924d03437d0734"
+      ],
+      "pop-culture": [
+        "56390cf569ff490bed99df866b7c3518bf41810438d8fd1e53d575e77808f976",
+        "1787abb5691f137451ebd2b1b88b208d683db002cdf03ed5d229202567203420"
+      ],
+      "science": [
+        "57d8c2f0fac2a19b897041d043703e7abf1cd63583ebcec12dc78ac29bdb890c",
+        "bd03a47d33372d0407774d82205e4beb5603d5043c7f7e006bedc18d42f3a02b"
+      ],
+      "sports": [
+        "66b8dbb5511af90752f683bff881901d6342c45c1e3c2505fff04a18c10d1001",
+        "e3441e96ace6b81f07343eadc142dcc13e9926fa94336873ad8d0f60472699d5"
+      ],
+      "tech": [
+        "44768a6a0befb40ea45fb36d8174195cddb1a230ce0d380fb1f190a2953c1bc0",
+        "f0a2deee0dc36a131114af1ebd9fcbc619c195f26e387b10dc4f42fa5a1faebf"
+      ],
+      "uncategorised": [
+        "95cdc950e32dc41ebcf60cc9df9112bf4cfa5a4092e2c60d7fa6fb1589c36fcb",
+        "76ad99d9be6e0b0349a2d51b470eaaf1459521a0391ef28aff8898790c75d95e"
+      ],
+      "weather": [
+        "b4ebf75b535a8dc6041208ae4c463d4c11c6e47056c09a2bed9d2b2fd8c58a70",
+        "6931e9fd43d8eb29bd68bf10199be74a008ff360c6ed45af9b109818f7fecdbd"
+      ],
+      "world": [
+        "41348a3dca5e90f8de590d24e86d30d5306cc21ab44e40ccd616ed98b06ad762",
+        "c84af8ef2e4ccbfa94cad4d56605aae48f9c1aa0c60023d0d1c0e9f43a365245"
+      ]
+    }
+  }
+}

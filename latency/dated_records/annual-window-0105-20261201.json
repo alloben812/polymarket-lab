@@ -1,0 +1,451 @@
+{
+  "catalog_sha256": "b284c515c029ed24825e506d04f55fec2cc0b4482b3a8621f32d7f5798dd0ef5",
+  "catalog_observed_ms": 1796084523849,
+  "through_ns": 1796087100000000000,
+  "segments": 10,
+  "segment_manifest_sha256": "b07edd5b5e58a3c52f3c806e7ea9f910965d61a7ff34e15901267198997c60fa",
+  "sealed_through_ns": 1796087100021641000,
+  "sender_release_time": null,
+  "headline_prints": {
+    "year_in_search": 6,
+    "spotify_wrapped": 91,
+    "time_poy": 94
+  },
+  "candidates": [
+    {
+      "first_observed": {
+        "family": "spotify_wrapped",
+        "cid": "0x938e6a0a011f9534ffd2d86c65dde3aeb7c66ad06cee29ead70b832179c3b6de",
+        "asset": "84559926953146780213236573115780107039976526543427713229500373094335659185505",
+        "outcome": "yes",
+        "side": "BUY",
+        "price": "0.98",
+        "yes_price": "0.98",
+        "size": "30",
+        "venue_ms": 1796084833365,
+        "recv_ns": 1796084833387821000,
+        "frame_event": 0,
+        "file": "01796084700011752000.jsonl.zst"
+      },
+      "first_recorded_trade_already_above": true,
+      "earlier_than_recording_unknown": true,
+      "pre_candidate_unobserved_intervals_ns": [
+        [
+          1796084479157989000,
+          1796084517416408000
+        ]
+      ],
+      "first_direct_yes": {
+        "family": "spotify_wrapped",
+        "cid": "0x938e6a0a011f9534ffd2d86c65dde3aeb7c66ad06cee29ead70b832179c3b6de",
+        "asset": "84559926953146780213236573115780107039976526543427713229500373094335659185505",
+        "outcome": "yes",
+        "side": "BUY",
+        "price": "0.98",
+        "yes_price": "0.98",
+        "size": "30",
+        "venue_ms": 1796084833365,
+        "recv_ns": 1796084833387821000,
+        "frame_event": 0,
+        "file": "01796084700011752000.jsonl.zst"
+      },
+      "qualifying_messages": 43,
+      "headline_messages": 43,
+      "name": "Bad Bunny",
+      "gamma_outcome": null,
+      "gamma_observed_ms": 1796084513203,
+      "selection_used_settlement": false
+    }
+  ],
+  "settlement": {
+    "year_in_search": {
+      "headline_market_count": 93,
+      "binary_settled": 0,
+      "yes_winners": [],
+      "settlement_and_close_times_complete": false,
+      "earliest_confirmed_close_ms": null,
+      "rule_window_start_ms": null
+    },
+    "spotify_wrapped": {
+      "headline_market_count": 46,
+      "binary_settled": 0,
+      "yes_winners": [],
+      "settlement_and_close_times_complete": false,
+      "earliest_confirmed_close_ms": null,
+      "rule_window_start_ms": null
+    },
+    "time_poy": {
+      "headline_market_count": 47,
+      "binary_settled": 0,
+      "yes_winners": [],
+      "settlement_and_close_times_complete": false,
+      "earliest_confirmed_close_ms": null,
+      "rule_window_start_ms": null
+    }
+  },
+  "post_settlement": [],
+  "windows": [
+    {
+      "anchor": {
+        "family": "spotify_wrapped",
+        "cid": "0x938e6a0a011f9534ffd2d86c65dde3aeb7c66ad06cee29ead70b832179c3b6de",
+        "asset": "84559926953146780213236573115780107039976526543427713229500373094335659185505",
+        "outcome": "yes",
+        "side": "BUY",
+        "price": "0.98",
+        "yes_price": "0.98",
+        "size": "30",
+        "venue_ms": 1796084833365,
+        "recv_ns": 1796084833387821000,
+        "frame_event": 0,
+        "file": "01796084700011752000.jsonl.zst"
+      },
+      "recorded_displayed_yes_at_5s": {
+        "markets": 526,
+        "known": 131,
+        "unknown": 395,
+        "ask_at_or_below_095": 128,
+        "at_least_50": 128,
+        "known_unavailable": 3,
+        "by_state": {
+          "all_asks_above_limit": 3,
+          "at_least_50": 128,
+          "unknown_depth": 395
+        }
+      },
+      "start_ns": 1796084833387821000,
+      "stop_exclusive_ns": 1796085433387821000,
+      "source_gaps_ns": [
+        [
+          1796085000207425000,
+          1796085002220723000
+        ]
+      ],
+      "captured_source_ns": 597986702000,
+      "full_direct_no_depth_available": false,
+      "files": [
+        {
+          "file": "01796084700011752000.jsonl.zst",
+          "sha256": "379024b595e758a778562d45dc1a229934691117a82d3219dacbc41cf572141f",
+          "scope": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "start_ns": 1796084833387821000,
+          "end_ns": 1796085000003180000
+        },
+        {
+          "file": "01796085000003180000.jsonl.zst",
+          "sha256": "962effff3f90fdd3e40c1e12622e852b310357a944f9426686ee22a4b8713f5c",
+          "scope": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "start_ns": 1796085000003180000,
+          "end_ns": 1796085000207425000
+        },
+        {
+          "file": "01796085002031027000.jsonl.zst",
+          "sha256": "07a5f99f2fe81b5477c4360003ac19ff1c74acda3b3e1c690271f14089fb39f2",
+          "scope": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "start_ns": 1796085002220723000,
+          "end_ns": 1796085300008299000
+        },
+        {
+          "file": "01796085300008299000.jsonl.zst",
+          "sha256": "ff22c9530427997d7d8643fa587d9f49d948f4fe182bed6c5f30aa00d867a7d7",
+          "scope": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "start_ns": 1796085300008299000,
+          "end_ns": 1796085433387821000
+        }
+      ],
+      "events": {
+        "2-us-spotify-artist-2026": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 44,
+            "known": 13,
+            "unknown": 31,
+            "ask_at_or_below_095": 13,
+            "at_least_50": 13,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 13,
+              "unknown_depth": 31
+            }
+          },
+          "markets": 44,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 13,
+          "longest_known_depth_ns": 595640998000,
+          "partial": 13,
+          "never_observed": 31,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 13,
+          "simultaneous_top_mismatches": 0
+        },
+        "2-spotify-album-2026": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 45,
+            "known": 14,
+            "unknown": 31,
+            "ask_at_or_below_095": 13,
+            "at_least_50": 13,
+            "known_unavailable": 1,
+            "by_state": {
+              "all_asks_above_limit": 1,
+              "at_least_50": 13,
+              "unknown_depth": 31
+            }
+          },
+          "markets": 45,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 14,
+          "longest_known_depth_ns": 595641007000,
+          "partial": 14,
+          "never_observed": 31,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 14,
+          "simultaneous_top_mismatches": 0
+        },
+        "top-us-spotify-album-2026": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 37,
+            "known": 6,
+            "unknown": 31,
+            "ask_at_or_below_095": 6,
+            "at_least_50": 6,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 6,
+              "unknown_depth": 31
+            }
+          },
+          "markets": 37,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 6,
+          "longest_known_depth_ns": 587179085000,
+          "partial": 6,
+          "never_observed": 31,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 6,
+          "simultaneous_top_mismatches": 0
+        },
+        "top-spotify-album-2026": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 53,
+            "known": 13,
+            "unknown": 40,
+            "ask_at_or_below_095": 12,
+            "at_least_50": 12,
+            "known_unavailable": 1,
+            "by_state": {
+              "all_asks_above_limit": 1,
+              "at_least_50": 12,
+              "unknown_depth": 40
+            }
+          },
+          "markets": 53,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 13,
+          "longest_known_depth_ns": 593538630000,
+          "partial": 13,
+          "never_observed": 40,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 13,
+          "simultaneous_top_mismatches": 0
+        },
+        "2-spotify-artist-2026-20260609190427525": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 22,
+            "known": 10,
+            "unknown": 12,
+            "ask_at_or_below_095": 10,
+            "at_least_50": 10,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 10,
+              "unknown_depth": 12
+            }
+          },
+          "markets": 22,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 10,
+          "longest_known_depth_ns": 593538630000,
+          "partial": 10,
+          "never_observed": 12,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 10,
+          "simultaneous_top_mismatches": 0
+        },
+        "3-spotify-artist-2026-20260609190655679": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 22,
+            "known": 10,
+            "unknown": 12,
+            "ask_at_or_below_095": 10,
+            "at_least_50": 10,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 10,
+              "unknown_depth": 12
+            }
+          },
+          "markets": 22,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 10,
+          "longest_known_depth_ns": 595641007000,
+          "partial": 10,
+          "never_observed": 12,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 10,
+          "simultaneous_top_mismatches": 0
+        },
+        "top-us-artist-2026-20260714171850366": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 46,
+            "known": 11,
+            "unknown": 35,
+            "ask_at_or_below_095": 11,
+            "at_least_50": 11,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 11,
+              "unknown_depth": 35
+            }
+          },
+          "markets": 46,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 11,
+          "longest_known_depth_ns": 587179087000,
+          "partial": 11,
+          "never_observed": 35,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 11,
+          "simultaneous_top_mismatches": 0
+        },
+        "top-song-2026-20260714195249188": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 63,
+            "known": 14,
+            "unknown": 49,
+            "ask_at_or_below_095": 14,
+            "at_least_50": 14,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 14,
+              "unknown_depth": 49
+            }
+          },
+          "markets": 63,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 14,
+          "longest_known_depth_ns": 593538630000,
+          "partial": 14,
+          "never_observed": 49,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 14,
+          "simultaneous_top_mismatches": 0
+        },
+        "top-us-song-2026-20260714200101906": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 63,
+            "known": 13,
+            "unknown": 50,
+            "ask_at_or_below_095": 12,
+            "at_least_50": 12,
+            "known_unavailable": 1,
+            "by_state": {
+              "all_asks_above_limit": 1,
+              "at_least_50": 12,
+              "unknown_depth": 50
+            }
+          },
+          "markets": 63,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 13,
+          "longest_known_depth_ns": 593538630000,
+          "partial": 13,
+          "never_observed": 50,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 13,
+          "simultaneous_top_mismatches": 0
+        },
+        "2-us-spotify-song-2026-20260729214033029": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 65,
+            "known": 13,
+            "unknown": 52,
+            "ask_at_or_below_095": 13,
+            "at_least_50": 13,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 13,
+              "unknown_depth": 52
+            }
+          },
+          "markets": 65,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 13,
+          "longest_known_depth_ns": 595641007000,
+          "partial": 13,
+          "never_observed": 52,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 13,
+          "simultaneous_top_mismatches": 0
+        },
+        "2-spotify-song-2026-20260729214346464": {
+          "scope_type": "rank_or_category_check_settlements",
+          "at_five": {
+            "markets": 66,
+            "known": 14,
+            "unknown": 52,
+            "ask_at_or_below_095": 14,
+            "at_least_50": 14,
+            "known_unavailable": 0,
+            "by_state": {
+              "at_least_50": 14,
+              "unknown_depth": 52
+            }
+          },
+          "markets": 66,
+          "full_600s": 0,
+          "full_600s_without_a_single_trade": 0,
+          "with_depth_and_no_print": 14,
+          "longest_known_depth_ns": 593538630000,
+          "partial": 14,
+          "never_observed": 52,
+          "always_two_sided": 0,
+          "ws_trade_messages": 0,
+          "simultaneous_top_matches": 14,
+          "simultaneous_top_mismatches": 0
+        }
+      },
+      "per_market_sha256": "2ad36572cd6736a810547e69ed9d9d8c9ec6f39c0bf1cd75d59bfccd8f3179cd",
+      "detail_file": "0x938e6a0a011f9534ffd2d86c65dde3aeb7c66ad06cee29ead70b832179c3b6de-1796084833387821000.json.gz"
+    }
+  ]
+}

@@ -21,10 +21,12 @@ The working branch keeps result tables of the studies out of git (`.gitignore`: 
 ## Restore (from the root of a checkout of the working branch)
 
 ```bash
-git fetch origin evidence-snapshots
+git fetch origin +evidence-snapshots:refs/remotes/origin/evidence-snapshots
 for a in gaps-rounds-1-4 gaps-soccer_follow_books gaps-other-and-speed_infra; do git show origin/evidence-snapshots:$a.tar.xz | tar -xJf -; done
 mkdir -p data/captures && git show origin/evidence-snapshots:captures-20261127-20261201.tar.xz | tar -xJf - -C data/captures
 ```
+
+The fetch names its target on purpose: in a clone of one branch a plain `git fetch origin evidence-snapshots` does not create `origin/evidence-snapshots`. Checked on 2026-12-01 10:38 UTC in a fresh single-branch clone of the working branch: 573 result files restored, every one byte-identical with the files of the working disk, 87 capture files in place.
 
 The files land at the paths the studies expect; all of them are git-ignored in the working branch.
 
@@ -44,6 +46,6 @@ Also not bundled: the folder `data/` of the container (about 49 GB of downloaded
 
 ## Trader addresses in the bundled tables
 
-Ten bundled result files hold public trader addresses exactly as the public trade tape gives them (no names of the lab's owner, no keys): `studies/gaps/tennis_walkover/out/w4_prints.json`, `events_A.json`, `events_B.json`, `s4_tables.txt`; `studies/gaps/rewards_yield_map/out/wallets_daily.csv` and `wallets_table.md` (these two also hold public profile names); `studies/gaps/econ_release_sniper/out/part1.json`; `studies/gaps/copy_trading/out/selected.json`, `selected_typed.json`, `select_log.txt`; `studies/gaps/macro_nonus_race/out/measure.json`. Tables of the same kind are tracked in the working branch itself (`studies/wallets/esports/out`).
+Ten bundled result files hold public trader addresses exactly as the public trade tape gives them (no names of the lab's owner, no keys): `studies/gaps/tennis_walkover/out/w4_prints.json`, `events_A.json`, `events_B.json`, `s4_tables.txt`; `studies/gaps/rewards_yield_map/out/wallets_daily.csv` and `wallets_table.md` (these two also hold public profile names); `studies/gaps/econ_release_sniper/out/part1.json`; `studies/gaps/copy_trading/out/selected.json`, `selected_typed.json`, `select_log.txt`; `studies/gaps/macro_nonus_race/out/measure.json`. Tables of the same kind are tracked in the working branch itself (`studies/wallets/esports/out`). The archive `captures-20261127-20261201` holds no trader address: its 40-character addresses are service addresses of the venue in market metadata (fields `asset_address`, `assetAddress`, `resolvedBy`, `submitted_by`; eight distinct values).
 
 Corrected 2026-12-01 10:35 UTC: the first text of this file said that no wallet-level table was bundled; that was true only of the folder `studies/wallets`.

@@ -1400,7 +1400,7 @@ def _cmd_run(a, locks: list) -> int:
             total += p["planned"]
             p["label"] = mk["label"]
             try:
-                p["created_at"] = env.created_at(cid)        # record only (market age), never a check
+                p["created_at"] = created_iso(env.created_at(cid))   # record only (market age), never a check
             except Exception as e:  # noqa: BLE001
                 p["created_at"] = None
                 out(f"  market {mk['label']}: createdAt unreadable ({scrub(type(e).__name__)}); age not recorded")

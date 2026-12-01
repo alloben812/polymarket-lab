@@ -34,7 +34,7 @@ def path(name):
     return HOME / "segments" / (name + ".jsonl.zst")
 
 
-def audit_session(names, scope):
+def audit_session(names, scope, *, final_reason="rotate"):
     depths = {}
     first_yes = {}
     first_no = {}
@@ -99,7 +99,8 @@ def audit_session(names, scope):
             if kind == "end":
                 seal = item
                 prior_confirmed = item["confirmed_ns"]
-        if seal is None or seal["reason"] != "rotate":
+        expected_reason = final_reason if name == names[-1] else "rotate"
+        if seal is None or seal["reason"] != expected_reason:
             raise ValueError("unexpected segment footer")
     if first_yes.keys() != first_no.keys():
         raise ValueError("unequal coverage of full YES books and direct NO tops")

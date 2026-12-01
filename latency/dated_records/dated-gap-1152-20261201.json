@@ -1,0 +1,177 @@
+{
+  "cutoff": "2026-12-01T12:00:00.011580000Z",
+  "input_sha256": {
+    "catalog-20261201T002203Z.json.gz": "b284c515c029ed24825e506d04f55fec2cc0b4482b3a8621f32d7f5798dd0ef5",
+    "seattle-clm-1131-20261201.json": "d669aca831112b8b1f628827b1f50cada84c9feca8a7556e370f5df321045e98",
+    "01796125801166371000.jsonl.zst": "6d2e4a6162441863aa9fe7741d243d9dbb0a32e0fac65977c0e4f7a6af36e022",
+    "01796125893920246000.jsonl.zst": "5957d29ef8d7d8cb2d3239463f90c24d05c134233729e9c59192bfd4554c5e9c",
+    "01796125971147463000.jsonl.zst": "51f1404981c8c208968b315b46abfd5179c8e8ad992b75cbbc1e81f9b1d439cb",
+    "01796126100008183000.jsonl.zst": "505d7c0470ab0cc3ea72ed54b4f64daf6ce0550f2f0ac352bec0552f5968e4a4"
+  },
+  "receive_gaps": [
+    {
+      "last_confirmed": "2026-12-01T11:51:08.699281000Z",
+      "first_return": "2026-12-01T11:51:34.663769000Z",
+      "unknown_seconds": "25.964488"
+    },
+    {
+      "last_confirmed": "2026-12-01T11:51:56.041956000Z",
+      "first_return": "2026-12-01T11:52:51.266732000Z",
+      "unknown_seconds": "55.224776"
+    }
+  ],
+  "gap_markers": [
+    {
+      "kind": "gap_start",
+      "since_ns": 1796125868699281000,
+      "detected_ns": 1796125885562764000,
+      "reason": "stream_no_receipts",
+      "planned": false
+    },
+    {
+      "kind": "gap_end",
+      "since_ns": 1796125868699281000,
+      "end_ns": 1796125894663769000,
+      "reason": "stream_no_receipts"
+    },
+    {
+      "kind": "gap_start",
+      "since_ns": 1796125916041956000,
+      "detected_ns": 1796125932804600000,
+      "reason": "stream_no_receipts",
+      "planned": false
+    },
+    {
+      "kind": "gap_end",
+      "since_ns": 1796125916041956000,
+      "end_ns": 1796125916041956000,
+      "reason": "stream_no_receipts"
+    },
+    {
+      "kind": "gap_start",
+      "since_ns": 1796125916041956000,
+      "detected_ns": 1796125954528787000,
+      "reason": "TimeoutError",
+      "planned": false
+    },
+    {
+      "kind": "gap_end",
+      "since_ns": 1796125916041956000,
+      "end_ns": 1796125971266732000,
+      "reason": "TimeoutError"
+    }
+  ],
+  "spotify_middle": {
+    "headline": {
+      "registered": 46,
+      "seeded": 4,
+      "first_yes": [
+        "2026-12-01T11:51:37.250360000Z",
+        "2026-12-01T11:51:55.758308000Z"
+      ],
+      "first_sized_no_top": [
+        "2026-12-01T11:51:37.250360000Z",
+        "2026-12-01T11:51:55.758308000Z"
+      ],
+      "valid_at_session_end": 4,
+      "still_continuous_from_first": 4
+    },
+    "side": {
+      "registered": 526,
+      "seeded": 26,
+      "first_yes": [
+        "2026-12-01T11:51:37.250360000Z",
+        "2026-12-01T11:51:55.758308000Z"
+      ],
+      "first_sized_no_top": [
+        "2026-12-01T11:51:37.250360000Z",
+        "2026-12-01T11:51:55.758308000Z"
+      ],
+      "valid_at_session_end": 26,
+      "still_continuous_from_first": 26
+    }
+  },
+  "spotify_final": {
+    "headline": {
+      "registered": 46,
+      "seeded": 10,
+      "first_yes": [
+        "2026-12-01T11:52:53.408501000Z",
+        "2026-12-01T11:53:59.633317000Z"
+      ],
+      "first_sized_no_top": [
+        "2026-12-01T11:52:53.408501000Z",
+        "2026-12-01T11:53:59.633317000Z"
+      ],
+      "valid_at_session_end": 10,
+      "still_continuous_from_first": 10,
+      "yes_seeded_by_115300": 3,
+      "earliest_latest_continuous_48h_if_no_further_gaps": [
+        "2026-12-03T11:52:53.408501000Z",
+        "2026-12-03T11:53:59.633317000Z"
+      ]
+    },
+    "side": {
+      "registered": 526,
+      "seeded": 131,
+      "first_yes": [
+        "2026-12-01T11:52:53.408501000Z",
+        "2026-12-01T11:53:59.633317000Z"
+      ],
+      "first_sized_no_top": [
+        "2026-12-01T11:52:53.408501000Z",
+        "2026-12-01T11:53:59.633317000Z"
+      ],
+      "valid_at_session_end": 131,
+      "still_continuous_from_first": 129,
+      "yes_seeded_by_115300": 16,
+      "earliest_latest_continuous_48h_if_no_further_gaps": [
+        "2026-12-03T11:52:53.408501000Z",
+        "2026-12-03T11:59:15.617305000Z"
+      ]
+    }
+  },
+  "seattle": {
+    "SEW": {
+      "prior_grid_1152": "after_last_confirmed_receive",
+      "first_return_yes_no": [
+        "2026-12-01T11:51:34.663769000Z",
+        "2026-12-01T11:51:34.663769000Z"
+      ],
+      "second_return_yes_no": [
+        "2026-12-01T11:52:51.266732000Z",
+        "2026-12-01T11:52:51.266732000Z"
+      ],
+      "direct_yes_1153": [
+        "0.993",
+        "127"
+      ],
+      "stable_best_eligible_yes": null,
+      "stable_yes_levels": 0,
+      "stable_yes_shares": "0",
+      "depth_change_times_in_5s": []
+    },
+    "SEA": {
+      "prior_grid_1152": "after_last_confirmed_receive",
+      "first_return_yes_no": [
+        "2026-12-01T11:51:34.663769000Z",
+        "2026-12-01T11:51:34.663769000Z"
+      ],
+      "second_return_yes_no": [
+        "2026-12-01T11:52:51.266732000Z",
+        "2026-12-01T11:52:51.266732000Z"
+      ],
+      "direct_yes_1153": [
+        "0.01",
+        "70"
+      ],
+      "stable_best_eligible_yes": [
+        "0.01",
+        "70"
+      ],
+      "stable_yes_levels": 57,
+      "stable_yes_shares": "24192.71",
+      "depth_change_times_in_5s": []
+    }
+  }
+}

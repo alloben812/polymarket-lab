@@ -50,7 +50,8 @@ STATIONS = {
     ),
 }
 PILS = tuple(k + s for k in ("CLM", "CLI", "CF6") for s in STATIONS)
-GAMMA_SHA = "a3666add2a3790292fe939a0d1349a97c409500d7059e7a2ef5f31e6b9f81136"
+GAMMA_RESPONSE_SHA = "fe48fa83cda112a9b59ca3bfe09a8697183b58704e319ebba879d487e0603033"
+GAMMA_REQUEST_SHA = "a3666add2a3790292fe939a0d1349a97c409500d7059e7a2ef5f31e6b9f81136"
 
 
 def freq(pil):
@@ -526,7 +527,8 @@ def evidence(through, root=ROOT):
     return dict(
         as_of_utc=utc(cutoff),
         source="Iowa Environmental Mesonet /json/nwstext_search.py",
-        contract_sha256=GAMMA_SHA,
+        contract_sha256=GAMMA_RESPONSE_SHA,
+        gamma_request_key_sha256=GAMMA_REQUEST_SHA,
         observed_versions=len(products),
         id_and_text_pairs_sha256=digest,
         november_by_pil={p: sum(x["pil"] == p for x in november) for p in PILS},
@@ -549,7 +551,8 @@ def initial(root):
             "Seattle": "Seattle WA WFO unverified against Seattle City Area; SeaTac separate",
             "London": "no IEM mapping; Heathrow monthly provisional rain mm is required; source not polled",
         },
-        rules_sha256=GAMMA_SHA,
+        rules_sha256=GAMMA_RESPONSE_SHA,
+        gamma_request_key_sha256=GAMMA_REQUEST_SHA,
     )
 
 

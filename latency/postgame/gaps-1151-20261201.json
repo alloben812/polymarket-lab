@@ -1,0 +1,233 @@
+{
+  "cutoff_exclusive": "2026-12-01T12:00:00.000000000Z",
+  "windows": [
+    {
+      "last_wire": {
+        "segment": "01796125860009898000.jsonl.zst",
+        "row": 16860,
+        "kind": "price_change",
+        "received": "2026-12-01T11:51:10.746618000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796125860009898000.jsonl.zst",
+          "row": 16861,
+          "kind": "gap",
+          "received": "2026-12-01T11:51:26.977118000Z",
+          "reason": "no_receipts",
+          "detected": "2026-12-01T11:51:26.977076000Z"
+        }
+      ],
+      "connected": {
+        "segment": "01796125896599527000.jsonl.zst",
+        "row": 3,
+        "kind": "connected",
+        "received": "2026-12-01T11:51:42.340152000Z"
+      },
+      "elapsed_seconds": "31.593534",
+      "first_data": {
+        "segment": "01796125896599527000.jsonl.zst",
+        "row": 4,
+        "kind": "book",
+        "received": "2026-12-01T11:51:42.340152000Z"
+      }
+    },
+    {
+      "last_wire": {
+        "segment": "01796125896599527000.jsonl.zst",
+        "row": 300,
+        "kind": "price_change",
+        "received": "2026-12-01T11:51:50.846509000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796125926542533000.jsonl.zst",
+          "row": 0,
+          "kind": "gap",
+          "received": "2026-12-01T11:52:06.542533000Z",
+          "reason": "no_receipts",
+          "detected": "2026-12-01T11:52:06.542523000Z"
+        },
+        {
+          "segment": "01796125955498540000.jsonl.zst",
+          "row": 0,
+          "kind": "gap",
+          "received": "2026-12-01T11:52:35.498540000Z",
+          "reason": "TimeoutError",
+          "detected": "2026-12-01T11:52:35.498529000Z"
+        }
+      ],
+      "connected": {
+        "segment": "01796125988699431000.jsonl.zst",
+        "row": 1,
+        "kind": "connected",
+        "received": "2026-12-01T11:53:08.853966000Z"
+      },
+      "elapsed_seconds": "78.007457",
+      "first_data": {
+        "segment": "01796125988699431000.jsonl.zst",
+        "row": 2,
+        "kind": "book",
+        "received": "2026-12-01T11:53:08.853966000Z"
+      }
+    }
+  ],
+  "bounded_wire_audit": {
+    "segments": 5,
+    "global_gaps": 3,
+    "suspect_count": 0,
+    "suspect_gaps": [],
+    "last_wire_ns": 1796126009995977000
+  },
+  "files_sha256": {
+    "01796094840399520000.jsonl.zst": "7611d0b40009ef0cdda05752efe10ff37c59d2f4bd81ee80ca28c20249c48f7e",
+    "01796125860009898000.jsonl.zst": "ec57eae96e19cefb8d268e4d17df754185ac9af6f082755ce3bc95b539d36bc3",
+    "01796125896599527000.jsonl.zst": "7d4d0b703160dde5cb3eb8f248c72ac78b60cef02505c288ccccba42f4458aa5",
+    "01796125926542533000.jsonl.zst": "25ad493e870cbbf6849ce4e0149b0eda18021aaf48129a6847f54cbda4a5f1a1",
+    "01796125955498540000.jsonl.zst": "d022448e3f0255f5d41df8a135c806f8d5749bb758d7b252c81dd2d48744d3c4",
+    "01796125988699431000.jsonl.zst": "55e96296036a8e008adf2c15cd750bba15d229fae23b40a33e2f194779b69e17"
+  },
+  "affected_ledger_rows_sha256": "7524959ecca4bcd9c4ef929ec7d9c3425d3305469deb088dda96b5fbc3d33123",
+  "per_control": [
+    {
+      "segment": "01796125860009898000.jsonl.zst",
+      "markets_receiving_ledger_gap": 205,
+      "newly_unknown_scenario_orders": 314
+    },
+    {
+      "segment": "01796125926542533000.jsonl.zst",
+      "markets_receiving_ledger_gap": 152,
+      "newly_unknown_scenario_orders": 0
+    },
+    {
+      "segment": "01796125955498540000.jsonl.zst",
+      "markets_receiving_ledger_gap": 70,
+      "newly_unknown_scenario_orders": 0
+    }
+  ],
+  "distinct_markets_with_unknown_fills": 62,
+  "confirmed_positions": {
+    "0x14b2b28b7b316511b9b8ab92fd72690898e736422c39f18b9561a85287220d5f": {
+      "market": "itf-blayde1-brun1-2026-12-01",
+      "side": "Billy Blaydes",
+      "shares_by_price": {
+        "0.995": "50.25",
+        "0.990": "50.50"
+      },
+      "scenarios": [
+        "5000|0.995|conservative",
+        "5000|0.995|estimated_cancels",
+        "5000|0.990|conservative",
+        "5000|0.990|estimated_cancels"
+      ],
+      "official_paper_settlements_before_cutoff": 0
+    },
+    "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8": {
+      "market": "itf-faucon1-flanne1-2026-12-01",
+      "side": "Romain Faucon",
+      "shares_by_price": {
+        "0.995": "50.25",
+        "0.990": "50.50"
+      },
+      "scenarios": [
+        "5000|0.995|conservative",
+        "5000|0.995|estimated_cancels",
+        "5000|0.990|conservative",
+        "5000|0.990|estimated_cancels"
+      ],
+      "official_paper_settlements_before_cutoff": 0
+    },
+    "0x3f8054255eedc9c4a30cda608f52b02a9c42eea124397d204383892d3986c6a5": {
+      "market": "bul-ses-lev-2026-11-29-lev",
+      "side": "No",
+      "shares_by_price": {
+        "0.995": "50.25"
+      },
+      "scenarios": [
+        "1000|0.995|conservative",
+        "1000|0.995|estimated_cancels",
+        "5000|0.995|conservative",
+        "5000|0.995|estimated_cancels"
+      ],
+      "official_paper_settlements_before_cutoff": 0
+    }
+  },
+  "per_scenario": {
+    "1000|0.995|conservative": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.97750",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {
+        "capital": 12,
+        "cross": 1
+      }
+    },
+    "1000|0.995|estimated_cancels": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.97750",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {
+        "capital": 12,
+        "cross": 1
+      }
+    },
+    "1000|0.990|conservative": {
+      "unknown_orders": 19,
+      "max_extra_cost_usd": "949.90500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {
+        "capital": 12,
+        "cross": 1
+      }
+    },
+    "1000|0.990|estimated_cancels": {
+      "unknown_orders": 19,
+      "max_extra_cost_usd": "949.90500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {
+        "capital": 12,
+        "cross": 1
+      }
+    },
+    "5000|0.995|conservative": {
+      "unknown_orders": 58,
+      "max_extra_cost_usd": "2899.92750",
+      "already_filled_orders": 3,
+      "later_placements": 12,
+      "later_skips": {
+        "cross": 1
+      }
+    },
+    "5000|0.995|estimated_cancels": {
+      "unknown_orders": 58,
+      "max_extra_cost_usd": "2899.92750",
+      "already_filled_orders": 3,
+      "later_placements": 12,
+      "later_skips": {
+        "cross": 1
+      }
+    },
+    "5000|0.990|conservative": {
+      "unknown_orders": 62,
+      "max_extra_cost_usd": "3099.69000",
+      "already_filled_orders": 2,
+      "later_placements": 12,
+      "later_skips": {
+        "cross": 1
+      }
+    },
+    "5000|0.990|estimated_cancels": {
+      "unknown_orders": 62,
+      "max_extra_cost_usd": "3099.69000",
+      "already_filled_orders": 2,
+      "later_placements": 12,
+      "later_skips": {
+        "cross": 1
+      }
+    }
+  }
+}

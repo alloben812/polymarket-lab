@@ -13,8 +13,7 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
-def read_hour(hour, day="2026-08-31"):
-    key = f"{day}T{hour:02d}"
+def read_sources(key):
     manifest_bytes = (OUT / "manifests" / (key + ".json")).read_bytes()
     manifest = json.loads(manifest_bytes)
     (source,) = [f for f in manifest["files"] if f["category"] == "crypto"]
@@ -34,6 +33,20 @@ def read_hour(hour, day="2026-08-31"):
         and summary["btc"] == mask["btc"]
     ):
         raise ValueError(f"coverage does not match the pinned manifest: {key}")
+    fingerprint = dict(
+        hour=key,
+        rows=source["rows"],
+        parquet_sha256=source["sha256"],
+        local_manifest_sha256=digest(manifest_bytes),
+        summary_sha256=digest(summary_bytes),
+        mask_sha256=digest(mask_bytes),
+    )
+    return manifest, summary, mask, fingerprint
+
+
+def read_hour(hour, day="2026-08-31"):
+    key = f"{day}T{hour:02d}"
+    manifest, _, mask, fingerprint = read_sources(key)
     minutes = {}
     for target in manifest["targets"]:
         start = target["start_ms"]
@@ -52,14 +65,6 @@ def read_hour(hour, day="2026-08-31"):
             minutes[start // 60000 % 1440 + i] = (target["slug"], counts)
     if set(minutes) != set(range(hour * 60, (hour + 1) * 60)):
         raise ValueError(f"BTC windows do not cover {key}")
-    fingerprint = dict(
-        hour=key,
-        rows=source["rows"],
-        parquet_sha256=source["sha256"],
-        local_manifest_sha256=digest(manifest_bytes),
-        summary_sha256=digest(summary_bytes),
-        mask_sha256=digest(mask_bytes),
-    )
     return mask["markets"], minutes, fingerprint
 
 

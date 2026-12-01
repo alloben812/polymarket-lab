@@ -7,6 +7,7 @@ import fcntl
 import gzip
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import time
@@ -318,7 +319,30 @@ def archive_rows(hour, samples, revision, reader):
 
 def execute(mode):
     plan = json.loads(COHORT.read_bytes())
-    reader = Reader()
+    if mode == "run":
+        from latency.book_gate.part_b_net import Reader as SharedReader
+        from latency.disk_policy import RECORDER_STOP
+        from latency.disk_usage import allocated_bytes
+
+        reader = SharedReader("c11-november")
+        clock = 0.0
+        status = {"pid": os.getpid(), "stage": "select_revision"}
+
+        def progress(**details):
+            nonlocal clock
+            if time.monotonic() >= clock:
+                if allocated_bytes(DATA) >= RECORDER_STOP:
+                    raise RuntimeError("shared disk guard")
+                clock = time.monotonic() + 300
+            status.update(
+                details, updated_utc=datetime.now(UTC).isoformat(timespec="seconds")
+            )
+            write_json(OUT / "compare-status.json", status)
+
+        reader.progress = progress
+        progress()
+    else:
+        reader = Reader()
     OUT.mkdir(parents=True, exist_ok=True)
     if mode == "local":
         inventory = []
@@ -355,13 +379,16 @@ def execute(mode):
                 raise ValueError("hour belongs to a different cohort or revision")
             continue
         samples = [s for s in plan["samples"] if hour_of(s) == h]
+        progress(stage="reading_archive", hour=h, revision=pinned["revision"])
         groups, proof = archive_rows(h, samples, pinned["revision"], reader)
+        progress(stage="comparing_local", hour=h)
         output = []
         for s in samples:
             mac, notes = local_rows(plan, s)
             stats = compare(mac, groups[bytes.fromhex(s["condition_id"][2:])])
             output.append(dict(**s, **notes, **stats))
         write_json(path, dict(hour=h, cohort_sha256=spec, **proof, samples=output))
+    progress(stage="complete", hours=info["required_hours"])
     return dict(
         state="computed", hours=info["required_hours"], revision=pinned["revision"]
     )

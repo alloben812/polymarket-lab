@@ -63,13 +63,12 @@
     html{scroll-padding-top:6rem}
     .filter-options{display:inline-flex;max-width:100%;flex-wrap:wrap;gap:3px;padding:3px;background:var(--panel);border:1px solid var(--border);border-radius:9px}
     .filter-options label{position:relative;cursor:pointer}
-    .filter-options span{display:block;padding:7px clamp(9px,2vw,17px);border-radius:6px;color:var(--muted);font-size:.9rem;font-weight:650}
+    .filter-options span{display:block;padding:5px clamp(7px,2vw,15px);border:2px solid transparent;border-radius:6px;background:var(--status-fill,var(--idle-bg));color:var(--status-color,var(--idle));font-size:.9rem;font-weight:650}
     .sr-only,.filter-options input{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
-    .filter-options input:checked+span{background:var(--ink);color:var(--panel)}
-    #filter-remaining+span{background:var(--warn-bg);color:var(--warn)}
-    #filter-remaining:checked+span{outline:2px solid var(--warn);outline-offset:-2px}
+    .filter-options input:checked+span{border-color:currentColor}
+    @media(forced-colors:active){.filter-options input:checked+span{border-color:Highlight}}
     #remaining-count{font:inherit;font-variant-numeric:tabular-nums}
-    #work-filter input:focus-visible+span{outline:2px solid var(--active);outline-offset:2px}
+    #work-filter input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
     #filter-hint{margin:6px 0 0;color:var(--muted);font-size:.84rem}
     @media(max-width:390px){
       .filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -112,9 +111,9 @@
     <fieldset id="work-filter"><legend class="sr-only">Фильтр задач и процессов по состоянию</legend>
       <div class="filter-options">
         <label><input type="radio" name="work-filter" id="filter-all" value="all" checked><span>Все</span></label>
-        <label><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось<small id="remaining-count" title="Задачи в очереди или в ожидании"></small></span></label>
-        <label><input type="radio" name="work-filter" id="filter-active" value="active"><span>В процессе</span></label>
-        <label><input type="radio" name="work-filter" id="filter-done" value="done"><span>Готово</span></label>
+        <label class="work-waiting"><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось<small id="remaining-count" title="Задачи в очереди или в ожидании"></small></span></label>
+        <label class="work-active"><input type="radio" name="work-filter" id="filter-active" value="active"><span>В процессе</span></label>
+        <label class="work-done"><input type="radio" name="work-filter" id="filter-done" value="done"><span>Готово</span></label>
       </div>
       <p id="filter-hint" hidden>Здесь видны следующие пункты плана и работы, которые ждут запуска, данных или решения.</p>
     </fieldset>

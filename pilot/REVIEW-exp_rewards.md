@@ -1,6 +1,26 @@
-# Independent safety review of `pilot/exp_rewards.py` (first to fourth review, 2026-12-01)
+# Independent safety review of `pilot/exp_rewards.py` (first to fifth review, 2026-12-01)
 
-## Current verdict (fourth review, version 1.2): PASS
+## Current verdict (fifth review, version 1.3): PASS
+
+There is no blocker and no major finding. There are 3 minor findings (G1-G3) and 1 nit (G4). Details are in "Fifth
+review" at the end of this file.
+
+- F1-F4 of the fourth review are closed. Each new selftest case fails when its fix is reverted on a copy.
+- I ran 18 signal orders on a copy. The STOP file, Ctrl+C, SIGTERM, SIGHUP, an Exception and a BaseException each
+  came first. All three signals then arrived during the cancels, both with confirmed cancels and with cancels that
+  were never confirmed.
+  - In every order, each order ended cancelled with confirmation, or was named in `still_live` and carried in full.
+  - In every order, there was exactly one session-end record and all three handlers were restored.
+  - Version 1.2 fails 7 of these orders. Version 1.3 passes all 18.
+- No cap constant changed. Selftest: **160 checks; ALL PASS**.
+- **Minor G1.** A first Ctrl+C still goes through Python's default SIGINT handler. A SIGTERM or SIGHUP that lands in
+  the microseconds before `ignore_stop_signals()` has run in the except branch still escapes. The window can be
+  closed by installing the program's ignoring handler for SIGINT too.
+- **Minor G2.** During the stop, `kill` and closing the window now do nothing either. The guide does not tell the
+  operator what to do if the stop hangs.
+- **Minor G3.** For a MATCHED status, the F3 record trusts `size_matched`.
+
+## Fourth-review verdict (superseded, version 1.2): PASS
 
 There is no blocker and no major finding. There are 2 minor findings and 2 nits. Details are in "Fourth review" at
 the end of this file.
@@ -783,3 +803,204 @@ replaced it, but a reader could take it as current. A short "(заменено �
   - `exp_bids.py`, `exp_fav.py`, `exp_release.py` and `smoke.py` were not modified tonight. Their latest
     modification is 2026-11-30 12:36 UTC.
   - `live/` and `latency/` have no file newer than this review file's previous version.
+
+## Fifth review (version 1.3)
+
+Reviewer: Claude, a fresh context. I did not write the program and I did not do the earlier reviews or edits.
+
+Date: 2026-12-01, 05:24-05:33 UTC (by `date -u`).
+
+Scope:
+
+- The difference `fa291da` -> working tree for `pilot/exp_rewards.py` (version 1.3, 3,200 lines) and
+  `pilot/EXP-REWARDS.md`, read line by line.
+- The builder's report on F1-F4.
+
+How I worked:
+
+- I read in full the code the change touches: `carried_exposure`, `cycle_market`, `refresh_state`, `close_quotes`,
+  `reconcile`, `write_off`, `run`, `begin_stop`, `shutdown`, `_cmd_run`, `install_stop_signals`,
+  `ignore_stop_signals`, and `exp_bids.order_closed`.
+- I ran reverts and scenarios on copies in a scratch folder, with copies of `smoke.py`, `exp_bids.py` and the example
+  config next to them.
+- I changed no file except this one.
+- I sent no request to Polymarket.
+
+**State of the tree.** `git status` is clean. The v1.3 changes to the two files are already committed, in `65888d0`
+("R4-01 accepted ..."), which went in before this review. That commit's other files are R4-01 study files and the
+HANDOFF. For this work, no file outside `pilot/exp_rewards.py` and `pilot/EXP-REWARDS.md` changed since `fa291da`.
+These files are unchanged since `fa291da`: `exp_bids.py`, `exp_fav.py`, `exp_release.py`, `smoke.py`, `live/` and
+`latency/`. The added lines contain no home path and no run of 40 or more hex characters.
+
+### Verdict: PASS
+
+There is no blocker and no major finding. There are 3 minor findings (G1-G3) and 1 nit (G4).
+
+### Fourth-review findings, checked against the code
+
+| # | Status | Evidence |
+| - | - | - |
+| F1 | **Closed** | `ignore_stop_signals()` (line 1574) sets SIGINT, SIGTERM and SIGHUP to SIG_IGN. It is called first in `shutdown` (line 1340) and first in both except branches (lines 1532, 1537). `restore()` puts all three back. The 3 new cases pass. The SIGINT-only revert fails all 3, and the revert without the call in the error branch fails the error case. |
+| F2 | **Closed** | The k5 lines (placed 10 on No, posted, then a cancel with `closed: false`) are carried at 10. The revert `elif t == "cancel":` fails F2 and the F3 record case. |
+| F3 | **Closed** | Step 1 writes `order` / `closed-by-exchange` / `closed: true` only when `q.closed` is set. `q.closed` comes only from `order_closed()`: MATCHED, INVALID, EXPIRED or CANCELED*, and anything unknown counts as live. Line 644 treats that record as terminal. Removing the record write fails the run-level case. Removing the terminal condition fails both F3 cases. My own revert, which writes the record for every refreshed quote, also fails the run-level case. |
+| F4 | **Closed** | A line under the "Второй ответ" heading and the parenthesis in the N2 bullet say that R2 replaced the part about the end-of-run read. "Четвёртый ответ" is added. The selftest count of 160 matches. |
+
+The builder listed four reverts. I reproduced all four, with the full selftest each time. Each FAILs exactly the
+cases the builder named.
+
+### The shutdown under every signal order
+
+I ran 18 scenarios on a copy of the selftest (copy only), using `FakeEnv` with two orders posted. Each scenario sends
+the first event at T0+100 and then one signal at each successive `cancel` call.
+
+- When every cancel is confirmed, there is only one `cancel` call, so only the first signal in the list arrives.
+- The second batch therefore uses a fake cancel that never confirms. All 6 shutdown attempts then run, and every
+  listed signal really arrives during the cancels.
+- "All three at once" acts as SIGINT first: the `KeyboardInterrupt` is raised right after the first `os.kill`.
+
+Batch with unconfirmed cancels (NC), where every signal is delivered during the cancels:
+
+| First event | Signals during the cancels | v1.3 | v1.2 (`fa291da`) |
+| - | - | - | - |
+| STOP file | SIGINT, SIGTERM, SIGHUP | rc 0, 2 named in `still_live` | rc 130, 2 named (shutdown re-run) |
+| SIGTERM | SIGINT, SIGHUP, SIGTERM | rc 130, 2 named | rc 130, 2 named |
+| SIGHUP | SIGTERM, SIGINT, SIGHUP | rc 130, 2 named | rc 130, 2 named |
+| SIGINT | SIGHUP, SIGTERM, SIGINT | rc 130, 2 named | **KeyboardInterrupt escaped, no session end** |
+| all three | SIGINT, SIGTERM, SIGHUP | rc 130, 2 named | **escaped** |
+| RuntimeError in the loop | SIGTERM, SIGHUP, SIGINT | re-raised, 2 named | **escaped** |
+| BaseException in the loop | SIGINT, SIGTERM, SIGHUP | re-raised, 2 named | **escaped** |
+
+Batch with confirmed cancels:
+
+| First event | Signal at the cancel | v1.3 | v1.2 |
+| - | - | - | - |
+| STOP file | SIGHUP, or SIGTERM | rc 0, 0 live | rc 130, 0 live |
+| SIGTERM / SIGHUP / SIGINT / all three | the first in the list | rc 130, 0 live | rc 130, 0 live |
+| RuntimeError | SIGINT | re-raised, 0 live | re-raised, 0 live |
+| RuntimeError | SIGTERM | re-raised, 0 live | **escaped, 2 live** |
+| BaseException | SIGHUP | re-raised, 0 live | **escaped, 2 live** |
+
+In every v1.3 row:
+
+- there is exactly one `session-end` record;
+- the SIGINT, SIGTERM and SIGHUP handlers are what they were before;
+- every order is either cancelled with confirmation, or named in `still_live` and in the "NOT confirmed closed" lines
+  with its GTD time;
+- a named order is carried by `carried_exposure` at its full notional (9.60 + 9.60).
+
+Two more paths, by reading the code:
+
+- **A signal during a normal-end shutdown, before its first line.** The `KeyboardInterrupt` comes out of
+  `s.run()`. The `except KeyboardInterrupt` branch runs `shutdown` again, so the cancels are done.
+- **A signal during the `finally`.** After `restore()`, the shutdown is already over.
+
+### Worst-case accounting after F3
+
+The bound I checked: a later run carries at least what the earlier run held in memory. It holds.
+
+- **The record and the run's own memory.** The record is written only where the run itself starts counting the
+  quote at `matched * price` (`filled_cost` of a closed quote).
+- **The fill record comes first.** `note_fill` writes the fill record, with fsync, before the closed record. If that
+  write fails, `refresh_state` raises, step 1 skips the quote with `continue`, and no closed record is written. The
+  key stays non-terminal and is carried in full.
+- **One record per quote.** Step 1 refreshes only live quotes, so the record is written once.
+- **Dry runs.** Dry-run records are skipped. Step 1 does not run in a dry run.
+- **No other `order` record carries `closed`.** Earlier record files (v1.1, v1.2) never wrote it. Nothing else
+  reads `order` records by status: `report` does not, and `day_placements` counts `placed` records.
+- **Statuses that are not exact.** A status spelled differently, such as `ORDER_STATUS_MATCHED`, counts as live,
+  which is conservative.
+
+For EXPIRED, INVALID and CANCELED*, nothing can still rest, and `size_matched` is final. So the carry is never less
+than the truth. MATCHED is the one exception, as G3 explains.
+
+### Minor
+
+**G1. A first Ctrl+C still leaves a window of a few microseconds for SIGTERM or SIGHUP (`install_stop_signals`
+line 1548, `_cmd_run` line 1532).**
+
+How it happens:
+
+1. Ctrl+C raises `KeyboardInterrupt` through Python's `default_int_handler`. That handler does not ignore anything.
+2. Signals that arrive while the exception unwinds raise another `KeyboardInterrupt`, which is still caught by the
+   except branch.
+3. A SIGTERM or SIGHUP that arrives after `except KeyboardInterrupt:` has matched, but before
+   `ignore_stop_signals()` has reached SIGTERM, raises a new `KeyboardInterrupt` out of the except branch. That
+   stretch covers the two imports, the thread check and the SIGINT line.
+4. The escaped exception skips the shutdown. Orders then stay until their GTD end, at most 15 minutes. The cap still
+   holds.
+
+The builder calls this window "not closable in pure Python". It can be closed:
+
+- In `install_stop_signals`, install the same `handler` for SIGINT as well. `old` already saves SIGINT, and
+  `restore()` already restores it.
+- The first signal of any kind then sets all three to SIG_IGN before it raises.
+- A signal that is already pending when its Python handler has become SIG_IGN is skipped by CPython.
+
+The likelihood is very low, so this is minor.
+
+**G2. The guide does not say what to do if the stop hangs (guide line 150, the stop table).**
+
+- Since v1.3, `kill` and closing the terminal do nothing during the cancels, just like a second Ctrl+C.
+- If exchange calls stop answering during the stop, only `kill -9` ends the program. The program does not set
+  timeouts on the SDK calls; I did not check the SDK defaults.
+- The table says only "повторный Ctrl+C не действует".
+
+Fix: add one line to the table. Say that during the stop, `kill` and closing the window do nothing either. Say that
+if `session ... done` has not appeared after a few minutes, the operator should use `kill -9` and then check open
+orders on polymarket.com; the orders die by GTD within 15 minutes.
+
+**G3. For MATCHED, the F3 record trusts `size_matched` (`cycle_market` lines 1092-1095, `carried_exposure`
+line 644).**
+
+- MATCHED means filled in full.
+- If the exchange ever reported MATCHED while `size_matched` was still below the size, a later run would carry only
+  `size_matched * price`. That is less than the truth, which is the full notional.
+- Before F3, the later run carried the full notional in this case.
+- The run itself already trusted the same reading, so this is not a new weakness inside one run. The F3 change
+  extends it across runs.
+
+Fix: carry a MATCHED quote at its full notional. One way is to write `matched = size` in the record and add a fill
+record for the difference. Another is not to treat a closed record whose state is MATCHED as terminal, in which case
+a fill whose total reached the size is still terminal. Real reports probably have `size_matched` equal to the size at
+MATCHED, so this is minor.
+
+### Nit
+
+**G4. No test pins the `ignore_stop_signals()` call at the start of `Session.shutdown()` (line 1340).**
+
+- Removing the call passes 160/160.
+- The behaviour stays safe without it. In my STOP-file scenario on that revert, the signal raises
+  `KeyboardInterrupt` inside the normal shutdown, the except branch runs the shutdown again, and every order is
+  cancelled. Only the exit code changes, from 0 to 130.
+- Fix: add a case "STOP file, then SIGHUP during the cancels: rc 0, nothing live".
+
+### Pre-existing, not counted
+
+- An exception raised inside `shutdown` itself, for example an `OSError` from `rec()` on a full disk, ends the
+  cancels and nothing names the remaining orders.
+- This is unchanged since v1.0 and not part of F1-F4. The orders are still carried in full by a later run and die by
+  GTD.
+
+### What I ran
+
+- **Selftest** `cd pilot && .venv/bin/python -I exp_rewards.py selftest`: **160 checks; ALL PASS**, 3.9 s.
+- **Cap constants.** The diff touches none of the `MAX_*`, `LOSS_STOP`, `ABSENT_*`, `CANCEL_RETRIES` or `STRAY_*`
+  lines. The values are unchanged: 30 / 55 / 60 / 60 / 30 / 20.
+- **Reverts** (8, each on its own copy, with the full selftest each time):
+
+  | Revert | Result |
+  | - | - |
+  | `ignore_stop_signals` ignores SIGINT only | 3 F1 cases FAIL |
+  | no ignore call in the except-BaseException branch | the error-branch F1 case FAILs |
+  | `elif t == "cancel":` | F2 and the F3 record case FAIL |
+  | no closed-by-exchange record | the F3 run-level case FAILs |
+  | no `closed is True` terminal condition | both F3 cases FAIL |
+  | closed record written for every refreshed quote | the F3 run-level case FAILs |
+  | no ignore call in the except-KeyboardInterrupt branch | the R4 nit case FAILs |
+  | no ignore call at the start of `shutdown` | all pass (G4) |
+
+- **Signal-order scenarios** (18 in two batches of 9, on copies):
+  - v1.3 passes 169/169 (160 + 9) in both batches.
+  - `fa291da` FAILs 2 in the first batch and 5 in the second, all as F1 predicted.
+  - The first batch also passes on the G4 revert.
+- **Network.** None.

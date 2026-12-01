@@ -1,0 +1,95 @@
+{
+  "book_sha256": "1057f0a5094e98722554c62f49de85b916edd2b034ff1500dc348e3443d77614",
+  "done": {
+    "end": 1796141604898,
+    "errors": []
+  },
+  "done_sha256": "e14f6a2ac649affa8ba8d37046fd189362e02dff0b0e2f2f43d39e402ba20b89",
+  "last_successful_source_poll": {
+    "contracts": 9,
+    "corrected": false,
+    "counter_complete": false,
+    "event": "elon-musk-of-tweets-november-30-december-2-2026",
+    "feed": "xtracker",
+    "ms": 1796141587565,
+    "t": "source_poll",
+    "total": 30
+  },
+  "marker_to_seal_ms": 6,
+  "market": {
+    "before_ms": 1796141591592,
+    "gap_markers_ms": [],
+    "last_ms": 1796141591910,
+    "rows_within": [
+      {
+        "count": 2,
+        "kind": "price_change",
+        "ms": 1796141591901
+      },
+      {
+        "count": 2,
+        "kind": "price_change",
+        "ms": 1796141591910
+      }
+    ],
+    "search_ms": [
+      1796141591720,
+      1796141612470
+    ],
+    "segment_start_ms": [
+      1796141003495
+    ]
+  },
+  "market_interreceipt_ms": 46807,
+  "next_segment": {
+    "first_full_book_tokens": 194,
+    "first_market_ms": 1796141638717,
+    "manifest_sha256": "a86af7f41a515292bf0dcf94052017329b0347a618a83c0597a60687e5a2f6c7",
+    "markets": 97,
+    "prefix_bytes": 131072,
+    "prefix_sha256": "beded080ded30bba5764e6caed21617a925eac6072943b22a5a971fae2caea28",
+    "start": 1796141638087
+  },
+  "segment": 1796141003275,
+  "source_counts_since_replacement": {
+    "1796138468199": {
+      "counts": {
+        "source_poll": 177
+      },
+      "sha256": "906bb281dfb96050e4c84fa17f09f9ec628077f50c0436bf80c7eabf866a2190"
+    },
+    "1796139100643": {
+      "counts": {
+        "source_poll": 178
+      },
+      "sha256": "6609edb9bec28632ae81e7f365dabaedaa11b5d00cde27a42cbbffcb62b924a3"
+    },
+    "1796139732287": {
+      "counts": {
+        "source_poll": 178
+      },
+      "sha256": "8d7d2ea5ba1ccfe96916b1f00374f000ca11e2c1232f0da658651b3ac444369d"
+    },
+    "1796140373031": {
+      "counts": {
+        "source_poll": 178
+      },
+      "sha256": "f8d8d01d07c4014cdc95961a3f89cf99de7227750a9b709413b9a35620182c08"
+    },
+    "1796141003275": {
+      "counts": {
+        "gap": 1,
+        "source_poll": 176
+      },
+      "sha256": "766d24e9cb2ecb89795e191d91be27e268bcdc0a22909ed8ea71ec76ed7d4ea9"
+    }
+  },
+  "source_marker": {
+    "feed": "xtracker",
+    "ms": 1796141604892,
+    "network_timeout": true,
+    "reason": "URLError",
+    "recovery": "single_retry_if_time",
+    "t": "gap"
+  }
+}

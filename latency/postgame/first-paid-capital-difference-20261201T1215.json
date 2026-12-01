@@ -1,0 +1,105 @@
+{
+  "cutoff_exclusive": "2026-12-01T12:15:00.000000000Z",
+  "market_id": "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8",
+  "market": "itf-faucon1-flanne1-2026-12-01",
+  "players": [
+    "Romain Faucon",
+    "Josh Roe Flannelly"
+  ],
+  "winner": "Romain Faucon",
+  "signal_utc": "2026-12-01T09:39:24.497000000Z",
+  "attempt_utc": "2026-12-01T09:39:25.497000000Z",
+  "placement_source_row": [
+    "01796117940015118000.jsonl.zst",
+    28842
+  ],
+  "market_audit_sha256": "799d2f64a2ba463f3c3c876567d803573fb1da92a5b6d35a3f5a9aee91c1f0a6",
+  "trade": {
+    "row": [
+      "01796119080011221000.jsonl.zst",
+      28699
+    ],
+    "received": "2026-12-01T09:58:19.039802000Z",
+    "side": "BUY",
+    "participant": "Josh Roe Flannelly",
+    "price": "0.013",
+    "size": "391.165",
+    "equivalent_selected_sell_price": "0.987",
+    "tx": "727b1271461a67f13bdc6758cd0aff498d27f37043b3eabc2827c9c8c892d3ea"
+  },
+  "official_close": "2026-12-01T12:02:22.285000000Z",
+  "ws": "2026-12-01T12:03:18.600634000Z",
+  "gamma_received": "2026-12-01T12:10:20.500000000Z",
+  "paper_settlement": "2026-12-01T12:10:21.022679000Z",
+  "official_rows": {
+    "ws": [
+      "01796126580022614000.jsonl.zst",
+      29573
+    ],
+    "gamma": [
+      "01796127000107772000.jsonl.zst",
+      35475
+    ],
+    "settlement": [
+      "01796127000107772000.jsonl.zst",
+      35476
+    ]
+  },
+  "sha256": {
+    "01796117940015118000.jsonl.zst": "ad775057a15e1552f84f670b909d4557ed1666b66ad105209c3c1ec28836e4d3",
+    "01796119080011221000.jsonl.zst": "6964a84617f705e193e1b063f3ed76aeb1cf2d68070c3069ecf9a3e31d13b892",
+    "01796126580022614000.jsonl.zst": "d1c00ce5c461d6c7104e56acb246aff590a08b36af92ae84c87ae73c3d6ff537",
+    "01796127000107772000.jsonl.zst": "98aa1d29d983bab67b67daff67285d1b3cd5c2de4d2ee20e5e007c45647bae06"
+  },
+  "paid_markets_with_paired_capital_skip": 1,
+  "accounts": {
+    "1000|0.995|conservative": {
+      "action": "not_placed_capital",
+      "paid_shares": "0",
+      "net_usd": "0"
+    },
+    "1000|0.995|estimated_cancels": {
+      "action": "not_placed_capital",
+      "paid_shares": "0",
+      "net_usd": "0"
+    },
+    "1000|0.990|conservative": {
+      "action": "not_placed_capital",
+      "paid_shares": "0",
+      "net_usd": "0"
+    },
+    "1000|0.990|estimated_cancels": {
+      "action": "not_placed_capital",
+      "paid_shares": "0",
+      "net_usd": "0"
+    },
+    "5000|0.995|conservative": {
+      "action": "placed",
+      "paid_shares": "50.25",
+      "cost_usd": "49.99875",
+      "payout_usd": "50.25",
+      "net_usd": "0.25125"
+    },
+    "5000|0.995|estimated_cancels": {
+      "action": "placed",
+      "paid_shares": "50.25",
+      "cost_usd": "49.99875",
+      "payout_usd": "50.25",
+      "net_usd": "0.25125"
+    },
+    "5000|0.990|conservative": {
+      "action": "placed",
+      "paid_shares": "50.50",
+      "cost_usd": "49.99500",
+      "payout_usd": "50.50",
+      "net_usd": "0.50500"
+    },
+    "5000|0.990|estimated_cancels": {
+      "action": "placed",
+      "paid_shares": "50.50",
+      "cost_usd": "49.99500",
+      "payout_usd": "50.50",
+      "net_usd": "0.50500"
+    }
+  }
+}

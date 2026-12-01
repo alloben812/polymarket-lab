@@ -150,3 +150,133 @@ def test_provider_contact_gate_and_persistent_refusal(tmp_path, monkeypatch):
     with pytest.raises(StopIteration):
         ch.get(extra.X + "/trackings")
     assert ch.halt.read_text() == "429"
+
+
+def mock_xtracker(tmp_path, monkeypatch, replies, *, seconds=590):
+    from io import BytesIO
+    from types import SimpleNamespace
+    import json
+
+    captured, calls = [], []
+    start = binding()["count_start_ms"] / 1000 + 1000
+    clock = [start]
+
+    def sleep(delay):
+        clock[0] += delay
+
+    monkeypatch.setattr(extra, "DATA", tmp_path)
+    monkeypatch.setattr(
+        extra,
+        "time",
+        SimpleNamespace(
+            time=lambda: clock[0], sleep=sleep, time_ns=lambda: round(clock[0] * 1e9)
+        ),
+    )
+    monkeypatch.setattr(extra.random, "uniform", lambda a, b: 0)
+    steps = iter(replies)
+
+    def fetch(req, timeout):
+        calls.append((req.full_url, clock[0]))
+        reply = next(steps)
+        if isinstance(reply, Exception):
+            raise reply
+        stream = BytesIO(json.dumps(reply).encode())
+        stream.geturl = lambda: req.full_url
+        return stream
+
+    monkeypatch.setattr(extra, "urlopen", fetch)
+    return captured, calls, start + seconds
+
+
+def test_xtracker_timeout_retries_once_and_rebases_each_period(tmp_path, monkeypatch):
+    from urllib.error import URLError
+
+    a = binding()
+    b = dict(a, event="other-period", condition_id="two")
+    uid_b = UID.replace("abcd", "bcde")
+
+    def b_response(total):
+        data = source(total)
+        data["data"].update(
+            id=uid_b, marketLink="https://polymarket.com/event/other-period"
+        )
+        return data
+
+    listing = {"success": True, "data": [source()["data"], b_response(19)["data"]]}
+    replies = [
+        listing,
+        source(18),
+        b_response(18),
+        URLError(TimeoutError()),
+        source(20),
+        b_response(20),
+        source(31),
+        b_response(21),
+        TimeoutError(),
+    ]
+    rows, calls, end = mock_xtracker(tmp_path, monkeypatch, replies)
+    third = dict(a, condition_id="new", lo=20, hi=29)
+    extra.record([a, b, third], rows.append, end)
+    gaps = [r for r in rows if r["t"] == "gap"]
+    assert [r["reason"] for r in gaps] == ["URLError", "TimeoutError"]
+    assert gaps[0]["network_timeout"] and gaps[0]["recovery"] == "single_retry_if_time"
+    assert len(calls) == len(replies) and calls[3][0] == calls[4][0]
+    assert min(b[1] - a[1] for a, b in zip(calls, calls[1:])) >= 3
+    baselines = [r for r in rows if r.get("baseline_after_gap")]
+    assert [(r["event"], r["total"]) for r in baselines] == [
+        (a["event"], 20),
+        (b["event"], 20),
+    ]
+    facts = [r["f"] for r in rows if r["t"] == "fact"]
+    assert [(f["condition_id"], f["previous_ms"]) for f in facts] == [
+        ("new", baselines[0]["ms"])
+    ]
+
+
+def test_xtracker_rebase_preserves_previous_facts_and_counter_corrections():
+    done, previous = set(), {}
+    first = dict(binding(), period_id=UID)
+    second = dict(first, condition_id="second", lo=20, hi=29)
+    markets = [first, second]
+    t = first["count_start_ms"] + 100
+
+    def count(value, delta, **kw):
+        return extra.x_facts(source(value), markets, t + delta, previous, done, **kw)
+
+    assert not count(19, 0)
+    assert [r["condition_id"] for r in count(20, 100)] == ["one"]
+    assert not count(15, 200, baseline_only=True)
+    assert (EVENT, "corrected") in done and "one" in done
+    assert not count(28, 300, baseline_only=True)
+    assert not count(30, 400)
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        HTTPError(extra.X, 403, "denied", {}, None),
+        HTTPError(extra.X, 429, "busy", {}, None),
+        HTTPError(extra.X, 451, "restricted", {}, None),
+        HTTPError(extra.X, 503, "unavailable", {}, None),
+        extra.URLError("timed out"),
+        ValueError("invalid response"),
+    ],
+)
+def test_xtracker_refusal_or_ambiguous_error_has_no_retry(
+    tmp_path, monkeypatch, failure
+):
+    rows, calls, end = mock_xtracker(tmp_path, monkeypatch, [failure])
+    extra.record([binding()], rows.append, end)
+    assert len(calls) == 1
+    if isinstance(failure, HTTPError) and failure.code in (403, 429, 451):
+        assert rows[-1]["t"] == "refused" and rows[-1]["code"] == failure.code
+        extra.record([binding()], rows.append, end)
+        assert len(calls) == 1 and rows[-1]["reason"] == "prior_refusal"
+    else:
+        assert rows[-1]["t"] == "gap" and rows[-1]["reason"] == type(failure).__name__
+
+
+def test_xtracker_retry_cannot_start_near_segment_deadline(tmp_path, monkeypatch):
+    rows, calls, end = mock_xtracker(tmp_path, monkeypatch, [TimeoutError()], seconds=9)
+    extra.record([binding()], rows.append, end)
+    assert len(calls) == 1 and [r["t"] for r in rows] == ["gap"]

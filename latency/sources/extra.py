@@ -21,6 +21,7 @@ DATA = Path(__file__).resolve().parents[1] / "data/sources"
 X = "https://xtracker.polymarket.com/api"
 OL = "https://api.openligadb.de"
 UA = "timing-research/1.0"
+REQUEST_TIMEOUT_S = 7
 CONTACT_ENV = "SOURCE_RESEARCH_PUBLIC_CONTACT"
 EAST = ZoneInfo("America/New_York")
 
@@ -153,7 +154,7 @@ def x_period(rows, market):
     return periods[0] if len(periods) == 1 else None
 
 
-def x_facts(response, rows, received, previous, issued):
+def x_facts(response, rows, received, previous, issued, *, baseline_only=False):
     if not rows:
         return []
     event = rows[0]["event"]
@@ -186,7 +187,7 @@ def x_facts(response, rows, received, previous, issued):
     # A retroactive count correction invalidates monotonic readings in this window.
     if old and count < old[0]:
         issued.add((event, "corrected"))
-    if not old or old[2] or (event, "corrected") in issued:
+    if baseline_only or not old or old[2] or (event, "corrected") in issued:
         return []
     out = []
     for m in rows:
@@ -315,26 +316,34 @@ class Channel:
     def status(self, state, **info):
         self.emit(dict(t=state, feed=self.name, ms=now_ms(), **info))
 
-    def get(self, url):
+    def get(self, url, *, on_timeout=None, retry=False):
         if self.halt.exists():
             raise StopIteration
         last = float(self.gate.read_text()) if self.gate.exists() else 0
-        target = max(time.time(), last + self.interval + random.uniform(0, 0.4))
-        if target >= self.end:
+        now = time.time()
+        target = max(
+            now + (self.interval if retry else 0),
+            last + self.interval + random.uniform(0, 0.4),
+        )
+        # A retry needs room for the full socket timeout before the segment/protected boundary.
+        reserve = REQUEST_TIMEOUT_S if retry else 0
+        if target + reserve >= self.end:
             raise StopIteration
         time.sleep(max(0, target - time.time()))
-        if time.time() >= self.end:
+        if time.time() + reserve >= self.end or self.halt.exists():
             raise StopIteration
         self.gate.write_text(str(time.time()))
         try:
             req = Request(
                 url, headers={"User-Agent": self.ua, "Accept": "application/json"}
             )
-            with urlopen(req, timeout=7) as response:
+            with urlopen(req, timeout=REQUEST_TIMEOUT_S) as response:
                 if urlparse(response.geturl()).netloc != urlparse(url).netloc:
                     raise ValueError("unexpected host")
                 body = response.read(4_000_001)
                 received = now_ms()
+                if retry and time.time() >= self.end:
+                    raise StopIteration
                 if len(body) > 4_000_000:
                     raise ValueError("oversized reply")
                 if self.name == "openliga":
@@ -351,9 +360,38 @@ class Channel:
                 self.status("refused", code=e.code)
                 raise StopIteration from e
             raise
+        except (TimeoutError, URLError) as exc:
+            # A bare URLError can also represent DNS, TLS or another ambiguous failure.
+            if (
+                on_timeout
+                and (
+                    isinstance(exc, TimeoutError)
+                    or isinstance(exc.reason, TimeoutError)
+                )
+                and on_timeout(exc)
+            ):
+                return self.get(url, retry=True)
+            raise
 
 
 def x_loop(markets, channel):
+    retry_used = False
+    baseline_needed = set()
+
+    def on_timeout(exc):
+        nonlocal retry_used
+        if retry_used:
+            return False
+        retry_used = True
+        baseline_needed.update(m["event"] for m in markets)
+        channel.status(
+            "gap",
+            reason=type(exc).__name__,
+            network_timeout=True,
+            recovery="single_retry_if_time",
+        )
+        return True
+
     ids = defaultdict(list)
     by_handle = defaultdict(list)
     for m in markets:
@@ -361,7 +399,8 @@ def x_loop(markets, channel):
     for handle, rows in by_handle.items():
         active = "true" if all(now_ms() < m["end_ms"] for m in rows) else "false"
         listing, _ = channel.get(
-            f"{X}/users/{quote(handle)}/trackings?platform=X&activeOnly={active}"
+            f"{X}/users/{quote(handle)}/trackings?platform=X&activeOnly={active}",
+            on_timeout=on_timeout,
         )
         for m in rows:
             uid = (
@@ -380,10 +419,16 @@ def x_loop(markets, channel):
     prev, issued = {}, set()
     while ids:
         for uid, rows in ids.items():
-            response, received = channel.get(f"{X}/trackings/{uid}?includeStats=true")
-            facts = x_facts(response, rows, received, prev, issued)
+            response, received = channel.get(
+                f"{X}/trackings/{uid}?includeStats=true", on_timeout=on_timeout
+            )
             event = rows[0]["event"]
+            baseline = event in baseline_needed
+            facts = x_facts(
+                response, rows, received, prev, issued, baseline_only=baseline
+            )
             if event in prev:
+                baseline_needed.discard(event)
                 value, _, terminal = prev[event]
                 channel.emit(
                     dict(
@@ -395,6 +440,7 @@ def x_loop(markets, channel):
                         counter_complete=terminal,
                         contracts=len(rows),
                         corrected=(event, "corrected") in issued,
+                        **({"baseline_after_gap": True} if baseline else {}),
                     )
                 )
             else:

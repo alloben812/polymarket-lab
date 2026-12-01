@@ -6,6 +6,7 @@ from decimal import Decimal
 import json
 import os
 from pathlib import Path
+import re
 from tempfile import NamedTemporaryFile
 import zstandard
 
@@ -71,7 +72,7 @@ def extract(home, path, sha):
                     raise ValueError("unbound headline outcome")
                 targets[i] = (family, m["condition_id"], token, label)
         elif typ == "subscribe":
-            subscriptions.extend((u.ids[i], wall) for i in payload if i in targets)
+            subscriptions.extend([u.ids[i], wall] for i in payload if i in targets)
         elif typ in ("frame", "heartbeat"):
             first = wall if first is None else first
             last = wall
@@ -119,12 +120,40 @@ def extract(home, path, sha):
     )
 
 
-def index(home, cache, end=None):
+def file_identity(path):
+    s = path.stat()
+    return [s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns]
+
+
+def index(home, cache, end=None, *, incremental=False):
+    # Panel refreshes can reuse a checksum already measured on this unchanged local file.
+    # Fixed-cutoff research receipts keep the default full checksum pass.
+    memo_path = cache / "file-identities.json"
+    memo = {}
+    if incremental and memo_path.is_file():
+        try:
+            stored = json.loads(memo_path.read_bytes())
+            if isinstance(stored, dict):
+                memo = stored
+        except (OSError, ValueError):
+            pass
+    measured = {}
     scans = []
     for p in sorted((home / "segments").glob("*.jsonl.zst")):
         if end is not None and int(p.name.split(".")[0]) >= end:
             continue
-        proof = digest(p)
+        key = file_identity(p) if incremental else None
+        cached = memo.get(p.name)
+        if (
+            isinstance(cached, list)
+            and len(cached) == 2
+            and cached[0] == key
+            and isinstance(cached[1], str)
+            and re.fullmatch(r"[0-9a-f]{64}", cached[1])
+        ):
+            proof = cached[1]
+        else:
+            proof = digest(p)
         target = cache / (proof + ".json")
         doc = None
         if target.is_file():
@@ -135,6 +164,12 @@ def index(home, cache, end=None):
             doc = extract(home, p, proof)
             atomic(target, raw(doc))
         scans.append(doc)
+        if incremental:
+            if key != file_identity(p):
+                raise ValueError("sealed segment changed during panel refresh")
+            measured[p.name] = [key, proof]
+    if incremental and measured != memo:
+        atomic(memo_path, raw(measured))
     for previous, current in zip(scans, scans[1:]):
         if (
             previous["end_reason"] == "rotate"

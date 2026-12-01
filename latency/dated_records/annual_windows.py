@@ -372,7 +372,9 @@ def main():
         gzip.decompress(cat_bytes) if catpath.suffix == ".gz" else cat_bytes
     )
     home = args.root / "recorder"
-    scans = index(home, args.root / "annual-index-v1", args.through_ns)
+    scans = index(
+        home, args.root / "annual-index-v1", args.through_ns, incremental=args.panel
+    )
     observed, settlements, retrospective = assemble(catalog, scans)
     anchors = {
         (c["first_observed"]["cid"], c["first_observed"]["recv_ns"]): c[

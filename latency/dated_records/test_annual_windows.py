@@ -63,6 +63,33 @@ def levels(i, wall):
     return ["s", i, wall // 10**6, [["0.2", "20"]], [["0.5", "30"]]]
 
 
+def test_panel_only_reuses_unchanged_sealed_files(tmp_path, monkeypatch):
+    from . import annual_signals
+
+    ms, _ = fixture(tmp_path)
+    s = 200_000 * S
+    tape(tmp_path, ms, s, [(s, [trade(0, "0.95", s)])], s + 2 * S)
+    path = next((tmp_path / "segments").glob("*.jsonl.zst"))
+    calls = []
+    real = annual_signals.digest
+
+    def count(file):
+        calls.append(file.name)
+        return real(file)
+
+    monkeypatch.setattr(annual_signals, "digest", count)
+    cache = tmp_path / "index"
+    first = index(tmp_path, cache, incremental=True)
+    assert index(tmp_path, cache, incremental=True) == first
+    assert calls == [path.name]
+    other = path.with_suffix(".replacement")
+    other.write_bytes(path.read_bytes())
+    other.replace(path)
+    assert index(tmp_path, cache, incremental=True) == first
+    assert index(tmp_path, cache) == first
+    assert len(calls) == 3
+
+
 def test_normalized_print_including_sells_and_full_window_without_side_print(tmp_path):
     ms, cat = fixture(tmp_path)
     s = 200_000 * S

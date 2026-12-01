@@ -335,7 +335,11 @@
     if (window.location.protocol === 'file:') {
       byId('file-link').hidden = false;
       byId('count').textContent = 'Открываю живую панель…';
-      window.location.replace(byId('file-link').querySelector('a').href);
+      const link = byId('file-link').querySelector('a');
+      const live = new URL(link.href);
+      if (view !== 'all') live.searchParams.set('view',view);
+      link.href = live.href;
+      window.location.replace(live.href);
     } else {
       update();
     }

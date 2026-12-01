@@ -1,0 +1,915 @@
+{
+  "asof_utc": "2026-12-01T05:31:01+00:00",
+  "capture": {
+    "absent_files_utc": [],
+    "api_field_minutes": [],
+    "api_field_occurrences_by_packet": {},
+    "first_minute_utc": "2026-11-30T20:45:00.000+00:00",
+    "input_manifest_sha256": "b14e9a6ab5141bdb0706d8301be107172943a1f1b99b896b0dd28d591fb58ddd",
+    "last_minute_utc": "2026-12-01T05:30:00.000+00:00",
+    "last_sealed_utc": "2026-12-01T05:31:00.105+00:00",
+    "listing_sources": {
+      "current": {
+        "market_rows": 4352684,
+        "minutes_present": 526,
+        "packets": 8950
+      },
+      "fallback": {
+        "market_rows": 578,
+        "minutes_present": 48,
+        "packets": 578
+      },
+      "multi": {
+        "market_rows": 4240410,
+        "minutes_present": 514,
+        "packets": 9235
+      }
+    },
+    "sealed_minutes": 526
+  },
+  "cross_section": {
+    "family_candidates": {
+      "0x01bf95f492d3930c6a45ba88045c27b1a5000000000000000000000000000000": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:14.953+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:14.953+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:20.049+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:20.049+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:43.750+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:43.750+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:16.834+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:16.834+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:26.326+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:26.326+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:41.121+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:41.121+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:16.205+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:16.205+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:27.924+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:27.924+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:46.873+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:46.873+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:16.352+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:16.352+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:15.517+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:15.517+00:00",
+            "observed_competitor": 0.0
+          }
+        },
+        "question": "Cheng Li-wun announced resignation or removal by December 31, 2026?"
+      },
+      "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:11.326+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:11.326+00:00",
+            "observed_competitor": 301.7386982248521
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "observed_competitor": 145.41013806706113
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "observed_competitor": 118.44007889546349
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "observed_competitor": 134.3289546351085
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "observed_competitor": 134.3289546351085
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:34.655+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:34.655+00:00",
+            "observed_competitor": 134.3289546351085
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.649+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.649+00:00",
+            "observed_competitor": 134.3289546351085
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.555+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.555+00:00",
+            "observed_competitor": 152.48871794871795
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "observed_competitor": 152.48871794871795
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "observed_competitor": 184.8255621301775
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:13.562+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:13.562+00:00",
+            "observed_competitor": 275.55534516765283
+          }
+        },
+        "question": "Cheng Li-wun announced resignation or removal by June 30, 2027?"
+      },
+      "0x01e6036bdbc33201dd7a067a34df2a7d46000000000000000000000000000000": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:14.953+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:14.953+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:20.049+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:20.049+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:44.006+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:44.006+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:16.834+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:16.834+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:26.326+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:26.326+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:41.121+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:41.121+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:16.533+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:16.533+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:27.924+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:27.924+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:46.873+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:46.873+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:16.352+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:16.352+00:00",
+            "observed_competitor": 23.77065088757397
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:15.517+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:15.517+00:00",
+            "observed_competitor": 23.77065088757397
+          }
+        },
+        "question": "Cheng Li-wun announced resignation or removal by December 31, 2027?"
+      },
+      "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:11.326+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:11.326+00:00",
+            "observed_competitor": 150.07497041420118
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "observed_competitor": 344.08757396449704
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "observed_competitor": 367.33017751479287
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "observed_competitor": 405.94950690335304
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "observed_competitor": 395.34595660749505
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:34.655+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:34.655+00:00",
+            "observed_competitor": 395.34595660749505
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.649+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.649+00:00",
+            "observed_competitor": 375.58658777120314
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.555+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.555+00:00",
+            "observed_competitor": 387.2157790927022
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "observed_competitor": 375.38145956607497
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "observed_competitor": 385.4169625246548
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:13.562+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:13.562+00:00",
+            "observed_competitor": 385.96923076923076
+          }
+        },
+        "question": "Cheng Li-wun announced resignation or removal by March 31, 2027?"
+      },
+      "0x167e98fa48cebfceedbea0b52e10725dc67d61432bc06d44204b46a7324f26e0": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:11.326+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:11.326+00:00",
+            "observed_competitor": 363.17707988980715
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "observed_competitor": 362.5322314049587
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:33.378+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:33.378+00:00",
+            "observed_competitor": 258.3559228650138
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.349+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.349+00:00",
+            "observed_competitor": 252.84628099173554
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:24.228+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:24.228+00:00",
+            "observed_competitor": 252.84628099173554
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:35.114+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:35.114+00:00",
+            "observed_competitor": 234.95096418732783
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.649+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.649+00:00",
+            "observed_competitor": 234.95096418732783
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.939+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.939+00:00",
+            "observed_competitor": 234.95096418732783
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:28.980+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:28.980+00:00",
+            "observed_competitor": 234.95096418732783
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:12.940+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:12.940+00:00",
+            "observed_competitor": 234.95096418732783
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:13.868+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:13.868+00:00",
+            "observed_competitor": 246.58732782369145
+          }
+        },
+        "question": "Hadamard Matrix Conjecture solved by end of 2027?"
+      },
+      "0x2babfad04bfc361eb85f62620b5cab6ffc8a0164e5a2b1ded9338d2ad156460f": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:12.092+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:12.092+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:17.758+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:33.378+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:33.378+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.349+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.349+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:24.228+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:24.228+00:00",
+            "observed_competitor": 63.67691358024692
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:35.114+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:35.114+00:00",
+            "observed_competitor": 77.92176954732511
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.985+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.985+00:00",
+            "observed_competitor": 77.92176954732511
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.939+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.939+00:00",
+            "observed_competitor": 77.92176954732511
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:28.980+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:28.980+00:00",
+            "observed_competitor": 123.61127572016463
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:12.940+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:12.940+00:00",
+            "observed_competitor": 166.74654320987656
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:13.868+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:13.868+00:00",
+            "observed_competitor": 228.39090534979425
+          }
+        },
+        "question": "US x Iran effective ceasefire continues through December 31, 2026?"
+      },
+      "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:12.092+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:12.092+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:18.356+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:18.356+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:33.957+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:33.957+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.677+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.677+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:24.633+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:24.633+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:35.525+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:35.525+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.985+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.985+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.939+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.939+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:29.640+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:29.640+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:14.428+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:14.428+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:13.868+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:13.868+00:00",
+            "observed_competitor": 0.0
+          }
+        },
+        "question": "Vote of confidence in Knesset by December 6, 2026?"
+      },
+      "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:13.050+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:13.050+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:18.883+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:18.883+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:32.126+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:32.126+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:10.533+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:10.533+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:24.633+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:24.633+00:00",
+            "observed_competitor": 0.0
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:35.525+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:35.525+00:00",
+            "observed_competitor": 6.530612244897958
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:11.509+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:11.509+00:00",
+            "observed_competitor": 6.530612244897958
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:17.735+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:17.735+00:00",
+            "observed_competitor": 15.51666666666667
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:30.201+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:30.201+00:00",
+            "observed_competitor": 15.51666666666667
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:14.428+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:14.428+00:00",
+            "observed_competitor": 26.74897959183674
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:14.269+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:14.269+00:00",
+            "observed_competitor": 26.74897959183674
+          }
+        },
+        "question": "US x Iran effective ceasefire continues through December 7, 2026?"
+      },
+      "0x84fea0815385fda71ea489ab7c30029434a37e38c80580dcc93f371b103587ed": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:13.050+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:13.050+00:00",
+            "observed_competitor": 9.036378600823047
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:18.883+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:18.883+00:00",
+            "observed_competitor": 13.904855967078195
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:32.126+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:32.126+00:00",
+            "observed_competitor": 13.904855967078195
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:10.533+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:10.533+00:00",
+            "observed_competitor": 11.643786008230457
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:24.633+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:24.633+00:00",
+            "observed_competitor": 0.4691358024691362
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:35.525+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:35.525+00:00",
+            "observed_competitor": 12.865843621399177
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:11.509+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:11.509+00:00",
+            "observed_competitor": 15.357366255144033
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:17.735+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:17.735+00:00",
+            "observed_competitor": 26.385967078189307
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:30.201+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:30.201+00:00",
+            "observed_competitor": 31.669135802469143
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:14.428+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:14.428+00:00",
+            "observed_competitor": 37.39341563786007
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:14.269+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:14.269+00:00",
+            "observed_competitor": 54.80905349794238
+          }
+        },
+        "question": "Will \"Jingle Bell Rock - Bobby Helms\" be the Billboard Hot 100 #2 song for the week of December 12?"
+      },
+      "0xb4bd0440399a198b700190832d6083de7c21b43868cd2915ecac3266786ff412": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:29.274+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:29.274+00:00",
+            "observed_competitor": 31.61810699588478
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:41.321+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:41.321+00:00",
+            "observed_competitor": 14.207283950617283
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:39.156+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:39.156+00:00",
+            "observed_competitor": 10.538806584362142
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:14.160+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:14.160+00:00",
+            "observed_competitor": 10.538806584362142
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:34.008+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:34.008+00:00",
+            "observed_competitor": 22.057242798353915
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:37.461+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:37.461+00:00",
+            "observed_competitor": 23.63913580246914
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:11.905+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:11.905+00:00",
+            "observed_competitor": 17.989547325102883
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:23.343+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:23.343+00:00",
+            "observed_competitor": 34.201810699588485
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:41.110+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:41.110+00:00",
+            "observed_competitor": 42.53711934156377
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:27.738+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:27.738+00:00",
+            "observed_competitor": 42.53711934156377
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:26.096+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:26.096+00:00",
+            "observed_competitor": 30.150617283950613
+          }
+        },
+        "question": "Will the median home value in the US be less than $403,000 on December 31?"
+      },
+      "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:13.798+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:13.798+00:00",
+            "observed_competitor": 935.9556765285997
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:19.371+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:19.371+00:00",
+            "observed_competitor": 935.9556765285997
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "observed_competitor": 960.8034319526627
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "observed_competitor": 846.1832544378699
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "observed_competitor": 858.8731360946746
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:34.307+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:34.307+00:00",
+            "observed_competitor": 714.6249848126232
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.368+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.368+00:00",
+            "observed_competitor": 562.1457500986193
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.281+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.281+00:00",
+            "observed_competitor": 620.106114398422
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "observed_competitor": 638.5356307692307
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "observed_competitor": 708.6336662721893
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:14.769+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:14.769+00:00",
+            "observed_competitor": 720.7570019723865
+          }
+        },
+        "question": "P vs NP solved by March 31, 2027?"
+      },
+      "0xe6881c98fb208d589ec77b4e30ee94b569f89223fc9f3c03d6780aff2aa596b0": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:13.798+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:13.798+00:00",
+            "observed_competitor": 504.4553846153846
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:19.371+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:19.371+00:00",
+            "observed_competitor": 504.4553846153846
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "observed_competitor": 504.4553846153846
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "observed_competitor": 518.538224852071
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "observed_competitor": 515.6979881656805
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:34.307+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:34.307+00:00",
+            "observed_competitor": 203.33822485207102
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.368+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.368+00:00",
+            "observed_competitor": 250.88869822485205
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.281+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.281+00:00",
+            "observed_competitor": 229.68621301775147
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "observed_competitor": 255.62704142011833
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "observed_competitor": 255.94656804733725
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:14.769+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:14.769+00:00",
+            "observed_competitor": 268.4021893491124
+          }
+        },
+        "question": "P vs NP solved by December 31, 2027?"
+      },
+      "0xeed5013a4667c690e17cfd2101b8c42c55cd2fe2fcfa9f8bb27590293deb4a23": {
+        "local_samples": {
+          "2026-12-01T05:20:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:20:13.798+00:00",
+            "first_book_received_utc": "2026-12-01T05:20:13.798+00:00",
+            "observed_competitor": 246.0962962962963
+          },
+          "2026-12-01T05:21:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:21:19.371+00:00",
+            "first_book_received_utc": "2026-12-01T05:21:19.371+00:00",
+            "observed_competitor": 259.3102880658436
+          },
+          "2026-12-01T05:22:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "first_book_received_utc": "2026-12-01T05:22:32.712+00:00",
+            "observed_competitor": 259.3432098765432
+          },
+          "2026-12-01T05:23:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "first_book_received_utc": "2026-12-01T05:23:11.016+00:00",
+            "observed_competitor": 222.10041152263378
+          },
+          "2026-12-01T05:24:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "first_book_received_utc": "2026-12-01T05:24:23.833+00:00",
+            "observed_competitor": 228.68477366255146
+          },
+          "2026-12-01T05:25:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:25:34.655+00:00",
+            "first_book_received_utc": "2026-12-01T05:25:34.655+00:00",
+            "observed_competitor": 228.68477366255146
+          },
+          "2026-12-01T05:26:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:26:10.368+00:00",
+            "first_book_received_utc": "2026-12-01T05:26:10.368+00:00",
+            "observed_competitor": 219.73415637860083
+          },
+          "2026-12-01T05:27:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:27:18.281+00:00",
+            "first_book_received_utc": "2026-12-01T05:27:18.281+00:00",
+            "observed_competitor": 17.782222222222224
+          },
+          "2026-12-01T05:28:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "first_book_received_utc": "2026-12-01T05:28:30.889+00:00",
+            "observed_competitor": 72.37448559670784
+          },
+          "2026-12-01T05:29:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "first_book_received_utc": "2026-12-01T05:29:12.011+00:00",
+            "observed_competitor": 95.320987654321
+          },
+          "2026-12-01T05:30:00.000+00:00": {
+            "book_received_utc": "2026-12-01T05:30:15.150+00:00",
+            "first_book_received_utc": "2026-12-01T05:30:15.150+00:00",
+            "observed_competitor": 152.60674897119344
+          }
+        },
+        "question": "US x Iran effective ceasefire continues through December 15, 2026?"
+      }
+    },
+    "first_window_report_sha256": "b7ada2719ba0073b1b893456f4f3eed5e126fa387afa2f29813ecfa4be54219b",
+    "local_state_transitions": [
+      {
+        "book_utc": "2026-12-01T05:24:24.228+00:00",
+        "cid": "0x2babfad04bfc361eb85f62620b5cab6ffc8a0164e5a2b1ded9338d2ad156460f",
+        "current_state": "positive",
+        "minute_utc": "2026-12-01T05:24:00.000+00:00",
+        "previous_state": "zero"
+      },
+      {
+        "book_utc": "2026-12-01T05:25:35.525+00:00",
+        "cid": "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+        "current_state": "positive",
+        "minute_utc": "2026-12-01T05:25:00.000+00:00",
+        "previous_state": "zero"
+      }
+    ],
+    "matched_titles": 29,
+    "peer_exact_id_list_available": false,
+    "peer_note_commit": "31320de3fe815c016ed72f6e6531cf483b832987",
+    "peer_sample_size_reported": 14,
+    "quoted_markets_in_first_window": 29,
+    "snapshots": [
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:20:00.000+00:00",
+        "missing": 0,
+        "positive": 9,
+        "zero": 4
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:21:00.000+00:00",
+        "missing": 0,
+        "positive": 9,
+        "zero": 4
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:22:00.000+00:00",
+        "missing": 0,
+        "positive": 9,
+        "zero": 4
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:23:00.000+00:00",
+        "missing": 0,
+        "positive": 9,
+        "zero": 4
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:24:00.000+00:00",
+        "missing": 0,
+        "positive": 10,
+        "zero": 3
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:25:00.000+00:00",
+        "missing": 0,
+        "positive": 11,
+        "zero": 2
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:26:00.000+00:00",
+        "missing": 0,
+        "positive": 11,
+        "zero": 2
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:27:00.000+00:00",
+        "missing": 0,
+        "positive": 11,
+        "zero": 2
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:28:00.000+00:00",
+        "missing": 0,
+        "positive": 11,
+        "zero": 2
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:29:00.000+00:00",
+        "missing": 0,
+        "positive": 11,
+        "zero": 2
+      },
+      {
+        "candidates": 13,
+        "minute_utc": "2026-12-01T05:30:00.000+00:00",
+        "missing": 0,
+        "positive": 11,
+        "zero": 2
+      }
+    ]
+  }
+}

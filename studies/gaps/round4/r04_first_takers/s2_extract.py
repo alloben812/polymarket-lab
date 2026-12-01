@@ -18,10 +18,16 @@ SKIP = {"sports", "sports.cfb", "sports.nba"}
 MSZ = 5.0
 GRID = 60000
 H = 3600000
-WIN_AGE = 34 * H
-TRADE_AGE = 8 * H
-LATE0, LATE1 = 160 * H, 178 * H
+WIN_AGE = 50 * H
+TRADE_AGE = 24 * H
+LATE0, LATE1 = 160 * H, 194 * H
 DEPTH_AGE = 1 * H
+
+
+def rss_mb():
+    for ln in open('/proc/self/status'):
+        if ln.startswith('VmRSS'): return int(ln.split()[1]) // 1024
+    return 0
 
 
 def curl(url, path, tries=4):
@@ -89,7 +95,7 @@ def best(book):
     return pbb, pbk, abb, abk
 
 
-def proc_file(paths, cat, tag, st, cset, out):
+def proc_file(paths, cat, tag, st, cset, out, cset_rep):
     pfs = [pq.ParquetFile(p) for p in paths]
     cols = ["event_type", "timestamp", "recv_lag_ms", "market", "asset_id", "best_bid", "best_ask", "price", "size", "side", "row_ordinal"]
     tabs = []; book_groups = []; res_tabs = []
@@ -105,13 +111,17 @@ def proc_file(paths, cat, tag, st, cset, out):
                 book_groups.append((fi, g))
             keep = pc.or_(pc.or_(pc.equal(et, "price_change"), pc.equal(et, "last_trade_price")),
                           pc.or_(pc.equal(et, "best_bid_ask"), pc.equal(et, "market_resolved")))
+            # markets that are not replayed (short crypto slugs, reported apart): keep only prints and resolutions
+            rp = cand_mask(t["market"], cset_rep)
+            bookish = pc.or_(pc.equal(et, "price_change"), pc.equal(et, "best_bid_ask"))
+            keep = pc.and_(keep, pc.or_(pa.array(rp), pc.invert(bookish)))
             t = t.filter(keep)
             if t.num_rows:
                 tabs.append(t)
     books = []
     for fi, g in book_groups:
         t = pfs[fi].read_row_group(g, columns=["event_type", "timestamp", "recv_lag_ms", "market", "asset_id", "row_ordinal", "bids", "asks"])
-        m = cand_mask(t["market"], cset)
+        m = cand_mask(t["market"], cset_rep)
         m &= (t["event_type"].cast(pa.string()).to_numpy(zero_copy_only=False) == "book")
         if m.any():
             books.append(t.filter(pa.array(m)))
@@ -145,6 +155,7 @@ def proc_file(paths, cat, tag, st, cset, out):
         tro = T["row_ordinal"].to_numpy()
         tp, tz = f64(T["price"]), f64(T["size"]); tsd = (T["side"].to_numpy(zero_copy_only=False) == "BUY")
         tbb, tbk = f64(T["best_bid"]), f64(T["best_ask"])
+        rep_T = cand_mask(T["market"], cset_rep)
         wa = T["winning_asset_id"].to_pylist() if (et == 4).any() else None
     inv_m = {v: k for k, v in mk_lookup.items()}; inv_a = {v: k for k, v in as_lookup.items()}
     # book rows
@@ -210,7 +221,7 @@ def proc_file(paths, cat, tag, st, cset, out):
     off_canon = 0
     if T is not None:
         age = tt - fsv[tm]
-        sel_pc = (et == 2) & (age < WIN_AGE)
+        sel_pc = (et == 2) & (age < WIN_AGE) & rep_T
         ok = sel_pc & (ta == canon_arr[tm])
         off_canon += int((sel_pc & ~ok).sum())
         n = ok.sum()
@@ -220,8 +231,11 @@ def proc_file(paths, cat, tag, st, cset, out):
         n = sel_tr.sum()
         tix = np.arange(n, dtype=np.float64)
         for kk, dly in ((1, 0), (3, 100), (4, 1000)):
-            EV_t.append(tt[sel_tr] - dly); EV_k.append(np.full(n, kk, np.int8)); EV_ro.append(tro[sel_tr]); EV_m.append(tm[sel_tr]); EV_a.append(ta[sel_tr])
-            EV_x.append(tsd[sel_tr].astype(np.float64)); EV_y.append(tp[sel_tr]); EV_z.append(tz[sel_tr]); EV_w.append(tix)
+            sk = sel_tr if kk == 1 else (sel_tr & rep_T)
+            nk = int(sk.sum())
+            ixk = tix if kk == 1 else np.cumsum(sel_tr)[sk].astype(np.float64) - 1
+            EV_t.append(tt[sk] - dly); EV_k.append(np.full(nk, kk, np.int8)); EV_ro.append(tro[sk]); EV_m.append(tm[sk]); EV_a.append(ta[sk])
+            EV_x.append(tsd[sk].astype(np.float64)); EV_y.append(tp[sk]); EV_z.append(tz[sk]); EV_w.append(ixk)
         # late bba rows (+7 d window) canonical token only
         late = (et == 3) & (age >= LATE0) & (age < LATE1)
         late_rows = {"cid": [], "t": [], "bb": [], "bk": []}
@@ -283,48 +297,52 @@ def proc_file(paths, cat, tag, st, cset, out):
                 dep_rows.append((ma, gt, mid, bu, au, 1))
             else:
                 dep_rows.append((ma, gt, np.nan, np.nan, np.nan, 0))
-    Etl, Ekl, Eml, Eal, Exl, Eyl, Ezl, Ewl = [x.tolist() for x in (Et, Ek, Em, Ea, Ex, Ey, Ez, Ew)]
     seen_depth = st["depth_seen"]
     pre100, pre1000 = {}, {}
-    for i in range(len(Etl)):
-        t = Etl[i]
-        if t >= next_grid:
-            emit(next_grid)
-            next_grid = (t // GRID + 1) * GRID
-        ma = Eml[i]; key = Eal[i]; k = Ekl[i]
-        mb = inv_m[ma]
-        if k >= 3 or k == 1:
-            cn = st["canon"].get(mb)
-            bk = books_st.get(cn) if cn is not None else None
-            if k == 1:
-                j = int(Ewl[i])
-                p100 = pre100.get(j, (np.nan,) * 4); p1000 = pre1000.get(j, (np.nan,) * 4)
-                tr_rows.append((mb, inv_a[key], cn, t, Eyl[i], Ezl[i], int(Exl[i]), p100[0], p100[1], p100[2], p100[3], p1000[0], p1000[1]))
-            else:
-                (pre100 if k == 3 else pre1000)[int(Ewl[i])] = best(bk) if (bk is not None and (bk[0] or bk[1])) else (np.nan,) * 4
-            continue
-        akey = inv_a[key]
-        bk = books_st.get(akey)
-        if bk is None:
-            bk = books_st[akey] = ({}, {})
-            if mb not in seen_depth:
-                seen_depth.add(mb)
-                heapq.heappush(depth_heap, (st["first_seen"][mb] + DEPTH_AGE, akey, mb))
-        if k == 2:
-            d = bk[0] if Exl[i] else bk[1]
-            p = round(Eyl[i], 4); s_ = Ezl[i]
-            if s_ > 0: d[p] = s_
-            else: d.pop(p, None)
-            dirty[akey] = mb
-        else:
-            j = Ewl[i]
-            bk[0].clear(); bk[1].clear()
-            bk[0].update(lv(bids_l[j])); bk[1].update(lv(asks_l[j]))
-            dirty[akey] = mb
+    NEV = len(Et)
+    del T, tabs
+    for b0 in range(0, NEV, 200000):
+      sl = slice(b0, b0 + 200000)
+      Etl, Ekl, Eml, Eal, Exl, Eyl, Ezl, Ewl = [x[sl].tolist() for x in (Et, Ek, Em, Ea, Ex, Ey, Ez, Ew)]
+      for i in range(len(Etl)):
+          t = Etl[i]
+          if t >= next_grid:
+              emit(next_grid)
+              next_grid = (t // GRID + 1) * GRID
+          ma = Eml[i]; key = Eal[i]; k = Ekl[i]
+          mb = inv_m[ma]
+          if k >= 3 or k == 1:
+              cn = st["canon"].get(mb)
+              bk = books_st.get(cn) if cn is not None else None
+              if k == 1:
+                  j = int(Ewl[i])
+                  p100 = pre100.get(j, (np.nan,) * 4); p1000 = pre1000.get(j, (np.nan,) * 4)
+                  tr_rows.append((mb, inv_a[key], cn, t, Eyl[i], Ezl[i], int(Exl[i]), p100[0], p100[1], p100[2], p100[3], p1000[0], p1000[1]))
+              else:
+                  (pre100 if k == 3 else pre1000)[int(Ewl[i])] = best(bk) if (bk is not None and (bk[0] or bk[1])) else (np.nan,) * 4
+              continue
+          akey = inv_a[key]
+          bk = books_st.get(akey)
+          if bk is None:
+              bk = books_st[akey] = ({}, {})
+              if mb not in seen_depth:
+                  seen_depth.add(mb)
+                  heapq.heappush(depth_heap, (st["first_seen"][mb] + DEPTH_AGE, akey, mb))
+          if k == 2:
+              d = bk[0] if Exl[i] else bk[1]
+              p = round(Eyl[i], 4); s_ = Ezl[i]
+              if s_ > 0: d[p] = s_
+              else: d.pop(p, None)
+              dirty[akey] = mb
+          else:
+              j = Ewl[i]
+              bk[0].clear(); bk[1].clear()
+              bk[0].update(lv(bids_l[j])); bk[1].update(lv(asks_l[j]))
+              dirty[akey] = mb
     emit(next_grid)
     # write
     out["tr"] = tr_rows; out["mid"] = mid_rows; out["dep"] = dep_rows; out["fs_new"] = fs_new
-    stats["trades"] = len(tr_rows); stats["mid_rows"] = len(mid_rows); stats["events"] = len(Etl)
+    stats["trades"] = len(tr_rows); stats["mid_rows"] = len(mid_rows); stats["events"] = NEV
     return stats
 
 
@@ -355,6 +373,9 @@ def write_hour(tag, out_all, stats):
 
 
 def main():
+    pa.set_memory_pool(pa.system_memory_pool())
+    import ctypes, gc
+    libc = ctypes.CDLL('libc.so.6')
     first, last, deadline = sys.argv[1], sys.argv[2], sys.argv[3]
     if "--gamma" in sys.argv:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -362,6 +383,7 @@ def main():
         threading.Thread(target=s1_gamma.run, daemon=True).start()
     c = pq.read_table(f"{OUT}/cands.parquet", columns=["cid", "klass"]).to_pydict()
     cset = {bytes.fromhex(x[2:]) for x, k in zip(c["cid"], c["klass"]) if k in ("other", "short_crypto_slug", "esports")}
+    cset_rep = {bytes.fromhex(x[2:]) for x, k in zip(c["cid"], c["klass"]) if k in ("other", "esports")}
     hours = []
     t = dt.datetime.strptime(first, "%Y-%m-%dT%H"); tl = dt.datetime.strptime(last, "%Y-%m-%dT%H")
     while t <= tl:
@@ -398,11 +420,15 @@ def main():
         for cat, paths in files.items():
             out = {}
             try:
-                s = proc_file(paths, cat, tag, st, cset, out)
-            except Exception:
+                s = proc_file(paths, cat, tag, st, cset, out, cset_rep)
+                s['rss_mb'] = rss_mb()
+                if s['rss_mb'] > 2300: raise MemoryError('rss over 2300 MB')
+            except BaseException:
                 import traceback; traceback.print_exc()
-                s = {"cat": cat, "error": True}
+                print("ABORT: error in", tag, cat, "- no silent holes; hour not written", flush=True)
+                os._exit(1)
             stats["files"].append(s)
+            gc.collect(); libc.malloc_trim(0)
             for k in ("tr", "mid", "dep"):
                 out_all[k] += out.get(k, [])
             for k in ("late", "res"):

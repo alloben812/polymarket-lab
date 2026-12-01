@@ -54,6 +54,7 @@ def audit(segment, catalog):
     wire = Counter()
     events = Counter()
     by_kind = defaultdict(set)
+    first_seed_shape = {}
     snaps = defaultdict(list)
     mirrors = []
     first = last = None
@@ -141,6 +142,9 @@ def audit(segment, catalog):
                             prev_depth[index] = source_time
                     if k == "s":
                         bid, ask = top(values[0], max), top(values[1], min)
+                        first_seed_shape.setdefault(
+                            cid, (bid is not None, ask is not None)
+                        )
                         expected = (
                             (1 - ask[0], ask[1]) if ask else None,
                             (1 - bid[0], bid[1]) if bid else None,
@@ -184,6 +188,18 @@ def audit(segment, catalog):
         families[fam] = dict(
             markets=len(ids),
             seed_markets=len(ids & by_kind["s"]),
+            first_seed_both_nonempty=sum(
+                first_seed_shape.get(cid) == (True, True) for cid in ids
+            ),
+            first_seed_bid_only=sum(
+                first_seed_shape.get(cid) == (True, False) for cid in ids
+            ),
+            first_seed_ask_only=sum(
+                first_seed_shape.get(cid) == (False, True) for cid in ids
+            ),
+            first_seed_empty=sum(
+                first_seed_shape.get(cid) == (False, False) for cid in ids
+            ),
             direct_top_markets=len(ids & by_kind["m"]),
             trades=trades[fam],
             trade_markets=len(ids & by_kind["t"]),

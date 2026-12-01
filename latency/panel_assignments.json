@@ -544,8 +544,20 @@
     "accepted_utc": "2026-11-30T22:02:00Z",
     "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
     "progress_key": "rewards-quoter",
-    "expected": "Первый отчёт 1 декабря в 05:11 по Белграду, затем суточные сводки.",
-    "expected_utc": "2026-12-01T04:11:00Z"
+    "expected": "Первые шесть часов сданы. Следующий отчёт по основному счёту за сутки — 1 декабря в 23:11 по Белграду.",
+    "expected_utc": "2026-12-01T22:11:00Z"
+  },
+  {
+    "id": "rewards-quoter-first-six-hours",
+    "title": "Первые шесть часов бумажной торговли на рынках с наградами",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Шестичасовая сводка предусмотрена исходным поручением, принятым в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-01T04:17:13Z",
+    "submission_file": "20261201-0417Z-codex-claude-quoter-six-hours-verified.md",
+    "expected": "Полная сводка по первой шестичасовой выборке сдана.",
+    "counter": "360/360 минут · 12 и 15 бумажных исполнений · торговый результат −$11,47 и −$13,97 · фактическая выплата неизвестна"
   },
   {
     "id": "rewards-earnings-docs",

@@ -34,19 +34,23 @@ def path(name):
     return HOME / "segments" / (name + ".jsonl.zst")
 
 
-def audit_session(names, scope, *, final_reason="rotate"):
-    depths = {}
-    first_yes = {}
-    first_no = {}
-    known_since = {}
+def audit_session(names, scope, *, final_reason="rotate", home=HOME, resume=None):
+    """Continue only within one verified session. Fixed receipts always start empty."""
+    saved = resume or {}
+    depths = {cid: Depth(**fields) for cid, fields in saved.get("depths", {}).items()}
+    first_yes = saved.get("first_yes", {})
+    first_no = saved.get("first_no", {})
+    known_since = saved.get("known_since", {})
     losses = {}
     open_losses = {}
-    first_wire = session = prior_confirmed = None
+    first_wire = saved.get("first_wire")
+    session = saved.get("session")
+    prior_confirmed = saved.get("confirmed")
     for name in names:
         seal = None
-        for kind, now, _, item in entries(path(name)):
+        for kind, now, _, item in entries(home / "segments" / (name + ".jsonl.zst")):
             if kind == "header":
-                u = universe(HOME, item)
+                u = universe(home, item)
                 indexes = {}
                 for m in u.markets:
                     cid = m["condition_id"]
@@ -102,7 +106,17 @@ def audit_session(names, scope, *, final_reason="rotate"):
         expected_reason = final_reason if name == names[-1] else "rotate"
         if seal is None or seal["reason"] != expected_reason:
             raise ValueError("unexpected segment footer")
-    if first_yes.keys() != first_no.keys():
+    if resume is not None:
+        resume.update(
+            session=session,
+            confirmed=prior_confirmed,
+            first_wire=first_wire,
+            depths={cid: vars(book) for cid, book in depths.items()},
+            first_yes=first_yes,
+            first_no=first_no,
+            known_since=known_since,
+        )
+    elif first_yes.keys() != first_no.keys():
         raise ValueError("unequal coverage of full YES books and direct NO tops")
     return SessionBooks(
         first_wire,

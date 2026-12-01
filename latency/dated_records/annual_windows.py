@@ -19,6 +19,7 @@ from .annual_signals import (
     universe,
 )
 from .recorder import Depth, ROOT, S, entries, raw
+from .spotify_continuity import publish as publish_spotify
 
 
 WINDOW = 600 * S
@@ -366,14 +367,16 @@ def main():
         cli.error(
             "--panel requires the live default root and catalog and all available sealed segments"
         )
+    home = args.root / "recorder"
+    scans = index(
+        home, args.root / "annual-index-v1", args.through_ns, incremental=args.panel
+    )
+    if args.panel:
+        publish_spotify(args.root, scans)
     catpath = args.catalog or args.root / "catalog.json"
     cat_bytes = catpath.read_bytes()
     catalog = json.loads(
         gzip.decompress(cat_bytes) if catpath.suffix == ".gz" else cat_bytes
-    )
-    home = args.root / "recorder"
-    scans = index(
-        home, args.root / "annual-index-v1", args.through_ns, incremental=args.panel
     )
     observed, settlements, retrospective = assemble(catalog, scans)
     anchors = {

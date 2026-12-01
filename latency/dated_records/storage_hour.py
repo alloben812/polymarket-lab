@@ -88,16 +88,19 @@ def inspect_file(path):
     confirmed = end.get("confirmed_ns")
     if first is not None and (confirmed is None or confirmed < last):
         raise ValueError("last receipt outside confirmed range")
+    stat = path.stat()
     return dict(
         file=path.name,
         format=fmt,
-        bytes=path.stat().st_size,
+        bytes=stat.st_size,
+        allocated_bytes=stat.st_blocks * 512,
         sha256=digest(path),
         start_ns=start,
         end_ns=close,
         first_wire_ns=first,
         last_wire_ns=last,
         confirmed_ns=confirmed,
+        prior_receipt_ns=header.get("last_confirmed_ns"),
         reason=end["reason"],
         session=header["session"],
         market_count=header.get("market_count", len(header.get("markets", ()))),
@@ -128,6 +131,36 @@ def interval_ns(spans):
     return total
 
 
+def linked_rotations(files):
+    """Use both sealed files as witnesses of a continuous socket across a rotation."""
+    links = {}
+    for left, right in zip(files, files[1:]):
+        if left["reason"] != "rotate":
+            continue
+        early, late = left["last_wire_ns"], right["first_wire_ns"]
+        reason = None
+        if right["session"] != left["session"]:
+            reason = "different_socket"
+        elif right["market_sha256"] != left["market_sha256"]:
+            reason = "different_universe"
+        elif right["start_ns"] // ROTATE_NS != left["start_ns"] // ROTATE_NS + 1:
+            reason = "nonadjacent_slots"
+        elif early is None or late is None or early > late:
+            reason = "missing_or_reversed_receipt"
+        elif early != right["prior_receipt_ns"] or late != right["start_ns"]:
+            reason = "header_receipt_mismatch"
+        elif left["confirmed_ns"] not in (early, late):
+            reason = "trailer_receipt_mismatch"
+        links[left["file"]] = dict(
+            next_file=right["file"],
+            last_wire_ns=early,
+            next_wire_ns=late,
+            verified=reason is None,
+            issue=reason,
+        )
+    return links
+
+
 def measure(home, start, *, now=None):
     if start % ROTATE_NS:
         raise ValueError("start must be a five-minute UTC boundary")
@@ -144,6 +177,14 @@ def measure(home, start, *, now=None):
             continue
         by_slot[(stamp - start) // ROTATE_NS].append(inspect_file(path))
 
+    rotations = linked_rotations([f for i in sorted(by_slot) for f in by_slot[i]])
+
+    def known_end(f):
+        link = rotations.get(f["file"])
+        if link:
+            return link["next_wire_ns"] if link["verified"] else f["last_wire_ns"]
+        return f["confirmed_ns"]
+
     slots = []
     all_files = []
     spans = []
@@ -154,18 +195,14 @@ def measure(home, start, *, now=None):
         b = a + ROTATE_NS
         files = by_slot[i]
         new = [f for f in files if f["format"] == "lossless_columns"]
-        # On a normal rotation the first frame of the next slot confirms its boundary.
-        crossed = any(
-            f["reason"] == "rotate"
-            and f["end_ns"] >= b
-            and (f["confirmed_ns"] or 0) >= b
-            for f in new
-        )
+        # The current trailer records the incoming rotation packet. Older writers
+        # sealed at the prior packet; only a matching next header proves the bridge.
+        crossed = any(f["reason"] == "rotate" and (known_end(f) or 0) >= b for f in new)
         closed_bins += crossed
         for f in new:
             if f["first_wire_ns"] is not None:
                 first = max(start, f["first_wire_ns"])
-                confirmed = min(end, f["confirmed_ns"])
+                confirmed = min(end, known_end(f))
                 if first < confirmed:
                     spans.append((first, confirmed))
             sha = f["market_sha256"]
@@ -174,9 +211,11 @@ def measure(home, start, *, now=None):
                 raw = zstandard.ZstdDecompressor().decompress(mapping.read_bytes())
                 if sha256(raw).hexdigest() != sha:
                     raise ValueError("universe mapping hash mismatch")
+                map_stat = mapping.stat()
                 maps[sha] = dict(
                     file=mapping.name,
-                    bytes=mapping.stat().st_size,
+                    bytes=map_stat.st_size,
+                    allocated_bytes=map_stat.st_blocks * 512,
                     sha256=digest(mapping),
                 )
         slots.append(
@@ -185,13 +224,15 @@ def measure(home, start, *, now=None):
                 end_utc=iso(b),
                 closed_new_format_boundary=crossed,
                 sealed_new_bytes=sum(f["bytes"] for f in new),
+                sealed_new_allocated_bytes=sum(f["allocated_bytes"] for f in new),
                 sealed_files=files,
             )
         )
         all_files.extend(files)
-    totals = Counter()
+    totals, allocated = Counter(), Counter()
     for f in all_files:
         totals[f["format"]] += f["bytes"]
+        allocated[f["format"]] += f["allocated_bytes"]
     gaps = []
     path = home / "gaps.jsonl"
     if path.exists():
@@ -235,7 +276,35 @@ def measure(home, start, *, now=None):
         new_bytes_per_observed_second=n * S / measured if measured else None,
         new_bytes_per_elapsed_hour_second=n / 3600 if complete else None,
         sealed_new_format_bytes=n,
+        # st_blocks in 512-byte units is current filesystem allocation. File hashes
+        # identify the logical bytes and survive a copy with different allocation.
+        sealed_new_allocated_bytes=allocated["lossless_columns"],
         legacy_tail_bytes=totals["legacy_rows"],
+        legacy_tail_allocated_bytes=allocated["legacy_rows"],
+        new_allocated_bytes_per_observed_second=allocated["lossless_columns"]
+        * S
+        / measured
+        if measured
+        else None,
+        new_allocated_bytes_per_day_at_observed_rate=round(
+            allocated["lossless_columns"] * 86400 * S / measured
+        )
+        if measured
+        else None,
+        new_allocated_bytes_per_elapsed_hour_second=allocated["lossless_columns"] / 3600
+        if complete
+        else None,
+        new_allocated_bytes_per_day_at_elapsed_hour_rate=allocated["lossless_columns"]
+        * 24
+        if complete
+        else None,
+        projected_14_days_segment_allocated_bytes_at_elapsed_hour_rate=allocated[
+            "lossless_columns"
+        ]
+        * 24
+        * 14
+        if complete
+        else None,
         new_bytes_per_day_at_observed_rate=round(n * 86400 * S / measured)
         if measured
         else None,
@@ -246,10 +315,15 @@ def measure(home, start, *, now=None):
         else None,
         included_map_files=[maps[k] for k in sorted(maps)],
         other_unclassified_bytes=totals["external_map_singletons_only"],
+        other_unclassified_allocated_bytes=allocated["external_map_singletons_only"],
+        mapping_allocated_bytes_once=sum(m["allocated_bytes"] for m in maps.values()),
         mapping_bytes_once=sum(m["bytes"] for m in maps.values()),
         maps_in_rate=False,
         ignored_unsealed_files=ignored,
         documented_gap_ends=gaps,
+        documented_gap_seconds=interval_ns((g["since_ns"], g["end_ns"]) for g in gaps)
+        / S,
+        rotation_links=rotations,
         slots=slots,
     )
 

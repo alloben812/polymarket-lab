@@ -1,0 +1,88 @@
+{
+  "sports": {
+    "archive_source": {
+      "hour": "2026-08-31T00",
+      "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+      "mask_sha256": "f22fa23611618e9bdbe3853ee5635c09506761de9b287ad0970023fab361d546",
+      "parquet_sha256": "202be89280694c44867c34040223617eb54594ca0bce6d862d37049f5e2cf273",
+      "rows": 14745052,
+      "summary_sha256": "f338a0a9c2a36adad3669fd62e988189d56f8e8ea9369a29ce65300415f57293"
+    },
+    "matched_sealed_tapes": 63,
+    "pages_verified": 504,
+    "qualifying_archive_markets": 763,
+    "qualifying_cids_sha256": "e3cd141119c5de69e1513c90349e23d742e88c41c92437a6d7ff471028ec953a",
+    "tape_roots_sha256": "f0ddccae581b47d9c87eb4e227174b5c65a3782a45594c492d217681bbcfdfa5",
+    "tape_rows_verified": 466285,
+    "tapes_spanning_gap": 61,
+    "windows": [
+      {
+        "end_exclusive_utc": "2026-08-31T00:45:00+00:00",
+        "first_utc": "2026-08-31T00:30:46+00:00",
+        "last_utc": "2026-08-31T00:44:24+00:00",
+        "markets": 27,
+        "rows": 59,
+        "start_utc": "2026-08-31T00:30:00+00:00"
+      },
+      {
+        "end_exclusive_utc": "2026-08-31T01:00:00+00:00",
+        "first_utc": null,
+        "last_utc": null,
+        "markets": 0,
+        "rows": 0,
+        "start_utc": "2026-08-31T00:45:00+00:00"
+      },
+      {
+        "end_exclusive_utc": "2026-08-31T01:15:00+00:00",
+        "first_utc": "2026-08-31T01:10:37+00:00",
+        "last_utc": "2026-08-31T01:14:58+00:00",
+        "markets": 5,
+        "rows": 5,
+        "start_utc": "2026-08-31T01:00:00+00:00"
+      }
+    ]
+  },
+  "weather": {
+    "archive_source": {
+      "hour": "2026-08-31T00",
+      "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+      "mask_sha256": "27af7fafc98103b7a26fc64cf217a3a63f00510fdec6434000dc7bb2b562217a",
+      "parquet_sha256": "a772a82c3fb13d89fb1ef973060f62430bc10a6b384c16c04a37410175cd100c",
+      "rows": 2451378,
+      "summary_sha256": "0b1528523a6a9bda85bb70146f48d84a27b276e97bc8111b18b314ed3f7e1d24"
+    },
+    "matched_sealed_tapes": 2,
+    "pages_verified": 2,
+    "qualifying_archive_markets": 485,
+    "qualifying_cids_sha256": "ab19f79351fa9894716346cabadae6154cd1fc87c3c80c5840a37aa3c89e99a0",
+    "tape_roots_sha256": "3c5a45222a1dab6d62900110ae740e8ef4e5f2e8e8c1d2586ab1b842b9709d6e",
+    "tape_rows_verified": 985,
+    "tapes_spanning_gap": 2,
+    "windows": [
+      {
+        "end_exclusive_utc": "2026-08-31T00:45:00+00:00",
+        "first_utc": "2026-08-31T00:41:45+00:00",
+        "last_utc": "2026-08-31T00:43:34+00:00",
+        "markets": 2,
+        "rows": 5,
+        "start_utc": "2026-08-31T00:30:00+00:00"
+      },
+      {
+        "end_exclusive_utc": "2026-08-31T01:00:00+00:00",
+        "first_utc": null,
+        "last_utc": null,
+        "markets": 0,
+        "rows": 0,
+        "start_utc": "2026-08-31T00:45:00+00:00"
+      },
+      {
+        "end_exclusive_utc": "2026-08-31T01:15:00+00:00",
+        "first_utc": "2026-08-31T01:10:28+00:00",
+        "last_utc": "2026-08-31T01:14:57+00:00",
+        "markets": 1,
+        "rows": 14,
+        "start_utc": "2026-08-31T01:00:00+00:00"
+      }
+    ]
+  }
+}

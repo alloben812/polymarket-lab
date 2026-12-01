@@ -1,0 +1,417 @@
+{
+  "end_exclusive_utc": "2026-12-01T11:54:00Z",
+  "forward_binance_inside_market_pauses": [
+    {
+      "binance_trades": [
+        [
+          1796125879555,
+          1796125864106,
+          6936733900
+        ]
+      ],
+      "market_gap_ms": [
+        1796125869024,
+        1796125890766
+      ]
+    },
+    {
+      "binance_trades": [
+        [
+          1796125928574,
+          1796125912311,
+          6936735208
+        ],
+        [
+          1796125961471,
+          1796125961405,
+          6936736176
+        ],
+        [
+          1796125962527,
+          1796125962255,
+          6936736177
+        ],
+        [
+          1796125962915,
+          1796125962462,
+          6936736178
+        ]
+      ],
+      "market_gap_ms": [
+        1796125921829,
+        1796125963233
+      ]
+    }
+  ],
+  "forward_binance_interreceipt_at_least_10s_ms": [
+    [
+      1796125867489,
+      1796125879555
+    ],
+    [
+      1796125879555,
+      1796125890900
+    ],
+    [
+      1796125913071,
+      1796125928574
+    ],
+    [
+      1796125928574,
+      1796125961471
+    ]
+  ],
+  "forward_binance_trade_id_jumps": [
+    {
+      "after": [
+        1796125961471,
+        1796125961405,
+        6936736176
+      ],
+      "before": [
+        1796125928574,
+        1796125912311,
+        6936735208
+      ],
+      "intermediate_ids": 967
+    }
+  ],
+  "forward_markers": [
+    {
+      "reason": "TimeoutError",
+      "ts_ms": 1796125801800,
+      "type": "rtt_error"
+    },
+    {
+      "reason": "TimeoutError",
+      "ts_ms": 1796125914004,
+      "type": "clock_error"
+    },
+    {
+      "feed": "binance",
+      "reason": "ConnectionClosedError",
+      "since_ms": 1796125928574,
+      "ts_ms": 1796125938112,
+      "type": "disconnect"
+    },
+    {
+      "feed": "market",
+      "reason": "ConnectionClosedError",
+      "since_ms": 1796125921829,
+      "ts_ms": 1796125943431,
+      "type": "disconnect"
+    },
+    {
+      "feed": "binance",
+      "reason": "TimeoutError",
+      "since_ms": 1796125928574,
+      "ts_ms": 1796125954552,
+      "type": "disconnect"
+    },
+    {
+      "feed": "market",
+      "reason": "TimeoutError",
+      "since_ms": 1796125921829,
+      "ts_ms": 1796125955496,
+      "type": "disconnect"
+    },
+    {
+      "feed": "market",
+      "ts_ms": 1796125959630,
+      "type": "connect"
+    },
+    {
+      "end_ms": 1796125959630,
+      "feed": "market",
+      "start_ms": 1796125921829,
+      "ts_ms": 1796125959630,
+      "type": "gap"
+    },
+    {
+      "feed": "binance",
+      "ts_ms": 1796125960866,
+      "type": "connect"
+    },
+    {
+      "end_ms": 1796125960866,
+      "feed": "binance",
+      "start_ms": 1796125928574,
+      "ts_ms": 1796125960866,
+      "type": "gap"
+    }
+  ],
+  "forward_market_interreceipt_at_least_10s_ms": [
+    [
+      1796125869024,
+      1796125890766
+    ],
+    [
+      1796125921829,
+      1796125963233
+    ]
+  ],
+  "forward_missing_second_keys": [
+    1796125937,
+    1796125938,
+    1796125939,
+    1796125940,
+    1796125941,
+    1796125942,
+    1796125943,
+    1796125944,
+    1796125945,
+    1796125946,
+    1796125947,
+    1796125948,
+    1796125949,
+    1796125950,
+    1796125951,
+    1796125952,
+    1796125953,
+    1796125954,
+    1796125955,
+    1796125956,
+    1796125957,
+    1796125958,
+    1796125959,
+    1796125960
+  ],
+  "input_sha256": {
+    "29935430": {
+      "5.2": "30b6391ff8ebf3c874d064bc540afa05d00e0ebe51f5825199455dc614aee37f",
+      "5.3": "08496e7ee7c7a693442608b9b43b3c5ddf2a799ec678143c5f82729f707ba040",
+      "C12_slot": "8b4c9631eb2816d0c6383a1ce5f6e579271a5d533098e4eeadf71d3c6b2cb8ab",
+      "C12_tape": "2245b022b1890d023e7f5dc63013c02ada1a5bbb30356437376296340af24c31"
+    },
+    "29935431": {
+      "5.2": "7c83b85520af7d9f18da58ea059c162c9c828bfd54c8ddf764b17be3a370e87b",
+      "5.3": "6ddf58379437405ac00588aba0342c3ce6ed7ce7f5b4e071389d09c1337605f5",
+      "C12_slot": "efc85df29c09addc810ab2e2db14db54a30c64abd218405b16c87575e49bd566",
+      "C12_tape": "25cfd47c009b208ce92b3f6d4528e4a05bd961d0aa24180eeff35bbbec3159a0"
+    },
+    "29935432": {
+      "5.2": "5c1079757b3b358ee8dc7231858e30b5796f35a98333a036207f07510ea0e9c7",
+      "5.3": "1a2deaa3f92412044ef7d350e0575109c9f45ed3620577f230ad6b75db12b5bd",
+      "C12_slot": "d3e0e05f7df253e75bec6c51e78ef97ad2efc2a00c68b35e50f754a799d91d55",
+      "C12_tape": "324f671c8c9c33a2e035d88b962561cc677f19e0f5b2e767ea6527adbf69a936"
+    },
+    "29935433": {
+      "5.2": "98f45a8493b51a6f0dacb1653901717cc3166bc7eea64fa6117b1c3a6b5eede1",
+      "5.3": "144ece520bce3d2e9dd8bcd9fce252d751a3fdf3490653aa454882994f007fae",
+      "C12_slot": "c26882e34ba4d916ab4037007372d90e7581ea7e0c8b791dd9fc4031dd19e32e",
+      "C12_tape": "0fa900b691fe65b60cbf26cface1aa4fced87ae7bf9e8db93454191ab6a7a0b2"
+    }
+  },
+  "legacy_market_interreceipt_at_least_10s_ns": [
+    [
+      1796125805739044000,
+      1796125823494815000
+    ],
+    [
+      1796125837699069000,
+      1796125852036440000
+    ],
+    [
+      1796125865343758000,
+      1796125894304686000
+    ],
+    [
+      1796125918114778000,
+      1796125955536626000
+    ]
+  ],
+  "legacy_socket_markers_ns": [
+    [
+      1796125800986724000,
+      1796125800986699000,
+      "unsubscribed",
+      2
+    ],
+    [
+      1796125811752094000,
+      1796125805739049000,
+      "socket_TimeoutError",
+      2
+    ],
+    [
+      1796125840702935000,
+      1796125837699106000,
+      "socket_TimeoutError",
+      2
+    ],
+    [
+      1796125868350769000,
+      1796125865343800000,
+      "socket_TimeoutError",
+      4
+    ],
+    [
+      1796125882357045000,
+      1796125865343800000,
+      "socket_TimeoutError",
+      0
+    ],
+    [
+      1796125920117435000,
+      1796125918114818000,
+      "socket_TimeoutError",
+      4
+    ],
+    [
+      1796125931123100000,
+      1796125918114818000,
+      "socket_TimeoutError",
+      0
+    ],
+    [
+      1796125943129614000,
+      1796125918114818000,
+      "socket_TimeoutError",
+      0
+    ]
+  ],
+  "minutes": [
+    {
+      "forward": {
+        "binance": 2290,
+        "binance_late": 2034,
+        "market": 41466,
+        "second": 60
+      },
+      "legacy": {
+        "reference_binance_ws": 63,
+        "reference_error_binance_rest": 3,
+        "ws_market_rows": 2130
+      },
+      "minute": 29935430,
+      "slot": {
+        "both_books": 0,
+        "eligible": 5000,
+        "errors": [
+          {
+            "reason": "TimeoutError",
+            "retry_after_s": 0,
+            "stage": "current"
+          }
+        ],
+        "last_response_ms": 1796125831763,
+        "multi_closed": false,
+        "universe_closed": false
+      },
+      "tape": {
+        "identified_cids": 191,
+        "identified_prints": 884,
+        "rewarded_prints_with_seconds": 0,
+        "sealed_at_ms": 1796126099926,
+        "unassigned_rows": 7
+      }
+    },
+    {
+      "forward": {
+        "binance": 1767,
+        "binance_late": 1751,
+        "market": 25771,
+        "second": 60
+      },
+      "legacy": {
+        "reference_binance_rest": 2,
+        "reference_binance_ws": 6,
+        "reference_error_binance_rest": 3,
+        "reference_error_binance_ws": 2,
+        "ws_market_rows": 6879
+      },
+      "minute": 29935431,
+      "slot": {
+        "both_books": 0,
+        "eligible": 0,
+        "errors": [
+          {
+            "reason": "TimeoutError",
+            "retry_after_s": 0,
+            "stage": "current"
+          }
+        ],
+        "last_response_ms": 0,
+        "multi_closed": false,
+        "universe_closed": false
+      },
+      "tape": {
+        "identified_cids": 170,
+        "identified_prints": 666,
+        "rewarded_prints_with_seconds": 0,
+        "sealed_at_ms": 1796126099631,
+        "unassigned_rows": 14
+      }
+    },
+    {
+      "forward": {
+        "binance": 646,
+        "binance_late": 5,
+        "market": 11072,
+        "second": 36
+      },
+      "legacy": {
+        "reference_binance_rest": 6,
+        "reference_error_binance_ws": 3,
+        "ws_market_rows": 14271
+      },
+      "minute": 29935432,
+      "slot": {
+        "both_books": 0,
+        "eligible": 0,
+        "errors": [
+          {
+            "reason": "TimeoutError",
+            "retry_after_s": 0,
+            "stage": "current"
+          }
+        ],
+        "last_response_ms": 0,
+        "multi_closed": false,
+        "universe_closed": false
+      },
+      "tape": {
+        "identified_cids": 147,
+        "identified_prints": 745,
+        "rewarded_prints_with_seconds": 0,
+        "sealed_at_ms": 1796126099631,
+        "unassigned_rows": 14
+      }
+    },
+    {
+      "forward": {
+        "binance": 1696,
+        "binance_late": 59,
+        "market": 37561,
+        "second": 60
+      },
+      "legacy": {
+        "reference_binance_rest": 17,
+        "ws_market_rows": 31652
+      },
+      "minute": 29935433,
+      "slot": {
+        "both_books": 8442,
+        "eligible": 8443,
+        "errors": [
+          {
+            "reason": "late_response",
+            "retry_after_s": 0,
+            "stage": "gamma"
+          }
+        ],
+        "last_response_ms": 1796126039968,
+        "multi_closed": true,
+        "universe_closed": true
+      },
+      "tape": {
+        "identified_cids": 181,
+        "identified_prints": 985,
+        "rewarded_prints_with_seconds": 81,
+        "sealed_at_ms": 1796126158429,
+        "unassigned_rows": 13
+      }
+    }
+  ],
+  "start_utc": "2026-12-01T11:50:00Z"
+}

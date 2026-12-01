@@ -15,7 +15,7 @@ nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archiv
 signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
 paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists
 precip-settlement-source annual-side-books postgame-paper
-paper-competition-age archive-basketball-depth archive-weather-depth""".split()
+paper-competition-age archive-basketball-depth archive-weather-depth reward-rates-and-score""".split()
 LIMIT = 256 * 1024
 
 
@@ -674,6 +674,13 @@ def progress(data: Path) -> dict[str, dict]:
     signal_progress(data, result)
     dated_progress(data, result)
     postgame_progress(data, result)
+    rate_check = data.parent / "rewards/paper_rate_check_protocol.md"
+    if rate_check.is_file():
+        stamp = modified(rate_check)
+        result["reward-rates-and-score"] = item(
+            "Зафиксированы четыре рынка и пять групп возраста для сверки первого окна А",
+            stamp, running("reading", stamp),
+        )
     dates = read(data / "rewards/creation/progress.json")
     if dates:
         count = f"Даты создания · {num(dates.get('markets_dated'))} рынков"

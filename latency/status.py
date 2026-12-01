@@ -443,7 +443,7 @@ def snapshot():
     late = f"{counters.get('binance_late', 0) / btc_total:.2%}" if btc_total else "—"
     add(
         "5.3",
-        "Бумажная торговля",
+        "Запись рынков после закрытия бумажной торговли" if closed == [1, 2, 3] else "Бумажная торговля",
         "forward-paper",
         f"{n(paper.get('subscribed'))} токенов · {n(counters.get('market'))} кадров рынка",
         f"Бумажных исполнений в учёте — {n(fills)}. После запуска поздно пришло {late} сделок BTCUSDT. "

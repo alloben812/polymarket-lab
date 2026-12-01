@@ -1,0 +1,1126 @@
+{
+  "cutoff_exclusive_ns": 1796125500000000000,
+  "frozen_label_station": "SEA",
+  "market_station": "Seattle City Area",
+  "contract_source": "https://www.weather.gov/wrh/climate?wfo=sew",
+  "required_publication": "finalized",
+  "sources": {
+    "SEW": {
+      "document": {
+        "product_id": "202612011131-KSEW-CXUS56-CLMSEW",
+        "station": "SEATTLE WA WFO",
+        "period": "NOVEMBER 2026",
+        "issued_utc": "2026-12-01T11:31:00.000Z",
+        "text_sha256": "dc96a698d6508a9ce2a22ca281071b9a4b9710c5842cfa2add2213c79531d910",
+        "precip_inches": "5.32",
+        "correction": false,
+        "official_finalization_confirmed": false
+      },
+      "previous_negative_first_positive": [
+        {
+          "sent_ns": 1796124577481347000,
+          "received_ns": 1796124578057983000,
+          "body_sha256": "46867e03205c42ffdfb0a314e2a0d4bffdabb6adc8a5efa88d06ba98c805a91c",
+          "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "count": 0,
+          "target_sha256": null
+        },
+        {
+          "sent_ns": 1796124878660079000,
+          "received_ns": 1796124879299515000,
+          "body_sha256": "36337b264b7b8a80c44ab4ae157f97419a85af1136131407de4cd455ea7ac9fe",
+          "membership_sha256": "8c936b9eaa0b45237d5c58592b0ec108131ccf3de2c33cac51694f7c23c31213",
+          "count": 1,
+          "target_sha256": "dc96a698d6508a9ce2a22ca281071b9a4b9710c5842cfa2add2213c79531d910"
+        }
+      ],
+      "first_received_ns": 1796124879299515000,
+      "bracket": "5-5.75\"",
+      "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+      "yes_token": "2882360066836761196989569942316667046020676802223122007709265590523434406413",
+      "no_token": "71436554573447760225030674058911702445843897018294025768960515196515348578858"
+    },
+    "SEA": {
+      "document": {
+        "product_id": "202612011131-KSEW-CXUS56-CLMSEA",
+        "station": "SEATTLE-TACOMA WA AIRPORT",
+        "period": "NOVEMBER 2026",
+        "issued_utc": "2026-12-01T11:31:00.000Z",
+        "text_sha256": "67eb9cacf349f619422a9485307fc0707298e547bb15aab47d9c81d0e8003fb7",
+        "precip_inches": "6.07",
+        "correction": false,
+        "official_finalization_confirmed": false
+      },
+      "previous_negative_first_positive": [
+        {
+          "sent_ns": 1796124136990667000,
+          "received_ns": 1796124137942652000,
+          "body_sha256": "ae6e04b33ea9a264509d1c751bac2b8aa44f34f16dcbe39d1bb0fa4e1b59b5ad",
+          "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "count": 0,
+          "target_sha256": null
+        },
+        {
+          "sent_ns": 1796125338222588000,
+          "received_ns": 1796125338864903000,
+          "body_sha256": "eff6f051c1d03d0730c344d52024107ebb70c117d812a4da6bbc13f8421ac364",
+          "membership_sha256": "dd2c7e21b11d4f878ad506d9f4983cfcfc63ee521cce4f5b44e64059febd0042",
+          "count": 1,
+          "target_sha256": "67eb9cacf349f619422a9485307fc0707298e547bb15aab47d9c81d0e8003fb7"
+        }
+      ],
+      "first_received_ns": 1796125338864903000,
+      "bracket": "5.75-6.75\"",
+      "condition_id": "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69",
+      "yes_token": "103231816104270770427841836899453019625360731019134738550685605880641395588993",
+      "no_token": "97475583235216494176318138468883720109899847903877827140443248272315330667231"
+    }
+  },
+  "segments_sha256": {
+    "01796124600081202000.jsonl.zst": "faff06109f0a91630b51cf68aca840743ee179295649b25fb2e3ac4c62825d2d",
+    "01796124900024708000.jsonl.zst": "2e1e569388c2d0065ce3ef612e7a0c9213771ac633467137c0844126b417e66b",
+    "01796125200010996000.jsonl.zst": "5af444a8487d634496e5e4b44dd8aa815bfeada7db47d72600a501835088bda2"
+  },
+  "ws_trade_start_ns": 1796124874299515000,
+  "ws_trades_station_outcome_receive_ns_venue_ms_side_price_size": [],
+  "direct_yes": {
+    "SEW": {
+      "snapshots": {
+        "wfo_receipt": {
+          "ns": 1796124879299515000,
+          "canonical_depth_last_ns": 1796124858418287000,
+          "best_yes_ask": [
+            "0.996",
+            "305"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "305",
+            "cost_before_fee_usd": "303.780",
+            "fee_usd": "0.01215120",
+            "cost_including_fee_usd": "303.79215120",
+            "conditional_net_yes_usd": "1.20784880",
+            "conditional_net_no_usd": "-303.79215120"
+          }
+        },
+        "formal_1141": {
+          "ns": 1796125260000000000,
+          "canonical_depth_last_ns": 1796125239174223000,
+          "best_yes_ask": [
+            "0.992",
+            "117"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "117",
+            "cost_before_fee_usd": "116.064",
+            "fee_usd": "0.00928512",
+            "cost_including_fee_usd": "116.07328512",
+            "conditional_net_yes_usd": "0.92671488",
+            "conditional_net_no_usd": "-116.07328512"
+          }
+        },
+        "last_grid_before_airport": {
+          "ns": 1796125320000000000,
+          "canonical_depth_last_ns": 1796125318154139000,
+          "best_yes_ask": [
+            "0.991",
+            "7"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "7",
+            "cost_before_fee_usd": "6.937",
+            "fee_usd": "0.00062433",
+            "cost_including_fee_usd": "6.93762433",
+            "conditional_net_yes_usd": "0.06237567",
+            "conditional_net_no_usd": "-6.93762433"
+          }
+        },
+        "airport_receipt": {
+          "ns": 1796125338864903000,
+          "canonical_depth_last_ns": 1796125318154139000,
+          "best_yes_ask": [
+            "0.991",
+            "7"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "7",
+            "cost_before_fee_usd": "6.937",
+            "fee_usd": "0.00062433",
+            "cost_including_fee_usd": "6.93762433",
+            "conditional_net_yes_usd": "0.06237567",
+            "conditional_net_no_usd": "-6.93762433"
+          }
+        },
+        "first_grid_after_airport": {
+          "ns": 1796125380000000000,
+          "canonical_depth_last_ns": 1796125366541539000,
+          "best_yes_ask": [
+            "0.995",
+            "217"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "217",
+            "cost_before_fee_usd": "215.915",
+            "fee_usd": "0.01079575",
+            "cost_including_fee_usd": "215.92579575",
+            "conditional_net_yes_usd": "1.07420425",
+            "conditional_net_no_usd": "-215.92579575"
+          }
+        }
+      },
+      "formal_grid": [
+        {
+          "tick_ns": 1796125260000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        },
+        {
+          "tick_ns": 1796125320000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        },
+        {
+          "tick_ns": 1796125380000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        },
+        {
+          "tick_ns": 1796125440000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        }
+      ],
+      "first_causal_grid": [
+        {
+          "tick_ns": 1796125260000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        },
+        {
+          "tick_ns": 1796125320000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        },
+        {
+          "tick_ns": 1796125380000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        },
+        {
+          "tick_ns": 1796125440000000000,
+          "stable": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          },
+          "new_after_price_memory": {
+            "level_count": 0,
+            "shares": "0",
+            "cost_before_fee_usd": "0",
+            "fee_usd": "0",
+            "cost_including_fee_usd": "0",
+            "conditional_net_yes_usd": "0",
+            "conditional_net_no_usd": "0"
+          }
+        }
+      ],
+      "first_causal_stable_direct_yes_asks": [],
+      "independent_fresh_50_usd_yes_example": {
+        "legs": [],
+        "shares": "0.000000",
+        "spend_before_fee_usd": "0.000000",
+        "fee_usd": "0.000000",
+        "total_usd": "0.000000",
+        "net_if_yes_wins_usd": "0.000000",
+        "net_if_yes_loses_usd": "0.000000"
+      }
+    },
+    "SEA": {
+      "snapshots": {
+        "wfo_receipt": {
+          "ns": 1796124879299515000,
+          "canonical_depth_last_ns": 1796124863145527000,
+          "best_yes_ask": [
+            "0.01",
+            "70"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "70",
+            "cost_before_fee_usd": "0.70",
+            "fee_usd": "0.006930",
+            "cost_including_fee_usd": "0.706930",
+            "conditional_net_yes_usd": "69.293070",
+            "conditional_net_no_usd": "-0.706930"
+          }
+        },
+        "formal_1141": {
+          "ns": 1796125260000000000,
+          "canonical_depth_last_ns": 1796125244480102000,
+          "best_yes_ask": [
+            "0.01",
+            "70"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "70",
+            "cost_before_fee_usd": "0.70",
+            "fee_usd": "0.006930",
+            "cost_including_fee_usd": "0.706930",
+            "conditional_net_yes_usd": "69.293070",
+            "conditional_net_no_usd": "-0.706930"
+          }
+        },
+        "last_grid_before_airport": {
+          "ns": 1796125320000000000,
+          "canonical_depth_last_ns": 1796125319289875000,
+          "best_yes_ask": [
+            "0.01",
+            "70"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "70",
+            "cost_before_fee_usd": "0.70",
+            "fee_usd": "0.006930",
+            "cost_including_fee_usd": "0.706930",
+            "conditional_net_yes_usd": "69.293070",
+            "conditional_net_no_usd": "-0.706930"
+          }
+        },
+        "airport_receipt": {
+          "ns": 1796125338864903000,
+          "canonical_depth_last_ns": 1796125325851517000,
+          "best_yes_ask": [
+            "0.01",
+            "70"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "70",
+            "cost_before_fee_usd": "0.70",
+            "fee_usd": "0.006930",
+            "cost_including_fee_usd": "0.706930",
+            "conditional_net_yes_usd": "69.293070",
+            "conditional_net_no_usd": "-0.706930"
+          }
+        },
+        "first_grid_after_airport": {
+          "ns": 1796125380000000000,
+          "canonical_depth_last_ns": 1796125366897146000,
+          "best_yes_ask": [
+            "0.01",
+            "70"
+          ],
+          "best_ask_amounts": {
+            "level_count": 1,
+            "shares": "70",
+            "cost_before_fee_usd": "0.70",
+            "fee_usd": "0.006930",
+            "cost_including_fee_usd": "0.706930",
+            "conditional_net_yes_usd": "69.293070",
+            "conditional_net_no_usd": "-0.706930"
+          }
+        }
+      },
+      "formal_grid": [
+        {
+          "tick_ns": 1796125260000000000,
+          "stable": {
+            "level_count": 56,
+            "shares": "23836.71",
+            "cost_before_fee_usd": "18970.98144",
+            "fee_usd": "12.0858828568",
+            "cost_including_fee_usd": "18983.0673228568",
+            "conditional_net_yes_usd": "4853.6426771432",
+            "conditional_net_no_usd": "-18983.0673228568"
+          },
+          "new_after_price_memory": {
+            "level_count": 56,
+            "shares": "23836.71",
+            "cost_before_fee_usd": "18970.98144",
+            "fee_usd": "12.0858828568",
+            "cost_including_fee_usd": "18983.0673228568",
+            "conditional_net_yes_usd": "4853.6426771432",
+            "conditional_net_no_usd": "-18983.0673228568"
+          }
+        },
+        {
+          "tick_ns": 1796125320000000000,
+          "stable": {
+            "level_count": 52,
+            "shares": "23578.49",
+            "cost_before_fee_usd": "19041.56796",
+            "fee_usd": "12.0470512300",
+            "cost_including_fee_usd": "19053.6150112300",
+            "conditional_net_yes_usd": "4524.8749887700",
+            "conditional_net_no_usd": "-19053.6150112300"
+          },
+          "new_after_price_memory": {
+            "level_count": 3,
+            "shares": "550",
+            "cost_before_fee_usd": "226.300",
+            "fee_usd": "1.14225400",
+            "cost_including_fee_usd": "227.44225400",
+            "conditional_net_yes_usd": "322.55774600",
+            "conditional_net_no_usd": "-227.44225400"
+          }
+        },
+        {
+          "tick_ns": 1796125380000000000,
+          "stable": {
+            "level_count": 58,
+            "shares": "24128.71",
+            "cost_before_fee_usd": "18966.39344",
+            "fee_usd": "12.1494048568",
+            "cost_including_fee_usd": "18978.5428448568",
+            "conditional_net_yes_usd": "5150.1671551432",
+            "conditional_net_no_usd": "-18978.5428448568"
+          },
+          "new_after_price_memory": {
+            "level_count": 7,
+            "shares": "825.22",
+            "cost_before_fee_usd": "127.61648",
+            "fee_usd": "1.0319211368",
+            "cost_including_fee_usd": "128.6484011368",
+            "conditional_net_yes_usd": "696.5715988632",
+            "conditional_net_no_usd": "-128.6484011368"
+          }
+        },
+        {
+          "tick_ns": 1796125440000000000,
+          "stable": {
+            "level_count": 56,
+            "shares": "23658.72",
+            "cost_before_fee_usd": "18925.04509",
+            "fee_usd": "11.8053748643",
+            "cost_including_fee_usd": "18936.8504648643",
+            "conditional_net_yes_usd": "4721.8695351357",
+            "conditional_net_no_usd": "-18936.8504648643"
+          },
+          "new_after_price_memory": {
+            "level_count": 5,
+            "shares": "635",
+            "cost_before_fee_usd": "104.975",
+            "fee_usd": "0.85959345",
+            "cost_including_fee_usd": "105.83459345",
+            "conditional_net_yes_usd": "529.16540655",
+            "conditional_net_no_usd": "-105.83459345"
+          }
+        }
+      ],
+      "first_causal_grid": [
+        {
+          "tick_ns": 1796125380000000000,
+          "stable": {
+            "level_count": 58,
+            "shares": "24128.71",
+            "cost_before_fee_usd": "18966.39344",
+            "fee_usd": "12.1494048568",
+            "cost_including_fee_usd": "18978.5428448568",
+            "conditional_net_yes_usd": "5150.1671551432",
+            "conditional_net_no_usd": "-18978.5428448568"
+          },
+          "new_after_price_memory": {
+            "level_count": 58,
+            "shares": "24128.71",
+            "cost_before_fee_usd": "18966.39344",
+            "fee_usd": "12.1494048568",
+            "cost_including_fee_usd": "18978.5428448568",
+            "conditional_net_yes_usd": "5150.1671551432",
+            "conditional_net_no_usd": "-18978.5428448568"
+          }
+        },
+        {
+          "tick_ns": 1796125440000000000,
+          "stable": {
+            "level_count": 56,
+            "shares": "23658.72",
+            "cost_before_fee_usd": "18925.04509",
+            "fee_usd": "11.8053748643",
+            "cost_including_fee_usd": "18936.8504648643",
+            "conditional_net_yes_usd": "4721.8695351357",
+            "conditional_net_no_usd": "-18936.8504648643"
+          },
+          "new_after_price_memory": {
+            "level_count": 5,
+            "shares": "635",
+            "cost_before_fee_usd": "104.975",
+            "fee_usd": "0.85959345",
+            "cost_including_fee_usd": "105.83459345",
+            "conditional_net_yes_usd": "529.16540655",
+            "conditional_net_no_usd": "-105.83459345"
+          }
+        }
+      ],
+      "first_causal_stable_direct_yes_asks": [
+        [
+          "0.01",
+          "70"
+        ],
+        [
+          "0.011",
+          "60"
+        ],
+        [
+          "0.014",
+          "150"
+        ],
+        [
+          "0.015",
+          "190"
+        ],
+        [
+          "0.017",
+          "23"
+        ],
+        [
+          "0.019",
+          "20"
+        ],
+        [
+          "0.02",
+          "20"
+        ],
+        [
+          "0.021",
+          "26"
+        ],
+        [
+          "0.029",
+          "191.63"
+        ],
+        [
+          "0.043",
+          "87"
+        ],
+        [
+          "0.058",
+          "230"
+        ],
+        [
+          "0.059",
+          "85"
+        ],
+        [
+          "0.06",
+          "107"
+        ],
+        [
+          "0.065",
+          "172.99"
+        ],
+        [
+          "0.07",
+          "107"
+        ],
+        [
+          "0.08",
+          "107"
+        ],
+        [
+          "0.082",
+          "50"
+        ],
+        [
+          "0.083",
+          "73.78"
+        ],
+        [
+          "0.084",
+          "76.22"
+        ],
+        [
+          "0.085",
+          "28"
+        ],
+        [
+          "0.087",
+          "82"
+        ],
+        [
+          "0.092",
+          "185"
+        ],
+        [
+          "0.1",
+          "20"
+        ],
+        [
+          "0.102",
+          "185"
+        ],
+        [
+          "0.111",
+          "110"
+        ],
+        [
+          "0.112",
+          "185"
+        ],
+        [
+          "0.114",
+          "25"
+        ],
+        [
+          "0.122",
+          "100"
+        ],
+        [
+          "0.123",
+          "185"
+        ],
+        [
+          "0.143",
+          "185"
+        ],
+        [
+          "0.173",
+          "185"
+        ],
+        [
+          "0.202",
+          "20"
+        ],
+        [
+          "0.203",
+          "185"
+        ],
+        [
+          "0.232",
+          "400"
+        ],
+        [
+          "0.233",
+          "185"
+        ],
+        [
+          "0.263",
+          "185"
+        ],
+        [
+          "0.29",
+          "60"
+        ],
+        [
+          "0.292",
+          "70"
+        ],
+        [
+          "0.293",
+          "185"
+        ],
+        [
+          "0.323",
+          "185"
+        ],
+        [
+          "0.328",
+          "20"
+        ],
+        [
+          "0.35",
+          "150"
+        ],
+        [
+          "0.353",
+          "185"
+        ],
+        [
+          "0.383",
+          "185"
+        ],
+        [
+          "0.44",
+          "5"
+        ],
+        [
+          "0.526",
+          "10"
+        ],
+        [
+          "0.537",
+          "80"
+        ],
+        [
+          "0.539",
+          "50"
+        ],
+        [
+          "0.54",
+          "21.73"
+        ],
+        [
+          "0.588",
+          "10"
+        ],
+        [
+          "0.59",
+          "175"
+        ],
+        [
+          "0.74",
+          "38.46"
+        ],
+        [
+          "0.89",
+          "90.9"
+        ],
+        [
+          "0.9",
+          "200"
+        ],
+        [
+          "0.967",
+          "1000"
+        ],
+        [
+          "0.973",
+          "11111"
+        ],
+        [
+          "0.974",
+          "2500"
+        ],
+        [
+          "0.98",
+          "3500"
+        ]
+      ],
+      "independent_fresh_50_usd_yes_example": {
+        "legs": [
+          [
+            "0.01",
+            "70.000000"
+          ],
+          [
+            "0.011",
+            "60.000000"
+          ],
+          [
+            "0.014",
+            "150.000000"
+          ],
+          [
+            "0.015",
+            "190.000000"
+          ],
+          [
+            "0.017",
+            "23.000000"
+          ],
+          [
+            "0.019",
+            "20.000000"
+          ],
+          [
+            "0.02",
+            "20.000000"
+          ],
+          [
+            "0.021",
+            "26.000000"
+          ],
+          [
+            "0.029",
+            "191.630000"
+          ],
+          [
+            "0.043",
+            "87.000000"
+          ],
+          [
+            "0.058",
+            "230.000000"
+          ],
+          [
+            "0.059",
+            "85.000000"
+          ],
+          [
+            "0.06",
+            "107.000000"
+          ],
+          [
+            "0.065",
+            "114.280600"
+          ]
+        ],
+        "shares": "1373.910600",
+        "spend_before_fee_usd": "49.528509",
+        "fee_usd": "0.471491",
+        "total_usd": "50.000000",
+        "net_if_yes_wins_usd": "1323.910600",
+        "net_if_yes_loses_usd": "-50.000000"
+      }
+    }
+  },
+  "prior_no": {
+    "source_sha256": "3b0910a974a42babd7362fdeaa7fcbfcc350cd6abe347e63f73b39f7f5c70e6e",
+    "fee_usd": "0.271653",
+    "legs": [
+      [
+        "0.44",
+        "15.000000"
+      ],
+      [
+        "0.45",
+        "40.000000"
+      ],
+      [
+        "0.46",
+        "54.626841"
+      ]
+    ],
+    "net_if_no_loses_usd": "-50.000000",
+    "net_if_no_wins_usd": "59.626841",
+    "shares": "109.626841",
+    "spend_before_fee_usd": "49.728347",
+    "total_usd": "50.000000"
+  },
+  "gamma_catalog_page": {
+    "received_ms": 1796125177350,
+    "response_sha256": "7f32502b401bac83f1e90a01ef0111c7b1219c4cceb5fee60ecf23f8d824e6e2",
+    "normalized_page_sha256": "f0d9e3fa1dba22ed16bde701d9f72418a871eacc58c62e8f9fa113a0911b60ce",
+    "event_closed": false,
+    "markets": {
+      "<3\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null,
+        "indicative_prices": [
+          "0.0015",
+          "0.9985"
+        ]
+      },
+      "3-4.5\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null,
+        "indicative_prices": [
+          "0.0115",
+          "0.9885"
+        ]
+      },
+      "4.5-5\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null,
+        "indicative_prices": [
+          "0.005",
+          "0.995"
+        ]
+      },
+      "5-5.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null,
+        "indicative_prices": [
+          "0.968",
+          "0.032"
+        ]
+      },
+      "5.75-6.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null,
+        "indicative_prices": [
+          "0.0065",
+          "0.9935"
+        ]
+      },
+      "6.75-7.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null,
+        "indicative_prices": [
+          "0.0015",
+          "0.9985"
+        ]
+      },
+      ">7.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null,
+        "indicative_prices": [
+          "0.004",
+          "0.996"
+        ]
+      }
+    }
+  },
+  "public_trade_minutes": [
+    {
+      "minute": 29935414,
+      "sha256": "58e5f1ea4e152443ed6750147eff56af55d42ed6cb9f9f9c6802fc6b9f527799",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935415,
+      "sha256": "9257ed6e2852f07791c5367d4055ff8abdbd218cf1d6a078c51d2e7d74602a28",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935416,
+      "sha256": "6b47b0704cc39743266db2de9b873a9a099b5a2ad32ac7a9bff96e5f7272a494",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935417,
+      "sha256": "5f5054ec64117560ace9e51800d892c372e1b85d1be7d3500b22d730f0a4db56",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935418,
+      "sha256": "2017413daf2ed0ba254511acd85b29422c862a1071b1cad795de858b5685d706",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935419,
+      "sha256": "9916878e72fa79a79ea6317983864a83a559176643ed515093a19fc65f96feb2",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935420,
+      "sha256": "238f1a006060fb6fb2c741fe450ea43c4381631ce5d130919d48abcd3d0e03b2",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935421,
+      "sha256": "709b3149408c9df74d60217eaa419475e17cd2f3219566a931b46b7b164195c3",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935422,
+      "sha256": "e8cdbbf4b100386291ba42aa1973924751e94c92efff201270cbb4cf36f76c61",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935423,
+      "sha256": "f74d14afabe6d45f8807cc8f7716d0858ad92cdfe93e6084726c73657f3df404",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    },
+    {
+      "minute": 29935424,
+      "sha256": "a45f502789446012698fe9edb16567e04c40da9c7413b12ddfa1140e26dac60a",
+      "market_counts": {
+        "SEW": 0,
+        "SEA": 0
+      },
+      "token_details_routed": {
+        "SEW": [],
+        "SEA": []
+      }
+    }
+  ],
+  "gamma_direct": {
+    "SEW": {
+      "received_ms": 1796121470406,
+      "response_sha256": "1911e859e3a80e06f03a5f9e98ed24803549449e2289d97543ef6b6e9f43783f",
+      "state_sha256": "9b1dd43f3f15c220f0f8450c7c331a8d7c46f12db0f874e5e756850764539d7a",
+      "event_closed": false,
+      "market_closed": false,
+      "outcome": null,
+      "open_legs": 7
+    },
+    "SEA": {
+      "received_ms": 1796121470406,
+      "response_sha256": "1911e859e3a80e06f03a5f9e98ed24803549449e2289d97543ef6b6e9f43783f",
+      "state_sha256": "9b1dd43f3f15c220f0f8450c7c331a8d7c46f12db0f874e5e756850764539d7a",
+      "event_closed": false,
+      "market_closed": false,
+      "outcome": null,
+      "open_legs": 7
+    }
+  }
+}

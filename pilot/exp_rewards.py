@@ -72,7 +72,8 @@ import exp_bids  # noqa: E402
 from smoke import Refusal  # noqa: E402
 from exp_bids import ADDRESS_RE, D, _dec, day_of, order_closed, read_records, tilde, utc  # noqa: E402
 
-VERSION = "1.2"                           # 1.1: worst-case cap, N1-N6; 1.2: third review R1-R4 (all live runs)
+VERSION = "1.3"                           # 1.1: worst-case cap, N1-N6; 1.2: third review R1-R4 (all live runs)
+                                          # 1.3: fourth review F1-F4 (all stop signals ignored in the shutdown, exchange-closed record)
 
 # ----------------------------------------------------------------------------- hard caps
 MAX_ORDER_NOTIONAL = Decimal("30")        # price * size of one order, pUSD
@@ -620,7 +621,8 @@ def carried_exposure(paths=None) -> dict:
     Reads every live record file exp-rewards-*.jsonl (all experiment names; dry-run files are skipped). Per
     (condition id, side): the cost of every `fill` record (assumed fills included), plus, for every `placed` key
     with no terminal record, its full notional (unknown fate = filled in full, the worse reading). Terminal: an
-    `order` record with status rejected; a `cancel` record with closed true; an assumed fill; a fill whose total
+    `order` record with status rejected or with closed true (fourth review F3: the exchange reported a terminal
+    status in the cycle's state read); a `cancel` record with closed true; an assumed fill; a fill whose total
     reached the order's size. For a non-terminal key the full notional replaces (is not added to) its fill cost.
     Returns {(cid, side): Decimal}."""
     if paths is None:
@@ -639,7 +641,7 @@ def carried_exposure(paths=None) -> dict:
                 terminal.add(key)
             elif key in placed and D(r.get("total") or 0) >= placed[key][3] > 0:
                 terminal.add(key)
-        elif t == "order" and r.get("status") == "rejected":
+        elif t == "order" and (r.get("status") == "rejected" or r.get("closed") is True):
             terminal.add(key)
         elif t == "cancel" and r.get("closed") is True:
             terminal.add(key)
@@ -1087,6 +1089,10 @@ class Session:
                 self.refresh_state(m, q)
             except Exception:  # noqa: BLE001
                 continue
+            if q.closed:                    # F3: closed by the exchange (GTD expiry, full fill, exchange cancel); only
+                                            # a terminal status sets closed (order_closed), so this cannot hide a live order
+                self.rec("order", key=q.key, cid=m.cid, side=q.side, status="closed-by-exchange", closed=True,
+                         state=q.last_state, matched=q.matched)
             if q.closed and m.current.get(q.side) is q:
                 m.current[q.side] = None
             if q.matched > 0 and not q.closed:
@@ -1331,7 +1337,7 @@ class Session:
 
     def shutdown(self) -> None:
         """Cancel everything with confirmation (retried), find unknown orders, report the filled positions."""
-        ignore_sigint()                                # review N4: a second Ctrl+C cannot cut the cancels short
+        ignore_stop_signals()                          # N4, F1: no Ctrl+C, SIGTERM or SIGHUP can cut the cancels short
         if not self.stopping:
             self.begin_stop("session end")
         for attempt in range(CANCEL_RETRIES):
@@ -1523,11 +1529,12 @@ def _cmd_run(a, locks: list) -> int:
         try:
             return s.run()
         except KeyboardInterrupt:
-            ignore_sigint()                  # R4 nit: before begin_stop writes a record, not after
+            ignore_stop_signals()            # R4 nit, F1: before begin_stop writes a record, not after
             s.begin_stop("interrupted (Ctrl+C, SIGTERM or SIGHUP)")
             s.shutdown()
             return 130
         except BaseException as e:
+            ignore_stop_signals()            # F1: a first SIGTERM/SIGHUP here would otherwise cut the shutdown short
             s.begin_stop(f"error: {type(e).__name__}: {e}")
             s.shutdown()
             raise
@@ -1564,13 +1571,15 @@ def install_stop_signals():
     return restore
 
 
-def ignore_sigint() -> None:
-    """From the start of the shutdown on, Ctrl+C is ignored (main thread only); install_stop_signals' restore()
-    puts the previous handler back after the shutdown."""
+def ignore_stop_signals() -> None:
+    """From the start of the shutdown on, Ctrl+C, SIGTERM and SIGHUP are ignored together (main thread only; fourth
+    review F1: after a Ctrl+C the SIGTERM/SIGHUP handler was still armed); install_stop_signals' restore() puts all
+    three previous handlers back after the shutdown."""
     import signal
     import threading
     if threading.current_thread() is threading.main_thread():
-        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        for sg in [signal.SIGINT, signal.SIGTERM] + ([signal.SIGHUP] if hasattr(signal, "SIGHUP") else []):
+            signal.signal(sg, signal.SIG_IGN)
 
 
 def _rec_check(cfg: Config, live: bool, mk: dict, verdict: str, reason: str, **kw) -> None:
@@ -2788,13 +2797,26 @@ def cmd_selftest(a) -> int:  # noqa: C901
             {"type": "placed", "mode": "live", "key": "k4", "cid": cx, "side": "yes", "notional": "5", "size": "10"},
             {"type": "fill", "mode": "live", "key": "k4", "cid": cx, "side": "yes", "cost": "2", "total": "4"},
         ]                                                                                         # k4 open: 5 in all
+        cx2 = "0x" + "e2" * 32
+        lines += [                                                                                # fourth review F2, F3
+            {"type": "placed", "mode": "live", "key": "k5", "cid": cx2, "side": "no", "notional": "10", "size": "20"},
+            {"type": "order", "mode": "live", "key": "k5", "status": "posted"},
+            {"type": "cancel", "mode": "live", "key": "k5", "closed": False},                     # not confirmed: 10
+            {"type": "placed", "mode": "live", "key": "k6", "cid": cx2, "side": "yes", "notional": "9", "size": "20"},
+            {"type": "fill", "mode": "live", "key": "k6", "cid": cx2, "side": "yes", "cost": "4", "total": "8"},
+            {"type": "order", "mode": "live", "key": "k6", "status": "closed-by-exchange", "closed": True},  # filled 4
+        ]
         cr.write_text("".join(json.dumps(x) + "\n" for x in lines))
         (OUT_DIR / "exp-rewards-zz-20270101.dryrun.jsonl").write_text(json.dumps(
             {"type": "fill", "mode": "dry-run", "key": "d", "cid": cx, "side": "yes", "cost": "50"}) + "\n")
         ce = carried_exposure()
         expect("R1: carried exposure from earlier live records: unknown-fate order in full (10), partly filled open "
                "order in full (5, not 2 + 5), rejected 0, filled-then-cancelled at its fill cost (3); dry-run ignored",
-               ce.get((cx, "yes")) == 15 and ce.get((cx, "no")) == 3 and carried_worst(ce) == 15, str(ce))
+               ce.get((cx, "yes")) == 15 and ce.get((cx, "no")) == 3, str(ce))
+        expect("F2: a placed order (notional 10) whose cancel record says closed false is carried at 10 on its side",
+               ce.get((cx2, "no")) == 10, str(ce.get((cx2, "no"))))
+        expect("F3: an order closed by the exchange (`order` record, closed true) after filling 4 is carried at 4, not 9",
+               ce.get((cx2, "yes")) == 4 and carried_worst(ce) == 15 + 10, str(ce.get((cx2, "yes"))))
         clean()
         r1a, r1b = "0x" + "f1" * 32, "0x" + "f2" * 32
         env = FakeEnv(client, True, T0, {r1a: spec(30, min_size="30")})
@@ -2874,6 +2896,101 @@ def cmd_selftest(a) -> int:  # noqa: C901
         expect("N4: Ctrl+C, then Ctrl+C again during the cancels: the second is ignored, every order cancelled, exit 130, "
                "Ctrl+C handler restored", r == 130 and getattr(env, "sent2", False) and env.posted
                and not env.live_orders() and _signal.getsignal(_signal.SIGINT) == before, f"{why} rc {r}")
+
+        # fourth review F1: Ctrl+C, then SIGHUP or SIGTERM during the cancels (the operator closes the terminal window
+        # while "stop retry" runs); and a first SIGTERM during the shutdown of the error branch
+        stop_sigs = (_signal.SIGINT, _signal.SIGTERM, _signal.SIGHUP)
+        for sig in (_signal.SIGHUP, _signal.SIGTERM):
+            clean()
+
+            class CtrlCThen(FakeEnv):
+                def sleep(self, s):
+                    super().sleep(s)
+                    if self.t >= T0 + 100 and not getattr(self, "sent", False):
+                        self.sent = True
+                        os.kill(os.getpid(), _signal.SIGINT)          # Ctrl+C: stop
+
+                def cancel(self, ids, _sig=sig):
+                    if getattr(self, "sent", False) and not getattr(self, "sent2", False):
+                        self.sent2 = True
+                        os.kill(os.getpid(), _sig)                    # then the second signal, during the cancels
+                    return super().cancel(ids)
+            before = {sg: _signal.getsignal(sg) for sg in stop_sigs}
+            env = CtrlCThen(client, True, T0, {cid: spec(1)})
+            try:
+                s, r = run_cfg(env, True, [cid], minutes=30)
+                why = s.stop_reason
+            except KeyboardInterrupt:
+                r, why = None, "KeyboardInterrupt escaped the shutdown"
+            se_ = recs("session-end")
+            expect(f"F1: Ctrl+C, then {_signal.Signals(sig).name} during the cancels: ignored, no live order afterwards, "
+                   f"session end written, exit 130, SIGINT/SIGTERM/SIGHUP handlers restored",
+                   r == 130 and getattr(env, "sent2", False) and len(env.posted) >= 2 and not env.live_orders()
+                   and len(se_) == 1 and all(_signal.getsignal(sg) == before[sg] for sg in stop_sigs),
+                   f"{why} rc {r}, live {len(env.live_orders())}")
+        clean()
+
+        class Boom(BaseException):
+            pass
+
+        class ErrThenTerm(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 100 and not getattr(self, "sent", False):
+                    self.sent = True
+                    raise Boom("simulated")
+
+            def now(self):
+                if getattr(self, "sent", False) and not getattr(self, "sent1", False):
+                    self.sent1 = True                                 # first call after the error: begin_stop's record
+                    os.kill(os.getpid(), _signal.SIGTERM)             # first SIGTERM, before shutdown() starts
+                return self.t
+
+            def cancel(self, ids):
+                if getattr(self, "sent", False) and not getattr(self, "sent2", False):
+                    self.sent2 = True
+                    os.kill(os.getpid(), _signal.SIGHUP)              # and a SIGHUP during the cancels
+                return super().cancel(ids)
+        before = {sg: _signal.getsignal(sg) for sg in stop_sigs}
+        env = ErrThenTerm(client, True, T0, {cid: spec(1)})
+        try:
+            run_cfg(env, True, [cid], minutes=30)
+            why = "no error"
+        except Boom:
+            why = "Boom re-raised"
+        except KeyboardInterrupt:
+            why = "KeyboardInterrupt escaped the shutdown"
+        expect("F1: error, then a first SIGTERM as the stop is recorded and a SIGHUP during the cancels: both ignored, "
+               "no live order afterwards, the error is re-raised, handlers restored",
+               why == "Boom re-raised" and getattr(env, "sent1", False) and getattr(env, "sent2", False) and len(env.posted) >= 2
+               and not env.live_orders() and len(recs("session-end")) == 1
+               and all(_signal.getsignal(sg) == before[sg] for sg in stop_sigs), f"{why}, live {len(env.live_orders())}")
+
+        # fourth review F3: a quote the exchange closes itself (here GTD expiry after a partial fill) gets a terminal
+        # `order` record, so a later run carries only what it filled; a quote still live gets none
+        clean()
+
+        class Expire(FakeEnv):
+            def tick(self):
+                super().tick()
+                if self.t >= T0 + 100 and not getattr(self, "expired", False):
+                    for o in self.orders.values():
+                        if o["status"] == "LIVE" and o["token"] == self.mk[cid]["yes"]:
+                            o["matched"], o["status"] = Decimal(5), "EXPIRED"
+                            self.expired = True
+                            break
+        env = Expire(client, True, T0, {cid: spec(1)})
+        s, r = run_cfg(env, True, [cid], minutes=5)
+        oc = [x for x in recs("order") if x.get("closed") is True]
+        ce = carried_exposure()
+        m0 = s.markets[0]
+        expect("F3: Yes quote expired by the exchange after 5 of 20 filled: one `order` record closed-by-exchange "
+               "(state EXPIRED), only for it; a later run carries Yes at its fill cost 2.40 (not 9.60), the same as "
+               "this run held, No 0",
+               getattr(env, "expired", False) and len(oc) == 1 and oc[0]["side"] == "yes" and oc[0]["state"] == "EXPIRED"
+               and ce.get((cid, "yes")) == P("2.40") == m0.side_exposure("yes")
+               and not ce.get((cid, "no")) and not env.live_orders(),
+               f"closed records {[(x['side'], x.get('state')) for x in oc]}, carried {ce}")
 
         # ------------------------------------------------------------------ signed-order guard
         s5 = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)

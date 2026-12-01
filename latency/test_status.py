@@ -155,6 +155,23 @@ def test_macro_waiting_then_recording_in_scheduled_window(source_dir, monkeypatc
     assert macro_state() == "withdrawn"
 
 
+def test_rewards_day_report_moves_from_processing_to_done(source_dir, monkeypatch):
+    folder = source_dir.parent / "rewards"
+    folder.mkdir()
+    worker = folder / "status.json"
+    worker.write_text('{"state":"capture_finished_waiting_for_report"}')
+
+    def row():
+        return next(r for r in status.snapshot()["items"] if r["plan"] == "C-12")
+
+    monkeypatch.setattr(status, "jobs", lambda: {"rewards": 77})
+    assert (row()["work_state"], row()["state"]) == ("active", "подводит итоги суток")
+    monkeypatch.setattr(status, "jobs", lambda: {})
+    assert row()["work_state"] == "remaining"
+    worker.write_text('{"state":"completed"}')
+    assert row()["work_state"] == "done"
+
+
 @pytest.mark.parametrize("pid,expected", [(44, "active"), (None, "remaining")])
 def test_btc_replay_is_in_progress_while_supervisor_runs(source_dir, monkeypatch, pid, expected):
     legacy = source_dir.parent / "c4-legacy"

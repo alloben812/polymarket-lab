@@ -766,27 +766,31 @@ def snapshot():
     rewards = read(DATA / "rewards/status.json")
     if rewards:
         sample = rewards.get("last", {})
-        active = rewards.get("state") in {"capturing", "recording"}
-        if active:
+        stage = rewards.get("state")
+        recording = stage in {"capturing", "recording"}
+        finalizing = stage == "capture_finished_waiting_for_report"
+        if recording or finalizing:
             tracked.append("rewards")
+        phase = None
+        tone = "ok"
+        detail = "Охват последней записанной минуты."
+        if finalizing:
+            phase = "подводит итоги суток"
+            detail += " Сборщик завершил запись и проверяет суточный отчёт и полноту ленты сделок."
+        elif stage == "completed":
+            phase, tone = "запись завершена", "finished"
+        elif not recording:
+            phase, tone = stage, "scheduled"
         add(
             "C-12",
             "Награды за ликвидность",
             "rewards",
             f"Стаканы обеих сторон — {n(sample.get('both_books'))} из {n(sample.get('eligible'))} рынков",
-            "Охват последней обработанной минуты. Первая сводка после двух часов записи.",
+            detail,
             (sample.get("finished_ms") or 0) / 1000,
             180,
-            phase=None
-            if active
-            else "запись завершена"
-            if rewards.get("state") == "completed"
-            else rewards.get("state"),
-            tone="ok"
-            if active
-            else "finished"
-            if rewards.get("state") == "completed"
-            else "scheduled",
+            phase=phase,
+            tone=tone,
         )
     quoter = read(DATA / "rewards/quoter/status.json")
     if quoter:

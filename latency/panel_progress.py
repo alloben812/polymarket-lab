@@ -669,7 +669,15 @@ def dated_progress(data, result):
                 counter += f" · {city} — итог у {num(yes + no)} из {num(counts['total'])} корзин (YES {num(yes)}, NO {num(no)})"
                 if counts["earlier_only"]:
                     counter += f", ранее подтверждено ещё {num(counts['earlier_only'])}"
-        result["precip-settlement-source"] = item(counter, stamp, result["dated-precip"]["state"])
+        source_state = result["dated-precip"]["state"]
+        cities = settlement.get("observed_ladders")
+        exact = settlement.get("exact_values_confirmed")
+        if (isinstance(cities, int) and cities > 0
+                and settlement.get("closed_winning_ladders") == cities
+                and isinstance(exact, int) and 0 <= exact < cities
+                and settlement.get("conflicts") == 0):
+            source_state = WAITING
+        result["precip-settlement-source"] = item(counter, stamp, source_state)
 
     annual = read(folder / "annual-review.json")
     if annual:

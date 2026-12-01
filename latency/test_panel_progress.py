@@ -93,6 +93,20 @@ def test_dated_review_counters_keep_candidates_and_confirmed_results_separate(tm
     assert "NYC — итог у 5 из 6 корзин (YES 0, NO 5)" in progress(tmp_path)["precip-settlement-source"]["counter"]
 
 
+def test_exact_weather_values_wait_for_documents_after_all_payouts(tmp_path):
+    base = tmp_path / "dated-records"
+    now = datetime.now(UTC).isoformat()
+    write(base / "iem/status.json", state="observing", last_poll_utc=now)
+    summary = dict(as_of_utc=now, observed_ladders=3, closed_winning_ladders=3,
+                   exact_values_confirmed=0, conflicts=0)
+    write(base / "precipitation-review.json", **summary)
+    rows = progress(tmp_path)
+    assert rows["dated-precip"]["state"] == ACTIVE
+    assert rows["precip-settlement-source"]["state"] == WAITING
+    write(base / "precipitation-review.json", **{**summary, "closed_winning_ladders": 2})
+    assert progress(tmp_path)["precip-settlement-source"]["state"] == ACTIVE
+
+
 def test_two_day_archive_keeps_completed_hours_visible_after_restart(tmp_path):
     folder = tmp_path / "lead3-archive/semantic-2051"
     name = "hours/2026-08-18/2026-08-18T14"

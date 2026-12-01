@@ -99,15 +99,29 @@ def save_event(root, page, event, database):
             event_id TEXT NOT NULL, received_ms INTEGER NOT NULL, response_sha256 TEXT NOT NULL,
             response_bytes INTEGER NOT NULL, state_sha256 TEXT NOT NULL REFERENCES states(sha256),
             PRIMARY KEY(event_id, received_ms, response_sha256))""")
-        if database == LIST_DB:
-            db.execute(
-                "CREATE TABLE IF NOT EXISTS request_origins(response_sha256 TEXT PRIMARY KEY, request TEXT NOT NULL)"
-            )
-            db.execute(
-                "INSERT OR IGNORE INTO request_origins VALUES(?,?)",
-                (raw_sha, page["request"]),
-            )
         key = (eid, page["received_ms"], raw_sha)
+        if database == LIST_DB:
+            db.execute("BEGIN IMMEDIATE")
+            tables = {
+                name
+                for (name,) in db.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+            db.execute("""CREATE TABLE IF NOT EXISTS receipt_requests(
+                event_id TEXT NOT NULL, received_ms INTEGER NOT NULL, response_sha256 TEXT NOT NULL,
+                request TEXT NOT NULL, PRIMARY KEY(event_id, received_ms, response_sha256))""")
+            if "request_origins" in tables and "receipt_requests" not in tables:
+                db.execute("""INSERT INTO receipt_requests
+                    SELECT o.event_id,o.received_ms,o.response_sha256,r.request
+                    FROM observations o JOIN request_origins r USING(response_sha256)
+                    WHERE o.response_sha256 IN (
+                        SELECT response_sha256 FROM observations GROUP BY response_sha256
+                        HAVING min(received_ms)=max(received_ms))""")
+            db.execute(
+                "INSERT OR IGNORE INTO receipt_requests VALUES(?,?,?,?)",
+                (*key, page["request"]),
+            )
         if db.execute(
             "SELECT 1 FROM observations WHERE event_id=? AND received_ms=? AND response_sha256=?",
             key,
@@ -132,6 +146,16 @@ def versions(root, event_id, *, listing=False, changes_only=True):
     if not path.exists():
         return
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        tables = (
+            {
+                name
+                for (name,) in db.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+            if listing
+            else set()
+        )
         prev = None
         for when, source, payload_sha, body in db.execute(
             """
@@ -147,11 +171,20 @@ def versions(root, event_id, *, listing=False, changes_only=True):
                 raise ValueError("stored event state hash mismatch")
             source_page = {}
             if listing:
-                (request,) = db.execute(
-                    "SELECT request FROM request_origins WHERE response_sha256=?",
-                    (source,),
-                ).fetchone()
-                source_page["request"] = request
+                request = None
+                if "receipt_requests" in tables:
+                    request = db.execute(
+                        "SELECT request FROM receipt_requests WHERE event_id=? AND received_ms=? AND response_sha256=?",
+                        (str(event_id), when, source),
+                    ).fetchone()
+                if "receipt_requests" not in tables and "request_origins" in tables:
+                    # Older stores kept one URL per body. Trust it only for an unambiguous receipt time.
+                    request = db.execute(
+                        """SELECT request FROM request_origins WHERE response_sha256=?
+                           AND NOT EXISTS(SELECT 1 FROM observations WHERE response_sha256=? AND received_ms<>?)""",
+                        (source, source, when),
+                    ).fetchone()
+                source_page["request"] = request[0] if request else None
             yield dict(
                 **source_page,
                 received_ms=when,

@@ -53,3 +53,48 @@ def test_direct_identity_and_unchanged_existing_scope(tmp_path):
         h.record(tmp_path, dict(p, request="/events/456"))
     with pytest.raises(ValueError, match="digest"):
         h.record(tmp_path, dict(p, response_sha256="unknown"))
+
+
+@pytest.mark.parametrize("ambiguous_legacy", [False, True])
+def test_identical_listing_body_preserves_each_receipt_url_and_old_origins(
+    tmp_path, ambiguous_legacy
+):
+    p = detail(1, "[0.5,0.5]")
+    p["events"][0]["id"] = eid = "1283559"
+    p["request"] = "/events/keyset?tag_slug=precipitation"
+    second = dict(p, received_ms=2, request=p["request"] + "&after=abc")
+
+    def urls():
+        return [
+            v["request"]
+            for v in h.versions(tmp_path, eid, listing=True, changes_only=False)
+        ]
+
+    h.record(tmp_path, p)
+    # Recreate the original on-disk schema, then read it without migrating it.
+    with sqlite3.connect(tmp_path / h.LIST_DB) as db:
+        db.execute("DROP TABLE receipt_requests")
+        db.execute(
+            "CREATE TABLE request_origins(response_sha256 TEXT PRIMARY KEY, request TEXT NOT NULL)"
+        )
+        db.execute(
+            "INSERT INTO request_origins VALUES(?,?)",
+            (p["response_sha256"], p["request"]),
+        )
+    assert urls() == [p["request"]]
+
+    if ambiguous_legacy:
+        with sqlite3.connect(tmp_path / h.LIST_DB) as db:
+            db.execute(
+                "INSERT INTO observations SELECT event_id,2,response_sha256,response_bytes,state_sha256 FROM observations"
+            )
+        assert urls() == [None, None]
+    h.record(tmp_path, second)
+    if ambiguous_legacy:
+        assert urls() == [None, second["request"]]
+        h.record(tmp_path, p)
+        h.record(tmp_path, second)
+    assert urls() == [p["request"], second["request"]]
+    third = dict(second, received_ms=3, request=p["request"] + "&after=def")
+    h.record(tmp_path, third)
+    assert urls() == [p["request"], second["request"], third["request"]]

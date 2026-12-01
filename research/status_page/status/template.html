@@ -1,0 +1,438 @@
+<title>Поиск стратегии на Polymarket</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column (max 1100px). Sticky tab bar with stamp; four views by hash; cards stack to one column on a phone. */
+:root {
+  --bg: #f1f3f6; --surface: #ffffff; --sunk: #f6f8fa; --ink: #16202b; --muted: #556474; --line: #d6dde5; --accent: #1d5bb8; --accent-bg: #e3ecfa;
+  --ok: #17734a; --ok-bg: #e2f3e9; --run: #8a5200; --run-bg: #fbeed3; --wait: #55626f; --wait-bg: #e7ebef;
+  --stop: #a8342b; --stop-bg: #f8e3e0; --you: #6a3fb5; --you-bg: #eee7fa;
+  --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f151b; --surface: #171f28; --sunk: #131a22; --ink: #e5ecf2; --muted: #9aa8b6; --line: #2b3641; --accent: #7fb0ff; --accent-bg: #1a2a42;
+  --ok: #5fcf98; --ok-bg: #12301f; --run: #f0b556; --run-bg: #35270b; --wait: #a7b4c1; --wait-bg: #232d37;
+  --stop: #f3897e; --stop-bg: #391a17; --you: #c0a5f7; --you-bg: #2a2140; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #171f28; --sunk: #131a22; --ink: #e5ecf2; --muted: #9aa8b6; --line: #2b3641; --accent: #7fb0ff; --accent-bg: #1a2a42;
+  --ok: #5fcf98; --ok-bg: #12301f; --run: #f0b556; --run-bg: #35270b; --wait: #a7b4c1; --wait-bg: #232d37;
+  --stop: #f3897e; --stop-bg: #391a17; --you: #c0a5f7; --you-bg: #2a2140; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.gut { max-width: 1100px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { margin: 0; text-wrap: balance; line-height: 1.25; }
+h1 { font-size: clamp(20px, 3.2vw, 26px); font-weight: 750; }
+h2 { font-size: 18px; font-weight: 700; }
+h3 { font-size: 15.5px; font-weight: 650; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* top */
+.top { background: var(--surface); }
+.top .gut { padding-block: 18px 6px; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .gut { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding-block: 0; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-left: -10px; }
+.tabs a { display: block; padding: 12px 10px 10px; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.stamp { font-size: 13px; color: var(--muted); white-space: nowrap; padding-block: 6px; }
+.stamp b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
+@media (max-width: 520px) {
+  .bar .gut { flex-direction: column; align-items: stretch; gap: 0; }
+  .stamp { order: -1; padding-block: 6px 0; }
+  .tabs a { padding: 10px 9px 9px; font-size: 14.5px; }
+}
+
+main .gut { padding-block: 22px 64px; }
+.view { display: flex; flex-direction: column; gap: 28px; }
+section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.sec-head .muted { font-size: 13.5px; }
+.lead { font-size: 16.5px; max-width: 68ch; }
+
+/* state counts */
+.counts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.count { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }
+.count:hover { border-color: var(--accent); }
+.count .n { font-family: var(--mono); font-weight: 650; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.count .l { font-size: 13.5px; color: var(--muted); }
+.count .go { font-size: 12.5px; color: var(--accent); }
+.count.ok .n { color: var(--ok); } .count.run .n { color: var(--run); } .count.wait .n { color: var(--wait); } .count.stop .n { color: var(--stop); } .count.you .n { color: var(--you); } .count.left .n { color: var(--accent); }
+@media (max-width: 720px) { .counts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .count .go { display: none; } }
+@media (max-width: 520px) { .chiprow .k { flex-basis: 100%; min-width: 0; } }
+@media (max-width: 340px) { .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card.weak { background: var(--sunk); }
+.mark { align-self: flex-start; font-size: 12px; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; }
+.mark.cnd { color: var(--ok); background: var(--ok-bg); }
+.mark.weak { color: var(--wait); background: var(--wait-bg); }
+.field { display: flex; flex-direction: column; gap: 2px; }
+.field .k { font-size: 12px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.field.plus .k { color: var(--accent); }
+.field .v { font-size: 14.5px; }
+.cand-full .field .v { font-size: 15px; max-width: 70ch; }
+.cand-full { gap: 12px; }
+.cand-full .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 24px; }
+
+/* lists */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.list li { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-top: 1px solid var(--line); }
+.list li:first-child { border-top: 0; padding-top: 0; }
+.list li:last-child { padding-bottom: 0; }
+.list .t { font-weight: 600; }
+.list .d { font-size: 14.5px; color: var(--muted); }
+.when { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+.concl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: c; }
+.concl li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; max-width: 78ch; }
+.concl li::before { counter-increment: c; content: counter(c); font-family: var(--mono); font-weight: 650; color: var(--muted); padding-top: 1px; }
+.concl b { font-weight: 650; }
+
+/* chips */
+.filters { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.chiprow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.chiprow .k { font-size: 12.5px; color: var(--muted); min-width: 64px; }
+.chip { font: inherit; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; min-height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip .c { font-family: var(--mono); font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.chip[aria-pressed="true"] .c { color: var(--accent); }
+.chip.zero { opacity: .55; }
+.shown { font-size: 13.5px; color: var(--muted); }
+.empty { padding: 18px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; }
+
+/* pills */
+.pill { display: inline-block; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; line-height: 1.5; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); } .pill.run { color: var(--run); background: var(--run-bg); }
+.pill.wait { color: var(--wait); background: var(--wait-bg); } .pill.stop { color: var(--stop); background: var(--stop-bg); }
+.pill.you { color: var(--you); background: var(--you-bg); }
+.tagmark { font-size: 11.5px; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; color: var(--accent); }
+
+/* plan */
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.stage > header { padding: 12px 18px; background: var(--sunk); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.stage > header p { font-size: 14px; color: var(--muted); }
+.item { padding: 14px 18px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 0 10px; }
+.stage > header + .item { border-top: 0; }
+.item .num { font-family: var(--mono); font-weight: 650; font-size: 14px; color: var(--muted); padding-top: 1px; }
+.item .body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.item .line1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.item .name { font-weight: 650; }
+.item .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13.5px; color: var(--muted); }
+.item .why { font-size: 14.5px; }
+.item .why .k, .res .k { font-weight: 650; color: var(--muted); }
+.res { font-size: 14.5px; }
+details.more > summary { list-style: none; cursor: pointer; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more .prev { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+details.more[open] .prev { display: block; -webkit-line-clamp: unset; overflow: visible; }
+details.more .tog { font-size: 13px; color: var(--accent); font-weight: 600; }
+details.more .tog::after { content: "Показать полностью"; }
+details.more[open] .tog::after { content: "Свернуть"; }
+@media (max-width: 520px) {
+  .item { grid-template-columns: 1fr; padding: 12px 14px; }
+  .item .num { padding-top: 0; }
+  .stage > header { padding: 10px 14px; }
+}
+
+/* fresh rows */
+.rows { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.frow { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.frow:first-child { border-top: 0; }
+.frow .line1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.frow .title { font-weight: 600; min-width: 0; }
+.frow .meta { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--muted); }
+.frow .detail { font-size: 14px; color: var(--muted); }
+.who { display: inline-block; font-size: 12px; font-weight: 650; padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink); background: var(--sunk); margin-right: 6px; vertical-align: 1px; }
+@media (max-width: 520px) {
+  .frow { padding: 12px 14px; }
+  .frow .line1 { flex-direction: column; gap: 4px; }
+}
+
+/* markets */
+.tz { font-size: 14px; font-weight: 600; }
+.livesum { font-size: 15px; max-width: 78ch; }
+.livesum b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lm { margin-top: 4px; }
+#live-sec h3 { margin-top: 6px; }
+.note { font-size: 14px; color: var(--muted); max-width: 78ch; }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+thead th { border-top: 0; font-size: 12px; font-weight: 650; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); background: var(--sunk); white-space: nowrap; }
+td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.q { min-width: 260px; }
+td.fam, td.cp { white-space: nowrap; }
+.cp-pusto { color: var(--ok); font-weight: 600; } .cp-pochti { color: var(--ok); } .cp-malo { color: var(--run); } .cp-est { color: var(--muted); }
+@media (max-width: 640px) {
+  .tablewrap { overflow: visible; background: none; border: 0; border-radius: 0; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
+  td { border: 0; padding: 0; text-align: left !important; white-space: normal; }
+  td.q { grid-column: 1 / -1; min-width: 0; font-weight: 600; }
+  td[data-k]::before { content: attr(data-k); display: block; font-family: var(--body); font-size: 11.5px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+
+<header class="top"><div class="gut"><h1>Поиск стратегии на Polymarket</h1></div></header>
+<nav class="bar" aria-label="Разделы"><div class="gut">
+  <div class="tabs" id="tabs">
+    <a href="#main">Главное</a><a href="#candidates">Кандидаты</a><a href="#plan">План</a><a href="#new">Новое</a>
+  </div>
+  <div class="stamp">Обновлено <b id="stamp"></b></div>
+</div></nav>
+<main><div class="gut">
+  <div class="view" id="view-main" data-view="main"></div>
+  <div class="view" id="view-candidates" data-view="candidates" hidden></div>
+  <div class="view" id="view-plan" data-view="plan" hidden></div>
+  <div class="view" id="view-new" data-view="new" hidden></div>
+</div></main>
+
+<script>
+const D = /*__DATA__*/;
+(function () {
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const h = (tag, cls, html) => `<${tag}${cls ? ` class="${cls}"` : ""}>${html}</${tag}>`;
+  $("#stamp").textContent = D.stamp;
+
+  const items = [];
+  D.stages.forEach((s, si) => s.items.forEach(it => items.push(Object.assign({ si }, it))));
+  const owners = it => String(it.who || "").split(",").map(x => x.trim()).filter(Boolean);
+  const STATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сделано"], ["wait", "Ждёт"], ["stop", "Снято"], ["you", "Твои шаги"]];
+  const COUNT_L = { ok: "сделано", run: "идёт", wait: "ждёт", stop: "снято", you: "ждут тебя", left: "осталось" };
+  const LEFT = ["wait", "you"];
+
+  // long text collapses behind a tap
+  function more(label, text, limit) {
+    const k = label ? `<span class="k">${esc(label)}:</span> ` : "";
+    if (!text) return "";
+    if (text.length <= limit) return `<div>${k}${esc(text)}</div>`;
+    return `<details class="more"><summary><span class="prev">${k}${esc(text)}</span><span class="tog"></span></summary></details>`;
+  }
+  // bold the first sentence of a conclusion (presentation only, text unchanged)
+  function firstBold(t) {
+    const m = String(t).match(/^(.+?[.:])(\s.+)$/s);
+    return m ? `<b>${esc(m[1])}</b>${esc(m[2])}` : esc(t);
+  }
+
+  /* ---------- Главное ---------- */
+  function renderMain() {
+    const cnt = { ok: 0, run: 0, wait: 0, stop: 0, you: 0, left: 0 };
+    items.forEach(i => { if (cnt[i.state] != null) cnt[i.state]++; });
+    cnt.left = items.filter(i => LEFT.includes(i.state)).length;
+    const tiles = ["left", "ok", "run", "wait", "stop", "you"].map(k =>
+      `<a class="count ${k}" href="#plan" data-goto="${k}"><span class="n">${cnt[k]}</span><span class="l">${COUNT_L[k]}</span><span class="go">открыть в плане</span></a>`).join("");
+    const cards = D.cands.map(c => `<article class="card${c.tag === "weak" ? " weak" : ""}">
+        <span class="mark ${esc(c.tag)}">${c.tag === "weak" ? "слабая зацепка" : "плюс на бумаге"}</span>
+        <h3>${esc(c.title)}</h3>
+        <div class="field plus"><span class="k">За счёт чего плюс</span><span class="v">${esc(c.why)}</span></div>
+        <div class="field"><span class="k">Цифры</span><span class="v">${esc(c.num)}</span></div>
+        <div class="field"><span class="k">Сейчас</span><span class="v">${esc(c.state)}</span></div>
+      </article>`).join("");
+    const li = arr => arr.map(x => `<li><span class="t">${esc(x.t)}</span>${x.d ? `<span class="d">${esc(x.d)}</span>` : ""}${x.w ? `<span class="when">${esc(x.w)}</span>` : ""}</li>`).join("");
+    $("#view-main").innerHTML = `
+      <p class="lead">${esc(D.lead)}</p>
+      <section><div class="sec-head"><h2>План по состоянию</h2><span class="muted">${items.length} пунктов; нажми число, чтобы открыть их в плане</span></div>
+        <div class="counts">${tiles}</div></section>
+      <section><div class="sec-head"><h2>Кандидаты</h2><a href="#candidates">все поля и рынки наград</a></div>
+        <div class="grid">${cards}</div></section>
+      <div class="two">
+        <section class="card"><h2>Твои шаги</h2><ul class="list">${li(D.you)}</ul></section>
+        <section class="card"><h2>Что идёт сейчас</h2><ul class="list">${li(D.now)}</ul></section>
+      </div>
+      <section><h2>Выводы</h2><ol class="concl">${D.concl.map(c => `<li><span>${firstBold(c)}</span></li>`).join("")}</ol></section>`;
+    $("#view-main").querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", () => {
+      F.plan = { state: a.dataset.goto, fresh: false, who: "all" };
+    }));
+  }
+
+  /* ---------- filters ---------- */
+  const F = {
+    plan: { state: "all", fresh: false, who: "all" },
+    mk: { comp: "all" },
+    live: { mark: "all" },
+    nw: { who: "all", state: "all" }
+  };
+  function chip(group, val, label, count, pressed) {
+    return `<button type="button" class="chip${count ? "" : " zero"}" data-g="${group}" data-v="${esc(val)}" aria-pressed="${pressed}">${esc(label)} <span class="c">${count}</span></button>`;
+  }
+
+  /* ---------- План ---------- */
+  const isFresh = i => i.tag === "new" || i.tag === "chg";
+  function planMatch(i, f) {
+    return (f.state === "all" || (f.state === "left" ? LEFT.includes(i.state) : i.state === f.state)) && (!f.fresh || isFresh(i)) && (f.who === "all" || owners(i).includes(f.who));
+  }
+  const allOwners = [];
+  items.forEach(i => owners(i).forEach(o => { if (!allOwners.includes(o)) allOwners.push(o); }));
+  function renderPlan() {
+    const f = F.plan;
+    const n = alt => items.filter(i => planMatch(i, Object.assign({}, f, alt))).length;
+    const chipsState = STATE.map(([v, l]) => chip("state", v, l, n({ state: v }), f.state === v)).join("");
+    const chipsFresh = chip("fresh", "1", "Новое и изменившееся", n({ fresh: true }), f.fresh);
+    const chipsWho = [["all", "Все"]].concat(allOwners.map(o => [o, o])).map(([v, l]) => chip("who", v, l, n({ who: v }), f.who === v)).join("");
+    let shown = 0;
+    const stages = D.stages.map((s, si) => {
+      const vis = items.filter(i => i.si === si && planMatch(i, f));
+      if (!vis.length) return "";
+      shown += vis.length;
+      return `<section class="stage"><header><h3>${esc(s.title)}</h3>${s.note ? `<p>${esc(s.note)}</p>` : ""}</header>${vis.map(i => `
+        <article class="item"><div class="num">${esc(i.n)}</div><div class="body">
+          <div class="line1"><span class="name">${esc(i.name)}</span><span class="pill ${esc(i.state)}">${esc(i.label)}</span>${i.tag ? `<span class="tagmark">${i.tag === "new" ? "новое" : "изменилось"}</span>` : ""}</div>
+          <div class="meta">${esc(i.who)}</div>
+          <div class="why"><span class="k">Зачем:</span> ${esc(i.why)}</div>
+          ${i.res ? `<div class="res">${more("Итог", i.res, 170)}</div>` : ""}
+        </div></article>`).join("")}</section>`;
+    }).join("");
+    $("#view-plan").innerHTML = `
+      <section><div class="sec-head"><h2>План: ${D.stages.length} этапов, ${items.length} пунктов</h2></div>
+      <div class="filters" id="plan-filters">
+        <div class="chiprow"><span class="k">Состояние</span>${chipsState}</div>
+        <div class="chiprow"><span class="k">Отбор</span>${chipsFresh}</div>
+        <div class="chiprow"><span class="k">Кто делает</span>${chipsWho}</div>
+      </div>
+      <p class="shown" id="plan-shown">Показано пунктов: <b>${shown}</b> из ${items.length}</p></section>
+      ${stages || `<p class="empty">Под эти фильтры ничего не подходит.</p>`}`;
+  }
+
+  /* ---------- Кандидаты ---------- */
+  const COMPS = ["пусто", "почти пусто", "мало", "есть"];
+  const CPC = { "пусто": "cp-pusto", "почти пусто": "cp-pochti", "мало": "cp-malo", "есть": "cp-est" };
+  const fmt = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, " ").replace(".", ",");
+  function renderCands() {
+    const cards = D.cands.map(c => `<article class="card cand-full${c.tag === "weak" ? " weak" : ""}">
+      <span class="mark ${esc(c.tag)}">${c.tag === "weak" ? "слабая зацепка" : "плюс на бумаге"}</span>
+      <h2>${esc(c.title)}</h2>
+      <div class="field plus"><span class="k">За счёт чего плюс</span><span class="v">${esc(c.why)}</span></div>
+      <div class="fields">
+        <div class="field"><span class="k">Цифры</span><span class="v">${esc(c.num)}</span></div>
+        <div class="field"><span class="k">Риск</span><span class="v">${esc(c.risk)}</span></div>
+        <div class="field"><span class="k">Сейчас</span><span class="v">${esc(c.state)}</span></div>
+        <div class="field"><span class="k">Дальше</span><span class="v">${esc(c.next)}</span></div>
+      </div></article>`).join("");
+    $("#view-candidates").innerHTML = `
+      <section><div class="sec-head"><h2>Кандидаты</h2><span class="muted">«плюс на бумаге»: расчёт в плюсе, деньгами не проверено; «слабая зацепка»: найдено задним числом</span></div>
+        <div class="view" style="gap:14px">${cards}</div></section>
+      <section id="live-sec"${D.live ? "" : " hidden"}></section>
+      <section id="markets-sec"></section>`;
+    renderLive();
+    renderMarkets();
+  }
+  /* live snapshot from Astra */
+  const LMARK = { basket: "в корзине", pass: "проходит отбор корзины", fail: "не проходит отбор" };
+  const num = (x, d) => { let t = (+x).toFixed(d); if (t.includes(".")) t = t.replace(/0+$/, "").replace(/\.$/, ""); return fmt(t); };
+  const NA = `<span class="muted">нет измерения</span>`;
+  const usd = x => x == null ? NA : num(x, Math.abs(x) < 1 ? 2 : (Math.abs(x) < 100 ? 2 : 0));
+  const score = x => x == null ? NA : (+x === 0 ? "пусто" : num(x, 1));
+  const share = x => x == null ? NA : num(x * 100, x * 100 < 10 ? 2 : 1) + "\u00a0%";
+  function liveTable(rows, markFn) {
+    return `<div class="tablewrap"><table>
+      <thead><tr><th>Вопрос рынка</th><th class="n">Пул, $/день</th><th class="n">Счёт чужих</th><th class="n">Наша доля</th><th class="n">Награда, $/день</th><th class="n">Залог, $</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="q">${esc(r.question)}<div class="lm">${markFn(r)}</div></td><td class="n" data-k="Пул, $/день">${usd(r.daily_rate_usd)}</td><td class="n" data-k="Счёт чужих">${score(r.observed_competitor)}</td><td class="n" data-k="Наша доля">${share(r.quote_share)}</td><td class="n" data-k="Награда, $/день">${usd(r.estimated_daily_reward_usd)}</td><td class="n" data-k="Залог, $">${usd(r.collateral_usd)}</td></tr>`).join("")}</tbody>
+    </table></div>`;
+  }
+  function renderLive() {
+    const L = D.live; if (!L) return;
+    const sm = L.summary || {}, f = F.live;
+    const T = L.top20 || [];
+    const cnt = v => T.filter(r => v === "all" || r.mark === v).length;
+    const chips = [["all", "Все"], ["basket", LMARK.basket], ["pass", LMARK.pass], ["fail", LMARK.fail]].map(([v, l]) => chip("lmark", v, l, cnt(v), f.mark === v)).join("");
+    const rows = T.filter(r => f.mark === "all" || r.mark === f.mark);
+    $("#live-sec").innerHTML = `
+      <div class="sec-head"><h2>Живой срез Astra</h2>${L.snapshot ? `<span class="muted">срез стаканов ${esc(L.snapshot)} по Белграду</span>` : ""}</div>
+      <p class="livesum">Рынков с наградой от 20 долларов в день: <b>${fmt(sm.rate_ge_20)}</b>. В полосе никого нет у <b>${fmt(sm.zero_markets)}</b>, их пулы — <b>${num(sm.zero_pool_usd_day, 0)}</b> долларов в день.${sm.zero_open_markets != null ? ` Из них открыты <b>${fmt(sm.zero_open_markets)}</b>, а отбор бумажной корзины проходят <b>${fmt(sm.zero_open_basket_eligible_markets)}</b> с пулами <b>${num(sm.zero_open_basket_eligible_pool_usd_day, 0)}</b> долларов в день; остальные уже закончились или не подходят по правилам отбора.` : ""} Счёт чужих меньше 10 у <b>${fmt(sm.lt10_markets)}</b>, их пулы — <b>${num(sm.lt10_pool_usd_day, 0)}</b> долларов в день.</p>
+      <h3>Бумажная корзина <span class="muted">· ${(L.basket || []).length} рынков</span></h3>
+      ${liveTable(L.basket || [], () => `<span class="pill ok">в бумажной корзине</span>`)}
+      <h3>Двадцать рынков по награде на доллар залога</h3>
+      <div class="filters"><div class="chiprow"><span class="k">Отметка</span>${chips}</div></div>
+      <p class="shown" id="live-shown">Показано рынков: <b>${rows.length}</b> из ${T.length}</p>
+      ${rows.length ? liveTable(rows, r => `<span class="pill ${r.mark === "basket" ? "ok" : r.mark === "pass" ? "run" : "wait"}">${LMARK[r.mark]}</span>`) : `<p class="empty">Под этот фильтр ничего не подходит.</p>`}
+      <p class="note">Оценка по одному стакану. „Вся награда рынка“ получается, только если полоса остаётся пустой весь день, биржа платит маленькой заявке и заявку не снимают с убытком. Это проверяет бумажный котировщик, а выплату покажет только живой замер.</p>`;
+  }
+  function renderMarkets() {
+    const f = F.mk, M = D.markets;
+    const n = v => M.filter(m => v === "all" || m.comp === v).length;
+    const chips = [["all", "Все"]].concat(COMPS.map(c => [c, c])).map(([v, l]) => chip("comp", v, l, n(v), f.comp === v)).join("");
+    const rows = M.filter(m => f.comp === "all" || m.comp === f.comp);
+    $("#markets-sec").innerHTML = `
+      <div class="sec-head"><h2>Рынки с наградами по архиву</h2></div>
+      <p class="note">Это первые ${M.length} из ${D.markets_total} рынков; их модельная сумма по всем ${D.markets_total} — ${fmt(D.markets_sum)} долларов в день. Цифры — модель на записанных стаканах и верхняя граница, а не обещание.</p>
+      <div class="filters"><div class="chiprow"><span class="k">Конкуренция</span>${chips}</div></div>
+      <p class="shown" id="mk-shown">Показано рынков: <b>${rows.length}</b> из ${M.length}</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Вопрос рынка</th><th>Семейство</th><th class="n">Пул, $/день</th><th class="n">Мин. заявка, $</th><th class="n">Модель, $/день</th><th>Конкуренция</th></tr></thead>
+        <tbody>${rows.map(m => `<tr><td class="q">${esc(m.q)}</td><td class="fam" data-k="Семейство">${esc(m.fam)}</td><td class="n" data-k="Пул, $/день">${fmt(m.pool)}</td><td class="n" data-k="Мин. заявка, $">${fmt(m.msz)}</td><td class="n" data-k="Модель, $/день">${fmt(m.net)}</td><td class="cp ${CPC[m.comp] || ""}" data-k="Конкуренция">${esc(m.comp)}</td></tr>`).join("")}</tbody>
+      </table></div>`;
+  }
+
+  /* ---------- Новое ---------- */
+  const NSTATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сдано, принято"], ["wait", "Взято, ждёт"]];
+  function nwMatch(r, f) { return (f.who === "all" || r.who === f.who) && (f.state === "all" || (f.state === "left" ? (r.state !== "ok" && r.state !== "run") : r.state === f.state)); }
+  function renderNew() {
+    const f = F.nw, R = D.fresh;
+    const whos = []; R.forEach(r => { if (!whos.includes(r.who)) whos.push(r.who); });
+    const n = alt => R.filter(r => nwMatch(r, Object.assign({}, f, alt))).length;
+    const cw = [["all", "Все"]].concat(whos.map(w => [w, w])).map(([v, l]) => chip("nwho", v, l, n({ who: v }), f.who === v)).join("");
+    const cs = NSTATE.filter(([v]) => v === "all" || v === "left" || R.some(r => r.state === v)).map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
+    const rows = R.filter(r => nwMatch(r, f));
+    $("#view-new").innerHTML = `
+      <section><div class="sec-head"><h2>Новое после ускорения</h2><span class="muted">кто взял, по какому сообщению, движется ли${D.astra_journal ? `; журнал Astra прочитан в ${esc(D.astra_journal)}` : ""}</span></div>
+      <p class="tz">В строках Astra время по UTC; Белград = UTC + 1 час.</p>
+      <div class="filters">
+        <div class="chiprow"><span class="k">Кто</span>${cw}</div>
+        <div class="chiprow"><span class="k">Состояние</span>${cs}</div>
+      </div>
+      <p class="shown" id="nw-shown">Показано задач: <b>${rows.length}</b> из ${R.length}</p></section>
+      ${rows.length ? `<div class="rows">${rows.map(r => `<article class="frow">
+        <div class="line1"><span class="title"><span class="who">${esc(r.who)}</span>${esc(r.title)}</span><span class="pill ${esc(r.state)}">${esc(r.label)}</span></div>
+        <div class="meta"><span>Откуда: ${esc(r.src)}</span>${r.taken ? `<span class="mono">${esc(r.taken)}</span>` : ""}</div>
+        ${r.detail ? `<div class="detail">${more("", r.detail, 150)}</div>` : ""}
+      </article>`).join("")}</div>` : `<p class="empty">Под эти фильтры ничего не подходит.</p>`}`;
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button.chip");
+    if (!b) return;
+    const g = b.dataset.g, v = b.dataset.v;
+    if (g === "state") F.plan.state = v;
+    else if (g === "fresh") F.plan.fresh = !F.plan.fresh;
+    else if (g === "who") F.plan.who = v;
+    else if (g === "comp") F.mk.comp = v;
+    else if (g === "lmark") F.live.mark = v;
+    else if (g === "nwho") F.nw.who = v;
+    else if (g === "nstate") F.nw.state = v;
+    const sel = `button.chip[data-g="${g}"][data-v="${CSS.escape(v)}"]`;
+    if (g === "comp") renderMarkets(); else if (g === "lmark") renderLive(); else if (g === "nwho" || g === "nstate") renderNew(); else renderPlan();
+    const nb = $(sel); if (nb) nb.focus({ preventScroll: true });
+  });
+
+  const VIEWS = ["main", "candidates", "plan", "new"];
+  let current = null;
+  function route() {
+    let v = location.hash.replace(/^#/, "");
+    if (!VIEWS.includes(v)) v = "main";
+    if (v === "plan") renderPlan();
+    VIEWS.forEach(x => { $("#view-" + x).hidden = x !== v; });
+    document.querySelectorAll("#tabs a").forEach(a => {
+      if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (current !== null && current !== v) window.scrollTo(0, 0);
+    current = v;
+  }
+  renderMain(); renderCands(); renderPlan(); renderNew();
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>

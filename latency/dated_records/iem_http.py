@@ -12,7 +12,7 @@ import time
 from urllib import robotparser
 from urllib.parse import urlsplit
 
-from latency.disk_policy import RECORDER_STOP
+from latency.disk_policy import DATED_RECORDS_LIMIT, RECORDER_STOP
 from latency.disk_usage import allocated_bytes
 from latency.run import DATA, write_json
 from latency.tape_sweep.fetch import exclusion_until, retry_after
@@ -92,7 +92,7 @@ class Reader:
         ):
             raise Paused("local_stop")
         if self.root == ROOT and (
-            allocated_bytes(self.root.parent) >= 1_500_000_000 - 12_000_000
+            allocated_bytes(self.root.parent) >= DATED_RECORDS_LIMIT - 12_000_000
             or allocated_bytes(DATA) >= RECORDER_STOP
         ):
             raise Paused("research_disk_quota")

@@ -8,12 +8,14 @@ from pathlib import Path
 import sqlite3
 import time
 
+from latency.dated_records.quota import status as dated_quota_status
+
 TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных", "сдана"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
 signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
-paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists
+paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists dated-quota
 precip-settlement-source annual-side-books postgame-paper
 paper-competition-age archive-basketball-depth archive-weather-depth reward-rates-and-score venue-score-14""".split()
 LIMIT = 256 * 1024
@@ -575,6 +577,16 @@ def signal_progress(data, result):
 
 
 def dated_progress(data, result):
+    quota = dated_quota_status(data)
+    size = quota["allocated_bytes"]
+    if size is None:
+        count = "Занятое место пока неизвестно"
+    else:
+        count = f"Физически занято {num(size)} из {num(quota['quota_bytes'])} байт · {100 * size / quota['quota_bytes']:.1f}%"
+    first = quota["first_at_or_above"]
+    if first:
+        count += f" · первое наблюдение на уровне 80% или выше — {first['observed_utc']}"
+    result["dated-quota"] = item(count, quota["observed_utc"], WAITING if size is None else ACTIVE)
     folder = data / "dated-records"
     recorder = read(folder / "recorder/status.json")
     iem = read(folder / "iem/status.json")

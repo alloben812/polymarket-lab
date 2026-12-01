@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 from latency.tape_sweep.fetch import status as tape_status
 from latency import panel_feed
+from latency.dated_records.quota import status as dated_quota_status
 from latency.forward_paper.ticket_closure import effective_leads
 from latency.panel_progress import season_selection_counts, two_day_replay_counts
 
@@ -931,6 +932,7 @@ def snapshot():
         running=sum(bool(processes.get(k)) for k in tracked),
         total=len(tracked),
         items=items,
+        dated_quota=dated_quota_status(DATA),
         hourly_pool_available=(DATA / "rewards/hourly_pool_share/hourly.csv").is_file(),
         journal=JOURNAL,
         journal_entries=journal_entries(),

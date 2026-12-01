@@ -16,7 +16,7 @@ import time
 from websockets.exceptions import WebSocketException
 from websockets.sync.client import connect
 
-from latency.disk_policy import RECORDER_STOP
+from latency.disk_policy import DATED_RECORDS_LIMIT as LOCAL_LIMIT, RECORDER_STOP
 from latency.disk_usage import allocated_bytes
 from latency.market_capture import ReceiptConnection, WS
 from latency.tape_sweep.fetch import exclusion_until, retry_after
@@ -35,7 +35,6 @@ from .recorder import (
 )
 
 LABEL = "lab.polymarket.dated-records"
-LOCAL_LIMIT = 1_500_000_000
 UA = "research-probe/1.0"
 
 

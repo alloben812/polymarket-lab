@@ -11,7 +11,7 @@ from pathlib import Path
 import time
 from urllib.parse import urlencode
 
-from latency.disk_policy import RECORDER_STOP
+from latency.disk_policy import DATED_RECORDS_LIMIT, RECORDER_STOP
 from latency.forward_paper.legacy import bytes_used
 from latency.run import DATA, load_json, write_json
 from latency.tape_sweep.fetch import exclusion_until, retry_after
@@ -128,7 +128,7 @@ class Gamma:
                     or shutil.disk_usage(self.root).free < 2_000_000_000
                 ):
                     raise Deferred("disk_guard")
-                if own_bytes + MAX >= 1_500_000_000:
+                if own_bytes + MAX >= DATED_RECORDS_LIMIT:
                     raise Deferred("catalog_storage_guard")
                 self.next_disk_check = time.monotonic() + 60
             if exclusion_until(time.time(), safety=35):

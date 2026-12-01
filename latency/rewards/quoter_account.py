@@ -81,6 +81,7 @@ def events_for(tick, decision, token_map, watch, snapshots, prints, targeted=Non
             kind="sample",
             ts_ms=t + 30_000,
             cid=cid,
+            report_band_sides=True,
             yes_book=r.get("yes_book"),
             book_ms=r.get("book_ms"),
             valid=bool(r),
@@ -198,10 +199,6 @@ def commit_minute(db, home, strategy, tick, work, prev, current, prints, targete
     events, audit = events_for(
         tick, plan_row, tokens, watch, [prev, current], prints, targeted
     )
-    if strategy != "A":
-        for event in events:
-            if event["kind"] == "sample":
-                event["report_band_sides"] = True
     events.extend(sealed_events(home, state, tick, tokens, track_fills=strategy != "A"))
     events.sort(key=lambda e: (e["ts_ms"], e["kind"] != "settle"))
     audit["targeted_pairs_before_cutoff"] = sum(
@@ -265,7 +262,7 @@ def verify(db):
     )
 
 
-def report(db, start, end):
+def report(db, start, end, *, campaign_start=None, variant="A", universe_db=None):
     if end * MINUTE > now_ms():
         raise ValueError("reporting window still open")
     totals = Counter()
@@ -299,23 +296,49 @@ def report(db, start, end):
             (start, end),
         )
     )
-    return dict(
+    universe = period_coverage(db if universe_db is None else universe_db, start, end)
+    doc = dict(
         start_utc=stamp(start * MINUTE),
         end_exclusive_utc=stamp(end * MINUTE),
         last_accounted_utc=stamp((last[0] + 1) * MINUTE) if last else None,
         minutes_expected=end - start,
         decisions=decisions,
         coverage=dict(totals),
-        universe=period_coverage(db, start, end),
+        universe=universe,
         account_at_end=unpack(last[1])["summary"] if last else None,
         selected_markets_in_period=[
             dict(model=k[0], cid=k[1], **v) for k, v in sorted(market_rows.items())
         ],
         payout_observed=False,
     )
+    if campaign_start is not None:
+        from .quoter_report import build_report
+
+        detail = build_report(
+            db,
+            start,
+            end,
+            campaign_start=campaign_start,
+            variant=variant,
+            universe=universe,
+        )
+        if (
+            variant == "A"
+            and start == campaign_start
+            and detail["accounted_minutes"] == end - start
+            and any(m["samples_without_side_fields"] for m in detail["models"].values())
+        ):
+            from .quoter_band_replay import replay
+
+            checked = replay(db, start, end - start)
+            for name, bands in checked.pop("models").items():
+                detail["models"][name]["band_at_sample"] = bands
+            detail["band_replay"] = checked
+        doc["period_detail"] = detail
+    return doc
 
 
-def write_reports(db, home, plan):
+def write_reports(db, home, plan, universe_db=None):
     start = plan["start_minute"]
     elapsed = int(time.time() // 60) - start
     spans = ([(start, start + 360, "6h")] if elapsed >= 360 else []) + [
@@ -325,14 +348,16 @@ def write_reports(db, home, plan):
     for first, last, name in spans:
         path = home / "reports" / (name + ".json")
         prior = read(path, {})
+        current_report = "competition_observed_minutes" in prior.get("universe", {})
         if (
-            path.with_suffix(".md").is_file()
+            current_report
+            and path.with_suffix(".md").is_file()
             and prior.get("coverage", {}).get("accounted_minutes") == last - first
         ):
             continue
         latest = db.execute("SELECT max(minute) FROM accounted").fetchone()[0]
         if (
-            prior
+            current_report
             and path.with_suffix(".md").is_file()
             and prior.get("last_accounted_utc")
             == (
@@ -342,13 +367,17 @@ def write_reports(db, home, plan):
             )
         ):
             continue
-        from .quoter_report import build_report, render_markdown
+        from .quoter_report import render_markdown
         from latency.run import write_text
 
         path.parent.mkdir(exist_ok=True)
-        doc = report(db, first, last)
-        doc["period_detail"] = build_report(
-            db, first, last, campaign_start=start, variant=plan.get("strategy", "A")
+        doc = report(
+            db,
+            first,
+            last,
+            campaign_start=start,
+            variant=plan.get("strategy", "A"),
+            universe_db=universe_db,
         )
         write_text(path.with_suffix(".md"), render_markdown(doc["period_detail"]))
         write_json(path, doc)

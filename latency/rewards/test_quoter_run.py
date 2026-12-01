@@ -83,6 +83,36 @@ def test_missing_minute_breaks_spells_without_fabricating_removals():
     )
 
 
+def test_unobserved_competition_is_not_an_empty_market_count():
+    db = database(":memory:")
+    for t, (complete, listed, scored, zero) in enumerate(
+        [(True, 12, 0, 0), (True, 12, 4, 3), (True, 0, 0, 0), (False, 0, 0, 0)]
+    ):
+        db.execute(
+            "INSERT INTO breadth VALUES (?,?,?)",
+            (
+                t,
+                complete,
+                pack(
+                    dict(
+                        listed=listed,
+                        scored=scored,
+                        zero=zero,
+                        zero_pool_usd_day=20 * zero,
+                    )
+                ),
+            ),
+        )
+    whole = period_coverage(db, 0, 4)
+    assert whole["competition_observed_minutes"] == 2
+    assert whole["observations"]["zero"] == dict(
+        minutes=2, minimum=0, maximum=3, mean=1.5
+    )
+    assert whole["observations"]["zero_pool_usd_day"]["mean"] == 30
+    assert whole["observations"]["scored"]["minutes"] == 4
+    assert "zero" not in period_coverage(db, 0, 1)["observations"]
+
+
 def test_market_time_and_replay_are_recoverable():
     tick = 1000
     t = tick * 60000

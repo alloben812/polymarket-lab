@@ -150,15 +150,13 @@ def test_all_three_forward_books_share_wire_and_replay_independently(
         )
         assert all(x["locked_usd"] <= 200 for x in summary.values())
         hit = next(r for r in parsed if r["kind"] == "sample" and r["cid"] == extreme)
+        assert (
+            hit["yes_in_band"] is False
+            and hit["no_in_band"] is True
+            and hit["reward_usd"] == 0
+        )
         if name in ("B", "V"):
-            assert (
-                hit["yes_in_band"] is False
-                and hit["no_in_band"] is True
-                and hit["reward_usd"] == 0
-            )
             assert extreme in quoter_store.get(db, quoter_settlement.KEY, {})
-        else:
-            assert "yes_in_band" not in hit
         db.close()
     from .quoter_receipt import minute_receipt
 

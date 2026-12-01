@@ -9,6 +9,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Thread
@@ -204,7 +205,7 @@ def account_loop(root, home, accounts):
             try:
                 changed = advance_accounts(root, conns, accounts)
                 for name, db in conns.items():
-                    write_reports(db, *accounts[name])
+                    write_reports(db, *accounts[name], universe_db=conns["A"])
                 if changed:
                     (home / "accounting-error.json").unlink(missing_ok=True)
                 else:
@@ -313,7 +314,6 @@ if __name__ == "__main__":
             print(json.dumps(verify(db)))
     else:
         from .quoter_account import report
-        from .quoter_report import build_report
 
         if args.hours < 1:
             cli.error("--hours must be positive")
@@ -325,8 +325,18 @@ if __name__ == "__main__":
         db.execute("PRAGMA query_only=ON")
         with db:
             db.execute("BEGIN")
-            doc = report(db, start, end)
-            doc["period_detail"] = build_report(
-                db, start, end, campaign_start=start, variant=args.strategy
-            )
+            if args.strategy == "A":
+                doc = report(db, start, end, campaign_start=start)
+            else:
+                uri = (HOME / "paper.sqlite").resolve().as_uri() + "?mode=ro"
+                with closing(sqlite3.connect(uri, uri=True)) as base:
+                    base.execute("BEGIN")
+                    doc = report(
+                        db,
+                        start,
+                        end,
+                        campaign_start=start,
+                        variant=args.strategy,
+                        universe_db=base,
+                    )
         print(json.dumps(doc, ensure_ascii=False, indent=2))

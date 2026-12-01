@@ -66,6 +66,8 @@ def record(m, r):
     elif kind == "markout":
         m["markouts"][(r["fill_id"], r["horizon_min"])] = r
     elif kind == "sample":
+        if "yes_in_band" not in r and "no_in_band" not in r:
+            counts["samples_without_side_fields"] += 1
         key = cid, r["ts_ms"]
         if key in m["quote_samples"]:
             m["quote_samples"][key] = (
@@ -253,6 +255,7 @@ def model_report(m, opening, closing, ticks, start, end, campaign_start, resolut
         locked_usd=(closing or {}).get("locked_usd"),
         known_samples=counts["known_samples"],
         missing_samples=counts["unknown_samples"],
+        samples_without_side_fields=counts["samples_without_side_fields"],
         no_live_order=counts["no_live_order"],
         exact_books=counts["exact_books"],
         previous_books=counts["previous_books"],
@@ -280,7 +283,7 @@ VARIANTS = {
 }
 
 
-def build_report(db, start, end, *, campaign_start, variant="A"):
+def build_report(db, start, end, *, campaign_start, variant="A", universe=None):
     """Summarize the half-open UTC minute interval, as known at its end."""
     if (
         not 0 <= campaign_start <= start < end
@@ -340,7 +343,7 @@ def build_report(db, start, end, *, campaign_start, variant="A"):
         last_accounted_utc=stamp((max(ticks) + 1) * MINUTE) if ticks else None,
         decisions=decision_counts,
         coverage=dict(audit_counts),
-        universe=period_coverage(db, start, end),
+        universe=period_coverage(db, start, end) if universe is None else universe,
         payout_observed=False,
         observed_payout_usd=None,
         models={
@@ -568,6 +571,16 @@ def render_markdown(data):
                 f"{fmt(v['pnl_usd'], 4)} | {fmt(v['losses_usd'], 4)} |"
             )
     lines.extend(render_managed_quotes(data))
+    if "band_replay" in data:
+        replay = data["band_replay"]
+        lines.extend(
+            [
+                "",
+                f"Положение сторон в полосе восстановлено из сохранённых стаканов и событий. "
+                f"С исходным журналом совпали {replay['verified_records']} записей и "
+                f"{replay['verified_minutes']} минутных состояний обоих счетов.",
+            ]
+        )
     lines.extend(
         [
             "",
@@ -603,6 +616,9 @@ def render_markdown(data):
             "",
             f"Минут с публичными данными {universe['minutes_with_public_inputs']}/{n}, полных списков "
             f"{universe['complete_list_minutes']}/{n}.",
+            f"Конкуренция наблюдалась в {universe['competition_observed_minutes']}/{n} минут. "
+            "Число рынков с пустой полосой и сумма их пулов относятся к рынкам с известным баллом. "
+            "При частичном покрытии это нижние границы.",
             "",
             "| По минутам | Наблюдений | Мин. | Среднее | Макс. |",
             "|---|---:|---:|---:|---:|",

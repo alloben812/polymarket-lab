@@ -127,8 +127,24 @@ def period_coverage(db, start, end):
     )
     ranges = {}
     snapshots = [unpack(raw) for _, raw in rows]
+    # A zero count of measured empty bands has no denominator when no book was
+    # scored. A confirmed empty listing, on the other hand, really has zero.
+    observed = [
+        s
+        for (complete, _), s in zip(rows, snapshots)
+        if (s.get("scored") or 0) > 0 or (complete and s.get("listed") == 0)
+    ]
+    competition = {
+        "zero",
+        "lt10",
+        "zero_pool_usd_day",
+        "lt10_pool_usd_day",
+        "half_zero",
+        "half_lt10",
+    }
     for key in rules:
-        values = [s[key] for s in snapshots if s.get(key) is not None]
+        source = observed if key in competition else snapshots
+        values = [s[key] for s in source if s.get(key) is not None]
         if values:
             ranges[key] = dict(
                 minutes=len(values),
@@ -179,6 +195,7 @@ def period_coverage(db, start, end):
     return dict(
         minutes_expected=end - start,
         minutes_with_public_inputs=sum(bool(s) for s in snapshots),
+        competition_observed_minutes=len(observed),
         complete_list_minutes=sum(r[0] for r in rows),
         observations=ranges,
         changes=churn,

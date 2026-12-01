@@ -5,6 +5,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -52,6 +53,24 @@ def db_read(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA query_only=ON")
     return db
+
+
+def reviewed_btc_capture(operation, run_dir):
+    if (
+        operation.get("phase") != "needs_review"
+        or operation.get("reason") != "recording_or_replay_failed_validation"
+    ):
+        return False
+    audit = read(HERE / "forward_paper/third-candle-audit.json")
+    if not audit.get("b6_sha256") or any(
+        not audit.get(k) or operation.get(k) != audit[k] for k in ("runtime", "run")
+    ):
+        return False
+    try:
+        evidence = (run_dir / operation["run"] / "b6-evidence.json").read_bytes()
+    except OSError:
+        return False
+    return hashlib.sha256(evidence).hexdigest() == audit["b6_sha256"]
 
 
 def n(value):
@@ -390,8 +409,15 @@ def snapshot():
         "missing_window_depth_evidence": "Не хватает данных о глубине по сторонам окна.",
     }.get(evidence.get("reason"), "")
     acceptance = read(DATA / "c4-legacy/coordinator-acceptance.json")
+    btc_reviewed = bool(
+        acceptance.get("accepted") and reviewed_btc_capture(operation, run_dir)
+    )
     if acceptance.get("accepted"):
-        outcome = f"Регистратор принят с {n(acceptance.get('qualified_windows'))} окнами. Запись продолжается для сверки архива."
+        outcome = f"Регистратор принят с {n(acceptance.get('qualified_windows'))} окнами."
+    if btc_reviewed:
+        phase = "capture_reviewed"
+        friendly[phase] = "проверка завершена с замечаниями"
+        outcome += " Четыре часа архива сверены. В дополнительной записи 510 строк не прошли проверку времени свечи. Исполнений в модели — 0."
     if "windows_without_binance_calibration" in evidence:
         outcome += f" Без подтверждения часов Binance — {n(evidence.get('windows_without_binance_calibration'))} окон."
     scheduled_wait = (
@@ -413,7 +439,7 @@ def snapshot():
         30,
         None if phase == "recording" else friendly.get(phase, phase),
         "finished"
-        if phase == "reported"
+        if phase in {"reported", "capture_reviewed"}
         else "scheduled"
         if scheduled_wait
         else "warn"
@@ -553,6 +579,8 @@ def snapshot():
         )
 
     tracked = [job for job in NAMES if job != "nhl-forward" or not hockey_failed]
+    if btc_reviewed and not processes.get("c4-legacy"):
+        tracked.remove("c4-legacy")
     if not closed_archive and full.get("state") == "running":
         tracked.append("c6-nhl-archive")
     lead_dir = DATA / "lead3-archive"

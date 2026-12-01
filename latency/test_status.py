@@ -196,6 +196,43 @@ def test_durable_131_clock_assessment_overrides_running_old_supervisor(
     )
 
 
+def test_btc_closed_archive_review_matches_only_the_audited_run(source_dir, monkeypatch):
+    import hashlib
+    import json
+
+    root = source_dir.parent
+    legacy = root / "c4-legacy"
+    report = legacy / "runs/runtime/third/b6-evidence.json"
+    report.parent.mkdir(parents=True)
+    report.write_bytes(b'{"matches":true}')
+    audit = root / "forward_paper/third-candle-audit.json"
+    audit.parent.mkdir()
+    audit.write_text(json.dumps({
+        "runtime": "runtime",
+        "run": "third",
+        "b6_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
+    }))
+    (legacy / "coordinator-acceptance.json").write_text('{"accepted":true,"qualified_windows":22}')
+    state = dict(
+        runtime="runtime",
+        run="third",
+        phase="needs_review",
+        reason="recording_or_replay_failed_validation",
+    )
+    (legacy / "status.json").write_text(json.dumps(state))
+    monkeypatch.setattr(status, "jobs", lambda: {"c4-legacy": None})
+
+    def row():
+        return next(r for r in status.snapshot()["items"] if r["plan"] == "5.2")
+
+    assert row()["work_state"] == "done"
+    assert "замечаниями" in row()["state"]
+    report.write_bytes(b'{"matches":false}')
+    assert row()["work_state"] == "remaining"
+    (legacy / "status.json").write_text(json.dumps({**state, "run": "fourth"}))
+    assert row()["work_state"] == "remaining"
+
+
 def test_archive_comparison_leaves_remaining_when_processing(source_dir, monkeypatch):
     import json
 

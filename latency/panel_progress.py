@@ -14,7 +14,7 @@ panel-2122 macro release-maps source-census source-recording forward-recording a
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
 signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
 paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists
-precip-settlement-source annual-side-books""".split()
+precip-settlement-source annual-side-books postgame-paper""".split()
 LIMIT = 256 * 1024
 
 
@@ -629,6 +629,32 @@ def dated_progress(data, result):
         result["annual-side-books"] = item(counter, stamp, result["dated-lists"]["state"])
 
 
+def postgame_progress(data, result):
+    folder = data / "postgame"
+    capture = read(folder / "capture-status.json")
+    summary = read(folder / "paper-status.json")
+    health = read(folder / "paper-health.json")
+    if not capture:
+        return
+    stamp = utc(capture.get("last_data_ns"), 10**9)
+    state = running("recording", stamp, 2) if capture.get("state") == "streaming" else WAITING
+    first = summary.get("coverage", {}).get("first_book_ns") or capture.get("first_book_ns")
+    expected = "Недельная сводка после " + utc(first + 7 * 86400 * 10**9, 10**9) if first else None
+    cell = summary.get("cells", {}).get("5000|0.995|conservative", {})
+    counter = f"Стаканы обеих сторон — {num(capture.get('seeded_markets'))} из {num(capture.get('active_markets'))} рынков. "
+    if health.get("state") == "error" or not summary.get("last_segment"):
+        counter += "Бумажный расчёт ждёт проверки сегмента."
+        state = WAITING if health.get("state") == "error" else state
+    else:
+        replay_stamp = utc(summary.get("through_ns"), 10**9)
+        if state == ACTIVE and running("recording", replay_stamp, 3) != ACTIVE:
+            state = WAITING
+        counter += (f"Сигналов — {num(summary.get('signals'))}. Счёт $5 000 по 0,995 "
+                    f"без отмен в очереди — {num(cell.get('orders'))} заявок, "
+                    f"{num(cell.get('filled_orders'))} с исполнением, {num(cell.get('losses'))} с убытком.")
+    result["postgame-paper"] = item(counter, stamp, state, expected)
+
+
 def progress(data: Path) -> dict[str, dict]:
     """Read only bounded summaries, filenames and small indexed SQLite lookups."""
     data = Path(data).resolve()
@@ -638,5 +664,6 @@ def progress(data: Path) -> dict[str, dict]:
     earlier_progress(data, result)
     signal_progress(data, result)
     dated_progress(data, result)
+    postgame_progress(data, result)
     apply_registry(result, data)
     return result

@@ -853,6 +853,30 @@ def snapshot():
             phase=None if healthy else "приём отчётов приостановлен",
             tone="ok" if healthy else "scheduled",
         )
+    sports = DATA / "postgame"
+    sport_capture = read(sports / "capture-status.json")
+    if sport_capture:
+        tracked.append("postgame-capture")
+        streaming = sport_capture.get("state") == "streaming"
+        add(
+            "5.11", "Запись рынков после матча", "postgame-capture",
+            f"Стаканы двух исходов — {n(sport_capture.get('seeded_markets'))} из {n(sport_capture.get('active_markets'))} рынков",
+            "Сделок в ленте — " + n(sport_capture.get("events", {}).get("last_trade_price", 0)),
+            (sport_capture.get("last_data_ns") or 0) / 10**9, 90,
+            phase=None if streaming else "ожидает котировок", tone="ok" if streaming else "scheduled",
+        )
+    paper_health = read(sports / "paper-health.json")
+    paper = read(sports / "paper-status.json")
+    if paper:
+        tracked.append("postgame-paper")
+        following = paper_health.get("state") == "following" and bool(paper.get("last_segment"))
+        add(
+            "5.11", "Бумажные заявки после матча", "postgame-paper",
+            f"Сигналов — {n(paper.get('signals'))} · проверено сегментов — {n(paper.get('coverage', {}).get('segments'))}",
+            "Два бюджета, две цены и две модели очереди. В каждом варианте отдельный счёт.",
+            (paper.get("through_ns") or 0) / 10**9, 180,
+            phase=None if following else "ожидает проверки записи", tone="ok" if following else "scheduled",
+        )
     comparison = DATA / "archive_compare"
     available = read(comparison / "availability.json")
     if available:

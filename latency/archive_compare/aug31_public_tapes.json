@@ -1,0 +1,112 @@
+{
+  "archive": "C11 receive-minute masks, crypto partition; 2026-08-31 UTC",
+  "archive_parts": [
+    {
+      "hour": "2026-08-31T06",
+      "local_manifest_sha256": "876054cf0d53a0a7e3fdc8edaed6fc17a014cc44640d4a9626b7886eebc9378a",
+      "mask_sha256": "a42cf7fc988bc685b25c0429f4439d1d3920c0945c88c04fe5c8a1863531e547",
+      "parquet_sha256": "9877789bd3f004f3d7dfd7452fb229276adfbbf9dc2b65944261bb886a51639d",
+      "rows": 3788913,
+      "summary_sha256": "c8d2af23595b7450843e4a53dd722b2228fdea0c3376087be3b86d5233b16cf2"
+    },
+    {
+      "hour": "2026-08-31T07",
+      "local_manifest_sha256": "e8a98c633642b64a01dbfbda52ca6dcaf78f763cd2943b6fdbffa48e08fb01d4",
+      "mask_sha256": "a2035bafc28b73636c5b3aa1703ea167648a2d6e934457859c7ab953058a8266",
+      "parquet_sha256": "2f9fffed0274c977d0ced430994afdb991775e83eb130a6a6bbb5a186601e153",
+      "rows": 35213,
+      "summary_sha256": "cce727a06d3cf788cb5e6d3039717b831ff0bddaebd903bac3b4c57f7d7f2b82"
+    },
+    {
+      "hour": "2026-08-31T08",
+      "local_manifest_sha256": "4dde47a704f204dc644b1b10833f72d51fcf96bd9be089eec092ab0862fb2430",
+      "mask_sha256": "61835621855bad398f54640b5a17e4bb2a4c4e7c4259a618935eada7c67b93ae",
+      "parquet_sha256": "5848b105c5260194b272a17a14cad8de02cf3fcdf2cc42ca08e65e46ccfe059f",
+      "rows": 23955,
+      "summary_sha256": "5cd3d43bd0ba137aa0fd4d90e055bc868f97714d77f17e436582d692e43e706a"
+    },
+    {
+      "hour": "2026-08-31T09",
+      "local_manifest_sha256": "a89958aaab27730c58961f8729569ff9db213b06ba7c44066d724db5adff1165",
+      "mask_sha256": "40971c50248602a175074bf3ed985d522ff6e8225a9329c92687698fc39f184a",
+      "parquet_sha256": "ba60f1774dd5e0fea0479a17b6b545d6f81c27a0847270411ea881b65168c6c5",
+      "rows": 20536,
+      "summary_sha256": "5dde7d4439c9d5e36565edf7894bb41c8fb529ae7fd9e0c33f8f49a444f6b488"
+    },
+    {
+      "hour": "2026-08-31T10",
+      "local_manifest_sha256": "7dd38bc647a9f444c21aee1741733a3210ab0bbb12655d404eb2387c30bfd443",
+      "mask_sha256": "a3b0011259e461d9d576c27ab87d220abf1cd87da91ffb111fc5cf8d89d28cf4",
+      "parquet_sha256": "6a14547451c852d4655c19e66b0eea9dcb039e868c987b6f25668ac9de035ca0",
+      "rows": 2016329,
+      "summary_sha256": "2783babd5f7cedc6e3f62810318f47d838d19a3ce74cd57121442212741f4264"
+    }
+  ],
+  "c8": "Sealed Data API v2/trades taker-only pages; provider timestamps, seconds",
+  "checked_page_chain_sha256": "81a67d0877d7a39e9dc48a197c652b215569ee5c1e91534b02f3134b9269974e",
+  "distinct_verified_c8_markets": 123,
+  "distinct_verified_pages": 200,
+  "gap": {
+    "absent_from_c8": 6495,
+    "archive_cids_sha256": "90d944dc1c72a27c90091406ba5ff495b16a5ab327a66d72714e19ed5435f312",
+    "archive_markets": 6618,
+    "distinct_markets_with_public_trades": 0,
+    "first_public_trade": null,
+    "matched_c8_cids_sha256": "13ece1944b10eeb880d72bd397a391b04a1cc57b940bc740869b2bece8b3a0a9",
+    "matched_c8_markets": 123,
+    "public_trade_rows": 0,
+    "public_trade_rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "tape_checks": {
+      "nonempty_pages_spanning_or_intersecting_window": 116,
+      "tape_range_after_window": 5,
+      "tape_range_before_window": 2,
+      "tape_rows": 126706,
+      "tape_spans_both_boundaries": 116,
+      "verified_pages": 200
+    },
+    "utc_half_open": [
+      "2026-08-31T06:32:00+00:00",
+      "2026-08-31T10:40:00+00:00"
+    ]
+  },
+  "interpretation": "Absence is limited to the matched C8 sample. An equal-minute archive flag does not establish message identity or arrival order.",
+  "overlap_between_archive_cohorts": 65,
+  "recovery": {
+    "absent_from_c8": 56,
+    "archive_cids_sha256": "9f2e5499a9f1947f769ce3e42d47f4afff5c141c1251c1fe7b34670a71fdd537",
+    "archive_markets": 65,
+    "distinct_markets_with_public_trades": 1,
+    "first_public_trade": {
+      "archive_quote_in_same_minute": true,
+      "archive_trade_message_in_same_minute": true,
+      "condition_id": "0x55ae2f91bba959ea0ab4ecbbfa2eb3501a12fd5f7107f0d71415e76cbf9a7d11",
+      "family": "crypto-hit",
+      "outcome_index": 0,
+      "page_receipt": {
+        "kept_payload_sha256": "7d47dd6496cff65f13ed642a8d87882aeaa5d46c9a0b3700474e8ce372e6f6d3",
+        "original_page_fingerprint_sha256": "def4a6801d0d7dcc87dd388952d1ac163645aded003190c9c6454c9cd5a2fef0",
+        "page": 0,
+        "tail_payload_sha256": null
+      },
+      "price": 0.018,
+      "shares": 1780.21,
+      "side": "BUY",
+      "source_pages_sha256": "a8729e03d132ef843c0672d332aee80027b7c523964e97325e4d3e41f5fdacac",
+      "utc": "2026-08-31T10:40:59+00:00"
+    },
+    "matched_c8_cids_sha256": "eceb64e44ae794f0e6894007e3f65baa3c637e619eaf4884c2403420cd675c61",
+    "matched_c8_markets": 9,
+    "public_trade_rows": 1,
+    "public_trade_rows_sha256": "d6e48f4deb9846a13f8e77bab4b4ae0f3fd7337b27b06b7676966515079e1d98",
+    "tape_checks": {
+      "nonempty_pages_spanning_or_intersecting_window": 9,
+      "tape_rows": 17872,
+      "tape_spans_both_boundaries": 9,
+      "verified_pages": 22
+    },
+    "utc_half_open": [
+      "2026-08-31T10:40:00+00:00",
+      "2026-08-31T10:41:00+00:00"
+    ]
+  }
+}

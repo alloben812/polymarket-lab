@@ -1,0 +1,289 @@
+{
+  "archive_revision": "2409b990b55e0ec107c0720a2d6ab54efac08c09",
+  "category": "crypto",
+  "clock": "timestamp + recv_lag_ms, UTC",
+  "day_end": "24:00 denotes the exclusive start of the next date; a null after is an unobserved recovery.",
+  "days": {
+    "2026-08-26": {
+      "chronological_hour_receipts_sha256": "94db2ec63a6245c866dc8433875347cd4c66aeb16b5859b59e8d3f297b019689",
+      "gaps": [
+        {
+          "after": {
+            "minute_utc": "07:57",
+            "quote_markets": 2546,
+            "trade_markets": 89
+          },
+          "distinct_quote_markets": 6494,
+          "first": {
+            "minute_utc": "04:03",
+            "quote_markets": 210,
+            "trade_markets": 0
+          },
+          "last": {
+            "minute_utc": "07:56",
+            "quote_markets": 380,
+            "trade_markets": 0
+          },
+          "max_quote_markets": 1462,
+          "min_quote_markets": 37,
+          "minutes": 234,
+          "prior": {
+            "minute_utc": "04:02",
+            "quote_markets": 1270,
+            "trade_markets": 26
+          },
+          "quote_minutes": 234,
+          "utc_half_open": [
+            "04:03",
+            "07:57"
+          ]
+        }
+      ],
+      "hours": 24,
+      "minutes_with_quotes": 1440,
+      "minutes_with_trade_messages": 1206,
+      "rows": 171109989
+    },
+    "2026-08-31": {
+      "btc_boundary": {
+        "cid": "0x211b35a6050ba4ba82dccb1d592cc78aaaff7d3cfd1a600c76df4c2e460eb2e5",
+        "last_trade_price_messages": [
+          379,
+          294,
+          199,
+          0,
+          0
+        ],
+        "minute_utc": [
+          "23:10",
+          "23:11",
+          "23:12",
+          "23:13",
+          "23:14"
+        ],
+        "quote_messages": [
+          17470,
+          18616,
+          11569,
+          43,
+          21
+        ],
+        "slug": "btc-updown-5m-1788217800"
+      },
+      "chronological_hour_receipts_sha256": "9c5c384873c225a22c0037bf717c11e846c4793ae26436b14b7f44da15d1ba7c",
+      "day_end_receipt": {
+        "hour": "2026-08-31T23",
+        "local_manifest_sha256": "4bc12be41d22527ae2a42b6a3379e336de8a60e09b64410dc3bc052d651c6ba5",
+        "mask_sha256": "00d03f157894ca5c45d9943e5b52b2127ea9db142a4997d3e71a872fbcedebeb",
+        "parquet_sha256": "2a1bd73a35fa7a4c78afada1894d09d21e8e6546a5c565abeb72defb38518e99",
+        "rows": 1282157,
+        "summary_sha256": "6979ba030798373cb92eafc48effff7c6c4c81c2ab3a0a73806066d3df59f871"
+      },
+      "gaps": [
+        {
+          "after": {
+            "minute_utc": "01:10",
+            "quote_markets": 2766,
+            "trade_markets": 100
+          },
+          "distinct_quote_markets": 5395,
+          "first": {
+            "minute_utc": "00:45",
+            "quote_markets": 383,
+            "trade_markets": 0
+          },
+          "last": {
+            "minute_utc": "01:09",
+            "quote_markets": 1465,
+            "trade_markets": 0
+          },
+          "max_quote_markets": 3632,
+          "min_quote_markets": 112,
+          "minutes": 25,
+          "prior": {
+            "minute_utc": "00:44",
+            "quote_markets": 1936,
+            "trade_markets": 30
+          },
+          "quote_minutes": 25,
+          "utc_half_open": [
+            "00:45",
+            "01:10"
+          ]
+        },
+        {
+          "after": {
+            "minute_utc": "10:40",
+            "quote_markets": 1166,
+            "trade_markets": 65
+          },
+          "distinct_quote_markets": 6618,
+          "first": {
+            "minute_utc": "06:32",
+            "quote_markets": 354,
+            "trade_markets": 0
+          },
+          "last": {
+            "minute_utc": "10:39",
+            "quote_markets": 144,
+            "trade_markets": 0
+          },
+          "max_quote_markets": 2851,
+          "min_quote_markets": 17,
+          "minutes": 248,
+          "prior": {
+            "minute_utc": "06:31",
+            "quote_markets": 1567,
+            "trade_markets": 25
+          },
+          "quote_minutes": 248,
+          "utc_half_open": [
+            "06:32",
+            "10:40"
+          ]
+        },
+        {
+          "after": null,
+          "distinct_quote_markets": 3681,
+          "first": {
+            "minute_utc": "23:13",
+            "quote_markets": 288,
+            "trade_markets": 0
+          },
+          "last": {
+            "minute_utc": "23:59",
+            "quote_markets": 107,
+            "trade_markets": 0
+          },
+          "max_quote_markets": 580,
+          "min_quote_markets": 39,
+          "minutes": 47,
+          "prior": {
+            "minute_utc": "23:12",
+            "quote_markets": 1856,
+            "trade_markets": 16
+          },
+          "quote_minutes": 47,
+          "utc_half_open": [
+            "23:13",
+            "24:00"
+          ]
+        }
+      ],
+      "hours": 24,
+      "minutes_with_quotes": 1440,
+      "minutes_with_trade_messages": 1120,
+      "rows": 139770084
+    },
+    "2026-09-03": {
+      "chronological_hour_receipts_sha256": "76ccea092fb669a3121034e65456ca72538e1568b60b86652ec2e4809e6cbee6",
+      "gaps": [
+        {
+          "after": {
+            "minute_utc": "13:28",
+            "quote_markets": 1832,
+            "trade_markets": 41
+          },
+          "distinct_quote_markets": 4613,
+          "first": {
+            "minute_utc": "13:05",
+            "quote_markets": 193,
+            "trade_markets": 0
+          },
+          "last": {
+            "minute_utc": "13:27",
+            "quote_markets": 1355,
+            "trade_markets": 0
+          },
+          "max_quote_markets": 2235,
+          "min_quote_markets": 102,
+          "minutes": 23,
+          "prior": {
+            "minute_utc": "13:04",
+            "quote_markets": 1284,
+            "trade_markets": 23
+          },
+          "quote_minutes": 23,
+          "utc_half_open": [
+            "13:05",
+            "13:28"
+          ]
+        },
+        {
+          "after": {
+            "minute_utc": "19:40",
+            "quote_markets": 1982,
+            "trade_markets": 127
+          },
+          "distinct_quote_markets": 6297,
+          "first": {
+            "minute_utc": "17:06",
+            "quote_markets": 508,
+            "trade_markets": 0
+          },
+          "last": {
+            "minute_utc": "19:39",
+            "quote_markets": 146,
+            "trade_markets": 0
+          },
+          "max_quote_markets": 3588,
+          "min_quote_markets": 33,
+          "minutes": 154,
+          "prior": {
+            "minute_utc": "17:05",
+            "quote_markets": 1061,
+            "trade_markets": 29
+          },
+          "quote_minutes": 154,
+          "utc_half_open": [
+            "17:06",
+            "19:40"
+          ]
+        },
+        {
+          "after": {
+            "minute_utc": "20:36",
+            "quote_markets": 1702,
+            "trade_markets": 56
+          },
+          "distinct_quote_markets": 3278,
+          "first": {
+            "minute_utc": "19:58",
+            "quote_markets": 706,
+            "trade_markets": 0
+          },
+          "last": {
+            "minute_utc": "20:35",
+            "quote_markets": 68,
+            "trade_markets": 0
+          },
+          "max_quote_markets": 812,
+          "min_quote_markets": 68,
+          "minutes": 38,
+          "prior": {
+            "minute_utc": "19:57",
+            "quote_markets": 884,
+            "trade_markets": 51
+          },
+          "quote_minutes": 38,
+          "utc_half_open": [
+            "19:58",
+            "20:36"
+          ]
+        }
+      ],
+      "hours": 24,
+      "minutes_with_quotes": 1440,
+      "minutes_with_trade_messages": 1225,
+      "rows": 161225189
+    }
+  },
+  "totals": {
+    "gap_intervals": 7,
+    "gap_minutes": 769,
+    "hours": 72,
+    "quote_minutes": 4320,
+    "rows": 472105262,
+    "trade_minutes": 3551
+  }
+}

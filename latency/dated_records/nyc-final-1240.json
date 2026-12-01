@@ -1,0 +1,246 @@
+{
+  "as_of_registry_utc": "2026-12-01T12:41:55.924Z",
+  "input_sha256": {
+    "nyc-five-closures-inputs-1209.json.gz": "d167592cdaec44a84e0914232b2d4aa9b86976115401c0b4c110322c2f41fc8a",
+    "nyc-final-inputs-1241.json.gz": "93b6595c73d8b85077b8370b9a6d8df161ca321811effb0c09a15aa0ee5c34a9"
+  },
+  "gamma": {
+    "previous_unsettled_observation_utc": "2026-12-01T12:09:57.313000000Z",
+    "previous_response_sha256": "3520a5b2b3f83501dd6e68a4326d4601afb1fb5d822e5a455fae88b74c5249ac",
+    "first_list": {
+      "received_utc": "2026-12-01T12:40:18.715000000Z",
+      "request": "/events/keyset?tag_slug=precipitation&closed=true&end_date_min=2026-10-01T00%3A00%3A00Z&limit=50&order=id&ascending=true",
+      "response_sha256": "3a34467d2ef06213312a06e9260d96b44e612c33262b30c3a5293259cccb1d9e",
+      "state_sha256": "86668fc00a4f90900447d5e81a77bc46b0a24a30152d5485728695b2511d1358",
+      "event_close": "2026-12-01T12:15:17Z",
+      "market_close": "2026-12-01 12:15:22.295491+00",
+      "cid": "0x30609432b839c64bc76f934667c25688d59b19e00b325cf05098e3f793c07569",
+      "market_id": "6422709"
+    },
+    "first_direct": {
+      "received_utc": "2026-12-01T12:40:42.654000000Z",
+      "request": "/events/1283559",
+      "response_sha256": "11a7897b711c17cbbde8bac7f14f1d83bc3d4f5c60ca3d931d87a7c2137b2a04",
+      "state_sha256": "86668fc00a4f90900447d5e81a77bc46b0a24a30152d5485728695b2511d1358",
+      "event_close": "2026-12-01T12:15:17Z",
+      "market_close": "2026-12-01 12:15:22.295491+00",
+      "cid": "0x30609432b839c64bc76f934667c25688d59b19e00b325cf05098e3f793c07569",
+      "market_id": "6422709"
+    }
+  },
+  "payouts": [
+    {
+      "basket": "<2\"",
+      "side": "No",
+      "market_close": "2026-12-01 12:04:52.40117+00"
+    },
+    {
+      "basket": "2-3\"",
+      "side": "No",
+      "market_close": "2026-12-01 12:04:52.404227+00"
+    },
+    {
+      "basket": "3-3.5\"",
+      "side": "No",
+      "market_close": "2026-12-01 12:04:52.407273+00"
+    },
+    {
+      "basket": "3.5-4.25\"",
+      "side": "No",
+      "market_close": "2026-12-01 12:04:52.410565+00"
+    },
+    {
+      "basket": "4.25-5.75\"",
+      "side": "Yes",
+      "market_close": "2026-12-01 12:15:22.295491+00"
+    },
+    {
+      "basket": ">5.75\"",
+      "side": "No",
+      "market_close": "2026-12-01 12:04:52.413574+00"
+    }
+  ],
+  "panel": {
+    "as_of_utc": "2026-12-01T12:41:55.924Z",
+    "observed_ladders": 3,
+    "rule_markets": 20,
+    "closed_winning_ladders": 1,
+    "exact_values_confirmed": 0,
+    "official_readings_without_confirmed_value": 0,
+    "conflicts": 0,
+    "bucket_outcomes": {
+      "London": {
+        "yes": 0,
+        "no": 0,
+        "total": 7,
+        "earlier_only": 0
+      },
+      "Seattle": {
+        "yes": 0,
+        "no": 0,
+        "total": 7,
+        "earlier_only": 0
+      },
+      "NYC": {
+        "yes": 1,
+        "no": 5,
+        "total": 6,
+        "earlier_only": 0
+      }
+    }
+  },
+  "source_required": "Central Park NY",
+  "settlement_value": null,
+  "CLI": {
+    "correction": false,
+    "first_text_seen_utc": "2026-12-01T06:37:37.773Z",
+    "issued_utc": "2026-12-01T06:30:00.000Z",
+    "period": "NOVEMBER 30 2026",
+    "pil": "CLINYC",
+    "precip_inches": "5.70",
+    "product_id": "202612010630-KOKX-CDUS41-CLINYC",
+    "station": "CENTRAL PARK NY",
+    "text_sha256": "8f0c1f2663000ca4a29a9e8c4ed1933c8227468b4c3b74d8feee48f2231309a6",
+    "value_status": "numeric"
+  },
+  "CF6": {
+    "correction": false,
+    "first_text_seen_utc": "2026-12-01T10:22:09.796Z",
+    "issued_utc": "2026-12-01T10:10:00.000Z",
+    "period": "NOVEMBER 2026",
+    "pil": "CF6NYC",
+    "precip_inches": "5.70",
+    "product_id": "202612011010-KOKX-CXUS51-CF6NYC",
+    "station": "CENTRAL PARK NY",
+    "text_sha256": "ead1faad463a0e066cf102606eae0eb740570410d3ccc6a8201ec89479d41659",
+    "value_status": "numeric"
+  },
+  "clm_polls": [
+    {
+      "received_utc": "2026-12-01T12:09:46.825388000Z",
+      "body_sha256": "f417797d7352aadfe5bda868c3f56fdb2a5547218782d4f4d4ac2bb73e70f1a0",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:14:47.608590000Z",
+      "body_sha256": "5eaa53d78ff577d0a10ad311093f570b965f28635117051de8c4f2765a2ab865",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:19:48.622159000Z",
+      "body_sha256": "5196c41d6766b1e142a6b9de59729babd9d2977c0f5209933db5a3ed948d5110",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:24:49.443334000Z",
+      "body_sha256": "f16f544afc23c7751f7349d2960207d8eb3cd72a4ad7588b56596d85528348eb",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:29:50.226164000Z",
+      "body_sha256": "9b6aaac0506504e18b92c9d58fa17c1f6a8d9386026a5d7c10bd2173aefa8183",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:34:51.288946000Z",
+      "body_sha256": "80a3b72144b75bbb903bee178141eb5a9dd3353012d54348adf54602e16b8e12",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:39:52.100157000Z",
+      "body_sha256": "954f9388d8fff624e5521745138e9f1ae161993e4b507afb85220490fbbedf9a",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:44:53.156495000Z",
+      "body_sha256": "e18eff4e8855484d3bbeaafc316a63fda443b6d390db73a6065405a20c2fc4d6",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    },
+    {
+      "received_utc": "2026-12-01T12:49:54.203927000Z",
+      "body_sha256": "5aef5aab4bc78dfb6e12a6560a3a67fe0ad7c0fdb7ffeb4640c565eb0eb42b8f",
+      "membership_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "product_count": 0
+    }
+  ],
+  "winning_book": {
+    "first": "2026-12-01T12:10:02.228619000Z",
+    "last_confirmed": "2026-12-01T12:41:56.285699000Z",
+    "subscription_removed_header": "2026-12-01T12:41:59.860339000Z",
+    "segments_sha256": {
+      "01796127002109202000.jsonl.zst": "61bbf196ffc9b0d48ace470ae5fe8cecbf9bf8000cab5b4ef5f5497d655491aa",
+      "01796127300035940000.jsonl.zst": "9c4280ee73d7a2cb1a65296b2313b6f72b9b799a25435b7532b9d09e61a65d5b",
+      "01796127600015875000.jsonl.zst": "4dd52b1cb312ea8d00975b3ea4645300e610912119877701c7c72151cbc89ed3",
+      "01796127900004750000.jsonl.zst": "f93f57944aa6a2e5eaab593d652ffb13a606880cb041ab1f86bb807d0de7c1c5",
+      "01796128200034963000.jsonl.zst": "870d4798fdab65c03926a3b33913b3c68cea0449fe5540b0592cd2649d0c72a6",
+      "01796128500020003000.jsonl.zst": "2962ce50a006448996dd4a8c0a65f17aa3dd031378aece02fac256948a88995d",
+      "01796128800008950000.jsonl.zst": "6d6357bff700e5d864571cae56607f9b84b65fda828e961f43d7a31585db5d85",
+      "01796128919860339000.jsonl.zst": "7b54dd69b6c9e6526af626c6dae42110b65e0495c0f50731c6e77fac53a07e2d"
+    },
+    "direct_yes_changes": [
+      {
+        "received_utc": "2026-12-01T12:10:02.228619000Z",
+        "state": {
+          "yes_ask": null,
+          "has_bid": true
+        }
+      },
+      {
+        "received_utc": "2026-12-01T12:15:31.336457000Z",
+        "state": null
+      },
+      {
+        "received_utc": "2026-12-01T12:15:31.340158000Z",
+        "state": {
+          "yes_ask": null,
+          "has_bid": false
+        }
+      }
+    ],
+    "ws_trades": [],
+    "marks": {
+      "before_market_close": {
+        "receive_clock": "2026-12-01T12:15:22.295490999Z",
+        "depth_last_received": "2026-12-01T12:15:10.410520000Z",
+        "ask": null,
+        "bid": [
+          "0.999",
+          "22953.05"
+        ]
+      },
+      "next_grid": {
+        "receive_clock": "2026-12-01T12:16:00.000000000Z",
+        "depth_last_received": "2026-12-01T12:15:31.340158000Z",
+        "ask": null,
+        "bid": null
+      },
+      "first_list": {
+        "receive_clock": "2026-12-01T12:40:18.715000000Z",
+        "depth_last_received": "2026-12-01T12:15:31.340158000Z",
+        "ask": null,
+        "bid": null
+      },
+      "first_direct": {
+        "receive_clock": "2026-12-01T12:40:42.654000000Z",
+        "depth_last_received": "2026-12-01T12:15:31.340158000Z",
+        "ask": null,
+        "bid": null
+      }
+    }
+  },
+  "public_trade_count": {
+    "start_utc": "2026-12-01T12:10:00.000000000Z",
+    "end_exclusive": "2026-12-01T12:42:00.000000000Z",
+    "minutes": 32,
+    "market_prints": 0,
+    "ordered_slot_manifest_sha256": "3a09559b3dd7f270a868d55d0d663f27b1a60549823423112570d1d1aaba0134"
+  }
+}

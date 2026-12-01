@@ -1377,14 +1377,6 @@ def _cmd_run(a, locks: list) -> int:
                 out(f"  market {mk['label']}: check failed ({scrub(type(e).__name__)}): not quoted")
                 _rec_check(cfg, a.live, mk, "refused", scrub(f"check failed: {type(e).__name__}"))
                 continue
-            room = min(MAX_TOTAL_RESTING, MAX_SESSION_FILLED)
-            if total + p["planned"] > room:
-                why = (f"its {p['planned']} pUSD would put the planned resting {total + p['planned']} over "
-                       f"{room} pUSD (resting cap {MAX_TOTAL_RESTING}; filled cap {MAX_SESSION_FILLED} counts "
-                       f"resting orders as if filled)")
-                out(f"  market {mk['label']}: REFUSED: {why}")
-                _rec_check(cfg, a.live, mk, "refused", why)
-                continue
             an = p["analysis"]
             wm = max(an["yes_target"], an["no_target"]) * p["size"]    # one side can lose at most its order
             if worst + wm > MAX_WORST_CASE_LOSS:
@@ -1394,6 +1386,15 @@ def _cmd_run(a, locks: list) -> int:
                        f"{MAX_WORST_CASE_LOSS} pUSD; not quoted")
                 out(f"  market {mk['label']}: REFUSED: {why}")
                 _rec_check(cfg, a.live, mk, "refused", why, worst_case_market=str(wm), worst_case_before=str(worst))
+                continue
+            # second guard: with the worst-case check above it cannot bind at planning (resting <= 2 x worst case)
+            room = min(MAX_TOTAL_RESTING, MAX_SESSION_FILLED)
+            if total + p["planned"] > room:
+                why = (f"its {p['planned']} pUSD would put the planned resting {total + p['planned']} over "
+                       f"{room} pUSD (resting cap {MAX_TOTAL_RESTING}; filled cap {MAX_SESSION_FILLED} counts "
+                       f"resting orders as if filled)")
+                out(f"  market {mk['label']}: REFUSED: {why}")
+                _rec_check(cfg, a.live, mk, "refused", why)
                 continue
             worst += wm
             total += p["planned"]
@@ -1889,7 +1890,7 @@ def cmd_selftest(a) -> int:  # noqa: C901
                not anx["ok"] and "Yes bid" in anx["why"] and "cross" in anx["why"], anx["why"])
         # Adjusted 0.49 / 0.56 (mid 0.525, No target 0.45) with a small Yes bid 0.55 (= No ask 0.45)
         anx = analyze({"bids": [(P("0.55"), P(5)), (P("0.49"), P(100))], "asks": [(P("0.56"), P(100))]},
-                      {"bids": [], "asks": [(P("0.44"), P(100))]}, {}, {}, P(20), P(20), P("0.035"), P("0.01"))
+                      {"bids": [], "asks": []}, {}, {}, P(20), P(20), P("0.035"), P("0.01"))   # N5: empty No book
         expect("crossing: No bid 0.45 at a small Yes bid 0.55 (No ask 0.45) -> refused (No cross check, Yes book)",
                not anx["ok"] and "No bid" in anx["why"], anx["why"])
         anx = analyze({"bids": [(P("0.49"), P(100))], "asks": [(P("0.56"), P(100))]},
@@ -1933,6 +1934,8 @@ def cmd_selftest(a) -> int:  # noqa: C901
         check("market ending in 6 days refused", lambda: pm(end_days=6), True)
         check("sports market type set refused", lambda: pm(smt="moneyline"), True)
         check("esports tag refused", lambda: pm(tags=["esports", "dota-2"]), True)
+        check_msg("N5: sports tags alone (neutral question) refused by the tag rule",
+                  lambda: pm(tags=["sports", "nba"], question="Will X happen by 2027?"), "sports market (tags")
         check("daily temperature market refused", lambda: pm(question="Highest temperature in Seoul on Dec 3?",
                                                           tags=["weather"]), True)
         check("other weather market (not temperature) accepted", lambda: pm(question="Will NYC get 10 inches of snow "
@@ -1945,23 +1948,6 @@ def cmd_selftest(a) -> int:  # noqa: C901
               lambda: pm(lvl=10), True)
         check("no level of minimum size at all: adjusted midpoint undefined -> refused",
               lambda: pm(min_size="400"), True)
-
-        # total resting cap over markets
-        cids = ["0x" + f"{i:02x}" * 32 for i in (0xa1, 0xa2, 0xa3)]
-        big = {c: spec(i, min_size="47") for i, c in enumerate(cids)}
-        env = FakeEnv(client, False, T0, big)
-        cfg3 = parse_config(cfg_obj(markets=[{"condition_id": c, "label": f"big{i}"} for i, c in enumerate(cids)]))
-        a3 = argparse.Namespace(config=None, live=False, max_minutes=3, _env=env)
-        tmpcfg = tmp / "cfg3.json"
-        tmpcfg.write_text(json.dumps(cfg_obj(markets=[{"condition_id": c, "label": f"big{i}"}
-                                                      for i, c in enumerate(cids)])))
-        a3.config = str(tmpcfg)
-        cmd_run(a3)
-        s3 = a3._session
-        expect("3 markets of 45.12 pUSD planned: third refused (planned resting would pass 100, the filled cap), "
-               "two quoted", len(s3.markets) == 2 and s3.total_resting() <= MAX_SESSION_FILLED,
-               f"markets {len(s3.markets)}, resting {s3.total_resting()}")
-        del cfg3
 
         def run_cfg(env, live, markets, minutes=None, end_h=24, **over):
             c = cfg_obj(markets=[{"condition_id": c, "label": f"mk{i}"} for i, c in enumerate(markets)],
@@ -1982,6 +1968,35 @@ def cmd_selftest(a) -> int:  # noqa: C901
 
         cid = "0x" + "ab" * 32
         cid2 = "0x" + "cd" * 32
+
+        # worst-case cap at planning
+        clean()
+        cids = ["0x" + f"{i:02x}" * 32 for i in (0xa1, 0xa2, 0xa3)]
+        s3, _ = run_cfg(FakeEnv(client, False, T0, {c: spec(i, min_size="47") for i, c in enumerate(cids)}), False,
+                        cids, minutes=3)
+        mc = recs("market-check")
+        expect("planning: 3 markets, minimum quotes 47 x 0.48 = 22.56 a side (worst case 22.56 each): first accepted; "
+               "second and third refused by the worst-case cap (22.56 + 22.56 = 45.12 > 30), numbers in the record",
+               len(s3.markets) == 1 and [r["verdict"] for r in mc] == ["accepted", "refused", "refused"]
+               and all("worst-case cap" in r["reason"] and "45.12" in r["reason"] for r in mc[1:]),
+               f"markets {len(s3.markets)}; {[r['reason'][:60] for r in mc]}")
+        clean()
+        s3, _ = run_cfg(FakeEnv(client, False, T0, {c: spec(i, created_at="2026-11-26T16:05:13.11064Z")
+                                                    for i, c in enumerate(cids)}), False, cids, minutes=3)
+        pl = recs("placed")
+        fq = recs("first-quote")
+        expect("planning: 3 markets, minimum quotes 9.60 a side: worst case 3 x 9.60 = 28.80 <= 30, all three quoted; "
+               "no placed order with a session worst case above 30",
+               len(s3.markets) == 3 and pl and max(D(r["worst_case"]) for r in pl) <= MAX_WORST_CASE_LOSS,
+               f"markets {len(s3.markets)}, max worst case {max((D(r['worst_case']) for r in pl), default=None)}")
+        expect("market age: createdAt recorded and age in hours at the first quote, once per market",
+               len(fq) == 3 and all(r["created_at"] == "2026-11-26T16:05:13Z" for r in fq)
+               and abs(fq[0]["age_h"] - round((T0 - datetime(2026, 11, 26, 16, 5, 13, tzinfo=timezone.utc).timestamp())
+                                              / 3600, 2)) < 0.01, json.dumps(fq[:1]))
+        bk_ = recs("book")
+        expect("minute record: adjusted spread, band, own score, others' in-band score, in-band sides",
+               bk_ and all(k in bk_[1] for k in ("adj_spread", "band", "own_score", "others_score", "in_band"))
+               and bk_[1]["adj_spread"] == "0.02" and bk_[1]["in_band"] == "both", json.dumps(bk_[1])[:200])
         check("end_utc more than 50 h away refused",
               lambda: run_cfg(FakeEnv(client, False, T0, {cid: spec(1)}), False, [cid], end_h=51), True)
 
@@ -2065,22 +2080,23 @@ def cmd_selftest(a) -> int:  # noqa: C901
         clean()
         lcid = "0x" + "ef" * 32
         env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="57", mid_fn=lambda t: "0.50" if t < T0 + 200
-                                                     else "0.10")})
+                                                     else "0.15")})
         env.fill_rules = [(lcid, "yes", 50, 57)]
         s, _ = run_cfg(env, True, [lcid], minutes=60)
-        expect("loss stop: Yes 57 sh @ 0.48 (27.36) marked at mid 0.10 -> loss 21.66 < 30: no stop yet",
+        expect("loss stop: Yes 57 sh @ 0.48 (27.36) marked at mid 0.15 -> loss 18.81 < 20: no stop yet",
                "loss stop" not in s.stop_reason, s.stop_reason)
         clean()
         lcid2 = "0x" + "e1" * 32
 
         def drop(t):
             return "0.50" if t < T0 + 200 else "0.05"
-        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="47", mid_fn=drop),
-                                         lcid2: spec(3, min_size="47", mid_fn=drop)})
-        env.fill_rules = [(lcid, "yes", 50, 47), (lcid2, "yes", 50, 47)]
+        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="30", mid_fn=drop),
+                                         lcid2: spec(3, min_size="30", mid_fn=drop)})
+        env.fill_rules = [(lcid, "yes", 50, 30), (lcid2, "yes", 50, 30)]
         s, _ = run_cfg(env, True, [lcid, lcid2], minutes=60)
-        expect("loss stop: Yes filled in 2 markets (2 x 22.56), midpoint falls to 0.05 -> loss 40.42 >= 30: "
-               "cancel all and exit", "loss stop" in s.stop_reason and not env.live_orders()
+        expect("loss stop: Yes filled in 2 markets (2 x 14.40), midpoint falls to 0.05 -> loss 25.80 >= 20 (and < 30, "
+               "the old stop): cancel all and exit", "loss stop" in s.stop_reason and "25.80" in s.stop_reason
+               and len(s.markets) == 2 and not env.live_orders()
                and env.t < T0 + 300, f"{s.stop_reason} at +{env.t - T0:.0f} s")
         # review M2 / S2: same fills, then the Yes books lose their bids (asks only at 0.03): no midpoint
         clean()
@@ -2090,9 +2106,9 @@ def cmd_selftest(a) -> int:  # noqa: C901
 
         def crash_shape(t):
             return "normal" if t < T0 + 200 else "asks_only"
-        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="47", mid_fn=crash_mid, shape_fn=crash_shape),
-                                         lcid2: spec(3, min_size="47", mid_fn=crash_mid, shape_fn=crash_shape)})
-        env.fill_rules = [(lcid, "yes", 50, 47), (lcid2, "yes", 50, 47)]
+        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="30", mid_fn=crash_mid, shape_fn=crash_shape),
+                                         lcid2: spec(3, min_size="30", mid_fn=crash_mid, shape_fn=crash_shape)})
+        env.fill_rules = [(lcid, "yes", 50, 30), (lcid2, "yes", 50, 30)]
         s, _ = run_cfg(env, True, [lcid, lcid2], minutes=60)
         end = recs("session-end")[-1]
         expect("S2: Yes books become asks-only at 0.03 -> marked at the Yes best bid (none: 0), not the old "
@@ -2105,14 +2121,14 @@ def cmd_selftest(a) -> int:  # noqa: C901
 
         def late_drop(t):
             return "0.50" if t < T0 + 1900 else "0.05"
-        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="47", mid_fn=late_drop,
+        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="30", mid_fn=late_drop,
                                                     listed_fn=lambda t: t < T0 + 1700),
-                                         lcid2: spec(3, min_size="47", mid_fn=late_drop,
+                                         lcid2: spec(3, min_size="30", mid_fn=late_drop,
                                                      listed_fn=lambda t: t < T0 + 1700)})
-        env.fill_rules = [(lcid, "yes", 50, 47), (lcid2, "yes", 50, 47)]
+        env.fill_rules = [(lcid, "yes", 50, 30), (lcid2, "yes", 50, 30)]
         s, _ = run_cfg(env, True, [lcid, lcid2], minutes=60)
         expect("S3: both markets retired at the re-check, then the midpoint falls to 0.05 -> retired markets' books "
-               "still read for the held positions -> loss stop (40.42 >= 30)",
+               "still read for the held positions -> loss stop (25.80 >= 20)",
                len(recs("retire")) == 2 and "loss stop" in s.stop_reason and T0 + 1900 <= env.t < T0 + 1960
                and not env.live_orders(), f"retired {len(recs('retire'))}; {s.stop_reason} at +{env.t - T0:.0f} s")
         # held position with no fresh mark for > MAX_MARK_AGE_S -> stop

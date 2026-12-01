@@ -1,0 +1,96 @@
+{
+  "cutoff_exclusive": "2026-12-01T13:21:00.000000000Z",
+  "market": "atp-vasilev-marti-2026-11-30",
+  "cid": "0xbfa7272d53b34390223ed297cb019301452684c9a1e7a71b7dda7fd06b4044ad",
+  "winning_token": "13296843688157404745604193573711822468568438274256627241722523402196627181599",
+  "winner": "Alexander Vasilev",
+  "official_close": "2026-12-01T13:12:07.165000000Z",
+  "paper_order_end": "2026-12-01T13:12:17.287643000Z",
+  "ws_received": "2026-12-01T13:13:04.657720000Z",
+  "gamma_http_received": "2026-12-01T13:15:10.987000000Z",
+  "paper_settled": "2026-12-01T13:15:11.962750000Z",
+  "rows": {
+    "original_contract": [
+      "01796094840399520000.jsonl.zst",
+      263
+    ],
+    "ws": [
+      "01796130780039499000.jsonl.zst",
+      8590
+    ],
+    "gamma": [
+      "01796130900070043000.jsonl.zst",
+      21628
+    ],
+    "settlement": [
+      "01796130900070043000.jsonl.zst",
+      21629
+    ]
+  },
+  "primary_row_sha256": {
+    "original_contract": "bb5286db86f7421129407e7a7b2aebf6e73f51df399fbc481f42daec6bbba8a2",
+    "ws": "6697c05e7516b16526f675c6376eaa39db00a00ed853fbd297a0c805265d855f",
+    "gamma": "4358a2a1c658c6a406ed8a263c7df1d86d5328ad3bb4c26d6892fff4a7805acd",
+    "settlement": "cb575ff7e3340f9c9a4cbc381fd5e469d7c8bc23b6354e5f16c3483344e3aca2"
+  },
+  "source_segment_sha256": {
+    "01796094840399520000.jsonl.zst": "7611d0b40009ef0cdda05752efe10ff37c59d2f4bd81ee80ca28c20249c48f7e",
+    "01796130780039499000.jsonl.zst": "bb8746d2334deec621290cc8f98ffa8ece4a056f73b68faf98d324c07f255fd6",
+    "01796130900070043000.jsonl.zst": "30f54dfa157ffd593700fecb4d128c44743df785399a3d447d0bf136e75d27ff"
+  },
+  "frozen_prediction_sha256": "ea2462511c64266d9d2ea9fb681484c48d2aa06270ff927f3b3a0c9580e8a2ec",
+  "accounts": {
+    "1000|0.995|conservative": {
+      "placed": false,
+      "cost": "0",
+      "payout": "0",
+      "net": "0"
+    },
+    "1000|0.995|estimated_cancels": {
+      "placed": false,
+      "cost": "0",
+      "payout": "0",
+      "net": "0"
+    },
+    "1000|0.990|conservative": {
+      "placed": false,
+      "cost": "0",
+      "payout": "0",
+      "net": "0"
+    },
+    "1000|0.990|estimated_cancels": {
+      "placed": false,
+      "cost": "0",
+      "payout": "0",
+      "net": "0"
+    },
+    "5000|0.995|conservative": {
+      "placed": true,
+      "released_at_order_end": "50.000",
+      "retained_cost": "0.000",
+      "payout": "0",
+      "net": "0.000"
+    },
+    "5000|0.995|estimated_cancels": {
+      "placed": true,
+      "released_at_order_end": "0.00125",
+      "retained_cost": "49.99875",
+      "payout": "50.25",
+      "net": "0.25125"
+    },
+    "5000|0.990|conservative": {
+      "placed": true,
+      "released_at_order_end": "50.000",
+      "retained_cost": "0.000",
+      "payout": "0",
+      "net": "0.000"
+    },
+    "5000|0.990|estimated_cancels": {
+      "placed": true,
+      "released_at_order_end": "50.000",
+      "retained_cost": "0.000",
+      "payout": "0",
+      "net": "0.000"
+    }
+  }
+}

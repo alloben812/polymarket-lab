@@ -14,13 +14,15 @@
 
 Для 26 августа на интервале 04:03–07:00 по-прежнему 0 из 177 минут с сообщениями о сделках. Для 31 августа теперь измерены те же 177 минут: 117 из 117 до 06:00 и 32 из 60 в следующем часу, всего **149 из 177**. Для 3 сентября на 02:22 UTC 1 декабря измерены 117 из 117 до 06:00. Источник позволяет установить присутствие архивных сообщений. Причина пропуска и фактический оборот площадки в эти минуты остаются неизвестными. [Предыдущий срез с проверкой первых 117 минут на обеих контрольных датах](stale_crypto_aug26_through_0700.md)
 
+Для четырёх конкретных BTC-рынков с началом в 06:40, 06:45, 06:50 и 06:55 проверены обе сохранённые базы C‑8. Совпадений по идентификаторам рынков в каталоге и страницах сделок — 0. Независимая торговая лента этих четырёх рынков в местной выборке C‑8 отсутствует.
+
 ## Локальный повтор для нового часа
 
 Команда проверяет SHA-256 локальной части, принадлежность к исходному файлу и манифесту закреплённой ревизии, все 3 788 913 строк источника и поминутные маски. Сетевого доступа для повтора не требуется.
 
 ```sh
 python3 - <<'PY'
-import gzip, hashlib, json
+import gzip, hashlib, json, sqlite3
 from pathlib import Path
 
 r = Path("latency/data/archive_compare/stale")
@@ -60,5 +62,13 @@ assert set(minutes) == set(range(60))
 assert [i for i in range(60) if not any(minutes[i])] == [42, 47, 52, 57]
 assert sum(sum(minutes[i]) for i in range(32, 60)) == 823
 assert sum(minutes[i][1] > 0 for i in range(32, 60)) == 24
+ids = [t["market"]["cid"] for t in m["targets"] if t["start_ms"] // 60000 % 60 in (40,45,50,55)]
+assert len(set(ids)) == 4
+for name, tables in [("state.sqlite", ["markets", "pages"]), ("full.sqlite", ["pages"])]:
+    path = Path("latency/data/tape_sweep") / name
+    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        for table in tables:
+            count, = db.execute(f"SELECT count(*) FROM {table} WHERE cid IN (?,?,?,?)", ids).fetchone()
+            assert count == 0
 PY
 ```

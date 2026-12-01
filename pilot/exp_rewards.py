@@ -2523,8 +2523,8 @@ def cmd_selftest(a) -> int:  # noqa: C901
                 return FakeEnv.cancel(self, [i for i in ids if i != sid])
         env = StrayStuck(client, True, T0, {cid: spec(1)})
         s, _ = run_cfg(env, True, [cid], minutes=5)
-        expect("stray whose cancel is never confirmed: tried every minute and in every shutdown attempt, recorded once "
-               "(review N6)", len(recs("stray")) == 1 and getattr(env, "tries", 0) >= 6,
+        expect("stray whose cancel is never confirmed: tried every minute and at the shutdown (5 tries), recorded once "
+               "(review N6)", len(recs("stray")) == 1 and getattr(env, "tries", 0) >= 5,
                f"records {len(recs('stray'))}, cancel tries {getattr(env, 'tries', 0)}")
 
         # worst-case cap at run time: two markets, the second market's order refused

@@ -1,0 +1,261 @@
+{
+  "condition_ids": {
+    "added": 0,
+    "removed": 1,
+    "retained": 100
+  },
+  "elapsed_ms": {
+    "last_to_first_market": 264345,
+    "restart_to_first_market": 29659
+  },
+  "previous": {
+    "book": {
+      "ended_in_gap": false,
+      "first_frame_snapshot_rows": 202,
+      "first_frame_snapshot_tokens": 202,
+      "first_print_ms": 1796124762283,
+      "first_received_ms": 1796124761345,
+      "gap_markers": [],
+      "interruptions_between_market_frames": [],
+      "kinds": {
+        "best_bid_ask": 34712,
+        "book": 688,
+        "last_trade_price": 243,
+        "price_change": 392032
+      },
+      "last_received_ms": 1796125360744,
+      "segments_ms": [
+        1796124760984
+      ],
+      "tokens_with_snapshot": 202
+    },
+    "done_ms": 1796125361802,
+    "errors": [],
+    "families": {
+      "counters": 40,
+      "cs2": 9,
+      "dota2": 1,
+      "earthquake-count": 9,
+      "val": 2,
+      "weather": 40
+    },
+    "markets": 101,
+    "sha256": {
+      "done": "018a7aa8672861c4da80ac84df88162efce9ea98054fb36302c0df3ffa0005e3",
+      "manifest": "ec6e776d2aea0c1a114923750f7d9763740d097b6a257bed51b15910bd492b00",
+      "streams": {
+        "book.jsonl.gz": "32d90a44e0575e2512e542dfd5e08df9adeabe0847bc690dcc5fa0df93b0b238",
+        "metar.jsonl.gz": "a6e033f649f38d6062b5074fc7f5e699556612834999405900806d30fa6e969c",
+        "sports.jsonl.gz": "efe2b5ddc6ac1253040ddcfcdfb4a26ea520f1854b417c1f707dcdf5c92ba7f6",
+        "usgs.jsonl.gz": "d052f43281e6274fd8c814c80078e724e4ef314dac756a3c107459cadd9e3dec",
+        "xtracker.jsonl.gz": "6ef55947761ff07c3d3ebcae1e7d98a643f775f63822392c8bac9ed079f5ea80"
+      }
+    },
+    "source_facts_after_deduplication": 0,
+    "sources": {
+      "metar": {
+        "first_ms": {
+          "poll": 1796124761722
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "poll": 1796125311545
+        },
+        "rows": {
+          "poll": 10
+        }
+      },
+      "sports": {
+        "first_ms": {
+          "segment": 1796124760916
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "segment": 1796124760916
+        },
+        "rows": {
+          "segment": 1
+        }
+      },
+      "usgs": {
+        "first_ms": {
+          "poll": 1796124760861
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "poll": 1796125313068
+        },
+        "rows": {
+          "poll": 10
+        }
+      },
+      "xtracker": {
+        "first_ms": {
+          "source_poll": 1796124763995
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "source_poll": 1796125357420
+        },
+        "rows": {
+          "source_poll": 179
+        }
+      }
+    },
+    "start_ms": 1796124760732,
+    "tokens": 202
+  },
+  "restart_witness": {
+    "bytes_used": 18679189504,
+    "guard": {
+      "at": 1796125361908,
+      "state": "disk_guard"
+    },
+    "kickstart_utc": "2026-12-01T11:46:35.430+00:00",
+    "last_chunk": "1796124760732",
+    "old_pid": 67136,
+    "old_start_local": "Mon Nov 30 18:24:52 2026",
+    "recorder_stop": 48500000000,
+    "total_limit": 50000000000,
+    "unsealed_segments": 0,
+    "volume_free": 696154255360
+  },
+  "resumed": {
+    "book": {
+      "ended_in_gap": false,
+      "first_frame_snapshot_rows": 200,
+      "first_frame_snapshot_tokens": 200,
+      "first_print_ms": 1796125626723,
+      "first_received_ms": 1796125625089,
+      "gap_markers": [
+        {
+          "at_ms": 1796125890244,
+          "reason": "ConnectionError"
+        },
+        {
+          "at_ms": 1796125941596,
+          "reason": "ConnectionError"
+        },
+        {
+          "at_ms": 1796125954534,
+          "reason": "TimeoutError"
+        }
+      ],
+      "interruptions_between_market_frames": [
+        {
+          "after_ms": 1796125902535,
+          "before_ms": 1796125870808
+        },
+        {
+          "after_ms": 1796125962186,
+          "before_ms": 1796125922237
+        }
+      ],
+      "kinds": {
+        "best_bid_ask": 29975,
+        "book": 1092,
+        "last_trade_price": 246,
+        "price_change": 400410
+      },
+      "last_received_ms": 1796126224568,
+      "segments_ms": [
+        1796125624794,
+        1796125894533,
+        1796125960010
+      ],
+      "tokens_with_snapshot": 200
+    },
+    "done_ms": 1796126225625,
+    "errors": [],
+    "families": {
+      "counters": 40,
+      "cs2": 8,
+      "dota2": 1,
+      "earthquake-count": 9,
+      "val": 2,
+      "weather": 40
+    },
+    "markets": 100,
+    "sha256": {
+      "done": "49a5d970c68c150445d4c25c24f8b257e8cfb34e3c99966d8bd194877143e5b9",
+      "manifest": "9b6340503bc6c90d635624cae8a3989bcaecbba88501aa6f732ea32bb18a5b17",
+      "streams": {
+        "book.jsonl.gz": "38dbc526c97b9012ccec94ad084893a1d07621152231329331f69c0826d6a4c7",
+        "metar.jsonl.gz": "59decc56fe66c884f87faa31f1385802bbb6f7db7be6e5de46b8b21656f16b10",
+        "sports.jsonl.gz": "944d5bf510125f382415e5ba5b849db829d6dc9edf662554e65fe16703fbe9da",
+        "usgs.jsonl.gz": "a75243e501932b80c0683ee1dc0a3bc391235af69730a5a6765bd011e7643ca7",
+        "xtracker.jsonl.gz": "4adc7eacd32588ec5f069e632d33862f67801897dfe2dc5bd5b06d892fe2973b"
+      }
+    },
+    "source_facts_after_deduplication": 0,
+    "sources": {
+      "metar": {
+        "first_ms": {
+          "gap": 1796125760701,
+          "poll": 1796125625180
+        },
+        "gap_reasons": {
+          "RemoteDisconnected": 1
+        },
+        "last_ms": {
+          "gap": 1796125760701,
+          "poll": 1796126215861
+        },
+        "rows": {
+          "gap": 1,
+          "poll": 9
+        }
+      },
+      "sports": {
+        "first_ms": {
+          "gap": 1796125878954,
+          "segment": 1796125624726
+        },
+        "gap_reasons": {
+          "ConnectionError": 2,
+          "TimeoutError": 3
+        },
+        "last_ms": {
+          "gap": 1796125954923,
+          "segment": 1796125959369
+        },
+        "rows": {
+          "gap": 5,
+          "segment": 3
+        }
+      },
+      "usgs": {
+        "first_ms": {
+          "poll": 1796125624679
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "poll": 1796126214753
+        },
+        "rows": {
+          "poll": 10
+        }
+      },
+      "xtracker": {
+        "first_ms": {
+          "gap": 1796125871089,
+          "source_poll": 1796125628181
+        },
+        "gap_reasons": {
+          "URLError": 1
+        },
+        "last_ms": {
+          "gap": 1796125871089,
+          "source_poll": 1796125860453
+        },
+        "rows": {
+          "gap": 1,
+          "source_poll": 54
+        }
+      }
+    },
+    "start_ms": 1796125624561,
+    "tokens": 200
+  },
+  "witness_raw_sha256": "e813d04093e3ee9b2f8f0c07edef5e5ead9a6297c9bd552015c330d7500986c4"
+}

@@ -1,0 +1,290 @@
+{
+  "dated_files": 18,
+  "dated_market": {
+    "first": "2026-12-01T14:05:34.203022000Z",
+    "last": "2026-12-01T14:06:40.812121000Z",
+    "longest_from": "2026-12-01T14:06:08.471821000Z",
+    "longest_ns": 1324316000,
+    "longest_to": "2026-12-01T14:06:09.796137000Z",
+    "rows": 14837,
+    "session": "2026-12-01T12:41:59.860339000Z",
+    "study_frames": {
+      "RND2-02": 14662,
+      "RND2-04": 159
+    }
+  },
+  "dated_ordered_files_sha256": "3097267bf5fa5112ff7b9ba51a5551a0696b8d8af341ecac3fae6f896962b3b3",
+  "input_sha256": {
+    "01796133930004143000.jsonl.zst": "f0daa3ea64b8e37ee2356b224e322bce6a3e70ee1e17ad30b8e8751a25a8a684",
+    "01796133999716507000.jsonl.zst": "17974132e5a41ad241f47d8903dc87421cfeda6c1741e7ac091ade9093ccbd0a",
+    "catalog-20261201T002203Z.json.gz": "b284c515c029ed24825e506d04f55fec2cc0b4482b3a8621f32d7f5798dd0ef5",
+    "seattle-clm-1131-20261201.json": "d669aca831112b8b1f628827b1f50cada84c9feca8a7556e370f5df321045e98"
+  },
+  "other_source_activity": {
+    "metar": {
+      "first": "2026-12-01T14:05:40.554000000Z",
+      "kinds": {
+        "poll": 1
+      },
+      "last": "2026-12-01T14:05:40.554000000Z",
+      "sha256": "e7a799dfdadbfdb77810d935f523a97b7134fff6bb95a510acaea5d15f1caf29"
+    },
+    "sports": {
+      "first": null,
+      "kinds": {},
+      "last": null,
+      "sha256": "35045418ac883222cc38369770ee0ba7e2901d4a2e9844003c36bdc60715316a"
+    },
+    "usgs": {
+      "first": "2026-12-01T14:05:40.040000000Z",
+      "kinds": {
+        "poll": 1
+      },
+      "last": "2026-12-01T14:05:40.040000000Z",
+      "sha256": "02483f0abb7bf20e545469732b589dd82c8fee48128e9b4a604d5bb8501044a4"
+    },
+    "xtracker": {
+      "evidence_sha256": {
+        "book.jsonl.gz": "812c9a741734ce6f34fa3e6b1d4e80ee2f25324f75e586441f1e6ca3c22555fb",
+        "manifest.json": "115e0462c6916956c8759d36b510afa2240b301e8d94478a7f3db798c14acabe",
+        "metar.jsonl.gz": "e7a799dfdadbfdb77810d935f523a97b7134fff6bb95a510acaea5d15f1caf29"
+      },
+      "fact": {
+        "condition_id": "0x97e2dbab41c66eac6d2bba76f118e7c3299fd8388367da1f769c36ac43885fc5",
+        "event": "elon-musk-of-tweets-november-27-december-4-2026",
+        "family": "counters",
+        "final": false,
+        "independent": false,
+        "key": "elon-musk-of-tweets-november-27-december-4-2026/count-220",
+        "outcome": "No",
+        "previous_ms": 1796133968622,
+        "received_ms": 1796133978614,
+        "source": "XTracker (Polymarket Post Counter)",
+        "source_count": 220,
+        "source_ms": null,
+        "terminal_counter": false,
+        "token": "47682179788958854801857211575608680551232088769234729052253789061723774741309"
+      },
+      "first": "2026-12-01T14:05:35.414000000Z",
+      "first_reaction": {
+        "anchor_basis": "previous_source_reading",
+        "anchor_bounds_ms": [
+          1796133968622,
+          1796133978614
+        ],
+        "first_ask_withdrawal_before_quote_ms": null,
+        "quote": {
+          "lag_ms": null,
+          "quality": "capture_clock_reversal",
+          "received_ms": null
+        },
+        "source_received_ms": 1796133978614,
+        "trade": {
+          "lag_ms": null,
+          "quality": "capture_clock_reversal",
+          "received_ms": null
+        },
+        "window_end_ms": null
+      },
+      "kinds": {
+        "fact": 1,
+        "source_poll": 20
+      },
+      "last": "2026-12-01T14:06:38.882000000Z",
+      "market": "elon-musk-of-tweets-november-27-december-4-2026-200-219",
+      "prints": [],
+      "quote_at_reads": {
+        "previous_read": {
+          "prints_next_60s": [],
+          "sides": {
+            "No": {
+              "bbo_since": "2026-12-01T14:04:39.367+00:00",
+              "bid_ask": [
+                [
+                  "0.999",
+                  "15361.62"
+                ],
+                null
+              ],
+              "sized_top_since": "2026-12-01T14:06:01.037+00:00"
+            },
+            "Yes": {
+              "bbo_since": "2026-12-01T14:04:39.367+00:00",
+              "bid_ask": [
+                null,
+                [
+                  "0.001",
+                  "15361.62"
+                ]
+              ],
+              "sized_top_since": "2026-12-01T14:06:01.037+00:00"
+            }
+          },
+          "time": "2026-12-01T14:06:08.622+00:00"
+        },
+        "read": {
+          "prints_next_60s": [],
+          "sides": {
+            "No": {
+              "bbo_since": "2026-12-01T14:04:39.367+00:00",
+              "bid_ask": [
+                [
+                  "0.999",
+                  "18611"
+                ],
+                null
+              ],
+              "sized_top_since": "2026-12-01T14:06:17.907+00:00"
+            },
+            "Yes": {
+              "bbo_since": "2026-12-01T14:04:39.367+00:00",
+              "bid_ask": [
+                null,
+                [
+                  "0.001",
+                  "18611"
+                ]
+              ],
+              "sized_top_since": "2026-12-01T14:06:17.907+00:00"
+            }
+          },
+          "time": "2026-12-01T14:06:18.614+00:00"
+        }
+      },
+      "sha256": "e7e5f88c75a3a581e0dc9e24e85e67b5e3fe940c0b0da2a26092e542679ca8cc",
+      "wire_order_reversals_ms": [
+        [
+          1796134300343,
+          1796134300318
+        ]
+      ]
+    }
+  },
+  "postgame": {
+    "detected": "2026-12-01T14:05:35.421007000Z",
+    "elapsed_ns": 66612869000,
+    "left": "2026-12-01T14:05:34.201654000Z",
+    "right": "2026-12-01T14:06:40.814523000Z"
+  },
+  "seattle_direct_asks": {
+    "SEA": [
+      [
+        [
+          "0.001",
+          "453.25"
+        ]
+      ],
+      [
+        [
+          "0.001",
+          "453.25"
+        ]
+      ]
+    ],
+    "SEW": [
+      [],
+      []
+    ]
+  },
+  "source_market": {
+    "first": "2026-12-01T14:05:34.203000000Z",
+    "kinds": {
+      "heartbeat": 13,
+      "market": 63699
+    },
+    "last": "2026-12-01T14:06:40.813000000Z",
+    "longest_from": "2026-12-01T14:06:08.471000000Z",
+    "longest_ns": 1133000000,
+    "longest_to": "2026-12-01T14:06:09.604000000Z",
+    "raw_rows_sha256": "7e11e3d738fc723c5100f58c90c89267d0addee7f59fd04f8ce30b5bffa9412b",
+    "rows": 63712
+  },
+  "spotify": {
+    "after": {
+      "headline": {
+        "all_48h": "2026-12-03T12:43:08.591496000Z",
+        "first_48h": "2026-12-03T12:42:02.227486000Z",
+        "valid": 10
+      },
+      "side": {
+        "all_48h": "2026-12-03T14:06:11.584669000Z",
+        "first_48h": "2026-12-03T12:42:02.227486000Z",
+        "valid": 131
+      }
+    },
+    "before": {
+      "headline": {
+        "all_48h": "2026-12-03T12:43:08.591496000Z",
+        "first_48h": "2026-12-03T12:42:02.227486000Z",
+        "valid": 10
+      },
+      "side": {
+        "all_48h": "2026-12-03T14:01:32.228323000Z",
+        "first_48h": "2026-12-03T12:42:02.227486000Z",
+        "valid": 131
+      }
+    },
+    "losses": {
+      "will-debi-tirar-mas-fotos-bad-bunny-be-the-top-album-in-the-us-for-2026": [
+        [
+          "2026-12-01T14:06:11.584662000Z",
+          "2026-12-01T14:06:11.584669000Z",
+          7000
+        ]
+      ]
+    }
+  },
+  "xtracker": {
+    "boundaries": {
+      "elon-musk-of-tweets-november-24-december-1-2026": {
+        "complete": [
+          false,
+          false
+        ],
+        "counts": [
+          311,
+          311
+        ],
+        "elapsed_ms": 528843,
+        "left": "2026-12-01T13:45:18.273000000Z",
+        "right": "2026-12-01T13:54:07.116000000Z"
+      },
+      "elon-musk-of-tweets-november-27-december-4-2026": {
+        "complete": [
+          false,
+          false
+        ],
+        "counts": [
+          219,
+          219
+        ],
+        "elapsed_ms": 527965,
+        "left": "2026-12-01T13:45:25.064000000Z",
+        "right": "2026-12-01T13:54:13.029000000Z"
+      },
+      "elon-musk-of-tweets-november-30-december-2-2026": {
+        "complete": [
+          false,
+          false
+        ],
+        "counts": [
+          18,
+          18
+        ],
+        "elapsed_ms": 527933,
+        "left": "2026-12-01T13:45:21.799000000Z",
+        "right": "2026-12-01T13:54:09.732000000Z"
+      }
+    },
+    "errors": [
+      [
+        "2026-12-01T13:45:35.738000000Z",
+        "URLError"
+      ]
+    ]
+  },
+  "xtracker_sha256": {
+    "1796132598718": "dde70bbfc62312b34854929a21f5b89ea0f1a0eeef08af716668464a02e1d403",
+    "1796133242931": "9f3e23b58518094000b1aafb6619fe57801c058294c046ff0b4c9ddb5c42cf31"
+  }
+}

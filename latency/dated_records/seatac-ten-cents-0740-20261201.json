@@ -1,0 +1,367 @@
+{
+  "start_utc": "2026-12-01T07:32:00Z",
+  "end_exclusive_utc": "2026-12-01T07:40:00Z",
+  "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+  "tokens": {
+    "2882360066836761196989569942316667046020676802223122007709265590523434406413": "YES",
+    "71436554573447760225030674058911702445843897018294025768960515196515348578858": "NO"
+  },
+  "no_price": "0.10",
+  "size_basis": "NO ask depth reconstructed from the YES bid at the complementary price; size checked independently in direct REST snapshots.",
+  "grid_rule": "Minimum displayed size at the specified NO price throughout the five seconds through each UTC minute mark.",
+  "ws_segments": [
+    {
+      "file": "01796110200001009000.jsonl.zst",
+      "session": 1796101257065748000,
+      "sha256": "4694f69ab74e7308177175d57906aefcb36d09a56a2bf5d5193ad66065a3d0b1",
+      "first_ns": 1796110200001009000,
+      "end_ns": 1796110500012582000
+    },
+    {
+      "file": "01796110500011290000.jsonl.zst",
+      "session": 1796101257065748000,
+      "sha256": "e96915989c20432978376b3c1b628cd2752e2538665b3952cbe3fd47253a34f1",
+      "first_ns": 1796110500011290000,
+      "end_ns": 1796110800001074000
+    }
+  ],
+  "ws_gaps": [],
+  "mirrored_size_transitions_ns": [
+    [
+      1796110320000000000,
+      "0"
+    ],
+    [
+      1796110363475703000,
+      null
+    ],
+    [
+      1796110363475705000,
+      "0"
+    ],
+    [
+      1796110410046994000,
+      "20"
+    ],
+    [
+      1796110412621451000,
+      "40"
+    ],
+    [
+      1796110426550671000,
+      "20"
+    ],
+    [
+      1796110426574708000,
+      "0"
+    ],
+    [
+      1796110438865349000,
+      "20"
+    ],
+    [
+      1796110475726240000,
+      "0"
+    ],
+    [
+      1796110497870115000,
+      "20"
+    ],
+    [
+      1796110503119249000,
+      "40"
+    ],
+    [
+      1796110510453223000,
+      "20"
+    ],
+    [
+      1796110516021738000,
+      "40"
+    ],
+    [
+      1796110519317601000,
+      "20"
+    ],
+    [
+      1796110526808208000,
+      "0"
+    ],
+    [
+      1796110745624631000,
+      null
+    ],
+    [
+      1796110745624634000,
+      "0"
+    ]
+  ],
+  "mirrored_presence_ns": [
+    [
+      1796110410046994000,
+      1796110426574708000
+    ],
+    [
+      1796110438865349000,
+      1796110475726240000
+    ],
+    [
+      1796110497870115000,
+      1796110526808208000
+    ]
+  ],
+  "mirrored_total_displayed_ns": 82326698000,
+  "mirrored_unknown_ns": [
+    [
+      1796110363475703000,
+      1796110363475705000
+    ],
+    [
+      1796110745624631000,
+      1796110745624634000
+    ]
+  ],
+  "direct_no_ws_best_ask_intervals_ns": [
+    [
+      1796110410046993000,
+      1796110426574705000
+    ],
+    [
+      1796110438865347000,
+      1796110475726238000
+    ],
+    [
+      1796110497870024000,
+      1796110526808205000
+    ]
+  ],
+  "direct_no_ws_sized_tops": [],
+  "direct_no_ws_prints": [],
+  "minute_grid_seconds_and_minimum_prior_5s_shares": [
+    [
+      1796110320,
+      "0"
+    ],
+    [
+      1796110380,
+      "0"
+    ],
+    [
+      1796110440,
+      "0"
+    ],
+    [
+      1796110500,
+      "0"
+    ],
+    [
+      1796110560,
+      "0"
+    ],
+    [
+      1796110620,
+      "0"
+    ],
+    [
+      1796110680,
+      "0"
+    ],
+    [
+      1796110740,
+      "0"
+    ]
+  ],
+  "minutes": [
+    {
+      "minute": 29935172,
+      "book_file_sha256": "8d2d08ef82ec842494c481e11b1829219bfa0b8e1455aa652e0a92283c6582a5",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110354772,
+        "best_ask": "0.16",
+        "best_ask_shares": "20"
+      },
+      "trade_file_sha256": "8c86df304e65b1d36ea861f49fdd0de2d83472106419079debc54b927bbae953",
+      "trade_file_sealed_ms": 1796110569194,
+      "trade_bracket_seconds": [
+        1796110319,
+        1796110557
+      ],
+      "pair_trades": 0
+    },
+    {
+      "minute": 29935173,
+      "book_file_sha256": "7db42d9d367b18d083de52527ca3912cd9f31f3bad91194efd2d8039f363e3bb",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110432212,
+        "best_ask": "0.12",
+        "best_ask_shares": "20"
+      },
+      "trade_file_sha256": "15841d29020b82dee64e1c58f9cfeb0d8a0cb0481aaee90134f3dc0914d52fcd",
+      "trade_file_sealed_ms": 1796110568437,
+      "trade_bracket_seconds": [
+        1796110379,
+        1796110557
+      ],
+      "pair_trades": 0
+    },
+    {
+      "minute": 29935174,
+      "book_file_sha256": "13de8e8eddb1f0bab99d14b87553bc1afbc5b2315bbd0c96e61df0aed49fd2a8",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110454553,
+        "best_ask": "0.1",
+        "best_ask_shares": "20"
+      },
+      "trade_file_sha256": "6c2408b46bab1f02fb7d81c25263670470c9c8058d8cc67f57b2977530ef7b06",
+      "trade_file_sealed_ms": 1796110622284,
+      "trade_bracket_seconds": [
+        1796110439,
+        1796110557
+      ],
+      "pair_trades": 0
+    },
+    {
+      "minute": 29935175,
+      "book_file_sha256": "a0a846b6e84cd925e684b1814cd0a2e9ca314ac4ace3b19c78bd7237ba439a0c",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110540220,
+        "best_ask": "0.11",
+        "best_ask_shares": "20"
+      },
+      "trade_file_sha256": "0e365bfb8b78b30749afa0d1518f6ba50cae2a4692c4f3a662cc0d520b826354",
+      "trade_file_sealed_ms": 1796110943130,
+      "trade_bracket_seconds": [
+        1796110499,
+        1796110893
+      ],
+      "pair_trades": 0
+    },
+    {
+      "minute": 29935176,
+      "book_file_sha256": "615f48385f790c170fcf844b69c2b61039b023162bc80ad4a7742a2c543963dc",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110619279,
+        "best_ask": "0.12",
+        "best_ask_shares": "60"
+      },
+      "trade_file_sha256": "4842fb01616b3906f223562662cb9d6f7c369e6b317d906692ed51a415283aeb",
+      "trade_file_sealed_ms": 1796110939999,
+      "trade_bracket_seconds": [
+        1796110559,
+        1796110893
+      ],
+      "pair_trades": 0
+    },
+    {
+      "minute": 29935177,
+      "book_file_sha256": "5ad9b0120c244669876b7935bc7d420fa8477782c46139a825b5f75ef38079ff",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110650994,
+        "best_ask": "0.12",
+        "best_ask_shares": "20"
+      },
+      "trade_file_sha256": "97a314fdcaab52c90d52d8226e052ba259e403b4b347ef21265abb89603d5f42",
+      "trade_file_sealed_ms": 1796110937346,
+      "trade_bracket_seconds": [
+        1796110619,
+        1796110893
+      ],
+      "pair_trades": 0
+    },
+    {
+      "minute": 29935178,
+      "book_file_sha256": "69e1b414eed23f10ea76cf26eb60fbe7561e04f8ba6d1520a0975096ae3a2a88",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110704290,
+        "best_ask": "0.12",
+        "best_ask_shares": "80.01"
+      },
+      "trade_file_sha256": "5c8706e73cb7eccc0023bde31a7adc40f347bf46ac8c5a7609a4ce17ed7d05ae",
+      "trade_file_sealed_ms": 1796110937346,
+      "trade_bracket_seconds": [
+        1796110679,
+        1796110893
+      ],
+      "pair_trades": 0
+    },
+    {
+      "minute": 29935179,
+      "book_file_sha256": "738a5b876b34a02b28ae5acf3273be020d035f824f88fb8040c0cca0db153fe6",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "book_faults": {},
+      "direct_no": {
+        "received_ms": 1796110793198,
+        "best_ask": "0.12",
+        "best_ask_shares": "60.01"
+      },
+      "trade_file_sha256": "7046c047d7507b20c12a75dd3107f83453cd49e215155425419184285ba023fe",
+      "trade_file_sealed_ms": 1796110928733,
+      "trade_bracket_seconds": [
+        1796110739,
+        1796110893
+      ],
+      "pair_trades": 0
+    }
+  ],
+  "public_trades_both_tokens": [],
+  "initial_paper_budget": {
+    "legs": [
+      [
+        "0.44",
+        "15.000000"
+      ],
+      [
+        "0.45",
+        "40.000000"
+      ],
+      [
+        "0.46",
+        "54.626841"
+      ]
+    ],
+    "shares": "109.626841",
+    "spend_before_fee_usd": "49.728347",
+    "fee_usd": "0.271653",
+    "total_usd": "50.000000",
+    "net_if_no_wins_usd": "59.626841",
+    "net_if_no_loses_usd": "-50.000000"
+  }
+}

@@ -1,0 +1,210 @@
+{
+  "event": "precipitation-in-seattle-in-november",
+  "bucket_inches": "[5, 5.75)",
+  "side": "NO",
+  "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+  "token_id": "71436554573447760225030674058911702445843897018294025768960515196515348578858",
+  "cutoff_exclusive": "2026-12-01T05:55:00Z",
+  "reproduce_seatac_command": "latency/.venv/bin/python -m latency.dated_records.seatac_cli_window --through 2026-12-01T05:55:00Z",
+  "seatac_stdout_sha256": "aede13a594d3ca996bfea79c3c7ff797d10ef41080c8268f710f3ec401cb8f3b",
+  "causal_grid": {
+    "through_ticks": 193,
+    "earlier_ticks": 180,
+    "earlier_known_ticks": 179,
+    "earlier_minimum_stable_fresh_ask": "0.44",
+    "changed_tick": {
+      "grid_ns": 1796103720000000000,
+      "continuous_shares": "327.76",
+      "fresh_levels": [
+        [
+          "0.19",
+          "35"
+        ],
+        [
+          "0.44",
+          "29.76"
+        ]
+      ]
+    },
+    "last_tick": {
+      "grid_ns": 1796104440000000000,
+      "continuous_shares": "172.76",
+      "fresh_levels": []
+    }
+  },
+  "paper_budget_at_first_causal_entry": {
+    "legs": [
+      [
+        "0.44",
+        "15.000000"
+      ],
+      [
+        "0.45",
+        "40.000000"
+      ],
+      [
+        "0.46",
+        "54.626841"
+      ]
+    ],
+    "shares": "109.626841",
+    "spend_before_fee_usd": "49.728347",
+    "fee_usd": "0.271653",
+    "total_usd": "50.000000",
+    "net_if_no_wins_usd": "59.626841",
+    "net_if_no_loses_usd": "-50.000000"
+  },
+  "official_outcome_observed": false,
+  "ws_source_segment": {
+    "file": "01796103600040474000.jsonl.zst",
+    "session": 1796101257065748000,
+    "sha256": "594c9782737df1fd76317a85c5b7d81d92a8e5dfba3e721a95e5be69bb0ceee0",
+    "first_ns": 1796103600040474000,
+    "end_ns": 1796103900167401000
+  },
+  "direct_no_ws_changes": [
+    {
+      "type": "b",
+      "recv_ns": 1796103704315697000,
+      "venue_ms": 1796103704428,
+      "values": [
+        "0.11",
+        "0.19"
+      ]
+    },
+    {
+      "type": "b",
+      "recv_ns": 1796103704392149000,
+      "venue_ms": 1796103704506,
+      "values": [
+        "0.11",
+        "0.19"
+      ]
+    },
+    {
+      "type": "m",
+      "recv_ns": 1796103704394401000,
+      "venue_ms": 1796103704506,
+      "values": [
+        [
+          "0.11",
+          "237.69"
+        ],
+        [
+          "0.19",
+          "15"
+        ]
+      ]
+    },
+    {
+      "type": "t",
+      "recv_ns": 1796103704426464000,
+      "venue_ms": 1796103704540,
+      "values": [
+        "BUY",
+        "0.19",
+        "10"
+      ]
+    }
+  ],
+  "c12_direct_no_books": [
+    {
+      "file": "29935061.jsonl.zst",
+      "sha256": "1da6ae54c1917e5743db8782836cdf888d9897b64a60706b4f36ff9af140970e",
+      "received_utc": "2026-12-01T05:41:29.260000Z",
+      "best_ask": "0.44",
+      "best_size": "15"
+    },
+    {
+      "file": "29935062.jsonl.zst",
+      "sha256": "7c0601e10e8647d4555c0981d51428af105b667bb4aed4882346138efe5cfe52",
+      "received_utc": "2026-12-01T05:42:18.139000Z",
+      "best_ask": "0.19",
+      "best_size": "35"
+    },
+    {
+      "file": "29935063.jsonl.zst",
+      "sha256": "37c44d74f0e3a087ebac1c36f33756b12678b5f9024d289bf9b304b169e5f686",
+      "received_utc": "2026-12-01T05:43:27.535000Z",
+      "best_ask": "0.19",
+      "best_size": "35"
+    },
+    {
+      "file": "29935064.jsonl.zst",
+      "sha256": "8c4d04132ca4e05944e7585cc1f9ead372340f1a28df0b1de5c803cc25a99eae",
+      "received_utc": "2026-12-01T05:44:32.763000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935065.jsonl.zst",
+      "sha256": "6e8051cddf7003c2a92d222bf94a437296b488cb090b2b5542f8dd454436c8ee",
+      "received_utc": "2026-12-01T05:45:29.513000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935066.jsonl.zst",
+      "sha256": "2a7bb1f6b0850fee84b8941c06ab69c193f417d7eef693fae405b71af5e2d843",
+      "received_utc": "2026-12-01T05:46:37.006000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935067.jsonl.zst",
+      "sha256": "42d5353db0eeec688cc06dc41dd3fd886b39f79fb40630925b5afb9808953f21",
+      "received_utc": "2026-12-01T05:47:18.585000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935068.jsonl.zst",
+      "sha256": "4af9420d8282f15e790ec9fd1365f34323c216ee247c9f253434e18ad23397e5",
+      "received_utc": "2026-12-01T05:48:30.631000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935069.jsonl.zst",
+      "sha256": "526a8827a7ee5cdc7de7e687cb9d1003f6fe1e967eb4e058a73ae8b7cc21fca5",
+      "received_utc": "2026-12-01T05:49:30.792000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935070.jsonl.zst",
+      "sha256": "7eca8ebe2d9cd92b1233a9137c7112f5af82090888a227e95f23079bc6346827",
+      "received_utc": "2026-12-01T05:50:22.281000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935071.jsonl.zst",
+      "sha256": "c43d00e49a8b48863e4e0bce9bea11b291aead19efe86cf0029133a495a38bc5",
+      "received_utc": "2026-12-01T05:51:40.488000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935072.jsonl.zst",
+      "sha256": "71f00c70f40c9cdaf87ffd1f2988a2a6b6e6703bcce5f1de5b9c35d1dce2d9bc",
+      "received_utc": "2026-12-01T05:52:29.040000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935073.jsonl.zst",
+      "sha256": "c26693a8243e96c7a63f3267617c71508405f2bf37ea55a94e4d4b07ff757669",
+      "received_utc": "2026-12-01T05:53:25.416000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    },
+    {
+      "file": "29935074.jsonl.zst",
+      "sha256": "456d1d9c1bcc994be59685863379d4678439f63edc732db1caac8aa52cf5a1ce",
+      "received_utc": "2026-12-01T05:54:33.013000Z",
+      "best_ask": "0.19",
+      "best_size": "55"
+    }
+  ]
+}

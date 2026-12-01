@@ -261,7 +261,7 @@ def proc_file(paths, cat, tag, st, cset, out, cset_rep, batch=None):
         EV_x.append(np.zeros(len(bidx))); EV_y.append(np.zeros(len(bidx))); EV_z.append(np.zeros(len(bidx))); EV_w.append(bidx.astype(np.float64))
         bids_l = B["bids"].to_pylist(); asks_l = B["asks"].to_pylist()
     stats["off_canon_rows"] = off_canon
-    if not EV_t:
+    if not EV_t or sum(len(x) for x in EV_t) == 0:
         return stats
     Et = np.concatenate(EV_t); Ek = np.concatenate(EV_k); Ero = np.concatenate(EV_ro); Em = np.concatenate(EV_m); Ea = np.concatenate(EV_a)
     Ex = np.concatenate(EV_x); Ey = np.concatenate(EV_y); Ez = np.concatenate(EV_z); Ew = np.concatenate(EV_w).astype(np.int64)

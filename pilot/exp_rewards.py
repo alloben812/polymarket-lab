@@ -577,9 +577,31 @@ class Mkt:
     mark_t: float | None = None
     retired: str = ""
     pulled: str = ""
+    first_quote_t: float | None = None
+    last_skip: str = ""
+    last_oo: float = -1e18         # last open-orders read of this market (strays)
 
     def resting(self) -> Decimal:
         return sum((q.notional for q in self.quotes if q.live), Decimal(0))
+
+    def side_exposure(self, side: str) -> Decimal:
+        """What this side can lose: the cost of the shares bought on it plus the order resting on it. A live quote
+        (resting, or with an unknown outcome such as a post error not yet found) counts at its full notional, which
+        is also the worse reading 'filled in full'; a closed quote at the cost of what it filled; an absent post-error
+        quote at its full notional (assumed filled)."""
+        return sum((q.notional if q.live else q.filled_cost() for q in self.quotes if q.side == side), Decimal(0))
+
+    def worst_case(self, side: str | None = None, notional: Decimal = Decimal(0)) -> Decimal:
+        """max(Yes exposure, No exposure), with `notional` added to `side` (side None: to whichever side is worse).
+        If Yes loses, at most the Yes exposure is lost and the No shares cannot lose, and the reverse."""
+        y, n = self.side_exposure("yes"), self.side_exposure("no")
+        if side == "yes":
+            y += notional
+        elif side == "no":
+            n += notional
+        else:
+            return max(y, n) + notional
+        return max(y, n)
 
     def token(self, side: str) -> str:
         return self.plan["yes_token"] if side == "yes" else self.plan["no_token"]
@@ -605,6 +627,7 @@ class Session:
         self.day_counts: dict[str, int] = {}
         self.cycles = 0
         self.time_at = None
+        self.stray_seen: set = set()
         for m in self.markets:
             m.last_revalidate = self.start
             mid0 = (m.plan.get("analysis") or {}).get("mid")
@@ -717,9 +740,18 @@ class Session:
     def unrealised(self) -> Decimal:
         return sum((p["value"] - p["cost"] for p in self.positions().values()), Decimal(0))
 
+    def worst_case(self, m: Mkt | None = None, side: str | None = None, notional: Decimal = Decimal(0)) -> Decimal:
+        """Session worst case: sum over EVERY market of the session (retired ones included) of max(Yes exposure,
+        No exposure); with `notional` added on `side` of market `m` (the order about to be placed)."""
+        tot = sum((x.worst_case() for x in self.markets if x is not m), Decimal(0))
+        if m is not None:
+            tot += m.worst_case(side, notional)
+        return tot
+
     # -- caps
-    def check_caps(self, m: Mkt, notional: Decimal) -> None:
-        """Every cap that applies before one order is sent. Raises Refusal."""
+    def check_caps(self, m: Mkt, notional: Decimal, side: str | None = None) -> None:
+        """Every cap that applies before one order is sent (the last step before signing). Raises Refusal.
+        side None (unit tests): the new order is put on whichever side gives the larger worst case."""
         now = self.env.now()
         if self.stopping:
             raise Refusal(f"session is stopping ({self.stop_reason})")

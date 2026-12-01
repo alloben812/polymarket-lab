@@ -893,7 +893,8 @@ def snapshot():
         following = paper_health.get("state") == "following" and bool(paper.get("last_segment"))
         add(
             "5.11", "Бумажные заявки после матча", "postgame-paper",
-            f"Сигналов — {n(paper.get('signals'))} · проверено сегментов — {n(paper.get('coverage', {}).get('segments'))}",
+            f"Сигналов — {n(paper.get('signals'))} · проверено сегментов — {n(paper.get('coverage', {}).get('segments'))} "
+            f"· общих разрывов записи — {n(paper.get('coverage', {}).get('gaps'))}",
             "Два бюджета, две цены и две модели очереди. В каждом варианте отдельный счёт.",
             (paper.get("through_ns") or 0) / 10**9, 180,
             phase=None if following else "ожидает проверки записи", tone="ok" if following else "scheduled",

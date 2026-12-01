@@ -1,0 +1,377 @@
+{
+  "slug": "highest-temperature-in-london-on-december-1-2026-11c",
+  "market": {
+    "condition_id": "0x91e168ded8c5f9fe72fa5133283ea1d77f51527d5373fbd580909ed85140da51",
+    "tokens": {
+      "Yes": "96065854945925782672775855730745757717304881292331582137920627051734567222398",
+      "No": "43441176660213919075850822351395609940899738229384058818483562328246352853706"
+    },
+    "rules_sha256": "977639a3ea02bf6ba2dc3f55167e7de6d67318740815b5f8d711777838af1c2a",
+    "station": "EGLC",
+    "local_day": "2026-12-01",
+    "zone": "Europe/London",
+    "threshold": 11,
+    "op": "exact",
+    "delay_s": null,
+    "end_ms": 1796126400000,
+    "fee_rate": 0.01
+  },
+  "station_local_time": "2026-12-01T04:50:00+00:00",
+  "reported_high": 12,
+  "prior_high": 11,
+  "interval_ms": 304371,
+  "elapsed_since_station_ms": 409290,
+  "first_reaction": {
+    "anchor_basis": "previous_source_reading",
+    "anchor_bounds_ms": [
+      1796100704919,
+      1796101009290
+    ],
+    "source_received_ms": 1796101009290,
+    "window_end_ms": null,
+    "first_ask_withdrawal_before_quote_ms": null,
+    "quote": {
+      "quality": "source_interval_exceeds_60s",
+      "received_ms": null,
+      "lag_ms": null
+    },
+    "trade": {
+      "quality": "source_interval_exceeds_60s",
+      "received_ms": null,
+      "lag_ms": null
+    }
+  },
+  "diagnostics": {
+    "old_usd_at_receipt": null,
+    "old_usd_at_arrival": null,
+    "old_shares_at_receipt": null,
+    "old_shares_at_arrival": null,
+    "paper": null,
+    "base_ms": 1796101009290,
+    "quality": "no_pre_fact_ask",
+    "old_ask": null
+  },
+  "station": {
+    "at": "2026-12-01T04:50:00.000+00:00",
+    "sides": {
+      "Yes": {
+        "last_state": {
+          "received": "2026-12-01T04:41:07.436+00:00",
+          "kind": "quote",
+          "bid_ask": [
+            null,
+            "0.001"
+          ]
+        },
+        "next_event": null,
+        "last_full_snapshot": [
+          "2026-12-01T04:41:07.436+00:00",
+          {
+            "bids": null,
+            "asks": [
+              "0.001",
+              "430.8"
+            ]
+          }
+        ]
+      },
+      "No": {
+        "last_state": {
+          "received": "2026-12-01T04:41:07.436+00:00",
+          "kind": "quote",
+          "bid_ask": [
+            "0.999",
+            null
+          ]
+        },
+        "next_event": null,
+        "last_full_snapshot": [
+          "2026-12-01T04:41:07.436+00:00",
+          {
+            "bids": [
+              "0.999",
+              "430.8"
+            ],
+            "asks": null
+          }
+        ]
+      }
+    },
+    "prints_next_60s": []
+  },
+  "previous_station_read": {
+    "at": "2026-12-01T04:51:44.919+00:00",
+    "sides": {
+      "Yes": {
+        "last_state": {
+          "received": "2026-12-01T04:51:44.597+00:00",
+          "kind": "gap",
+          "bid_ask": null
+        },
+        "next_event": {
+          "received": "2026-12-01T04:51:46.035+00:00",
+          "kind": "quote",
+          "bid_ask": [
+            null,
+            "0.001"
+          ]
+        },
+        "last_full_snapshot": null
+      },
+      "No": {
+        "last_state": {
+          "received": "2026-12-01T04:51:44.597+00:00",
+          "kind": "gap",
+          "bid_ask": null
+        },
+        "next_event": {
+          "received": "2026-12-01T04:51:46.035+00:00",
+          "kind": "quote",
+          "bid_ask": [
+            "0.999",
+            null
+          ]
+        },
+        "last_full_snapshot": null
+      }
+    },
+    "prints_next_60s": []
+  },
+  "received": {
+    "at": "2026-12-01T04:56:49.290+00:00",
+    "sides": {
+      "Yes": {
+        "last_state": {
+          "received": "2026-12-01T04:51:46.035+00:00",
+          "kind": "quote",
+          "bid_ask": [
+            null,
+            "0.001"
+          ]
+        },
+        "next_event": {
+          "received": "2026-12-01T05:00:53.562+00:00",
+          "kind": "gap",
+          "bid_ask": null
+        },
+        "last_full_snapshot": [
+          "2026-12-01T04:51:46.035+00:00",
+          {
+            "bids": null,
+            "asks": [
+              "0.001",
+              "430.8"
+            ]
+          }
+        ]
+      },
+      "No": {
+        "last_state": {
+          "received": "2026-12-01T04:51:46.035+00:00",
+          "kind": "quote",
+          "bid_ask": [
+            "0.999",
+            null
+          ]
+        },
+        "next_event": {
+          "received": "2026-12-01T05:00:53.562+00:00",
+          "kind": "gap",
+          "bid_ask": null
+        },
+        "last_full_snapshot": [
+          "2026-12-01T04:51:46.035+00:00",
+          {
+            "bids": [
+              "0.999",
+              "430.8"
+            ],
+            "asks": null
+          }
+        ]
+      }
+    },
+    "prints_next_60s": []
+  },
+  "chunks": {
+    "1796100064243": {
+      "seals": {
+        "manifest.json": "3c045d7d87e4b0f45886d6fa1c0c23e8effc10afb2c1662e10baf8cff1844a18",
+        "metar.jsonl.gz": "138ea8f885300d4bc7b1e3a7906c45f990341e98f28af28d7dafa79b1f3e509a",
+        "book.jsonl.gz": "e7667aff5d8213b23ebb9cf79fde8c05c161787a1f54431dcabeffb00e441b7e"
+      },
+      "events": {
+        "Yes": {
+          "book": 1,
+          "price_change": 84
+        },
+        "No": {
+          "book": 1,
+          "price_change": 84
+        }
+      },
+      "segments_and_gaps": [
+        [
+          "2026-12-01T04:41:04.587+00:00",
+          "segment"
+        ]
+      ],
+      "last_confirmed": "2026-12-01T04:51:04.258+00:00",
+      "prints": [],
+      "Yes": {
+        "first_bbo": [
+          "2026-12-01T04:41:07.436+00:00",
+          [
+            null,
+            "0.001"
+          ]
+        ],
+        "last_bbo": [
+          "2026-12-01T04:41:07.436+00:00",
+          [
+            null,
+            "0.001"
+          ]
+        ]
+      },
+      "No": {
+        "first_bbo": [
+          "2026-12-01T04:41:07.436+00:00",
+          [
+            "0.999",
+            null
+          ]
+        ],
+        "last_bbo": [
+          "2026-12-01T04:41:07.436+00:00",
+          [
+            "0.999",
+            null
+          ]
+        ]
+      }
+    },
+    "1796100703914": {
+      "seals": {
+        "manifest.json": "7f9f19076e83c8038b3e40d26ad2eb3957f33801e3cd2bb51e6e10debd8406e4",
+        "metar.jsonl.gz": "7670a0af9664d1288c4a8e0e746c0f908ee89ce3c748697d83ef920edda311d1",
+        "book.jsonl.gz": "8df19abdf35d160645d5171afbfa2e46879753d5a904cf3603ece5333b449dab"
+      },
+      "events": {
+        "Yes": {
+          "book": 2,
+          "price_change": 168
+        },
+        "No": {
+          "book": 2,
+          "price_change": 168
+        }
+      },
+      "segments_and_gaps": [
+        [
+          "2026-12-01T04:51:44.597+00:00",
+          "segment"
+        ],
+        [
+          "2026-12-01T05:00:54.656+00:00",
+          "gap"
+        ],
+        [
+          "2026-12-01T05:00:58.328+00:00",
+          "segment"
+        ]
+      ],
+      "last_confirmed": "2026-12-01T05:01:43.922+00:00",
+      "prints": [],
+      "Yes": {
+        "first_bbo": [
+          "2026-12-01T04:51:46.035+00:00",
+          [
+            null,
+            "0.001"
+          ]
+        ],
+        "last_bbo": [
+          "2026-12-01T05:00:58.728+00:00",
+          [
+            null,
+            "0.001"
+          ]
+        ]
+      },
+      "No": {
+        "first_bbo": [
+          "2026-12-01T04:51:46.035+00:00",
+          [
+            "0.999",
+            null
+          ]
+        ],
+        "last_bbo": [
+          "2026-12-01T05:00:58.728+00:00",
+          [
+            "0.999",
+            null
+          ]
+        ]
+      }
+    },
+    "1796101332814": {
+      "seals": {
+        "manifest.json": "e8490cecfc1c6fc5ac3a2a6ee93434e667f94b8b185517fd1c52fe4bc731b490",
+        "metar.jsonl.gz": "75388dfee3e8d3c8ed209d6bc760a0f2eb653380e12081039c56873edfa4e312",
+        "book.jsonl.gz": "d0be1ec18ce2a2513e1c70f41d9d30cbbe4fffd4237bb27cb1e0f166235ccf97"
+      },
+      "events": {
+        "Yes": {
+          "book": 1,
+          "price_change": 25
+        },
+        "No": {
+          "book": 1,
+          "price_change": 25
+        }
+      },
+      "segments_and_gaps": [
+        [
+          "2026-12-01T05:02:12.998+00:00",
+          "segment"
+        ]
+      ],
+      "last_confirmed": "2026-12-01T05:12:12.826+00:00",
+      "prints": [],
+      "Yes": {
+        "first_bbo": [
+          "2026-12-01T05:02:13.286+00:00",
+          [
+            null,
+            "0.001"
+          ]
+        ],
+        "last_bbo": [
+          "2026-12-01T05:02:13.286+00:00",
+          [
+            null,
+            "0.001"
+          ]
+        ]
+      },
+      "No": {
+        "first_bbo": [
+          "2026-12-01T05:02:13.286+00:00",
+          [
+            "0.999",
+            null
+          ]
+        ],
+        "last_bbo": [
+          "2026-12-01T05:02:13.286+00:00",
+          [
+            "0.999",
+            null
+          ]
+        ]
+      }
+    }
+  }
+}

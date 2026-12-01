@@ -1,0 +1,708 @@
+{
+  "cutoff_exclusive_utc": "2026-12-01T10:01:00.000000000Z",
+  "audit_rows": 1387,
+  "ordered_audit_sha256": "05d7292ed1b4e212d681a7790d01ddb0352038fa24f24800f54ca74e545bfd6a",
+  "catalog_cycles": [
+    {
+      "start_utc": "2026-12-01T09:50:04.447000000Z",
+      "end_utc": "2026-12-01T09:52:41.564000000Z",
+      "pages": 57,
+      "missing_followup": 0,
+      "log_line_sha256": "e0a37054ea4d606ad76351e7d27650f7ebcb1208087235334aa6c8f158173aec"
+    },
+    {
+      "start_utc": "2026-12-01T09:57:43.591000000Z",
+      "end_utc": "2026-12-01T09:59:55.831000000Z",
+      "pages": 57,
+      "missing_followup": 0,
+      "log_line_sha256": "77807d631c0fe7531c2b14c99eda140082aacccaac480505e1fbf9684fcd4f99"
+    }
+  ],
+  "source_sha256": {
+    "01796106840000608000.jsonl.zst": "bf7cbe75f5264e07842a347076698175e3dd1c23ee2e223171df4a59d38e325d",
+    "01796105850013653000.jsonl.zst": "8402bf92883d733f92cc7b19428c0856607d361455a978e4c42f6c2aa566cc92",
+    "01796110740036823000.jsonl.zst": "c9d73fac99e5f359904e7d66d2a97c5b758e549d9b8b3469f2ab77005123eeab",
+    "01796117400077551000.jsonl.zst": "d92e9d994fa9c84d0e5d365949cf6edb4ef81c390b37f64034bc9cb7fc0c0d63",
+    "01796107140967767000.jsonl.zst": "000c5ec357de26f5b6d2a6b74174b955a8a26e6e770b83010ab7c0272c67053e",
+    "01796107290000841000.jsonl.zst": "e13509a979d88146713f25f7c222159fdbc504fa5bf660fc39eb14dce688c68b",
+    "01796107380037511000.jsonl.zst": "5839be4cd7b5d6a4b96fac01bc9975260659a8b3d408c6a9489694be112a0f5b",
+    "01796108520196736000.jsonl.zst": "52b0c6015d2c919dd79e90d597babf3d6760c0e87b93b52e4f933ad92383fe0c",
+    "01796109030092768000.jsonl.zst": "3fb41fd86d7b345918ff64372ce1b5f274ea7bcacb48aafb4188f0781894884e",
+    "01796111880031869000.jsonl.zst": "5f164e2884929c92e91efa04f165205ce9c2ff2f6542a8a903214c37f406d730",
+    "01796119080011221000.jsonl.zst": "6964a84617f705e193e1b063f3ed76aeb1cf2d68070c3069ecf9a3e31d13b892",
+    "01796119170011021000.jsonl.zst": "c9e79cfb6074794267ac242d2e61010703a9a392d162f5d1acf7c55d07293bf2"
+  },
+  "markets": {
+    "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+      "slug": "itf-shirok1-toshmu1-2026-12-01",
+      "selected": "Dmitrii Shirokii",
+      "selected_token": "70856802457217778641141625958337802820125140783259777280412682712664535295166",
+      "sides": [
+        "Dmitrii Shirokii",
+        "Akhmadjon Toshmukhamedov"
+      ],
+      "saved_open_row": [
+        "01796106840000608000.jsonl.zst",
+        4994
+      ],
+      "saved_open_http_utc": "2026-12-01T06:33:36.856000000Z",
+      "saved_open_recorder_utc": "2026-12-01T06:34:12.190001000Z",
+      "official_winner_at_cutoff": "Dmitrii Shirokii",
+      "close_source_rows": [
+        [
+          "01796119080011221000.jsonl.zst",
+          6367
+        ],
+        [
+          "01796119170011021000.jsonl.zst",
+          35768
+        ],
+        [
+          "01796119170011021000.jsonl.zst",
+          35769
+        ]
+      ],
+      "official_close_utc": "2026-12-01T09:57:06.948000000Z",
+      "ws_venue_utc": "2026-12-01T09:58:04.043000000Z",
+      "ws_received_utc": "2026-12-01T09:58:04.857783000Z",
+      "gamma_http_utc": "2026-12-01T09:59:55.825000000Z",
+      "recorder_and_settlement_utc": "2026-12-01T09:59:56.320119000Z"
+    },
+    "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+      "slug": "itf-qabaza1-selezn1-2026-12-01",
+      "selected": "Essa Qabazard",
+      "selected_token": "93467726966693391365946043826627446129703315645022252317741912526069750588767",
+      "sides": [
+        "Essa Qabazard",
+        "Bogdan Seleznev"
+      ],
+      "saved_open_row": [
+        "01796105850013653000.jsonl.zst",
+        4186
+      ],
+      "saved_open_http_utc": "2026-12-01T06:17:06.369000000Z",
+      "saved_open_recorder_utc": "2026-12-01T06:17:40.846673000Z",
+      "official_winner_at_cutoff": "Essa Qabazard",
+      "close_source_rows": [
+        [
+          "01796119080011221000.jsonl.zst",
+          6364
+        ],
+        [
+          "01796119170011021000.jsonl.zst",
+          35770
+        ],
+        [
+          "01796119170011021000.jsonl.zst",
+          35771
+        ]
+      ],
+      "official_close_utc": "2026-12-01T09:57:06.975000000Z",
+      "ws_venue_utc": "2026-12-01T09:58:04.040000000Z",
+      "ws_received_utc": "2026-12-01T09:58:04.857778000Z",
+      "gamma_http_utc": "2026-12-01T09:59:55.825000000Z",
+      "recorder_and_settlement_utc": "2026-12-01T09:59:56.320119000Z"
+    },
+    "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b": {
+      "slug": "itf-mirza1-ianin1-2026-12-01",
+      "selected": "Nikita Ianin",
+      "selected_token": "110813078380671935615965244142563735550697291049310893363056834889111689864795",
+      "sides": [
+        "Nadir Mirza",
+        "Nikita Ianin"
+      ],
+      "saved_open_row": [
+        "01796110740036823000.jsonl.zst",
+        13957
+      ],
+      "saved_open_http_utc": "2026-12-01T07:38:50.576000000Z",
+      "saved_open_recorder_utc": "2026-12-01T07:39:29.321932000Z",
+      "official_winner_at_cutoff": null
+    },
+    "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8": {
+      "slug": "itf-faucon1-flanne1-2026-12-01",
+      "selected": "Romain Faucon",
+      "selected_token": "91060991588222327881541199257796886504958086285733375363123368585135975412893",
+      "sides": [
+        "Romain Faucon",
+        "Josh Roe Flannelly"
+      ],
+      "saved_open_row": [
+        "01796117400077551000.jsonl.zst",
+        30662
+      ],
+      "saved_open_http_utc": "2026-12-01T09:29:47.652000000Z",
+      "saved_open_recorder_utc": "2026-12-01T09:30:21.194894000Z",
+      "official_winner_at_cutoff": null
+    }
+  },
+  "censoring": [
+    {
+      "cid": "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03",
+      "at_utc": "2026-12-01T07:12:31.391007000Z",
+      "reason": "receipt_clock_or_silence"
+    },
+    {
+      "cid": "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04",
+      "at_utc": "2026-12-01T07:12:31.391007000Z",
+      "reason": "receipt_clock_or_silence"
+    }
+  ],
+  "public_prints_for_all_known_fills": [
+    {
+      "cid": "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03",
+      "source_row": [
+        "01796107140967767000.jsonl.zst",
+        1130
+      ],
+      "received_utc": "2026-12-01T06:39:02.378596000Z",
+      "venue_utc": "2026-12-01T06:39:02.363000000Z",
+      "public_side": "SELL",
+      "public_token_name": "Dmitrii Shirokii",
+      "public_price": "0.992",
+      "public_size": "40.92",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.992",
+      "fills_by_account": {
+        "1000|0.995|conservative": "40.92",
+        "1000|0.995|estimated_cancels": "40.92",
+        "5000|0.995|conservative": "40.92",
+        "5000|0.995|estimated_cancels": "40.92"
+      }
+    },
+    {
+      "cid": "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03",
+      "source_row": [
+        "01796107140967767000.jsonl.zst",
+        1871
+      ],
+      "received_utc": "2026-12-01T06:39:06.556427000Z",
+      "venue_utc": "2026-12-01T06:39:06.557000000Z",
+      "public_side": "SELL",
+      "public_token_name": "Dmitrii Shirokii",
+      "public_price": "0.99",
+      "public_size": "581.37",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.99",
+      "fills_by_account": {
+        "1000|0.995|conservative": "9.33",
+        "1000|0.995|estimated_cancels": "9.33",
+        "5000|0.995|conservative": "9.33",
+        "5000|0.995|estimated_cancels": "9.33"
+      }
+    },
+    {
+      "cid": "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04",
+      "source_row": [
+        "01796107290000841000.jsonl.zst",
+        485
+      ],
+      "received_utc": "2026-12-01T06:41:31.839686000Z",
+      "venue_utc": "2026-12-01T06:41:31.780000000Z",
+      "public_side": "SELL",
+      "public_token_name": "Essa Qabazard",
+      "public_price": "0.992",
+      "public_size": "0.24",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.992",
+      "fills_by_account": {
+        "1000|0.995|conservative": "0.24",
+        "1000|0.995|estimated_cancels": "0.24",
+        "5000|0.995|conservative": "0.24",
+        "5000|0.995|estimated_cancels": "0.24"
+      }
+    },
+    {
+      "cid": "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04",
+      "source_row": [
+        "01796107380037511000.jsonl.zst",
+        2928
+      ],
+      "received_utc": "2026-12-01T06:43:07.634792000Z",
+      "venue_utc": "2026-12-01T06:43:07.637000000Z",
+      "public_side": "SELL",
+      "public_token_name": "Essa Qabazard",
+      "public_price": "0.992",
+      "public_size": "4.55",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.992",
+      "fills_by_account": {
+        "1000|0.995|conservative": "4.55",
+        "1000|0.995|estimated_cancels": "4.55",
+        "5000|0.995|conservative": "4.55",
+        "5000|0.995|estimated_cancels": "4.55"
+      }
+    },
+    {
+      "cid": "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04",
+      "source_row": [
+        "01796108520196736000.jsonl.zst",
+        2572
+      ],
+      "received_utc": "2026-12-01T07:02:11.256974000Z",
+      "venue_utc": "2026-12-01T07:02:11.270000000Z",
+      "public_side": "SELL",
+      "public_token_name": "Essa Qabazard",
+      "public_price": "0.991",
+      "public_size": "13.5",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.991",
+      "fills_by_account": {
+        "1000|0.995|conservative": "13.5",
+        "1000|0.995|estimated_cancels": "13.5",
+        "5000|0.995|conservative": "13.5",
+        "5000|0.995|estimated_cancels": "13.5"
+      }
+    },
+    {
+      "cid": "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04",
+      "source_row": [
+        "01796109030092768000.jsonl.zst",
+        12883
+      ],
+      "received_utc": "2026-12-01T07:10:48.453686000Z",
+      "venue_utc": "2026-12-01T07:10:48.459000000Z",
+      "public_side": "SELL",
+      "public_token_name": "Essa Qabazard",
+      "public_price": "0.991",
+      "public_size": "30.9",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.991",
+      "fills_by_account": {
+        "1000|0.995|conservative": "30.9",
+        "1000|0.995|estimated_cancels": "30.9",
+        "5000|0.995|conservative": "30.9",
+        "5000|0.995|estimated_cancels": "30.9"
+      }
+    },
+    {
+      "cid": "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b",
+      "source_row": [
+        "01796111880031869000.jsonl.zst",
+        10778
+      ],
+      "received_utc": "2026-12-01T07:58:26.261324000Z",
+      "venue_utc": "2026-12-01T07:58:23.735000000Z",
+      "public_side": "BUY",
+      "public_token_name": "Nadir Mirza",
+      "public_price": "0.01",
+      "public_size": "500",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.99",
+      "fills_by_account": {
+        "1000|0.995|conservative": "50.25",
+        "1000|0.995|estimated_cancels": "50.25",
+        "1000|0.990|estimated_cancels": "50.50",
+        "5000|0.995|conservative": "50.25",
+        "5000|0.995|estimated_cancels": "50.25",
+        "5000|0.990|estimated_cancels": "50.50"
+      }
+    },
+    {
+      "cid": "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8",
+      "source_row": [
+        "01796119080011221000.jsonl.zst",
+        28699
+      ],
+      "received_utc": "2026-12-01T09:58:19.039802000Z",
+      "venue_utc": "2026-12-01T09:58:19.052000000Z",
+      "public_side": "BUY",
+      "public_token_name": "Josh Roe Flannelly",
+      "public_price": "0.013",
+      "public_size": "391.165",
+      "public_fee_rate_bps": "0",
+      "selected_side_price": "0.987",
+      "fills_by_account": {
+        "5000|0.995|conservative": "50.25",
+        "5000|0.995|estimated_cancels": "50.25",
+        "5000|0.990|conservative": "50.50",
+        "5000|0.990|estimated_cancels": "50.50"
+      }
+    }
+  ],
+  "accounts": {
+    "1000|0.995|conservative": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "50.25",
+          "cost": "49.99875",
+          "redemption": "50.25000",
+          "known_pnl": "0.25125",
+          "unknown_shares_upper": "0.00",
+          "pnl_upper": "0.25125",
+          "held_before": "49.99875",
+          "cash_released": "50.25000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "49.19",
+          "cost": "48.94405",
+          "redemption": "49.19000",
+          "known_pnl": "0.24595",
+          "unknown_shares_upper": "1.06",
+          "pnl_upper": "0.25125",
+          "held_before": "50.00000",
+          "cash_released": "50.24595",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.49720",
+      "pair_pnl_upper": "0.50250",
+      "orders_placed": 48,
+      "capital_refusals": 10,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {
+        "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b": {
+          "shares": "50.25",
+          "cost": "49.99875"
+        }
+      },
+      "still_live_orders": 14,
+      "censored_unsettled_orders": 1,
+      "cash_free": "200.49845",
+      "cash_reserved": "799.99875",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "0.00250",
+        "action": "not_placed",
+        "reason": "capital"
+      }
+    },
+    "1000|0.995|estimated_cancels": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "50.25",
+          "cost": "49.99875",
+          "redemption": "50.25000",
+          "known_pnl": "0.25125",
+          "unknown_shares_upper": "0.00",
+          "pnl_upper": "0.25125",
+          "held_before": "49.99875",
+          "cash_released": "50.25000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "49.19",
+          "cost": "48.94405",
+          "redemption": "49.19000",
+          "known_pnl": "0.24595",
+          "unknown_shares_upper": "1.06",
+          "pnl_upper": "0.25125",
+          "held_before": "50.00000",
+          "cash_released": "50.24595",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.49720",
+      "pair_pnl_upper": "0.50250",
+      "orders_placed": 48,
+      "capital_refusals": 10,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {
+        "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b": {
+          "shares": "50.25",
+          "cost": "49.99875"
+        }
+      },
+      "still_live_orders": 14,
+      "censored_unsettled_orders": 1,
+      "cash_free": "200.49845",
+      "cash_reserved": "799.99875",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "0.00250",
+        "action": "not_placed",
+        "reason": "capital"
+      }
+    },
+    "1000|0.990|conservative": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "0.00",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "0",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.00000",
+      "pair_pnl_upper": "1.01000",
+      "orders_placed": 49,
+      "capital_refusals": 14,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {},
+      "still_live_orders": 16,
+      "censored_unsettled_orders": 1,
+      "cash_free": "150.00000",
+      "cash_reserved": "850.00000",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "0.00000",
+        "action": "not_placed",
+        "reason": "capital"
+      }
+    },
+    "1000|0.990|estimated_cancels": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "0.00",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "0",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.00000",
+      "pair_pnl_upper": "1.01000",
+      "orders_placed": 48,
+      "capital_refusals": 15,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {
+        "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b": {
+          "shares": "50.50",
+          "cost": "49.99500"
+        }
+      },
+      "still_live_orders": 15,
+      "censored_unsettled_orders": 1,
+      "cash_free": "150.00500",
+      "cash_reserved": "849.99500",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "0.00500",
+        "action": "not_placed",
+        "reason": "capital"
+      }
+    },
+    "5000|0.995|conservative": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "50.25",
+          "cost": "49.99875",
+          "redemption": "50.25000",
+          "known_pnl": "0.25125",
+          "unknown_shares_upper": "0.00",
+          "pnl_upper": "0.25125",
+          "held_before": "49.99875",
+          "cash_released": "50.25000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "49.19",
+          "cost": "48.94405",
+          "redemption": "49.19000",
+          "known_pnl": "0.24595",
+          "unknown_shares_upper": "1.06",
+          "pnl_upper": "0.25125",
+          "held_before": "50.00000",
+          "cash_released": "50.24595",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.49720",
+      "pair_pnl_upper": "0.50250",
+      "orders_placed": 58,
+      "capital_refusals": 0,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {
+        "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b": {
+          "shares": "50.25",
+          "cost": "49.99875"
+        },
+        "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8": {
+          "shares": "50.25",
+          "cost": "49.99875"
+        }
+      },
+      "still_live_orders": 24,
+      "censored_unsettled_orders": 1,
+      "cash_free": "3700.49845",
+      "cash_reserved": "1299.99875",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "3700.00250",
+        "action": "placed",
+        "reason": null
+      }
+    },
+    "5000|0.995|estimated_cancels": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "50.25",
+          "cost": "49.99875",
+          "redemption": "50.25000",
+          "known_pnl": "0.25125",
+          "unknown_shares_upper": "0.00",
+          "pnl_upper": "0.25125",
+          "held_before": "49.99875",
+          "cash_released": "50.25000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "49.19",
+          "cost": "48.94405",
+          "redemption": "49.19000",
+          "known_pnl": "0.24595",
+          "unknown_shares_upper": "1.06",
+          "pnl_upper": "0.25125",
+          "held_before": "50.00000",
+          "cash_released": "50.24595",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.49720",
+      "pair_pnl_upper": "0.50250",
+      "orders_placed": 58,
+      "capital_refusals": 0,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {
+        "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b": {
+          "shares": "50.25",
+          "cost": "49.99875"
+        },
+        "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8": {
+          "shares": "50.25",
+          "cost": "49.99875"
+        }
+      },
+      "still_live_orders": 24,
+      "censored_unsettled_orders": 1,
+      "cash_free": "3700.49845",
+      "cash_reserved": "1299.99875",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "3700.00250",
+        "action": "placed",
+        "reason": null
+      }
+    },
+    "5000|0.990|conservative": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "0.00",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "0",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.00000",
+      "pair_pnl_upper": "1.01000",
+      "orders_placed": 63,
+      "capital_refusals": 0,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {
+        "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8": {
+          "shares": "50.50",
+          "cost": "49.99500"
+        }
+      },
+      "still_live_orders": 29,
+      "censored_unsettled_orders": 1,
+      "cash_free": "3500.00000",
+      "cash_reserved": "1500.00000",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "3500.00000",
+        "action": "placed",
+        "reason": null
+      }
+    },
+    "5000|0.990|estimated_cancels": {
+      "settled_pair": {
+        "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03": {
+          "known_shares": "0.00",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        },
+        "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04": {
+          "known_shares": "0",
+          "cost": "0.00000",
+          "redemption": "0.00000",
+          "known_pnl": "0.00000",
+          "unknown_shares_upper": "50.50",
+          "pnl_upper": "0.50500",
+          "held_before": "50.00000",
+          "cash_released": "50.00000",
+          "model_fee_usd": "0"
+        }
+      },
+      "pair_pnl_known": "0.00000",
+      "pair_pnl_upper": "1.01000",
+      "orders_placed": 63,
+      "capital_refusals": 0,
+      "confirmed_loss_count": 0,
+      "open_filled_positions": {
+        "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b": {
+          "shares": "50.50",
+          "cost": "49.99500"
+        },
+        "0xb2ffc59d6b69acdbd587a4cbc91e8ee93cdfac41018271c2b0f488246b18c0b8": {
+          "shares": "50.50",
+          "cost": "49.99500"
+        }
+      },
+      "still_live_orders": 29,
+      "censored_unsettled_orders": 1,
+      "cash_free": "3450.00500",
+      "cash_reserved": "1549.99500",
+      "faucon_attempt": {
+        "at_utc": "2026-12-01T09:39:25.497000000Z",
+        "free_before": "3450.00500",
+        "action": "placed",
+        "reason": null
+      }
+    }
+  }
+}

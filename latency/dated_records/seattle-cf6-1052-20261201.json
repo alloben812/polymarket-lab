@@ -1,0 +1,696 @@
+{
+  "as_of_ns": 1796122500000000000,
+  "station_in_contract": "Seattle City Area",
+  "contract_source": "https://www.weather.gov/wrh/climate?wfo=sew",
+  "products": {
+    "SEW": {
+      "target": {
+        "correction": false,
+        "decision_protocol_utc": "2026-12-01T10:40:00.000Z",
+        "expected_station": "SEATTLE WA WFO",
+        "issued_utc": "2026-12-01T10:30:00.000Z",
+        "kind": "CF6",
+        "november": true,
+        "official_finalization_confirmed": false,
+        "period": "NOVEMBER 2026",
+        "pil": "CF6SEW",
+        "precip_inches": "5.32",
+        "product_id": "202612011030-KSEW-CXUS55-CF6SEW",
+        "station": "SEATTLE WA WFO",
+        "station_checked": true,
+        "station_relationship": "candidate station; official Seattle City Area mapping unverified",
+        "station_rule": "Seattle City Area",
+        "value_status": "numeric",
+        "text_sha256": "145eebcbce7bfd75b08e22faefd9091b78aef0d5a87ef321adbbf4243deca5dd",
+        "first_seen_utc": "2026-12-01T10:52:13.946Z",
+        "first_text_seen_utc": "2026-12-01T10:52:13.946Z",
+        "first_id_seen_utc": "2026-12-01T10:52:13.946Z",
+        "first_poll_sent_utc": "2026-12-01T10:52:13.236Z",
+        "first_poll_received_utc": "2026-12-01T10:52:13.946Z",
+        "first_poll_server_generated_utc": "2026-12-01T10:52:13.000Z",
+        "previous_poll_sent_utc": "2026-12-01T10:22:12.247Z",
+        "previous_poll_received_utc": "2026-12-01T10:22:12.963Z",
+        "previous_poll_server_generated_utc": "2026-12-01T10:22:12.000Z",
+        "last_negative_snapshot_utc": "2026-12-01T10:22:12.000Z"
+      },
+      "polling_bracket": [
+        {
+          "sent_ns": 1796120532247586000,
+          "received_ns": 1796120532963208000,
+          "body_sha256": "4b63d220ded8715741cb50fdab044786735479cb2f1d98de27e6d02c61d75ee2",
+          "membership_sha256": "767d62f0ddb28c858ee9c0badae38713d12e9556e5c9e49ee61ac49cf096f84b",
+          "count": 4,
+          "target_sha256": null
+        },
+        {
+          "sent_ns": 1796122333236174000,
+          "received_ns": 1796122333946636000,
+          "body_sha256": "26769f521776f34dbd07e6e6ad6412bc31e5e755d71a5ae6d9063161e7f80adb",
+          "membership_sha256": "62caf819631b1d84fb53037db8a9afa8511d9d5b4efe562952f5a2fe3ccaad46",
+          "count": 5,
+          "target_sha256": "145eebcbce7bfd75b08e22faefd9091b78aef0d5a87ef321adbbf4243deca5dd"
+        }
+      ],
+      "received_ns": 1796122333946636000,
+      "cf6": {
+        "text_sha256": "145eebcbce7bfd75b08e22faefd9091b78aef0d5a87ef321adbbf4243deca5dd",
+        "day_count": 30,
+        "day_30_inches": "0.52",
+        "total_inches": "5.32",
+        "preliminary_header": true,
+        "final_footer": true,
+        "trace_days": [
+          5,
+          16,
+          19,
+          21,
+          22,
+          23
+        ]
+      },
+      "prior_november_versions_without_day_30": 30,
+      "previous_cf6": {
+        "product_id": "202611301030-KSEW-CXUS55-CF6SEW",
+        "text_sha256": "3c6e967807b75cbd2b88cbdae02d5b73cbca342cacdfeedd3f5e9b33118260ee",
+        "day_count": 29,
+        "day_30_inches": null,
+        "total_inches": "4.80",
+        "preliminary_header": true,
+        "final_footer": false,
+        "trace_days": [
+          5,
+          16,
+          19,
+          21,
+          22,
+          23
+        ]
+      },
+      "previous_cli": {
+        "product_id": "202612010926-KSEW-CDUS46-CLISEW",
+        "issued_utc": "2026-12-01T09:26:00.000Z",
+        "precip_inches": "5.32",
+        "text_sha256": "8ba93e7d30d4feacbf363b9d1d83304680e509f73066d9c6312c450124523eca",
+        "first_received_ns": 1796117346067868000
+      },
+      "conditional_bucket": "5-5.75\"",
+      "cid": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072"
+    },
+    "SEA": {
+      "target": {
+        "correction": false,
+        "decision_protocol_utc": "2026-12-01T10:40:00.000Z",
+        "expected_station": "SEATTLE-TACOMA WA AIRPORT",
+        "issued_utc": "2026-12-01T10:30:00.000Z",
+        "kind": "CF6",
+        "november": true,
+        "official_finalization_confirmed": false,
+        "period": "NOVEMBER 2026",
+        "pil": "CF6SEA",
+        "precip_inches": "6.07",
+        "product_id": "202612011030-KSEW-CXUS55-CF6SEA",
+        "station": "SEATTLE-TACOMA WA AIRPORT",
+        "station_checked": true,
+        "station_relationship": "separate airport control, unverified for contract",
+        "station_rule": "Seattle City Area",
+        "value_status": "numeric",
+        "text_sha256": "83353a46cb5a84a4b78bd364e7e3388dfc775200b85675ffa14babd8f429ea1c",
+        "first_seen_utc": "2026-12-01T10:52:19.232Z",
+        "first_text_seen_utc": "2026-12-01T10:52:19.232Z",
+        "first_id_seen_utc": "2026-12-01T10:52:19.232Z",
+        "first_poll_sent_utc": "2026-12-01T10:52:18.574Z",
+        "first_poll_received_utc": "2026-12-01T10:52:19.232Z",
+        "first_poll_server_generated_utc": "2026-12-01T10:52:19.000Z",
+        "previous_poll_sent_utc": "2026-12-01T10:22:17.425Z",
+        "previous_poll_received_utc": "2026-12-01T10:22:18.293Z",
+        "previous_poll_server_generated_utc": "2026-12-01T10:22:17.000Z",
+        "last_negative_snapshot_utc": "2026-12-01T10:22:17.000Z"
+      },
+      "polling_bracket": [
+        {
+          "sent_ns": 1796120537425743000,
+          "received_ns": 1796120538293102000,
+          "body_sha256": "250090f572b01d5cbab725214c8fb38b8bae5abe5c71010a15459278c217de45",
+          "membership_sha256": "564bc58893b68768e3f0bd99405537411a887f871bbbb61e08586f869468daf5",
+          "count": 4,
+          "target_sha256": null
+        },
+        {
+          "sent_ns": 1796122338574447000,
+          "received_ns": 1796122339232373000,
+          "body_sha256": "f0d9291073a29d56944e215cc64a8d0dd0ac728f7c51ba217243925452d7bca5",
+          "membership_sha256": "f5bf67440bdac443effac3f7f3a2d03746564be915e48951194fd2b547cca7f8",
+          "count": 5,
+          "target_sha256": "83353a46cb5a84a4b78bd364e7e3388dfc775200b85675ffa14babd8f429ea1c"
+        }
+      ],
+      "received_ns": 1796122339232373000,
+      "cf6": {
+        "text_sha256": "83353a46cb5a84a4b78bd364e7e3388dfc775200b85675ffa14babd8f429ea1c",
+        "day_count": 30,
+        "day_30_inches": "0.44",
+        "total_inches": "6.07",
+        "preliminary_header": true,
+        "final_footer": true,
+        "trace_days": [
+          16,
+          18,
+          22
+        ]
+      },
+      "prior_november_versions_without_day_30": 29,
+      "previous_cf6": {
+        "product_id": "202611301030-KSEW-CXUS55-CF6SEA",
+        "text_sha256": "d533117fd7c3d8ac4ed0506a54557fdfe0263f55b522514f4d362d33f87efdfb",
+        "day_count": 29,
+        "day_30_inches": null,
+        "total_inches": "5.63",
+        "preliminary_header": true,
+        "final_footer": false,
+        "trace_days": [
+          16,
+          18,
+          22
+        ]
+      },
+      "previous_cli": {
+        "product_id": "202612010926-KSEW-CDUS46-CLISEA",
+        "issued_utc": "2026-12-01T09:26:00.000Z",
+        "precip_inches": "6.07",
+        "text_sha256": "52e4c122f8a94fc994b651465be5be3f74a0a33d7bd659d8319fd288690c180d",
+        "first_received_ns": 1796118122473415000
+      },
+      "conditional_bucket": "5.75-6.75\"",
+      "cid": "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69"
+    }
+  },
+  "monthly_clm_at_cutoff": [],
+  "gamma": {
+    "response_received_ms": 1796121470406,
+    "response_sha256": "1911e859e3a80e06f03a5f9e98ed24803549449e2289d97543ef6b6e9f43783f",
+    "state_sha256": "9b1dd43f3f15c220f0f8450c7c331a8d7c46f12db0f874e5e756850764539d7a",
+    "event_closed": false,
+    "legs": {
+      "<3\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null
+      },
+      "3-4.5\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null
+      },
+      "4.5-5\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null
+      },
+      "5-5.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null
+      },
+      "5.75-6.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null
+      },
+      "6.75-7.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null
+      },
+      ">7.75\"": {
+        "closed": false,
+        "uma": null,
+        "outcome": null
+      }
+    }
+  },
+  "tokens": {
+    "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072": {
+      "yes": "2882360066836761196989569942316667046020676802223122007709265590523434406413",
+      "no": "71436554573447760225030674058911702445843897018294025768960515196515348578858"
+    },
+    "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69": {
+      "yes": "103231816104270770427841836899453019625360731019134738550685605880641395588993",
+      "no": "97475583235216494176318138468883720109899847903877827140443248272315330667231"
+    }
+  },
+  "source": {
+    "start_ns": 1796121600000000000,
+    "end_exclusive_ns": 1796122500000000000,
+    "segments_sha256": {
+      "01796121300011534000.jsonl.zst": "0c4b67f0a717dbee3730a727efa960f92a318662ee058861ce918496822e970b",
+      "01796121600016314000.jsonl.zst": "0a6c5f51a5ff356cb4d6c46d8b78fd6814c7dcf376ed501545f2205fdcf36bf4",
+      "01796121900028214000.jsonl.zst": "3dda1b68db8fc4d2d3f84b1380f77443b1f2abe88ca1ddb176e349bfe521b413",
+      "01796122200049705000.jsonl.zst": "0a7e04068b1567a15e485a9042801df31284a2a007ac9a364de61bb5c9a39e2b"
+    },
+    "ws_trades": [],
+    "canonical_depth_updates_in_five_seconds": {
+      "1796121600000000000": 0,
+      "1796122320000000000": 0,
+      "1796122380000000000": 0
+    }
+  },
+  "book_marks": {
+    "formal": {
+      "ns": 1796121600000000000,
+      "books": {
+        "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072": {
+          "yes_ask": [
+            "0.993",
+            "101"
+          ],
+          "no_ask": [
+            "0.085",
+            "454"
+          ],
+          "yes_bid": [
+            "0.915",
+            "454"
+          ],
+          "no_bid": [
+            "0.007",
+            "101"
+          ],
+          "canonical_book_at_ns": 1796121592155732000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.083",
+              "83"
+            ],
+            "bid": [
+              "0.009",
+              "7"
+            ],
+            "received_ns": 1796120177451991000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        },
+        "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69": {
+          "yes_ask": [
+            "0.014",
+            "150"
+          ],
+          "no_ask": [
+            "0.997",
+            "200"
+          ],
+          "yes_bid": [
+            "0.003",
+            "200"
+          ],
+          "no_bid": [
+            "0.986",
+            "150"
+          ],
+          "canonical_book_at_ns": 1796121592089854000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.995",
+              "190"
+            ],
+            "bid": [
+              "0.986",
+              "150"
+            ],
+            "received_ns": 1796119988542914000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        }
+      }
+    },
+    "prior_minute": {
+      "ns": 1796122320000000000,
+      "books": {
+        "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072": {
+          "yes_ask": [
+            "0.991",
+            "107"
+          ],
+          "no_ask": [
+            "0.066",
+            "83"
+          ],
+          "yes_bid": [
+            "0.934",
+            "83"
+          ],
+          "no_bid": [
+            "0.009",
+            "107"
+          ],
+          "canonical_book_at_ns": 1796122294839259000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.083",
+              "83"
+            ],
+            "bid": [
+              "0.009",
+              "7"
+            ],
+            "received_ns": 1796120177451991000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        },
+        "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69": {
+          "yes_ask": [
+            "0.014",
+            "150"
+          ],
+          "no_ask": [
+            "0.997",
+            "200"
+          ],
+          "yes_bid": [
+            "0.003",
+            "200"
+          ],
+          "no_bid": [
+            "0.986",
+            "150"
+          ],
+          "canonical_book_at_ns": 1796122311851398000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.995",
+              "190"
+            ],
+            "bid": [
+              "0.986",
+              "150"
+            ],
+            "received_ns": 1796119988542914000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        }
+      }
+    },
+    "just_before_first": {
+      "ns": 1796122333946635999,
+      "books": {
+        "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072": {
+          "yes_ask": [
+            "0.991",
+            "107"
+          ],
+          "no_ask": [
+            "0.066",
+            "83"
+          ],
+          "yes_bid": [
+            "0.934",
+            "83"
+          ],
+          "no_bid": [
+            "0.009",
+            "107"
+          ],
+          "canonical_book_at_ns": 1796122333939047000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.083",
+              "83"
+            ],
+            "bid": [
+              "0.009",
+              "7"
+            ],
+            "received_ns": 1796120177451991000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        },
+        "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69": {
+          "yes_ask": [
+            "0.012",
+            "150"
+          ],
+          "no_ask": [
+            "0.997",
+            "200"
+          ],
+          "yes_bid": [
+            "0.003",
+            "200"
+          ],
+          "no_bid": [
+            "0.988",
+            "150"
+          ],
+          "canonical_book_at_ns": 1796122333800203000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.995",
+              "190"
+            ],
+            "bid": [
+              "0.986",
+              "150"
+            ],
+            "received_ns": 1796119988542914000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        }
+      }
+    },
+    "wfo": {
+      "ns": 1796122333946636000,
+      "books": {
+        "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072": {
+          "yes_ask": [
+            "0.991",
+            "107"
+          ],
+          "no_ask": [
+            "0.066",
+            "83"
+          ],
+          "yes_bid": [
+            "0.934",
+            "83"
+          ],
+          "no_bid": [
+            "0.009",
+            "107"
+          ],
+          "canonical_book_at_ns": 1796122333939047000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.083",
+              "83"
+            ],
+            "bid": [
+              "0.009",
+              "7"
+            ],
+            "received_ns": 1796120177451991000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        },
+        "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69": {
+          "yes_ask": [
+            "0.012",
+            "150"
+          ],
+          "no_ask": [
+            "0.997",
+            "200"
+          ],
+          "yes_bid": [
+            "0.003",
+            "200"
+          ],
+          "no_bid": [
+            "0.988",
+            "150"
+          ],
+          "canonical_book_at_ns": 1796122333800203000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.995",
+              "190"
+            ],
+            "bid": [
+              "0.986",
+              "150"
+            ],
+            "received_ns": 1796119988542914000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        }
+      }
+    },
+    "airport": {
+      "ns": 1796122339232373000,
+      "books": {
+        "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072": {
+          "yes_ask": [
+            "0.991",
+            "107"
+          ],
+          "no_ask": [
+            "0.066",
+            "83"
+          ],
+          "yes_bid": [
+            "0.934",
+            "83"
+          ],
+          "no_bid": [
+            "0.009",
+            "107"
+          ],
+          "canonical_book_at_ns": 1796122333939047000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.083",
+              "83"
+            ],
+            "bid": [
+              "0.009",
+              "7"
+            ],
+            "received_ns": 1796120177451991000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        },
+        "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69": {
+          "yes_ask": [
+            "0.012",
+            "150"
+          ],
+          "no_ask": [
+            "0.997",
+            "200"
+          ],
+          "yes_bid": [
+            "0.003",
+            "200"
+          ],
+          "no_bid": [
+            "0.988",
+            "150"
+          ],
+          "canonical_book_at_ns": 1796122335168433000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.995",
+              "190"
+            ],
+            "bid": [
+              "0.986",
+              "150"
+            ],
+            "received_ns": 1796119988542914000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        }
+      }
+    },
+    "first_causal": {
+      "ns": 1796122380000000000,
+      "books": {
+        "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072": {
+          "yes_ask": [
+            "0.991",
+            "107"
+          ],
+          "no_ask": [
+            "0.066",
+            "83"
+          ],
+          "yes_bid": [
+            "0.934",
+            "83"
+          ],
+          "no_bid": [
+            "0.009",
+            "107"
+          ],
+          "canonical_book_at_ns": 1796122354158542000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.083",
+              "83"
+            ],
+            "bid": [
+              "0.009",
+              "7"
+            ],
+            "received_ns": 1796120177451991000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        },
+        "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69": {
+          "yes_ask": [
+            "0.012",
+            "150"
+          ],
+          "no_ask": [
+            "0.997",
+            "200"
+          ],
+          "yes_bid": [
+            "0.003",
+            "200"
+          ],
+          "no_bid": [
+            "0.988",
+            "150"
+          ],
+          "canonical_book_at_ns": 1796122374165804000,
+          "last_sized_direct_no": {
+            "ask": [
+              "0.995",
+              "190"
+            ],
+            "bid": [
+              "0.986",
+              "150"
+            ],
+            "received_ns": 1796119988542914000,
+            "matches_derived_top_and_sizes": false,
+            "same_venue_time": false
+          }
+        }
+      }
+    }
+  },
+  "previous_ticket": {
+    "fee_usd": "0.271653",
+    "legs": [
+      [
+        "0.44",
+        "15.000000"
+      ],
+      [
+        "0.45",
+        "40.000000"
+      ],
+      [
+        "0.46",
+        "54.626841"
+      ]
+    ],
+    "net_if_no_loses_usd": "-50.000000",
+    "net_if_no_wins_usd": "59.626841",
+    "shares": "109.626841",
+    "spend_before_fee_usd": "49.728347",
+    "total_usd": "50.000000"
+  },
+  "previous_ticket_receipt_sha256": "3b0910a974a42babd7362fdeaa7fcbfcc350cd6abe347e63f73b39f7f5c70e6e"
+}

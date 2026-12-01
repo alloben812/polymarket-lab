@@ -1,0 +1,86 @@
+{
+  "R20_all": {
+    "listed_selected": 11934,
+    "threshold_ambiguous_excluded": 7,
+    "threshold_ambiguous_included": 0,
+    "unknown": 6411
+  },
+  "R20_by_list_coverage": {
+    "both_lists_complete": {
+      "listed_selected": 4975,
+      "threshold_ambiguous_excluded": 1,
+      "threshold_ambiguous_included": 0,
+      "unknown": 419
+    },
+    "partial_lists": {
+      "listed_selected": 6959,
+      "threshold_ambiguous_excluded": 6,
+      "threshold_ambiguous_included": 0,
+      "unknown": 5992
+    }
+  },
+  "R20_definition": "Observed CID-minute with selected daily rate >=20 (multi, else current); unknown if observed_competitor is null. Unseen CIDs have no denominator entry.",
+  "all_pairs": {
+    "both_books": 22697,
+    "listed": 103485,
+    "zero_pair_minutes": 6
+  },
+  "completed_lists": {
+    "current": 12,
+    "multi": 5
+  },
+  "earlier_nonoverlapping_with_target": {
+    "maximum_zero_pair_minutes": 3,
+    "minimum": {
+      "both_books": 36781,
+      "listed": 98804,
+      "zero_pair_minutes": 3
+    },
+    "minimum_start_utc": "2026-12-01T04:33:00.000+00:00",
+    "windows": 663
+  },
+  "next_minutes": [
+    {
+      "both_books": 8616,
+      "listed": 8617,
+      "targeted_accepted": 9,
+      "targeted_requested": 9,
+      "utc": "2026-12-01T08:11:00.000+00:00"
+    },
+    {
+      "both_books": 240,
+      "listed": 8610,
+      "targeted_accepted": 0,
+      "targeted_requested": 0,
+      "utc": "2026-12-01T08:12:00.000+00:00"
+    },
+    {
+      "both_books": 8597,
+      "listed": 8598,
+      "targeted_accepted": 18,
+      "targeted_requested": 18,
+      "utc": "2026-12-01T08:13:00.000+00:00"
+    }
+  ],
+  "paper_samples": {
+    "distinct_by_status": {
+      "known": 8,
+      "unknown": 37
+    },
+    "distinct_cid_minutes": 45,
+    "observations": {
+      "known": 17,
+      "unknown": 82
+    }
+  },
+  "start_utc": "2026-12-01T07:59:00.000+00:00",
+  "stop_exclusive_utc": "2026-12-01T08:11:00.000+00:00",
+  "zero_pair_minutes_utc": [
+    "2026-12-01T07:59:00.000+00:00",
+    "2026-12-01T08:01:00.000+00:00",
+    "2026-12-01T08:04:00.000+00:00",
+    "2026-12-01T08:06:00.000+00:00",
+    "2026-12-01T08:08:00.000+00:00",
+    "2026-12-01T08:10:00.000+00:00"
+  ]
+}

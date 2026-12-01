@@ -13,7 +13,7 @@ KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale
 panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
 signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
-paper-no-temperature paper-extreme-mid pool-share-hourly""".split()
+paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists""".split()
 LIMIT = 256 * 1024
 
 
@@ -564,13 +564,49 @@ def signal_progress(data, result):
         )
 
 
+def dated_progress(data, result):
+    folder = data / "dated-records"
+    recorder = read(folder / "recorder/status.json")
+    iem = read(folder / "iem/status.json")
+    for study, key in (("RND2-02", "dated-lists"), ("RND2-04", "dated-precip")):
+        group = recorder.get("by_study", {}).get(study, {})
+        if not group and not (study == "RND2-04" and iem):
+            continue
+        known = group.get("seeded_markets")
+        counter = (
+            f"Рынков с исходным стаканом — {num(known)} из {num(group.get('markets'))}"
+            f" · сообщений о сделках WS — {num(group.get('trades'))}"
+        )
+        stamp = utc(group.get("last_data_utc"))
+        live_books = (
+            bool(known) and recorder.get("state") == "streaming"
+            and running("recording", utc(recorder.get("updated_utc")), 3) == ACTIVE
+        )
+        active = live_books
+        if study == "RND2-04":
+            products = iem.get("november_products")
+            if isinstance(products, int):
+                counter += f" · ноябрьских продуктов IEM — {num(products)}"
+            else:
+                counter += " · ждём первый отчёт IEM"
+            poll = utc(iem.get("last_poll_utc"))
+            if poll:
+                stamp = max(filter(None, [stamp, poll]))
+                active = active or (
+                    iem.get("state") in {"observing", "polling"}
+                    and running("recording", poll, 15) == ACTIVE
+                )
+        result[key] = item(counter, stamp, ACTIVE if active else WAITING)
+
+
 def progress(data: Path) -> dict[str, dict]:
     """Read only bounded summaries, filenames and small indexed SQLite lookups."""
-    data = Path(data)
+    data = Path(data).resolve()
     result = {key: item() for key in KEYS}
     tape_progress(data, result)
     research_progress(data, result)
     earlier_progress(data, result)
     signal_progress(data, result)
+    dated_progress(data, result)
     apply_registry(result, data)
     return result

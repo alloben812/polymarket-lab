@@ -17,6 +17,22 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert not path.exists()
 
 
+def test_dated_tasks_require_evidence_for_their_own_markets(tmp_path):
+    now = datetime.now(UTC).isoformat()
+    path = tmp_path / "dated-records/recorder/status.json"
+    by_study = {
+        "RND2-02": {"seeded_markets": 0, "markets": 100, "trades": 0},
+        "RND2-04": {"seeded_markets": 20, "markets": 20, "trades": 3, "last_data_utc": now},
+    }
+    write(path, state="streaming", by_study=by_study, updated_utc=now)
+    rows = progress(tmp_path)
+    assert rows["dated-lists"]["state"] == WAITING
+    assert rows["dated-precip"]["state"] == ACTIVE
+    assert "20 из 20" in rows["dated-precip"]["counter"]
+    write(path, state="protected_macro_window", by_study=by_study, updated_utc=now)
+    assert progress(tmp_path)["dated-precip"]["state"] == WAITING
+
+
 def test_two_day_archive_keeps_completed_hours_visible_after_restart(tmp_path):
     folder = tmp_path / "lead3-archive/semantic-2051"
     name = "hours/2026-08-18/2026-08-18T14"

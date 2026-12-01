@@ -800,6 +800,59 @@ def snapshot():
             else settlement.get("state"),
             tone="scheduled",
         )
+    dated = DATA / "dated-records"
+    inventory = read(dated / "catalog-status.json")
+    if inventory:
+        job = "dated-records-catalog"
+        current = inventory.get("stage") == "enumerated"
+        if processes.get(job):
+            tracked.append(job)
+        add(
+            "RND2-02 / 04",
+            "Обновление списка рынков",
+            job,
+            f"Событий — {n(inventory.get('events'))} · рынков — {n(inventory.get('markets'))}",
+            "Список охватывает три города и три годовые публикации.",
+            modified(dated / "catalog-status.json"),
+            phase=("обновляет каталог" if processes.get(job) else "между проверками")
+            if current else "ожидает полной проверки каталога",
+            tone="ok" if current and processes.get(job) else "scheduled",
+        )
+    stream = read(dated / "recorder/status.json")
+    if stream:
+        tracked.append("dated-records")
+        studies = stream.get("by_study", {})
+        annual = studies.get("RND2-02", {})
+        rain = studies.get("RND2-04", {})
+        streaming = stream.get("state") == "streaming"
+        add(
+            "RND2-02 / 04",
+            "Стаканы и сделки годовых списков и осадков",
+            "dated-records",
+            f"Годовые списки — {n(annual.get('seeded_markets'))} из {n(annual.get('markets'))}"
+            f" · осадки — {n(rain.get('seeded_markets'))} из {n(rain.get('markets'))}",
+            f"Рынки с исходным стаканом. Сообщений о сделках — {n(stream.get('trades'))},"
+            f" разрывов — {n(stream.get('gaps'))}.",
+            modified(dated / "recorder/status.json"),
+            60,
+            phase=None if streaming else "ожидает записи",
+            tone="ok" if streaming else "scheduled",
+        )
+    weather = read(dated / "iem/status.json")
+    if weather:
+        tracked.append("dated-records-iem")
+        healthy = weather.get("state") in {"polling", "observing"}
+        add(
+            "RND2-04",
+            "Отчёты метеослужбы США через IEM",
+            "dated-records-iem",
+            f"Текстов — {n(weather.get('products'))} · за ноябрь — {n(weather.get('november_products'))}",
+            "Сохраняются время выпуска и первый ответ Mac с каждым текстом.",
+            modified(dated / "iem/status.json"),
+            900,
+            phase=None if healthy else "приём отчётов приостановлен",
+            tone="ok" if healthy else "scheduled",
+        )
     comparison = DATA / "archive_compare"
     available = read(comparison / "availability.json")
     if available:

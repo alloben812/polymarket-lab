@@ -1,15 +1,17 @@
 """R4-05 check of the book walks: a second implementation (numpy cumulative sums instead of the loops of s5_entries.py) re-prices a hash-chosen sample of rule F entries
 (entry fill, fee, and the sale into bids where the exit came from bids) from the stored snapshots and compares with entries_all.parquet."""
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 5)))
 import hashlib, json, os
 import numpy as np, pandas as pd, pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
-D = "/home/user/polymarket-lab/data/round4_r05_birth_favourite"
+D = (_REPO + "/data/round4_r05_birth_favourite")
 E = pd.read_parquet(f"{D}/entries_all.parquet")
 F = E[(E.variant == "F") & (E.status == "ok")].copy()
 F["h"] = [hashlib.sha256(("r405walk" + c).encode()).hexdigest() for c in F["cid"]]
 S = F.sort_values("h").head(120)
 TR = pd.read_parquet(f"{D}/triggers.parquet").set_index(["cid", "kind"])
-hours = sorted(f[:13] for f in os.listdir(f"{D}/hours") if f.endswith(".snap.parquet"))
-SN = pa.concat_tables([pq.read_table(f"{D}/hours/{h}.snap.parquet") for h in hours])
+hours = sorted(f[:13] for f in os.listdir(f"{D}/hours_final") if f.endswith(".snap.parquet"))
+SN = pa.concat_tables([pq.read_table(f"{D}/hours_final/{h}.snap.parquet") for h in hours], promote_options="permissive")
 SN = SN.filter(pc.and_(pc.is_in(SN["cid"], value_set=pa.array(S["cid"].unique())), pc.equal(SN["delay_ms"], 60000))).to_pandas().set_index(["cid", "kind", "phase"])
 bad = 0; n = 0; maxd = 0.0
 for r in S.itertuples():

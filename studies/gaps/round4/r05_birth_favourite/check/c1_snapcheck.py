@@ -2,21 +2,24 @@
 trigger, the raw hour file is read again (one hour, deleted afterwards), the canonical token's book is replayed by a plain loop (no heap, no batching), and the book at
 trigger + 5 s / 60 s / 300 s is compared level by level with the stored snapshot.
 usage: python3 -I c1_snapcheck.py <hour tag> <n markets>"""
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 5)))
 import hashlib, json, os, re, subprocess, sys
 import numpy as np, pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
-D = "/home/user/polymarket-lab/data/round4_r05_birth_favourite"
+D = (_REPO + "/data/round4_r05_birth_favourite")
 tag, nmax = sys.argv[1], int(sys.argv[2])
 DS = "https://huggingface.co/datasets/chitoyuuri/polymarket-l2-v3-1-archive/resolve/main/v3.1"
 API = "https://huggingface.co/api/datasets/chitoyuuri/polymarket-l2-v3-1-archive/tree/main/v3.1"
 UA = "research-probe/1.0"
+import datetime as dt
 day, hh = tag[:10], tag[11:13]
 H = 3600000
+HEND = int(dt.datetime.strptime(tag, "%Y-%m-%dT%H").replace(tzinfo=dt.timezone.utc).timestamp() * 1000) + H
 tg = pq.read_table(f"{D}/hours/{tag}.trig.parquet").to_pandas()
 fs = pq.read_table(f"{D}/hours/{tag}.fs.parquet").to_pandas().set_index("cid")["t_first"]
-sn = pa.concat_tables([pq.read_table(f"{D}/hours/{h}.snap.parquet") for h in sorted(f[:13] for f in os.listdir(f"{D}/hours") if f.endswith(".snap.parquet"))]).to_pandas()
+sn = pa.concat_tables([pq.read_table(f"{D}/hours/{h}.snap.parquet") for h in sorted(f[:13] for f in os.listdir(f"{D}/hours") if f.endswith(".snap.parquet"))], promote_options="permissive").to_pandas()
 tg = tg[tg["kind"] == "F"]
 tg = tg[tg["cid"].isin(fs.index)]                     # market first seen in this very hour
-tg = tg[(tg["t"] - tg["cid"].map(fs)) < 30 * 60000]
 tg["h"] = [hashlib.sha256(("r405check" + c).encode()).hexdigest() for c in tg["cid"]]
 tg = tg.sort_values("h").head(nmax)
 print("sample triggers", len(tg))
@@ -43,6 +46,7 @@ for cat in cats:
         pf = pq.ParquetFile(p)
         for g in range(pf.num_row_groups):
             t = pf.read_row_group(g, columns=["event_type", "timestamp", "recv_lag_ms", "market", "asset_id", "price", "size", "side", "row_ordinal", "bids", "asks"])
+            t = t.set_column(t.schema.get_field_index("timestamp"), "timestamp", t["timestamp"].cast(pa.int64()))
             mk = t["market"]
             m = np.array([x in wb for x in (mk.to_pylist())], dtype=bool)
             if m.any():
@@ -54,12 +58,13 @@ for cat in cats:
         can = sn[(sn["cid"] == c)]["canon"].iloc[0]
         evs = []
         for r in ev:
-            if r["market"] != cb or r["asset_id"].hex() != can: continue
+            if r["market"] != cb or r["asset_id"] is None or r["asset_id"].hex() != can: continue
             if r["event_type"] not in ("book", "price_change"): continue
             evs.append((r["timestamp"] + r["recv_lag_ms"], 0 if r["event_type"] == "book" else 1, r["row_ordinal"], r))
         evs.sort(key=lambda x: x[:3])
         for _, row in sn[(sn["cid"] == c) & (sn["phase"] == 0)].iterrows():
             due = row["due"]
+            if due >= HEND: continue          # events after the hour end are not in this file
             bids, asks = {}, {}
             for t_, k_, _, r in evs:
                 if t_ > due: break

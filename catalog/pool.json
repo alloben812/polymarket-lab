@@ -22,29 +22,32 @@
   "другое"
  ],
  "counts": {
-  "entries_total": 229,
+  "entries_total": 306,
   "by_state_all_entries": {
-   "идея": 169,
-   "измерено по лентам": 9,
-   "измерено по стаканам": 10,
-   "бумага": 0,
+   "идея": 229,
+   "измерено по лентам": 8,
+   "измерено по стаканам": 17,
+   "бумага": 3,
    "живой замер": 1,
-   "закрыта": 40
+   "закрыта": 48
   },
   "by_group": {
-   "main": 70,
-   "idea": 132,
+   "main": 72,
+   "idea": 133,
    "coverage": 10,
-   "catalog": 17
+   "catalog": 17,
+   "round1": 30,
+   "round2": 28,
+   "round3": 16
   },
-  "main_entries": 70,
+  "main_entries": 72,
   "by_state_main_entries": {
    "идея": 27,
-   "измерено по лентам": 7,
+   "измерено по лентам": 5,
    "измерено по стаканам": 7,
-   "бумага": 0,
+   "бумага": 3,
    "живой замер": 1,
-   "закрыта": 28
+   "закрыта": 29
   },
   "catalog_strategies": 109,
   "catalog_strategies_by_state": {
@@ -54,7 +57,8 @@
    "бумага": 0,
    "живой замер": 0,
    "закрыта": 47
-  }
+  },
+  "recounted": "2026-12-01 10:12 UTC, from the entries of this file (the earlier figures were of 30.11 and did not include rounds 1-3 and later leads)"
  },
  "open_leads_in_order": [
   "R01-rewards-map",
@@ -7569,18 +7573,18 @@
    "kind": "покупка без сигнала",
    "mechanism": "В первые часы нового рынка дешёвые исходы покупают слишком дорого, а дорогие продают слишком дёшево. Покупка исхода, который первые покупатели берут по 0,70–0,90, и продажа через сутки или удержание до исхода.",
    "markets": "новые рынки вне спорта, киберспорта и коротких крипторынков в возрасте 0–6 часов",
-   "state": "измерено по стаканам",
-   "best_number": "Описательно, R4-04, рождения 20–23.11: покупки по 0,70–0,90 на 162 тыс. USD прибавили 8,2 % за сутки и 12,6 % к исходу; дороже 0,90 на 346 тыс. — 2,4 % и 3,7 %; дешевле 0,30 на 68 тыс. — минус 46–51 % за сутки. Интервалов нет; 45 % оборота — суточные крипторынки.",
-   "source": "studies/gaps/round4/r04_first_takers/out/tables.md, таблица 2; audit.md",
-   "independent_audit": "числа таблицы проверены проверяющим R4-04 как часть переписи; сама гипотеза не проверялась",
-   "why_closed_or_held": "Найдено в описательной таблице после расчёта: это гипотеза, а не результат. Может держаться на нескольких событиях и на исходах одной недели.",
-   "next_step": "R4-05: правило записано до расчёта и проверяется на часах 25–29.11, которых перепись не читала; цены исполнения по стакану, комиссия берущего, выход по лучшей покупке через 24 часа.",
-   "next_owner": "координатор",
+   "state": "закрыта",
+   "best_number": "R4-05, правило записано до расчёта, рождения 25–28.11 (их перепись R4-04 не читала): 375 входов в 227 событиях на 6 869 USD с комиссиями; итог на выходе в заявки покупателей через 24 часа −11,06 % (интервал по событиям −12,80 %…−9,40 %), по середине −6,81 %, до исхода −5,60 % (исход известен для 64,6 % суммы). Описательно: сами первые покупки по 0,70–0,90 (59 тыс. USD) через сутки +3,6 % (−0,1 %…+7,4 %), к исходу +9,6 % (+1,5 %…+16,2 %).",
+   "source": "studies/gaps/round4/r05_birth_favourite/results.md, out/tables.md, audit.md; гипотеза — studies/gaps/round4/r04_first_takers/out/tables.md, таблица 2",
+   "independent_audit": "R4-05: HOLDS, все решающие числа и 22 строки разбивки пересчитаны своим кодом; пересчёт координатора по out/entries_F.csv совпал",
+   "why_closed_or_held": "KILL по записанному правилу: минус в каждый из четырёх дней, в обеих полосах цены, в обоих возрастах и во всех категориях с заметным числом входов; не зависит от комиссий, от задержки входа (5, 60, 300 секунд) и от трёх крупнейших событий. У 31,7 % сигналов через минуту уже нет продавца не дороже 0,90, вход в среднем на 2,8 цента дороже первой покупки. Первые покупатели дорогого исхода в сумме правы, идущий следом — нет.",
+   "next_step": "Закрыта. Не возвращать без нового механизма: кто именно первые покупатели, по открытым данным без сбора кошельков не узнать.",
+   "next_owner": "",
    "capital": "200 USD",
    "files_disagree": "",
-   "hindsight": true,
-   "promise_rank": 2,
-   "measured_on": "по стаканам (описательно)",
+   "hindsight": false,
+   "promise_rank": 0,
+   "measured_on": "по стаканам (правило до расчёта, R4-05)",
    "group": "main",
    "parent": "RND3-04",
    "catalog_numbers": []
@@ -8714,7 +8718,8 @@
  "round4_results": {
   "R4-01 (R15)": "CANDIDATE (audit HOLDS): first six hours of new rewarded markets, formula reward 567.17 USD against fills of -46.35 USD on 91 markets of 26-27 Nov; permits nothing with money; the live measurement decides",
   "R4-02 (RND3-01)": "SHORT (audit HOLDS, thin margin 0.823 vs 0.80): leaving at the first competitor or at 2 h keeps 82% of the six-hour net on one sixth of the collateral-hours; 13 fills instead of 67; permits nothing with money",
-  "R4-04 (RND3-04, B14)": "NEUTRAL (audit HOLDS): first takers of new non-sports markets buy 175K USD a day at age 0-6 h and are down 1.7% at +24 h (CI -5.0%..+1.9%); descriptive split by price paid shows a strong favourite-longshot pattern, taken to R4-05"
+  "R4-04 (RND3-04, B14)": "NEUTRAL (audit HOLDS): first takers of new non-sports markets buy 175K USD a day at age 0-6 h and are down 1.7% at +24 h (CI -5.0%..+1.9%); descriptive split by price paid shows a strong favourite-longshot pattern, taken to R4-05",
+  "R4-05 (B15)": "KILL (audit HOLDS): following the first taker buy at 0.70-0.90 in a new non-sports market 60 s later (20 USD at asks up to 0.90, sold into bids at +24 h, fees) lost 11.1% on 375 entries in 227 events of 25-28 Nov (event bootstrap -12.8%..-9.4%); -6.8% at the midpoint, -5.6% held to the outcome (64.6% of cost known); the first takers themselves were up 3.6% at +24 h and 9.6% at the outcome"
  },
  "round3": {
   "clock_utc": "2026-12-01 (date -u: начало 05:29:26 UTC)",

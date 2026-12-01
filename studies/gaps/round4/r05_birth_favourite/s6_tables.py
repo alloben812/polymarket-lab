@@ -1,12 +1,14 @@
 """R4-05 step C: deciding numbers, verdict (INCONCLUSIVE conditions first), tables 1-6 and the checks. Reads entries_all.parquet (s5_entries.py),
 prints.parquet and markets.parquet (s4_marks.py). Writes out/*.csv, out/numbers.json, out/tables.md."""
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 4)))
 import glob, json, os, time
 import numpy as np, pandas as pd
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
 
-D = "/home/user/polymarket-lab/data/round4_r05_birth_favourite"
-OUT = "/home/user/polymarket-lab/studies/gaps/round4/r05_birth_favourite/out"
-R4OUT = "/home/user/polymarket-lab/studies/gaps/round4/r04_first_takers/out"
+D = (_REPO + "/data/round4_r05_birth_favourite")
+OUT = (_REPO + "/studies/gaps/round4/r05_birth_favourite/out")
+R4OUT = (_REPO + "/studies/gaps/round4/r04_first_takers/out")
 H = 3600000
 SEED, NB = 20261201, 2000
 meta = json.load(open(f"{D}/stepA.json"))
@@ -180,13 +182,13 @@ md(T4[["class", "triggers", "entries", "events", "notional", "cost", "ret_bids",
 # short crypto slug markets: descriptive only (not replayed, no book)
 sc = M[M["birth"] & (M["cls"] == "short_crypto")]
 res = {}
-for f in sorted(glob.glob(f"{D}/hours/*.res.parquet")):
+for f in sorted(glob.glob(f"{D}/hours_final/*.res.parquet")):
     t = pq.read_table(f).to_pydict()
     for c, tt, w in zip(t["cid"], t["t"], t["winner"]):
         if w is not None and c not in res: res[c] = str(int(w, 16))
 scarr = pa.array(list(sc.index))
 parts = []
-for f in sorted(glob.glob(f"{D}/hours/*.tr.parquet")):
+for f in sorted(glob.glob(f"{D}/hours_final/*.tr.parquet")):
     t = pq.read_table(f, columns=["cid", "asset", "t", "price", "size", "buy"])
     t = t.filter(pc.is_in(t["cid"], value_set=scarr))
     if t.num_rows: parts.append(t)
@@ -256,6 +258,12 @@ md(fam_t.reset_index(), "Top event families by cost (decision exit)")
 by_day = Fok.groupby("created_day").agg(entries=("cid", "size"), events=("ev_key", "nunique"), cost=("cost", "sum"), result=("res_bids", "sum"))
 by_day["ret"] = by_day["result"] / by_day["cost"]
 md(by_day.reset_index(), "By creation day")
+_ne = Fdec_all[Fdec_all["status"] == "no_entry"]; _ok = Fdec_all[Fdec_all["status"] == "ok"]
+chk["no_entry_detail"] = {"n": int(len(_ne)), "no_ask_at_all": int(_ne["best_ask"].isna().sum()), "best_ask_above_0.90": int((_ne["best_ask"] > 0.90 + 1e-9).sum()),
+                          "median_best_ask_when_above": float(_ne.loc[_ne["best_ask"] > 0.90 + 1e-9, "best_ask"].median()),
+                          "mean_trigger_price_no_entry": float(_ne["trig_price"].mean()), "mean_trigger_price_entry": float(_ok["trig_price"].mean()),
+                          "no_entry_share_by_trigger_band": {"0.70-0.80": float((Fdec_all[Fdec_all.trig_price < 0.80 - 1e-9]["status"] == "no_entry").mean()),
+                                                              "0.80-0.90": float((Fdec_all[Fdec_all.trig_price >= 0.80 - 1e-9]["status"] == "no_entry").mean())}}
 NUM["checks"] = chk
 json.dump(NUM, open(f"{OUT}/numbers.json", "w"), indent=1, default=str)
 print(json.dumps(NUM["deciding"], indent=1, default=str))

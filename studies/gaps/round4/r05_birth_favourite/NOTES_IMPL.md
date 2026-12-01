@@ -172,3 +172,19 @@ birth window shrinks as in section 2 and results.md says exactly which hours wer
   a trigger at age 6 h plus 60 s plus 24 h about 1 min after the end of the record for the last minutes of the window.
 
 Frozen copy saved at Tue Dec  1 08:14:46 UTC 2026 by `date -u` (NOTES_IMPL.frozen.md is byte-identical to NOTES_IMPL.md at that moment; later additions go to an addendum at the end of NOTES_IMPL.md only).
+
+## Addenda written after the freeze (NOTES_IMPL.frozen.md is unchanged; none of these was written after a deciding number of the full sample was seen; a code test of s4/s5/s6 ran on the first 33 hours at 08:27 UTC, 12 rule F triggers of 25 Nov 02h-05h, its numbers are not used)
+1. 08:34 UTC. Memory: the first run reached 2,383,348 KiB (2.27 GiB) resident on esports hours (0.5 s sampler; the 30 s sampler had seen 2.16 GiB), below 2.5 GB but with little margin. The pass was stopped right after a completed hour
+   (26T20, state saved) and restarted with the esports file in 2 market batches (as weather has 4); hours 25T02-26T20 came from the first run, 26T21-29T23 from the second (peak of the per-minute maxima 1,883 MiB; repair pass 1,350 MiB). Code change in `mk_extract.py` only.
+2. 09:30 UTC. The main pass finished with 117 of 118 hours: the download of 2026-11-29T19 failed four times and R4-04's loop (kept unchanged) skips such an hour and goes on, which leaves the replayed books stale
+   after the hole. Repair: `s2b_extract_fix.py` (built by `mk_extract_fix.py`, same code plus a retry and an abort on a failed hour) re-reads hours 28T12-29T23 for the markets with `nm_hour` >= 28T12 only (candidates
+   `cands_fix.parquet`, fresh state, output `hours_fix/`). These markets are the only ones with an entry or exit moment after 29T19:00 (a trigger is at most 6 h after creation, an exit 24 h after the entry).
+   `s2c_merge.py` builds `hours_final/`: for those markets every table row comes from the repair pass, for all other markets from the main pass; the two passes must agree on every snapshot and trigger before 29T19:00 (check in
+   out/check_repair_overlap.json). All analysis scripts read `hours_final/`. Hosts and request rules are unchanged; the repair downloads hours 28T12-29T23 a second time (36 hour listings and their files).
+3. Record end. In `s5_entries.py` the end of the record is the end of the last hour processed (2026-11-30 00:00 UTC), and an entry whose exit moment lies after it is `exit_after_record` even when the market has settled before
+   that moment (section 3 said so only for the missing snapshot); the entries concerned are the last minutes of the window.
+4. The refresh of gamma outcomes (`s3_refresh.py`) ran at 09:32 UTC while the repair pass was running (a second, light process; 14 gamma requests); 359 of 1,512 trigger markets were not settled in R4-04's copy, 13 records came back closed.
+5. Extra checks written after the freeze and before the full-sample numbers: `check/c1_snapcheck.py` (second replay of one raw hour), `check/c2_midcheck.py` (snapshots against R4-04's minute series), `check/c3_walkcheck.py`
+   (second implementation of the walks).
+6. 10:05 UTC. Scripts: the absolute repo path was replaced by a path derived from the script location in every script by a mechanical text substitution after all runs; s4, s5 and s6 were rerun and every output table is byte-identical.
+   Repo-root literals reappear only if `mk_extract.py` is run again (it patches R4-04's file).

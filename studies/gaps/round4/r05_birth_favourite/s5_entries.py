@@ -1,13 +1,15 @@
 """R4-05 step B: entries of rules F, G, H from the triggers and book snapshots of the extraction pass (hours/*.trig.parquet, *.snap.parquet),
 walked as written in NOTES_IMPL.md sections 3-5. Reads markets.parquet (s4_marks.py). Writes data/.../entries_all.parquet (every variant) and
 out/entries_F.csv, out/entries_GH.csv. No verdict logic here (s6_tables.py)."""
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 4)))
 import glob, json, os, re, sys, time
 import numpy as np, pandas as pd
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
 
-D = "/home/user/polymarket-lab/data/round4_r05_birth_favourite"
-HR = f"{D}/hours"
-OUT = "/home/user/polymarket-lab/studies/gaps/round4/r05_birth_favourite/out"
+D = (_REPO + "/data/round4_r05_birth_favourite")
+HR = f"{D}/hours_final"
+OUT = (_REPO + "/studies/gaps/round4/r05_birth_favourite/out")
 H = 3600000
 t0 = time.time()
 meta = json.load(open(f"{D}/stepA.json"))
@@ -28,10 +30,10 @@ def dec(h):
     return str(int(h, 16)) if isinstance(h, str) and h else None
 
 # ------------------------------------------------------------------ load triggers and snapshots
-TR = pa.concat_tables([pq.read_table(f"{HR}/{h}.trig.parquet") for h in hours]).to_pandas()
+TR = pa.concat_tables([pq.read_table(f"{HR}/{h}.trig.parquet") for h in hours], promote_options="permissive").to_pandas()
 TR = TR[TR["cid"].isin(M.index[M["birth"]])].copy()
 sn_tabs = [pq.read_table(f"{HR}/{h}.snap.parquet") for h in hours]
-SN = pa.concat_tables(sn_tabs)
+SN = pa.concat_tables(sn_tabs, promote_options="permissive")
 SN = SN.filter(pc.is_in(SN["cid"], value_set=pa.array(TR["cid"].unique())))
 SNd = SN.to_pydict()
 snaps = {}
@@ -68,7 +70,7 @@ for h in hours:
     t = pq.read_table(f"{HR}/{h}.mid.parquet", columns=["cid", "t", "adj"])
     t = t.filter(pc.is_in(t["cid"], value_set=carr))
     if t.num_rows: mids.append(t)
-MS = pa.concat_tables(mids).to_pandas()
+MS = pa.concat_tables(mids, promote_options="permissive").to_pandas()
 MS = MS[MS["adj"].notna()].sort_values(["cid", "t"])
 MSD = {c: (g["t"].to_numpy(), g["adj"].to_numpy()) for c, g in MS.groupby("cid")}
 print("mid series markets", len(MSD), "elapsed", round(time.time() - t0))
@@ -79,7 +81,7 @@ for h in hours:
     t = pq.read_table(f"{HR}/{h}.tr.parquet", columns=["cid", "asset", "canon", "t", "price", "size", "buy", "pbb", "pbk"])
     t = t.filter(pc.is_in(t["cid"], value_set=carr))
     if t.num_rows: trs.append(t)
-PR = pa.concat_tables(trs).to_pandas()
+PR = pa.concat_tables(trs, promote_options="permissive").to_pandas()
 PR = PR.sort_values(["cid", "t"])
 print("prints of trigger markets", len(PR), "elapsed", round(time.time() - t0))
 
@@ -259,6 +261,7 @@ E = pd.DataFrame(rows)
 # ---- market attributes
 for col in ("cls", "cat", "ev_key", "sched_h", "aug_other", "slug", "created_ms", "question"):
     E[col] = E["cid"].map(M[col])
+E["deciding"] = E["cls"].isin(["L", "S"]) & (E["status"] == "ok")
 E["created_day"] = pd.to_datetime(E["created_ms"], unit="ms", utc=True).dt.strftime("%Y-%m-%d")
 def family(s):
     s = (s or "").lower()
@@ -273,7 +276,7 @@ TR.to_parquet(f"{D}/triggers.parquet")
 print("entries rows", len(E), E.groupby("variant")["status"].value_counts().unstack(fill_value=0).to_string(), "elapsed", round(time.time() - t0))
 
 # ---- csv (decisive F rows, one per trigger; G and H)
-cols = ["cid", "ev_key", "cls", "cat", "family", "created_day", "created_ms", "trig_t", "entry_t", "exit_t", "tok_idx", "trig_price", "trig_size", "age_h", "first_buy_of_token",
+cols = ["cid", "ev_key", "cls", "deciding", "cat", "family", "created_day", "created_ms", "trig_t", "entry_t", "exit_t", "tok_idx", "trig_price", "trig_size", "age_h", "first_buy_of_token",
         "side_consistent", "status", "shares", "entry_px", "notional", "fee_entry", "cost", "exit_source", "bid_shares", "remainder", "proceeds", "fee_exit", "net_bids",
         "mark_mid", "mid_src", "outcome_value", "res_bids", "res_mid", "res_out", "rate", "rate_established", "frozen_entry", "frozen_exit", "depth_ask_le_090", "depth_bid_exit",
         "best_ask", "entry_last_upd_age_s", "sched_h", "aug_other"]

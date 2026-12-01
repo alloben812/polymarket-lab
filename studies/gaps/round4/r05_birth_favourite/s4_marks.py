@@ -2,12 +2,14 @@
 Step A of the analysis: market table, births, classes, prints with age, marks at +24 h / +7 d / outcome.
 Reads data/round4_r05_birth_favourite/{cands.parquet, gamma_births.jsonl, hours/*}. Writes data/round4_r05_birth_favourite/{markets.parquet,
 prints.parquet}. No verdict logic here (s5_tables.py)."""
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 4)))
 import glob, json, os, sys, time, datetime as dt
 import numpy as np, pandas as pd
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
 
-D = "/home/user/polymarket-lab/data/round4_r05_birth_favourite"
-HR = f"{D}/hours"
+D = (_REPO + "/data/round4_r05_birth_favourite")
+HR = f"{D}/hours_final"
 H = 3600000
 t_start = time.time()
 

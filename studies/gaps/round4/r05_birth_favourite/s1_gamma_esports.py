@@ -2,9 +2,11 @@
 Copy of R4-04 s1_gamma.py with other paths. 100 condition ids per request, one request per
 2.1 s, User-Agent research-probe/1.0, 429 -> pause 90 s, 403 -> stop for good. Appends to gamma_births.jsonl; gamma_tried.txt
 lists chunks done (resume-safe). Host: gamma-api.polymarket.com (allowed by round2/COMMON.md)."""
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 4)))
 import json, os, subprocess, sys, time
 import pyarrow.parquet as pq
-OUT = "/home/user/polymarket-lab/data/round4_r05_birth_favourite"
+OUT = (_REPO + "/data/round4_r05_birth_favourite")
 UA = "research-probe/1.0"
 LOG = f"{OUT}/gamma_requests.log"
 _last = [0.0]

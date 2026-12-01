@@ -3,11 +3,13 @@ books (canonical token) and write: prints with the pre-print book, a change-only
 34 h of each market, depth near the midpoint at 1 h after the first record, late (+7 d) best bid/ask rows, resolutions.
 usage: python3 -I s2_extract.py <first hour tag> <last hour tag> <deadline HH:MM UTC> [--gamma]
 One process (threads: one HF download in flight, one gamma request stream). Raw hour files are deleted after processing."""
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 4)))
 import json, os, sys, time, heapq, pickle, subprocess, threading, queue, re, datetime as dt, collections
 import numpy as np
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.compute as pc
 
-ROOT = "/home/user/polymarket-lab"
+ROOT = _REPO
 OUT = f"{ROOT}/data/round4_r05_birth_favourite"
 HR = f"{OUT}/hours"
 os.makedirs(HR, exist_ok=True)

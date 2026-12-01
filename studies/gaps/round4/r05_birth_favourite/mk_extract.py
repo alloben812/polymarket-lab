@@ -2,7 +2,9 @@
 argument, as in R4-04), and ONE block is added (marked 'R4-05 ADDITION'): the trigger engine and the book snapshots that Rule F and the
 mirror rules G and H need. Nothing of the replay, the marks series, the memory handling or the file reading is changed.
 Run once: python3 -I mk_extract.py"""
-R4 = "/home/user/polymarket-lab/studies/gaps/round4/r04_first_takers/s2_extract.py"
+import os as _os
+_REPO = _os.path.abspath(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), *([".."] * 4)))
+R4 = (_REPO + "/studies/gaps/round4/r04_first_takers/s2_extract.py")
 s = open(R4).read()
 def rep(old, new, cnt=1):
     global s
@@ -165,5 +167,5 @@ rep('''    fs = out_all["fs_new"]
     pq.write_table(''')
 # memory: the esports file (2.5-3.6 million candidate rows an hour) peaked at 2.26 GB resident (30 s samples) in the first run, so it is processed in 2 market batches like weather
 rep('K = 4 if cat == "weather" else 1', 'K = 4 if cat == "weather" else (2 if cat == "esports" else 1)')
-open("/home/user/polymarket-lab/studies/gaps/round4/r05_birth_favourite/s2_extract.py", "w").write(s)
+open((_REPO + "/studies/gaps/round4/r05_birth_favourite/s2_extract.py"), "w").write(s)
 print("written", len(s))

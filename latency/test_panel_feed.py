@@ -172,6 +172,8 @@ def test_backlog_keeps_old_open_work_once_with_real_states(tmp_path):
             "done", "2026-11-28T20:00:00Z", submitted_utc="2026-11-28T22:00:00Z"
         ),
         assignment("latest", "2026-11-29T22:00:01Z"),
+        assignment("closed_today", "2026-11-25T12:00:00Z", submitted_utc="2026-11-29T22:00:01Z"),
+        assignment("closed_yesterday", "2026-11-25T12:00:00Z", submitted_utc="2026-11-29T22:00:00Z"),
         assignment(
             "later_done", "2026-11-28T21:00:00Z", submitted_utc="2026-12-01T00:00:00Z"
         ),
@@ -181,7 +183,8 @@ def test_backlog_keeps_old_open_work_once_with_real_states(tmp_path):
         "waiting": {"state": "ждёт данных"},
     }
     result = panel_feed.build(tmp_path, tmp_path, now, rows, observed)
-    assert [row["id"] for row in result["tasks"]] == ["latest"]
+    assert [row["id"] for row in result["tasks"]] == ["latest", "closed_today"]
+    assert result["tasks"][1]["state"] == "сдана"
     older = {row["id"]: row for row in result["backlog"]}
     assert {key: row["state"] for key, row in older.items()} == {
         "running": "идёт",

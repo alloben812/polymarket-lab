@@ -288,7 +288,7 @@ def build(
         if state not in STATE or state == "сдана" and not submitted:
             state = "взята"
         if submitted:
-            if age >= timedelta(days=1):
+            if now - moment(submitted) >= timedelta(days=1):
                 continue
             state = "сдана"
         last = observed.get("last_data_utc")
@@ -296,7 +296,7 @@ def build(
         if entry["progress_key"] == "receipt" and submitted:
             last = submitted
             count = entry.get("counter") or "1 сообщение о сдаче"
-        rows = backlog if age >= timedelta(days=1) else tasks
+        rows = backlog if not submitted and age >= timedelta(days=1) else tasks
         rows.append(
             dict(
                 id=entry["id"],

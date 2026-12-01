@@ -160,6 +160,24 @@ def test_all_three_forward_books_share_wire_and_replay_independently(
         else:
             assert "yes_in_band" not in hit
         db.close()
+    from .quoter_receipt import minute_receipt
+
+    receipt = minute_receipt(home, tick)
+    assert receipt["union"] == 3 and receipt["overlap"] == {
+        "A/B": 2,
+        "A/V": 1,
+        "B/V": 1,
+    }
+    for name, group in receipt["accounts"].items():
+        assert group["state"] == "accounted" and group["roster_count"] == len(
+            expected[name]
+        )
+        assert group["models"]["P"]["placements"] == len(expected[name])
+        assert group["models"]["P"]["fills"] == 1 and group["models"]["P"][
+            "known_samples"
+        ] == len(expected[name])
+    assert receipt["probe"] is None
+    assert minute_receipt(home, tick + 1)["union"] is None
 
 
 def test_entire_lot_settlement_tracked_after_merge_and_expired_markouts():

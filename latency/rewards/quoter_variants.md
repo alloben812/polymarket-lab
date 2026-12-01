@@ -19,6 +19,7 @@
 ```sh
 latency/.venv/bin/python -m latency.rewards.quoter status --strategy B
 latency/.venv/bin/python -m latency.rewards.quoter verify --strategy V
+latency/.venv/bin/python -m latency.rewards.quoter_receipt --minute 29934720
 latency/.venv/bin/python -m latency.rewards.quoter report --hours 6 --strategy B
 ```
 

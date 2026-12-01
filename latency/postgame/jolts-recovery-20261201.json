@@ -1,0 +1,422 @@
+{
+  "cutoff_exclusive": "2026-12-01T15:12:00.000000000Z",
+  "windows": [
+    {
+      "last_wire": {
+        "segment": "01796135940154032000.jsonl.zst",
+        "row": 17165,
+        "kind": "price_change",
+        "received": "2026-12-01T14:39:25.325862000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796135990097841000.jsonl.zst",
+          "row": 0,
+          "kind": "gap",
+          "received": "2026-12-01T14:39:50.097841000Z",
+          "reason": "reader_backlog",
+          "detected": "2026-12-01T14:39:50.097810000Z"
+        }
+      ],
+      "connected": {
+        "segment": "01796136086764274000.jsonl.zst",
+        "row": 1,
+        "kind": "connected",
+        "received": "2026-12-01T14:41:26.928089000Z"
+      },
+      "elapsed_seconds": "121.602227",
+      "first_data": {
+        "segment": "01796136086764274000.jsonl.zst",
+        "row": 2,
+        "kind": "book",
+        "received": "2026-12-01T14:41:26.928089000Z"
+      }
+    },
+    {
+      "last_wire": {
+        "segment": "01796136182186325000.jsonl.zst",
+        "row": 2921,
+        "kind": "price_change",
+        "received": "2026-12-01T14:43:10.855678000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796136182186325000.jsonl.zst",
+          "row": 2922,
+          "kind": "gap",
+          "received": "2026-12-01T14:43:10.887558000Z",
+          "reason": "ConnectionClosedError",
+          "detected": "2026-12-01T14:43:10.878809000Z"
+        }
+      ],
+      "connected": {
+        "segment": "01796136285812661000.jsonl.zst",
+        "row": 1,
+        "kind": "connected",
+        "received": "2026-12-01T14:44:46.598186000Z"
+      },
+      "elapsed_seconds": "95.742508",
+      "first_data": {
+        "segment": "01796136285812661000.jsonl.zst",
+        "row": 2,
+        "kind": "book",
+        "received": "2026-12-01T14:44:46.598186000Z"
+      }
+    },
+    {
+      "last_wire": {
+        "segment": "01796136360124277000.jsonl.zst",
+        "row": 9430,
+        "kind": "price_change",
+        "received": "2026-12-01T14:46:09.208007000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796136360124277000.jsonl.zst",
+          "row": 9431,
+          "kind": "gap",
+          "received": "2026-12-01T14:46:09.330486000Z",
+          "reason": "ConnectionClosedError",
+          "detected": "2026-12-01T14:46:09.330474000Z"
+        }
+      ],
+      "connected": {
+        "segment": "01796136462815274000.jsonl.zst",
+        "row": 1,
+        "kind": "connected",
+        "received": "2026-12-01T14:47:43.202925000Z"
+      },
+      "elapsed_seconds": "93.994918",
+      "first_data": {
+        "segment": "01796136462815274000.jsonl.zst",
+        "row": 2,
+        "kind": "book",
+        "received": "2026-12-01T14:47:43.202925000Z"
+      }
+    },
+    {
+      "last_wire": {
+        "segment": "01796136510001773000.jsonl.zst",
+        "row": 42624,
+        "kind": "price_change",
+        "received": "2026-12-01T14:48:55.019210000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796136510001773000.jsonl.zst",
+          "row": 42625,
+          "kind": "gap",
+          "received": "2026-12-01T14:48:56.109166000Z",
+          "reason": "protected_macro_window",
+          "detected": "2026-12-01T14:48:56.109151000Z"
+        },
+        {
+          "segment": "01796136706041092000.jsonl.zst",
+          "row": 0,
+          "kind": "gap",
+          "received": "2026-12-01T14:51:46.041092000Z",
+          "reason": "process_restart",
+          "detected": null
+        }
+      ],
+      "connected": {
+        "segment": "01796137801676270000.jsonl.zst",
+        "row": 1,
+        "kind": "connected",
+        "received": "2026-12-01T15:10:01.818331000Z"
+      },
+      "elapsed_seconds": "1266.799121",
+      "first_data": {
+        "segment": "01796137801676270000.jsonl.zst",
+        "row": 2,
+        "kind": "book",
+        "received": "2026-12-01T15:10:01.818331000Z"
+      }
+    }
+  ],
+  "bounded_wire_audit": {
+    "segments": 17,
+    "global_gaps": 5,
+    "suspect_count": 0,
+    "suspect_gaps": [],
+    "last_wire_ns": 1796137829991167000
+  },
+  "files_sha256": {
+    "01796094840399520000.jsonl.zst": "7611d0b40009ef0cdda05752efe10ff37c59d2f4bd81ee80ca28c20249c48f7e",
+    "01796135940154032000.jsonl.zst": "cde77b600da57354916404aba8a742bec00eaa92ab2b6f04337f0b9f13d99e41",
+    "01796135990097841000.jsonl.zst": "9703f7e71749cedbf76f1f9311d044f6cf9672cafc2149ad6f922f88497538fd",
+    "01796136086764274000.jsonl.zst": "4ec9969077b48419b1ad8030276d8b5465a970e1132aa56587ab07ad67448c72",
+    "01796136090211650000.jsonl.zst": "ca0e25841413edc8d9bec00081889cbfcf4f971e59a1959791fdaf76d3b6e7e2",
+    "01796136120483078000.jsonl.zst": "25c3b3323442a94c8ebe7753080a91765fe73593ca99a9907574441a75df7f43",
+    "01796136150053790000.jsonl.zst": "e6e16e123d868614298d01ba05a6f03a60faa41b3e086640cca0bb4b44b95a23",
+    "01796136182186325000.jsonl.zst": "fd78aa639dfe4618ae1dc0506d58e730a1c1160a6126f2af57beff342f25e44a",
+    "01796136285812661000.jsonl.zst": "ed004e21a83846509a70ca940371f5ec6210b20f9e55a6b61c2ceac6969fc931",
+    "01796136300463293000.jsonl.zst": "2731bd166f3cad1a3770635727247a24c814f8693b2616444caafa5228bc0302",
+    "01796136330457815000.jsonl.zst": "54fb233a70f57761604acdd78ad5d8d4f9b1fcdcfb5767ce1f0bd8f6d4cd86ba",
+    "01796136360124277000.jsonl.zst": "d0a86e41ea82357df4b89322e8b0013d6f9fc28ed2e852eb4af986ef432ea006",
+    "01796136462815274000.jsonl.zst": "05d638714331e4a6f4e2751018e285ee3ae02a080d7af8d5d9e92e6dfa348e28",
+    "01796136480121313000.jsonl.zst": "7cccbcf8afdc2c376f9154ba60616dafd15294f44d08ebbbc83f3306be4ec5e4",
+    "01796136510001773000.jsonl.zst": "79808d2b2d1d25beab33311b4c3962a85ca49f51a6dee0f8e3ef5f66dd857233",
+    "01796136706041092000.jsonl.zst": "6097609017dd821c6d9c616e47f366c8bf995cec60eefd6299c86d73673e28be",
+    "01796136706090173000.jsonl.zst": "46e993499d72315ec4cb47a2cda33c8067affe873d7d2304c335d7572c13768b",
+    "01796137801676270000.jsonl.zst": "4ce66d3c76075c5462916782b77e8acd71501d667d6dcf96337e69e55dd66f6a",
+    "01796138190002374000.jsonl.zst": "292ed4d7104609bf525c7ad7a1ebabfb3aa6c816c8741409e32ece30c2a6e351"
+  },
+  "affected_ledger_rows_sha256": "c340eddbe87682227dedf761df1a01246a5e1c00b92a9d9b5c9284d9001d50ea",
+  "per_control": [
+    {
+      "segment": "01796135990097841000.jsonl.zst",
+      "markets_receiving_ledger_gap": 185,
+      "newly_unknown_scenario_orders": 96
+    },
+    {
+      "segment": "01796136182186325000.jsonl.zst",
+      "markets_receiving_ledger_gap": 186,
+      "newly_unknown_scenario_orders": 0
+    },
+    {
+      "segment": "01796136360124277000.jsonl.zst",
+      "markets_receiving_ledger_gap": 191,
+      "newly_unknown_scenario_orders": 0
+    },
+    {
+      "segment": "01796136510001773000.jsonl.zst",
+      "markets_receiving_ledger_gap": 191,
+      "newly_unknown_scenario_orders": 0
+    },
+    {
+      "segment": "01796136706041092000.jsonl.zst",
+      "markets_receiving_ledger_gap": 59,
+      "newly_unknown_scenario_orders": 0
+    }
+  ],
+  "distinct_markets_with_unknown_fills": 18,
+  "confirmed_positions": {
+    "0xebf51a0417a53d93934e8984ed71442c7450ba1c42e9bc2c166f43cc671623c5": {
+      "market": "itf-banks1-longpr1-2026-12-01",
+      "side": "Amarni Banks",
+      "shares_by_price": {
+        "0.995": "50.25",
+        "0.990": "50.50"
+      },
+      "scenarios": [
+        "1000|0.995|conservative",
+        "1000|0.995|estimated_cancels",
+        "1000|0.990|conservative",
+        "1000|0.990|estimated_cancels",
+        "5000|0.995|conservative",
+        "5000|0.995|estimated_cancels",
+        "5000|0.990|conservative",
+        "5000|0.990|estimated_cancels"
+      ],
+      "official_paper_settlements_before_cutoff": 0
+    }
+  },
+  "per_scenario": {
+    "1000|0.995|conservative": {
+      "unknown_orders": 6,
+      "max_extra_cost_usd": "299.99250",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.995|estimated_cancels": {
+      "unknown_orders": 6,
+      "max_extra_cost_usd": "299.99250",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.990|conservative": {
+      "unknown_orders": 6,
+      "max_extra_cost_usd": "299.97000",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.990|estimated_cancels": {
+      "unknown_orders": 6,
+      "max_extra_cost_usd": "299.97000",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.995|conservative": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.97750",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.995|estimated_cancels": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.97750",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.990|conservative": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.91000",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.990|estimated_cancels": {
+      "unknown_orders": 18,
+      "max_extra_cost_usd": "899.91000",
+      "already_filled_orders": 1,
+      "later_placements": 0,
+      "later_skips": {}
+    }
+  },
+  "first_resumed_segment": {
+    "segment": "01796137801676270000.jsonl.zst",
+    "previous_connection_subscriptions": 382,
+    "previous_connection_with_books": 382,
+    "subscriptions": 398,
+    "markets": 199,
+    "assets_with_books": 372,
+    "markets_with_two_books": 186,
+    "subscription_batches": [
+      {
+        "time": "2026-12-01T15:10:01.676270000Z",
+        "operation": "subscribe",
+        "assets": 128
+      },
+      {
+        "time": "2026-12-01T15:10:04.062621000Z",
+        "operation": "subscribe",
+        "assets": 128
+      },
+      {
+        "time": "2026-12-01T15:10:06.632844000Z",
+        "operation": "subscribe",
+        "assets": 128
+      },
+      {
+        "time": "2026-12-01T15:10:08.695809000Z",
+        "operation": "subscribe",
+        "assets": 14
+      }
+    ],
+    "last_first_book": "2026-12-01T15:10:08.750694000Z",
+    "first_books_venue_time_range": [
+      "2026-11-30T17:55:00.005000000Z",
+      "2026-12-01T15:10:08.739000000Z"
+    ],
+    "first_books_by_venue_utc_date": {
+      "2026-12-01": 350,
+      "2026-11-30": 22
+    },
+    "missing_assets_with_any_addressed_row": 0,
+    "missing_assets_with_pre_pause_books": 26,
+    "missing_markets": [
+      {
+        "condition_id": "0x0ad0a116078a38211efe2608ab333bb6fe2b088bd18e4d8e11786f4d9cb68a9f",
+        "slug": "atp-fomin-papoe-2026-11-30",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0x1345507b3871481c6f1b3b17f8d057e21b61cda51071cddb2aa6169b97ad9572",
+        "slug": "itf-tufekc1-wagner4-2026-12-01",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0x2dff4a86234772f03c6b377aa653e17008ce2ff31f9cb49f93bbe3c2e086d9a6",
+        "slug": "itf-doig1-thies1-2026-12-01",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0x3ec687efe79ac2ad521babf859925498766993210e9964b8abf1f86ba5b9c8d4",
+        "slug": "itf-arsene1-kazion1-2026-12-01",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0x4b312ade7238b6e29a0ed6c03110664ce6d9280cf941b44db63dd23fecd406ca",
+        "slug": "atp-krutykh-arnabol-2026-11-30",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0x74dc2d64f82fd655ff9db2f6c2d958fd5fec2bba79affe20b4a62e8b588b290e",
+        "slug": "itf-fonten1-lima3-2026-12-01",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0x88e18f4e9ba2b9de029e58c497c7c7fddaa67a3066e45871a3293353aa49e1b3",
+        "slug": "atp-doubles-barrsum-hrazlan-2026-12-01",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0x93e5aef55ec7bcd02d0a0febd7b478404ac700bbd0070e55dd781d9b914e24f8",
+        "slug": "atp-jonge-visker-2026-11-30",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0xae34990be4dc32451ac7144fa5c30805ae6e5e37201bb63a0d9530f3f58f7865",
+        "slug": "itf-giotis1-todora1-2026-11-30",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0xc47c2d0db3ccdd7989fd7a253461a4f81b9783e1fc116f4bbbfebd9f63ad2d59",
+        "slug": "itf-sterni1-abderr1-2026-12-01",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0xd57c1d85124755885924fe9fed8b2bff8d75e4107644616b774ed47cb18006ab",
+        "slug": "atp-demin-xilas-2026-11-30",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0xf7ff6b9fccc137c2feb4d8780c7b8e42320aede64a9d748e8e3f298e84b329f0",
+        "slug": "itf-cocola1-jade1-2026-12-01",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      },
+      {
+        "condition_id": "0xfc4cd6d970c6bf9d27a315694cefb6529494e5002b7a7230f49513f1ba402264",
+        "slug": "wta-jacquem-boulard-2026-11-30",
+        "sport": "tennis",
+        "active": true,
+        "closed": false
+      }
+    ]
+  },
+  "followup_on_unseeded_markets": {
+    "segment": "01796138190002374000.jsonl.zst",
+    "official_outcomes": 13,
+    "first_recorded": "2026-12-01T15:16:39.829774000Z",
+    "last_recorded": "2026-12-01T15:16:39.829774000Z",
+    "markets_with_paper_settlements": 9,
+    "scenario_settlements": 52,
+    "with_uncertain_execution": 52,
+    "with_confirmed_shares": 0
+  },
+  "paper_applied_resumed_segment": {
+    "through": "2026-12-01T15:10:29.991167000Z",
+    "canonical_event_sha256": "99f3d59c4108e763555f04b61d8b02df65b82d1adb5813c20e991ae26a6a36e9"
+  }
+}

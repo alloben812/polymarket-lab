@@ -31,7 +31,13 @@ def wire_windows(paths, expected_windows=2):
                 if last_wire is None or row["since_ns"] != last_wire[0]:
                     raise ValueError("gap marker disagrees with last durable wire row")
                 controls.append(
-                    dict(**ref, reason=row["reason"], detected=utc(row["detected_ns"]))
+                    dict(
+                        **ref,
+                        reason=row["reason"],
+                        detected=utc(row["detected_ns"])
+                        if "detected_ns" in row
+                        else None,
+                    )
                 )
             elif kind == "connected" and controls:
                 if row["since_ns"] != last_wire[0] or row["until_ns"] != stamp:

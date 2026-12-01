@@ -1,6 +1,24 @@
-# Independent safety review of `pilot/exp_rewards.py` (first to fifth review, 2026-12-01)
+# Independent safety review of `pilot/exp_rewards.py` (first to sixth review, 2026-12-01)
 
-## Current verdict (fifth review, version 1.3): PASS
+## Current verdict (sixth review, version 1.4): PASS
+
+There is no blocker and no major finding. There are 2 minor findings (H1, H2) and 1 nit (H3). Details are in "Sixth
+review (version 1.4)" at the end of this file.
+
+- G1-G4 of the fifth review are closed. Each of the three new selftest cases fails, and only it fails, when its fix is
+  reverted on a copy.
+- No cap constant changed. Outside `pilot/exp_rewards.py` and `pilot/EXP-REWARDS.md` the builder changed nothing.
+  Selftest: **163 checks; ALL PASS**.
+- **Minor H1.** Since G1, Ctrl+C also goes through the program's handler, and that handler calls `out()` after it
+  has set all three signals to ignored. If `out()` raises there (log write fails, re-entrant stdout write), the
+  exception replaces `KeyboardInterrupt`. Inside one of the `except Exception` blocks around exchange calls it is
+  swallowed as an API error, and the run goes on with Ctrl+C, `kill` and SIGHUP all ignored. Shown on a copy;
+  version 1.3 did not have this for Ctrl+C.
+- **Minor H2.** The G3 rule covers only the `order` record. A `cancel` record with `closed: true` and state MATCHED
+  is still terminal, so a stale matched size written there lowers what a later run carries (2.40 instead of 9.60).
+- **Nit H3.** Two docstring lines are now longer than the file's line width.
+
+## Fifth-review verdict (superseded, version 1.3): PASS
 
 There is no blocker and no major finding. There are 3 minor findings (G1-G3) and 1 nit (G4). Details are in "Fifth
 review" at the end of this file.
@@ -1004,3 +1022,126 @@ MATCHED, so this is minor.
   - `fa291da` FAILs 2 in the first batch and 5 in the second, all as F1 predicted.
   - The first batch also passes on the G4 revert.
 - **Network.** None.
+
+## Sixth review (version 1.4)
+
+Reviewed: `git diff 8f87017 -- pilot/exp_rewards.py pilot/EXP-REWARDS.md` against the working files, line by line
+(2026-12-01, 05:36-05:45 UTC). I read the code at the working tree; HANDOFF and the builder's report were not used as
+evidence.
+
+### Verdict: PASS
+
+No blocker, no major. Minor H1, H2; nit H3.
+
+### Fifth-review findings, checked against the code
+
+| Finding | Change | Test | Revert on a copy |
+| - | - | - | - |
+| G1 | `install_stop_signals` installs `handler` for `sigs + [signal.SIGINT]`; `old` and `restore()` already covered SIGINT | "G1: first Ctrl+C ..." | loop back to `for sg in sigs:`: 163 checks, only G1 FAILs (SIGINT=default_int_handler, SIGTERM=handler) |
+| G2 | stop-table row: during the cancels `kill` and closing the window do nothing; if `session ... done` does not appear after a few minutes, `kill -9` and check open orders on polymarket.com; GTD within 15 minutes kept | documentation | - |
+| G3 | `carried_exposure`: an `order` record with `closed: true` is terminal only when its normalised state is not MATCHED | "G3: Yes quote (notional 9.60) reported MATCHED with matched 5 of 20 ..." | condition back to `r.get("closed") is True`: only G3 FAILs (carried 2.40) |
+| G4 | none (test only) | "G4: STOP file, then SIGHUP during the cancels ..." | `ignore_stop_signals()` at the start of `shutdown()` replaced by `pass`: only G4 FAILs (rc 130) |
+
+All four are closed. The guide's "Пятый ответ" section matches the code, except that its G3 sentence ("переносит
+полностью") is wider than the fix (see H2).
+
+### Ctrl+C in every phase (version 1.4)
+
+- **Before the handlers are installed** (config, market checks, balance): Python's default handler. The
+  `KeyboardInterrupt` leaves `_cmd_run`; nothing has been posted (orders are posted only in `s.run()`); `restore` is
+  not bound, nothing to restore; the process exits with Python's own 130. Unchanged since 1.0.
+- **Inside `install_stop_signals`, after SIGINT is installed and before it returns** (microseconds): the handler
+  raises out of the call, `restore` is not bound, so the three handlers stay ignored. No order exists yet and the CLI
+  process exits. Same shape as 1.3 for SIGTERM; not counted.
+- **In `s.run()` before the first order, during a POST, during the loop sleep**: `handler` sets SIGINT, SIGTERM and
+  SIGHUP to SIG_IGN, prints, raises; `except KeyboardInterrupt` -> `ignore_stop_signals()` (now redundant) ->
+  `begin_stop` -> `shutdown()` -> rc 130; `finally` -> `restore()`. The POST case keeps the R3 rule (status
+  `post-error` before the POST). Covered by N4, R3, both F1 cases and G1.
+- **During the shutdown**: reached from the except branch, every signal is already ignored. Reached from the normal
+  end of `s.run()`, `shutdown()` ignores all three first (G4 pins it); a signal in the instants before that line
+  raises inside the normal shutdown and the except branch runs the full shutdown again (rc 130).
+- **Twice in a row**: the second Ctrl+C finds SIGINT ignored and is dropped by CPython.
+- **Dry run**: the same `_cmd_run` path; `install_stop_signals` is called for dry runs too, `restore()` in `finally`.
+- **Selftest**: `run_cfg` goes through `cmd_run` on the fake exchange, so each run installs and restores. The G1
+  case restores in a `finally`. A real Ctrl+C during the selftest touches only fake orders.
+- **Exception from the handler itself**: see H1.
+
+I also checked whether closing a terminal makes `print` fail (EIO) in the handler: on a pty whose master was closed,
+`print` in the SIGHUP handler and afterwards succeeded on this machine, so that is not a finding.
+
+### What a later run carries for each closing status (version 1.4)
+
+Measured with `carried_exposure` on hand-written records (placed Yes 20 @ 0.48 = 9.60, fill 5 = 2.40):
+
+| Status at close | Record | Carried Yes | Can more be alive or filled? |
+| - | - | - | - |
+| MATCHED in full (fills 20/20) | `order` closed, MATCHED | 9.60 | no; full notional |
+| MATCHED, stale size 5/20 | `order` closed, MATCHED | 9.60 | correct: full notional (G3) |
+| MATCHED, stale size 5/20 | `cancel` closed, MATCHED | **2.40** | yes, 7.20 more was filled (H2) |
+| `OrderStatus.MATCHED` | `order` closed | 9.60 | normalised like `order_closed` |
+| EXPIRED after a partial fill | `order` closed | 2.40 | no; dead by GTD, fills recorded |
+| CANCELED (exchange or our cancel) | `cancel` / `order` closed | 2.40 | no |
+| INVALID | `order` closed | 2.40 | no |
+| unknown or missing status | no closed record (`order_closed` false) / `cancel` closed false | 9.60 | counted live, full notional |
+
+Only the `cancel`-path MATCHED row is below what could be filled. Inside one run the session itself still holds a
+MATCHED quote at matched x price; the builder disclosed this and the fifth review accepted it.
+
+### Minor
+
+**H1. An exception from `out()` inside the stop handler replaces `KeyboardInterrupt` (`install_stop_signals`
+lines 1560-1565).**
+
+- The handler first sets SIGINT, SIGTERM and SIGHUP to SIG_IGN, then calls `out()`, then raises.
+- If `out()` raises (the log file `open`/`write` fails, or a re-entrant write on stdout raises `RuntimeError`), that
+  exception leaves the handler instead of `KeyboardInterrupt`.
+- The main code spends most of a live run inside `try: ... except Exception` blocks around exchange calls (POST,
+  state read, cancel, open orders, clock). There the exception is swallowed as an API error. The loop goes on with all
+  three stop signals ignored: Ctrl+C, `kill` and closing the window do nothing; only the STOP file, the end time, the
+  API-error stop or `kill -9` end it.
+- Shown on a copy with `out` patched to raise `OSError` and SIGINT sent inside an `except Exception` block: 1.4 prints
+  "swallowed as API error: OSError" with all three handlers SIG_IGN; the G1 revert (1.3 behaviour for Ctrl+C) reaches
+  the except branch with `KeyboardInterrupt`.
+- 1.3 already had this for SIGTERM and SIGHUP; G1 extends it to Ctrl+C, the operator's main stop. The trigger needs
+  `out()` to fail at that instant, so the likelihood is very low; the caps and GTD still bound the damage. Minor.
+- Fix: in `handler`, `try: out(...)` / `except BaseException: pass` before `raise KeyboardInterrupt`, so the handler
+  always raises `KeyboardInterrupt`. Test: patch `out` to raise, send SIGINT inside an `except Exception` block, expect
+  `KeyboardInterrupt`.
+
+**H2. The G3 rule is not applied to `cancel` records (`carried_exposure` line 648, `close_quotes` lines 995-1000).**
+
+- `close_quotes` writes `cancel` with `closed=q.closed`, `state=q.last_state`, `matched=q.matched`. A cancel that
+  races with the fill of the rest of the order ("after fill" or the stop) can read state MATCHED.
+- `carried_exposure` treats `cancel` with `closed: true` as terminal whatever the state. With a stale matched size the
+  later run carries 2.40 instead of 9.60, the same hole G3 closed for the `order` record.
+- Pre-existing since 1.2 and resting on the same improbable premise as G3 (a stale `size_matched` at MATCHED), so
+  minor. But the guide's G3 sentence says a MATCHED quote is carried in full, which is true only for the `order` path.
+- Fix: one helper for both branches (closed true and normalised state not MATCHED), and a test with a `cancel` record
+  closed MATCHED 5/20 -> 9.60.
+
+### Nit
+
+**H3.** The new docstring lines in `carried_exposure` (line 627, 192 characters) and `install_stop_signals`
+(line 1552) are longer than the surrounding text. The file already has other long lines; cosmetic.
+
+### Scope and caps
+
+- `git diff 8f87017 -- pilot/exp_rewards.py` touches no `MAX_*`, `LOSS_STOP`, `ABSENT_*`, `STRAY_*`, `CANCEL_*` line;
+  values unchanged (30 / 55 / 60 / 60 / 30 / 20 and the rest).
+- `git status` at 05:36 UTC: modified `pilot/exp_rewards.py`, `pilot/EXP-REWARDS.md` (the builder) and
+  `catalog/pool.json`, `docs/strategy-pool.md` (not the builder, not part of this change; `HANDOFF.md` and the
+  workflow file are in the committed `85749d6`). During this review the coordinator committed all four as WIP in
+  `936b901`; `git diff 8f87017 936b901 -- pilot/` equals the diff reviewed here (86 + 12 lines), and at 05:41 UTC the
+  only working change is this review file.
+- No home path, wallet address or key in the two changed files.
+
+### What I ran
+
+- **Selftest** `cd pilot && .venv/bin/python -I exp_rewards.py selftest`: **163 checks; ALL PASS**.
+- **Reverts** (3, each on its own copy in my scratch directory with `exp_bids.py`, `smoke.py` and the example config,
+  full selftest each): G1, G3, G4 as in the table above; each gives 163 checks, FAILURES, only its own case failing.
+- **H1 demonstration**: `install_stop_signals` from 1.4 and from the G1 revert, `out` patched to raise, SIGINT inside
+  an `except Exception` block.
+- **H2 table**: `carried_exposure` on 8 hand-written record sets.
+- **Hung-up terminal**: a pty child with a SIGHUP handler that prints; the master closed; both prints succeeded.
+- **Network.** None. No commit, no push.

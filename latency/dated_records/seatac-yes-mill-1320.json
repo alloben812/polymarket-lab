@@ -1,0 +1,207 @@
+{
+  "from_utc": "2026-12-01T00:21:19.157989000Z",
+  "sealed_to_utc": "2026-12-01T13:20:00.017898000Z",
+  "segments": 162,
+  "first_segment": "01796084479157989000.jsonl.zst",
+  "last_segment": "01796130900035875000.jsonl.zst",
+  "sessions": 8,
+  "ordered_segment_hash": "0533122800055ad3a7fd8b875bdb4b232a1eb9a149c188f49cdf2e1dbffccb8e",
+  "clm_receipt_sha256": "d669aca831112b8b1f628827b1f50cada84c9feca8a7556e370f5df321045e98",
+  "condition_id": "0xd77fa583bfbaa1cef84a2860262b518700b6b322d6f6829a89791f15ec644f69",
+  "direct_yes": "103231816104270770427841836899453019625360731019134738550685605880641395588993",
+  "label_received": "2026-12-01T11:42:18.864903000Z",
+  "first_causal_tick": "2026-12-01T11:43:00.000000000Z",
+  "gamma_list": {
+    "request": "/events/keyset?tag_slug=precipitation&closed=false&end_date_min=2026-10-01T00%3A00%3A00Z&limit=50&order=id&ascending=true",
+    "received_ms": 1796130726415,
+    "response_sha256": "dec5f63178d7e7f4bf7d1bd99a82874a98d1659538842776abad2b80ba46fcc9",
+    "state_sha256": "2853ee4fb7546b1fe5cbb9c36269a51f3e76d3bea774387f4933bfa14dce8241",
+    "accepting": true,
+    "closed": false,
+    "outcome": null
+  },
+  "public_minutes": [
+    {
+      "minute": 29935511,
+      "sha256": "fa08c236bf71bef91bc8c7348fe24d485b78b61084cc61046edb0cd8609f10a0",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935512,
+      "sha256": "76fec85946d2f88696d1bb738f9314135394cb589fc4074c20c4449075f546ef",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935513,
+      "sha256": "2d23f49f6ee595280d60432d622c8eb0ca8aace9aa1b567fb11132777f23a585",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935514,
+      "sha256": "cc7274af8ba11cd231bfc3ae856068c2fcd836f9933af469f5d11e6f897aa9c5",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935515,
+      "sha256": "1ac71ceaffd3dce452b1758bf9117b17f4cb8347c5575c24aea5a12444022eac",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935516,
+      "sha256": "5a44368bfcaa4889b0efbc7e60e56fbfc21f2504067183ef6841237502b238a8",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935517,
+      "sha256": "5d4e7c6bb8137f8f54716d2cbfa4158b766d51fe32a4d194277f22acb410bda0",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935518,
+      "sha256": "4aae966aa1002b76650ae0daa69bdf997de57c661188e24466c0588532722602",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    },
+    {
+      "minute": 29935519,
+      "sha256": "3606bdb4c0825e8cdc88ec3404a0778c0ed65c32d46f9430b101954c87a58a13",
+      "condition_print_count": 0,
+      "routed_tokens": []
+    }
+  ],
+  "preceding_sized_best_yes": [
+    "0.002",
+    "100"
+  ],
+  "first_sized_best_yes": [
+    "0.001",
+    "70"
+  ],
+  "first_observed_at": "2026-12-01T13:11:38.848602000Z",
+  "first_quantity": "70",
+  "size_changes_since_first": [
+    [
+      "2026-12-01T13:11:38.848602000Z",
+      "70"
+    ],
+    [
+      "2026-12-01T13:12:08.404709000Z",
+      "170"
+    ],
+    [
+      "2026-12-01T13:12:46.553483000Z",
+      "420.25"
+    ],
+    [
+      "2026-12-01T13:17:02.075980000Z",
+      "433.25"
+    ]
+  ],
+  "ticks": [
+    {
+      "utc": "2026-12-01T13:12:00.000000000Z",
+      "stable_shares": "70",
+      "fresh_take": true
+    },
+    {
+      "utc": "2026-12-01T13:13:00.000000000Z",
+      "stable_shares": "420.25",
+      "fresh_take": false
+    },
+    {
+      "utc": "2026-12-01T13:14:00.000000000Z",
+      "stable_shares": "420.25",
+      "fresh_take": false
+    },
+    {
+      "utc": "2026-12-01T13:15:00.000000000Z",
+      "stable_shares": "420.25",
+      "fresh_take": false
+    },
+    {
+      "utc": "2026-12-01T13:16:00.000000000Z",
+      "stable_shares": "420.25",
+      "fresh_take": false
+    },
+    {
+      "utc": "2026-12-01T13:17:00.000000000Z",
+      "stable_shares": "420.25",
+      "fresh_take": false
+    },
+    {
+      "utc": "2026-12-01T13:18:00.000000000Z",
+      "stable_shares": "433.25",
+      "fresh_take": false
+    },
+    {
+      "utc": "2026-12-01T13:19:00.000000000Z",
+      "stable_shares": "433.25",
+      "fresh_take": false
+    },
+    {
+      "utc": "2026-12-01T13:20:00.000000000Z",
+      "stable_shares": "433.25",
+      "fresh_take": false
+    }
+  ],
+  "adjacent_002": {
+    "first_observed_at": "2026-12-01T13:10:57.897575000Z",
+    "size_changes_since_first": [
+      [
+        "2026-12-01T13:10:57.897575000Z",
+        "70"
+      ],
+      [
+        "2026-12-01T13:11:07.436614000Z",
+        "170"
+      ],
+      [
+        "2026-12-01T13:11:17.879400000Z",
+        "100"
+      ],
+      [
+        "2026-12-01T13:12:07.385510000Z",
+        "0"
+      ]
+    ],
+    "ticks": [
+      {
+        "utc": "2026-12-01T13:12:00.000000000Z",
+        "stable_shares": "100",
+        "fresh_take": true
+      }
+    ]
+  },
+  "first_tick_two_levels": {
+    "level_count": 2,
+    "shares": "170",
+    "cost_before_fee_usd": "0.270",
+    "fee_usd": "0.00269530",
+    "cost_including_fee_usd": "0.27269530",
+    "conditional_net_yes_usd": "169.72730470",
+    "conditional_net_no_usd": "-0.27269530"
+  },
+  "incomplete_five_second_windows": [
+    "2026-12-01T11:52:00.000000000Z",
+    "2026-12-01T12:10:00.000000000Z",
+    "2026-12-01T12:42:00.000000000Z"
+  ],
+  "first_fresh_level_cost": {
+    "level_count": 1,
+    "shares": "70",
+    "cost_before_fee_usd": "0.070",
+    "fee_usd": "0.00069930",
+    "cost_including_fee_usd": "0.07069930",
+    "conditional_net_yes_usd": "69.92930070",
+    "conditional_net_no_usd": "-0.07069930"
+  },
+  "yes_ws_trade_messages_at_price": [],
+  "existing_illustrative_budget": "50.000000"
+}

@@ -670,6 +670,12 @@ def postgame_progress(data, result):
         if conservative is not None and estimated is not None:
             counter += (" По 0,990 заявок с модельным исполнением без поправки на отмены — "
                         f"{num(conservative)}, с поправкой — {num(estimated)}.")
+        small_skips = cells.get("1000|0.995|conservative", {}).get("skips")
+        large_skips = cell.get("skips")
+        if isinstance(small_skips, dict) and isinstance(large_skips, dict):
+            counter += (" Пропуски из-за нехватки свободных средств по 0,995 без отмен — "
+                        f"{num(small_skips.get('capital', 0))} при $1 000 и "
+                        f"{num(large_skips.get('capital', 0))} при $5 000.")
     result["postgame-paper"] = item(counter, stamp, state, expected)
 
 

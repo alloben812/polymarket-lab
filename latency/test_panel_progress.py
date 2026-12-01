@@ -17,6 +17,18 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert not path.exists()
 
 
+def test_postgame_shows_capital_skips_for_comparable_accounts(tmp_path):
+    folder = tmp_path / "postgame"
+    write(folder / "capture-status.json", state="streaming")
+    cells = {"5000|0.995|conservative": {"skips": {"tick": 5}}}
+    write(folder / "paper-status.json", last_segment="sealed", cells=cells)
+    assert "свободных средств" not in progress(tmp_path)["postgame-paper"]["counter"]
+    cells["1000|0.995|conservative"] = {"skips": {"capital": 3, "tick": 2}}
+    cells["1000|0.990|conservative"] = {"skips": {"capital": 1}}
+    write(folder / "paper-status.json", last_segment="sealed", cells=cells)
+    assert "3 при $1 000 и 0 при $5 000" in progress(tmp_path)["postgame-paper"]["counter"]
+
+
 def test_dated_tasks_require_evidence_for_their_own_markets(tmp_path):
     now = datetime.now(UTC).isoformat()
     path = tmp_path / "dated-records/recorder/status.json"

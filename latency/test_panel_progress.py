@@ -17,6 +17,32 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert not path.exists()
 
 
+def test_spotify_horizon_uses_latest_valid_books_and_withholds_stale_dates(tmp_path, monkeypatch):
+    from latency import panel_progress
+
+    base = tmp_path / "dated-records"
+    at = int(datetime(2026, 12, 1, 16, 5, tzinfo=UTC).timestamp())
+    second = 10**9
+    monkeypatch.setattr(panel_progress.time, "time", lambda: at)
+    write(base / "annual-review.json", sealed_through_ns=at * second)
+    groups = {
+        "headline": dict(registered=46, valid=10, all_48h_ns=(at + 2 * 86400 - 600) * second),
+        "side": dict(registered=526, valid=131, all_48h_ns=(at + 2 * 86400 - 60) * second + 1),
+    }
+    def expected():
+        return progress(tmp_path)["annual-side-books"]["expected"]
+
+    assert "нет подтверждённого среза" in expected()
+    receipt = base / "spotify-continuity.json"
+    write(receipt, state="ok", sealed_through_ns=at * second, groups=groups)
+    assert "10 из 46" in expected() and "131 из 526" in expected()
+    assert "03.12 15:55:00 UTC" in expected() and "03.12 16:04:01 UTC" in expected()
+    write(receipt, state="gap", sealed_through_ns=at * second, groups=groups)
+    assert "разрыв" in expected() and "03.12" not in expected()
+    write(receipt, state="ok", sealed_through_ns=(at - 1801) * second, groups=groups)
+    assert "Свежих данных" in expected() and "03.12" not in expected()
+
+
 def test_postgame_shows_capital_skips_for_comparable_accounts(tmp_path):
     folder = tmp_path / "postgame"
     write(folder / "capture-status.json", state="streaming")

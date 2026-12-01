@@ -55,6 +55,33 @@ def modified(path):
         return None
 
 
+def spotify_horizon(coverage):
+    second = 10**9
+    cutoff = coverage.get("sealed_through_ns")
+    if not isinstance(cutoff, int) or not utc(cutoff, second):
+        return "Для Spotify пока нет подтверждённого среза непрерывной записи."
+    at = datetime.fromtimestamp(cutoff // second, UTC).strftime("%d.%m %H:%M:%S")
+    prefix = f"Spotify, срез {at} UTC."
+    if coverage.get("state") == "gap":
+        return prefix + " В записи разрыв. Рубеж 48 часов можно определить после восстановления книг."
+    if coverage.get("state") != "ok" or not 0 <= time.time() - cutoff / second <= 30 * 60:
+        return prefix + " Свежих данных для расчёта 48 часов пока нет."
+    groups = coverage.get("groups") or {}
+    horizons = []
+    for key, label in (("headline", "Основные рынки"), ("side", "Дополнительные рынки")):
+        group = groups.get(key) or {}
+        valid, registered = group.get("valid"), group.get("registered")
+        target = group.get("all_48h_ns")
+        counts = f"{label} ({num(valid)} из {num(registered)} с подтверждённой глубиной YES)"
+        if valid and isinstance(target, int) and utc(target, second):
+            # The first whole second at which all currently valid books reach 48h.
+            end = datetime.fromtimestamp((target + second - 1) // second, UTC).strftime("%d.%m %H:%M:%S")
+            horizons.append(f"{counts} — {end} UTC.")
+        else:
+            horizons.append(f"{counts} — срок неизвестен.")
+    return " ".join([prefix, "Рубеж 48 часов при непрерывной записи.", *horizons])
+
+
 def select(db, sql, args=()):
     try:
         with closing(
@@ -654,7 +681,8 @@ def dated_progress(data, result):
                 f" · в последнем окне все 10 минут видны у {num(annual.get('last_candidate_full_600s'))}"
                 f" из {num(annual['last_candidate_side_markets'])} боковых рынков"
             )
-        result["annual-side-books"] = item(counter, stamp, result["dated-lists"]["state"])
+        horizon = spotify_horizon(read(folder / "spotify-continuity.json"))
+        result["annual-side-books"] = item(counter, stamp, result["dated-lists"]["state"], horizon)
 
 
 def postgame_progress(data, result):

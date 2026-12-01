@@ -1,5 +1,6 @@
 """Read-only postgame tape. Run python -m latency.postgame.capture on the measurement Mac."""
 
+import argparse
 from collections import Counter, deque
 import fcntl
 from hashlib import sha256
@@ -27,6 +28,18 @@ from latency.tape_sweep.fetch import exclusion_until
 ROOT = DATA / "postgame"
 S = 10**9
 ROTATE = 30 * S
+WIRE = frozenset(
+    (
+        "connected",
+        "book",
+        "price_change",
+        "best_bid_ask",
+        "last_trade_price",
+        "tick_size_change",
+        "market_resolved",
+        "heartbeat",
+    )
+)
 SPORTS = {"soccer", "nba", "nfl", "ncaa-football", "tennis", "dota2", "cs2"}
 ID = re.compile(r"0x[0-9a-fA-F]{64}")
 TRADE_ID = re.compile(
@@ -155,6 +168,8 @@ class Segment:
         folder.mkdir(exist_ok=True, parents=True)
         self.start = start
         self.path = folder / f"{start:020d}.jsonl.zst"
+        if self.path.exists():
+            raise FileExistsError("sealed tape name already in use")
         self.partial = Path(str(self.path) + ".open")
         self.file = self.partial.open("xb")
         self.out = zstandard.ZstdCompressor(level=3, write_checksum=True).stream_writer(
@@ -165,7 +180,7 @@ class Segment:
         self.frames = 0
         self.out.write(raw({"schema": 1, "source": WS, "start_ns": start}) + b"\n")
 
-    def put(self, ns, mono, rows):
+    def put(self, ns, mono, rows, *, rotate=True):
         line = raw([ns, mono, rows]) + b"\n"
         self.out.write(line)
         self.digest.update(line)
@@ -239,6 +254,74 @@ def read_segment(path):
     yield from parse_segment(path)
 
 
+def sealed_cursors(paths):
+    """Find the last persisted row and independent wire boundary, including legacy files."""
+    last_row = None
+    for path in reversed(paths):
+        tail = last_wire = None
+        for row in read_segment(path):
+            tail = row["recv_ns"]
+            if row["kind"] in WIRE:
+                last_wire = tail
+        if last_row is None:
+            last_row = tail
+        if last_wire is not None:
+            return last_row, last_wire
+    return last_row, None
+
+
+def gap_audit(paths):
+    """Find legacy controls that could have advanced timers past durable wire coverage."""
+    trailing = []
+    suspicious = []
+    wire = None
+    active = False
+    count = 0
+    for path in paths:
+        for index, row in enumerate(read_segment(path)):
+            kind, stamp = row["kind"], row["recv_ns"]
+            if kind in WIRE:
+                wire = stamp
+                active = True
+                trailing.clear()
+            elif kind == "gap" and not row.get("condition_id"):
+                count += 1
+                if active and trailing:
+                    # A historic restart may report the last LOCAL row in since_ns.
+                    # The wire receipt has precedence for this diagnostic.
+                    since = (
+                        min(wire, row["since_ns"])
+                        if row.get("since_ns") is not None
+                        else wire
+                    )
+                    affected = [r for r in trailing if r["recv_ns"] > since]
+                    if affected:
+                        suspicious.append(
+                            dict(
+                                file=path.name,
+                                row=index,
+                                reason=row.get("reason"),
+                                last_wire_ns=wire,
+                                since_ns=row.get("since_ns"),
+                                detected_ns=row.get("detected_ns", stamp),
+                                local_rows=affected,
+                            )
+                        )
+                active = False
+                trailing.clear()
+            elif active:
+                trailing.append(
+                    dict(file=path.name, row=index, kind=kind, recv_ns=stamp)
+                )
+    return dict(
+        segments=len(paths),
+        global_gaps=count,
+        suspect_count=len(suspicious),
+        suspect_gaps=suspicious,
+        last_wire_ns=wire,
+    )
+
+
 class Recorder:
     def __init__(self, root):
         self.root = root
@@ -259,13 +342,11 @@ class Recorder:
             else:
                 f.rename(f.with_suffix(""))
         sealed = sorted(self.folder.glob("*.jsonl.zst"))
-        self.last_sealed = None
-        if sealed:
-            for row in read_segment(sealed[-1]):
-                self.last_sealed = row["recv_ns"]
+        self.last_sealed, self.durable_wire = sealed_cursors(sealed)
         self.seg = None
-        self.last_event = None
-        self.confirmed = None
+        self.segment_wire = None
+        self.last_event = self.last_sealed
+        self.confirmed = self.confirmed_mono = None
         self.first_book = self.old.get("first_book_ns")
         self.last_book = self.old.get("last_book_ns")
         self.first_pair = self.old.get("first_seeded_pair_ns")
@@ -285,7 +366,7 @@ class Recorder:
         self.source_ms = None
         self.stop = False
         self.gap_open = True
-        self.gap_start = self.last_sealed
+        self.gap_start = self.durable_wire
         self.segment_count = len(sealed)
         self.state = ""
         self.last_gap = self.old.get("last_gap")
@@ -317,6 +398,8 @@ class Recorder:
                 last_data_utc=utc(self.last_data),
                 last_confirmed_ns=self.confirmed,
                 last_sealed_ns=self.last_sealed,
+                last_sealed_wire_ns=self.durable_wire,
+                gap_order_version=2,
                 sealed_segments=self.segment_count,
                 open_segment=self.seg.path.name if self.seg else None,
                 gap_since_ns=self.gap_start if self.gap_open else None,
@@ -328,16 +411,18 @@ class Recorder:
             ),
         )
 
-    def put(self, ns, mono, rows):
+    def put(self, ns, mono, rows, *, rotate=True):
         if not rows:
             return
         if self.last_event is not None and ns < self.last_event:
             raise ValueError("nonmonotonic local receipt clock")
-        if self.seg and ns // ROTATE != self.seg.start // ROTATE:
+        if rotate and self.seg and ns // ROTATE != self.seg.start // ROTATE:
             self.seal()
         if self.seg is None:
             self.seg = Segment(self.folder, ns)
         self.seg.put(ns, mono, rows)
+        if any(r["kind"] in WIRE for r in rows):
+            self.segment_wire = ns
         self.last_event = ns
         self.counts.update(e["kind"] for e in rows)
 
@@ -345,6 +430,9 @@ class Recorder:
         if self.seg:
             self.seg.seal()
             self.last_sealed = self.last_event
+            if self.segment_wire is not None:
+                self.durable_wire = self.segment_wire
+            self.segment_wire = None
             self.segment_count += 1
             self.seg = None
 
@@ -352,9 +440,37 @@ class Recorder:
         if rows:
             self.pending.append((time.time_ns(), time.monotonic_ns(), list(rows)))
 
-    def flush_controls(self, until):
+    def put_control(self, ns, mono, rows, *, rotate=True):
+        # A wall-clock step during a gap can put a control before immutable tape.
+        # Record the physical control clock separately. Market receipts are never retimed.
+        if self.last_event is not None and (
+            ns < self.last_event or ns == self.last_event and self.seg is None
+        ):
+            if not self.gap_open:
+                raise ConnectionError("receipt_clock_or_silence")
+            rows = [dict(r, control_observed_ns=ns) for r in rows]
+            ns = self.last_event + int(self.seg is None)
+        self.put(ns, mono, rows, rotate=rotate)
+
+    def flush_controls(self, until, *, rotate=True):
         while self.pending and self.pending[0][0] <= until:
-            self.put(*self.pending.popleft())
+            self.put_control(*self.pending[0], rotate=rotate)
+            self.pending.popleft()
+
+    def received(self, ns, mono, rows):
+        # Publish earlier local controls together with the real frame that proves
+        # their interval. A crash during rotation cannot expose an unverified tail.
+        if self.seg and ns // ROTATE != self.seg.start // ROTATE:
+            self.seal()
+        self.flush_controls(ns, rotate=False)
+        if self.gap_open:
+            rows.insert(0, dict(kind="connected", since_ns=self.gap_start, until_ns=ns))
+            self.gap_open = False
+            self.gap_start = None
+        if not rows:
+            rows = [dict(kind="heartbeat", source="ws_data_frame_no_tracked_events")]
+        self.put(ns, mono, rows, rotate=False)
+        self.confirmed, self.confirmed_mono = ns, mono
 
     def refresh(self):
         path = self.root / "catalog.json"
@@ -414,6 +530,8 @@ class Recorder:
 
     def guard(self):
         now = time.time()
+        if self.last_event is not None and time.time_ns() < self.last_event:
+            return "receipt_clock_or_silence"
         if (self.root / "STOP").exists():
             return "operator_stop"
         if exclusion_until(now, safety=65):
@@ -443,21 +561,33 @@ class Recorder:
             return "disk_guard"
 
     def end_session(self, reason):
-        self.flush_controls(float("inf"))
+        detected, detected_mono = time.time_ns(), time.monotonic_ns()
+        since = self.confirmed if self.confirmed is not None else self.gap_start
         self.last_gap = dict(
             reason=reason,
-            since_ns=self.confirmed or self.gap_start,
-            detected_ns=time.time_ns(),
+            since_ns=since,
+            detected_ns=detected,
+            detected_monotonic_ns=detected_mono,
         )
+        gap = dict(kind="gap", **self.last_gap)
         self.gap_open = True
-        self.gap_start = self.last_gap["since_ns"]
-        self.control(dict(kind="gap", **self.last_gap))
-        self.flush_controls(float("inf"))
+        if self.confirmed is not None:
+            # The marker is ordered at the last proven wire receipt. The distinct
+            # detection time is retained even when the pending controls cross it.
+            self.put(self.confirmed, self.confirmed_mono, [gap])
+            self.flush_controls(float("inf"))
+        else:
+            # Startup/retry is already censored; no seeded market has coverage.
+            self.flush_controls(float("inf"))
+            self.put_control(detected, detected_mono, [gap])
+        self.gap_start = since
+        self.confirmed = self.confirmed_mono = None
         self.seal()
         self.subscribed.clear()
         self.seeded.clear()
 
     def run_socket(self):
+        self.confirmed = self.confirmed_mono = None
         with connect(
             WS,
             user_agent_header="research-probe/1.0",
@@ -469,7 +599,6 @@ class Recorder:
             max_size=24 << 20,
             max_queue=64,
         ) as ws:
-            self.confirmed = None
             last_rx = last_check = last_ping = time.monotonic()
             last_send = 0
             previous = None
@@ -552,15 +681,7 @@ class Recorder:
                     rows = [dict(kind="heartbeat")]
                 else:
                     rows = list(normalized(json.loads(msg), self.known_tokens))
-                self.flush_controls(ns)
-                if self.gap_open:
-                    rows.insert(
-                        0, dict(kind="connected", since_ns=self.gap_start, until_ns=ns)
-                    )
-                    self.gap_open = False
-                    self.gap_start = None
-                self.put(ns, mono, rows)
-                self.confirmed = ns
+                self.received(ns, mono, rows)
                 if any(e["kind"] not in ("connected", "heartbeat") for e in rows):
                     self.last_data = ns
                 for e in rows:
@@ -582,12 +703,19 @@ class Recorder:
             return "shutdown"
 
     def serve(self):
-        since = self.last_sealed
+        while self.last_sealed is not None and time.time_ns() <= self.last_sealed:
+            self.status("clock_behind_sealed_tape")
+            if self.stop:
+                return
+            time.sleep(1)
+        since = self.durable_wire
         self.control(
             dict(
                 kind="gap",
                 since_ns=since,
-                reason="process_restart" if since or self.partial else "startup",
+                reason="process_restart"
+                if self.last_sealed is not None or self.partial
+                else "startup",
             )
         )
         self.flush_controls(float("inf"))
@@ -651,4 +779,17 @@ def main(root=ROOT):
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--audit-gaps",
+        action="store_true",
+        help="read sealed files and report possibly exposed timer intervals",
+    )
+    if parser.parse_args().audit_gaps:
+        print(
+            json.dumps(
+                gap_audit(sorted((ROOT / "segments").glob("*.jsonl.zst"))), indent=2
+            )
+        )
+    else:
+        main()

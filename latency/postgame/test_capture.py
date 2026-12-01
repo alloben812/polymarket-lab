@@ -210,3 +210,122 @@ def test_disk_stop_and_macro_guard_before_connection(tmp_path, monkeypatch):
     assert rec.guard() == "disk_guard"
     (tmp_path / "STOP").touch()
     assert rec.guard() == "operator_stop"
+
+
+def test_pending_local_control_cannot_place_orders_across_a_disconnect(
+    tmp_path, monkeypatch
+):
+    from .engine import Engine
+    from .test_engine import BASE, NS, delta, market, seeds
+
+    rec = c.Recorder(tmp_path)
+    for row in [*seeds(), delta(290, ".98", "40")]:
+        ts = row.pop("recv_ns")
+        rec.received(ts, ts - BASE, [row])
+    # Another market's valid Gamma update arrived after the last WS receipt.
+    update = market("other")
+    update.pop("recv_ns")
+    update["source_received_ms"] = (BASE + 302 * NS) // 10**6 - 75
+    control_ns = BASE + 302 * NS
+    rec.pending.append((control_ns, 302 * NS, [update]))
+    detected = BASE + 306 * NS
+    monkeypatch.setattr(c.time, "time_ns", lambda: detected)
+    monkeypatch.setattr(c.time, "monotonic_ns", lambda: 306 * NS)
+    rec.end_session("no_receipts")
+    paths = sorted(rec.folder.glob("*.jsonl.zst"))
+    tape = [e for f in paths for e in c.read_segment(f)]
+    gap = next(e for e in tape if e["kind"] == "gap")
+    assert gap["since_ns"] == gap["recv_ns"] == BASE + 290 * NS
+    assert gap["monotonic_ns"] == 290 * NS and gap["detected_ns"] == detected
+    assert (
+        tape[-1]["recv_ns"] == control_ns
+        and tape[-1]["source_received_ms"] == update["source_received_ms"]
+    )
+    assert [r["recv_ns"] for r in tape] == sorted(r["recv_ns"] for r in tape)
+    with Engine(tmp_path / "orders.sqlite") as engine:
+        for f in paths:
+            engine.process_segment(f.name, c.read_segment(f))
+        assert not engine.ms["m"]["orders"]
+        assert engine.summary()["signals"] == 0
+    assert c.gap_audit(paths)["suspect_count"] == 0
+    # Last row is metadata, but restart coverage must stop at the actual frame.
+    resumed = c.Recorder(tmp_path)
+    assert resumed.last_sealed == control_ns and resumed.durable_wire == gap["since_ns"]
+
+
+def test_control_and_proving_frame_are_atomic_across_rotation(tmp_path):
+    rec = c.Recorder(tmp_path)
+    rec.received(28 * c.S, 1, [dict(kind="heartbeat")])
+    rec.pending.append((29 * c.S, 2, [dict(kind="subscription")]))
+    rec.received(31 * c.S, 3, [])
+    closed = sorted(rec.folder.glob("*.jsonl.zst"))
+    assert [r["kind"] for f in closed for r in c.read_segment(f)] == [
+        "connected",
+        "heartbeat",
+    ]
+    rec.seal()
+    following = sorted(rec.folder.glob("*.jsonl.zst"))[-1]
+    rows = list(c.read_segment(following))
+    assert [(e["kind"], e["recv_ns"]) for e in rows] == [
+        ("subscription", 29 * c.S),
+        ("heartbeat", 31 * c.S),
+    ]
+    assert rows[-1]["source"] == "ws_data_frame_no_tracked_events"
+
+
+def test_legacy_tail_only_controls_flagged_without_changing_ordinals(tmp_path):
+    # Legacy writer could close one file after local metadata but before the gap
+    # in the next file. On restart its old since_ns was that metadata time.
+    s = c.Segment(tmp_path, 10)
+    s.put(10, 10, [dict(kind="market")])
+    s.put(11, 11, [dict(kind="book")])
+    s.put(20, 20, [dict(kind="market")])
+    s.seal()
+    g = c.Segment(tmp_path, 25)
+    g.put(25, 25, [dict(kind="gap", reason="process_restart", since_ns=20)])
+    g.put(26, 26, [dict(kind="settlement")])
+    g.seal()
+    paths = [s.path, g.path]
+    assert c.sealed_cursors(paths) == (26, 11)
+    issue = c.gap_audit(paths)["suspect_gaps"]
+    assert len(issue) == 1 and issue[0]["last_wire_ns"] == 11
+    assert issue[0]["local_rows"] == [
+        dict(file=s.path.name, row=2, kind="market", recv_ns=20)
+    ]
+
+
+def test_legacy_pre_wire_controls_never_prove_coverage(tmp_path):
+    s = c.Segment(tmp_path, 10)
+    s.put(10, 10, [dict(kind="gap", reason="startup", since_ns=None)])
+    s.put(11, 11, [dict(kind="subscription"), dict(kind="market")])
+    s.seal()
+    assert c.sealed_cursors([s.path]) == (11, None)
+    assert c.gap_audit([s.path])["suspect_gaps"] == []
+
+
+def test_clock_rollback_retains_detection_and_control_receipt_without_retiming_wire(
+    tmp_path, monkeypatch
+):
+    rec = c.Recorder(tmp_path)
+    rec.received(290, 190, [{"kind": "heartbeat"}])
+    rec.pending.append((281, 191, [{"kind": "market", "source_received_ms": 17}]))
+    monkeypatch.setattr(c.time, "time_ns", lambda: 282)
+    monkeypatch.setattr(c.time, "monotonic_ns", lambda: 192)
+    rec.end_session("receipt_clock_or_silence")
+    rows = [
+        r for f in sorted(rec.folder.glob("*.jsonl.zst")) for r in c.read_segment(f)
+    ]
+    assert (
+        rows[-2]["kind"] == "gap"
+        and rows[-2]["detected_ns"] == 282
+        and rows[-2]["recv_ns"] == 290
+    )
+    assert (
+        rows[-1]["kind"] == "market"
+        and rows[-1]["recv_ns"] == 290
+        and rows[-1]["control_observed_ns"] == 281
+    )
+    assert (
+        rows[-1]["source_received_ms"] == 17
+        and rec.guard() == "receipt_clock_or_silence"
+    )

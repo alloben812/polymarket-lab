@@ -1,0 +1,127 @@
+{
+  "catalog": "catalog-20261201T002203Z.json.gz",
+  "catalog_sha256": "b284c515c029ed24825e506d04f55fec2cc0b4482b3a8621f32d7f5798dd0ef5",
+  "direct_mirror_top_vs_nearest_yes_seed_same_market_and_venue_ms": {
+    "different_local_frame": 11,
+    "matched": 721,
+    "mismatched": 0,
+    "no_same_venue_ms": 4,
+    "same_local_frame": 710
+  },
+  "end_reason": "rotate",
+  "end_utc": "2026-12-01T00:25:00.012224000Z",
+  "events": {
+    "b": 3590,
+    "d": 46376,
+    "m": 725,
+    "q": 3590,
+    "s": 725,
+    "t": 11
+  },
+  "families": {
+    "precip_london": {
+      "direct_top_markets": 7,
+      "markets": 7,
+      "seed_markets": 7,
+      "trade_markets": 0,
+      "trades": 0,
+      "unseeded_accepting": 0,
+      "unseeded_labels": {}
+    },
+    "precip_nyc": {
+      "direct_top_markets": 6,
+      "markets": 6,
+      "seed_markets": 6,
+      "trade_markets": 0,
+      "trades": 0,
+      "unseeded_accepting": 0,
+      "unseeded_labels": {}
+    },
+    "precip_seattle": {
+      "direct_top_markets": 7,
+      "markets": 7,
+      "seed_markets": 7,
+      "trade_markets": 0,
+      "trades": 0,
+      "unseeded_accepting": 0,
+      "unseeded_labels": {}
+    },
+    "spotify_wrapped": {
+      "direct_top_markets": 141,
+      "markets": 572,
+      "seed_markets": 141,
+      "trade_markets": 0,
+      "trades": 0,
+      "unseeded_accepting": 338,
+      "unseeded_labels": {
+        "other": 12,
+        "serial_label": 419
+      }
+    },
+    "time_poy": {
+      "direct_top_markets": 64,
+      "markets": 64,
+      "seed_markets": 64,
+      "trade_markets": 8,
+      "trades": 11,
+      "unseeded_accepting": 0,
+      "unseeded_labels": {}
+    },
+    "year_in_search": {
+      "direct_top_markets": 489,
+      "markets": 926,
+      "seed_markets": 489,
+      "trade_markets": 0,
+      "trades": 0,
+      "unseeded_accepting": 314,
+      "unseeded_labels": {
+        "other": 10,
+        "serial_label": 427
+      }
+    }
+  },
+  "first_wire_utc": "2026-12-01T00:21:19.337411000Z",
+  "full_no_depth_recorded": false,
+  "header_utc": "2026-12-01T00:21:19.157989000Z",
+  "last_confirmed_utc": "2026-12-01T00:24:59.999992000Z",
+  "last_subscribe_utc": "2026-12-01T00:22:28.344031000Z",
+  "last_wire_utc": "2026-12-01T00:24:59.999992000Z",
+  "markets": 1582,
+  "markets_per_event_type": {
+    "b": 84,
+    "d": 669,
+    "m": 714,
+    "q": 84,
+    "s": 714,
+    "t": 8
+  },
+  "max_wall_monotonic_difference_ns": 4464541,
+  "max_wire_silence_ns": 1634298250,
+  "membership_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+  "monotonic_clock_reversals": 0,
+  "per_token_depth_time_reversals": 0,
+  "per_token_venue_time_reversals": {
+    "b_to_m": 6,
+    "q_to_d": 895,
+    "t_to_d": 2
+  },
+  "records": {
+    "empty_filtered_frames": 14,
+    "end": 1,
+    "frame": 53629,
+    "header": 1,
+    "heartbeat": 27,
+    "subscribe": 26
+  },
+  "seed_and_direct_market_sets_equal": true,
+  "segment": "01796084479157989000.jsonl.zst",
+  "segment_bytes": 1406336,
+  "segment_sha256": "2beb397ebb9b07426dcaca96047176b148c17eba4c2be2ef30f46f01988ec858",
+  "subscribed_tokens": 3164,
+  "trade_sides": {
+    "No": 5,
+    "Yes": 6
+  },
+  "venue_sequence_available": false,
+  "wall_clock_reversals": 0
+}

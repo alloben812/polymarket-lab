@@ -4,6 +4,8 @@
 
 В **31 последовательном пятиминутном BTC-окне** полностью отсутствуют строки целевого рынка в третью минуту окна, от 04:27 до 06:57 с шагом 5 минут. Предыдущая такая минута, 04:22, содержит строки. Для каждого целевого окна Gamma подтверждает приём заявок к началу и открытость до конца. В новом часе 06:00–07:00 у этих 12 рынков суммарно 1 530 строк стакана, по одному пустому минутному интервалу в каждом.
 
+Число окон хотя бы с одной строкой по позициям от первой до пятой минуты — **31 / 31 / 0 / 28 / 31**. В 28 окнах пропущена только третья минута, ещё в трёх одновременно третья и четвёртая. На обеих контрольных датах для 19 сопоставимых окон со стартом с 04:25 по 05:55 UTC каждая из пяти минут содержала строки соответствующего BTC-рынка во всех 19 окнах.
+
 | Дата | Проверенный интервал UTC | Минут с записью сделки / проверено | Рынков с записью сделки в отдельную минуту |
 |---|---|---:|---:|
 | 26 августа | 04:03–07:00 | 0 / 177 | 0 |
@@ -63,12 +65,15 @@ for date, hours in [("2026-08-26", [4, 5, 6]), ("2026-08-31", [4, 5]), ("2026-09
             assert book_rows == 1530 and len(empty.intersection(range(360, 420))) == 12
     row = (len(trade_counts), sum(n > 0 for n in trade_counts), min(trade_counts), max(trade_counts))
     print(date, "minutes / with_trade / min_markets / max_markets", row)
+    starts = set(range(265, 420 if date == "2026-08-26" else 360, 5))
+    assert starts <= eligible
+    positions = [sum(i + j not in empty for i in starts) for j in range(5)]
+    print("BTC windows with data, by minute", positions)
     if date == "2026-08-26":
         assert row == (177, 0, 0, 0) and 262 not in empty
-        starts = set(range(265, 420, 5))
-        assert len(starts) == 31 and starts <= eligible and all(i + 2 in empty for i in starts)
+        assert positions == [31, 31, 0, 28, 31]
     else:
-        assert row[:2] == (117, 117)
+        assert row[:2] == (117, 117) and positions == [19] * 5
 assert (len(quote_counts), min(quote_counts), max(quote_counts), len(quoted), quote_counts[-1]) == (177, 37, 1462, 6245, 92)
 assert sha(("\n".join(proof) + "\n").encode()) == "d99c269e2d10957389ef35bf2c7167e4719209274622f8c68668d98f066a17b2"
 PY

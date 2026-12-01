@@ -675,4 +675,12 @@ def render_markdown(data):
                 f"| {k} | {r['cid']} | {r['quotes']}/{r['fills']} | {r['samples']} | "
                 f"{fmt(r['mean_competitor'], 3)} | {fmt(r['mean_share'], 4)} | {fmt(r['gross_known_usd'], 4)} |"
             )
+    if "quote_age_spread" in data:
+        from .age_spread import markdown as age_markdown
+
+        lines.extend(["", age_markdown(data["quote_age_spread"])])
+    if "exit_depth" in data:
+        from .exit_depth import markdown as exit_markdown
+
+        lines.extend(["", exit_markdown(data["exit_depth"])])
     return "\n".join(lines) + "\n"

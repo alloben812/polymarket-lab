@@ -205,7 +205,9 @@ def account_loop(root, home, accounts):
             try:
                 changed = advance_accounts(root, conns, accounts)
                 for name, db in conns.items():
-                    write_reports(db, *accounts[name], universe_db=conns["A"])
+                    write_reports(
+                        db, *accounts[name], universe_db=conns["A"], rewards_root=root
+                    )
                 if changed:
                     (home / "accounting-error.json").unlink(missing_ok=True)
                 else:
@@ -282,8 +284,15 @@ if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=["arm", "run", "status", "report", "verify"])
     cli.add_argument("--hours", type=int, default=6)
+    cli.add_argument(
+        "--original-report",
+        action="store_true",
+        help="reproduce the fields of the accepted first report",
+    )
     cli.add_argument("--strategy", choices=["A", *STRATEGIES], default="A")
     args = cli.parse_args()
+    if args.original_report and args.command != "report":
+        cli.error("--original-report applies to report only")
     selected_home = account_home(HOME, args.strategy)
     if args.strategy != "A" and args.command in ("run", "arm"):
         cli.error("all strategies share one planner")
@@ -319,6 +328,7 @@ if __name__ == "__main__":
             cli.error("--hours must be positive")
         start = read(selected_home / "campaign.json")["start_minute"]
         end = start + args.hours * 60
+        rewards_root = None if args.original_report else ROOT
         db = sqlite3.connect(
             (selected_home / "paper.sqlite").resolve().as_uri() + "?mode=ro", uri=True
         )
@@ -326,7 +336,9 @@ if __name__ == "__main__":
         with db:
             db.execute("BEGIN")
             if args.strategy == "A":
-                doc = report(db, start, end, campaign_start=start)
+                doc = report(
+                    db, start, end, campaign_start=start, rewards_root=rewards_root
+                )
             else:
                 uri = (HOME / "paper.sqlite").resolve().as_uri() + "?mode=ro"
                 with closing(sqlite3.connect(uri, uri=True)) as base:
@@ -338,5 +350,6 @@ if __name__ == "__main__":
                         campaign_start=start,
                         variant=args.strategy,
                         universe_db=base,
+                        rewards_root=rewards_root,
                     )
         print(json.dumps(doc, ensure_ascii=False, indent=2))

@@ -28,7 +28,7 @@ def _positive(value):
     return value if isfinite(value) and value > 0 else None
 
 
-def _market_end(value):
+def _timestamp_ms(value):
     if not isinstance(value, str):
         return None
     try:
@@ -261,6 +261,7 @@ def _metadata(path, tick, asof_ms, *, families=False):
                             for k in (
                                 "slug",
                                 "endDate",
+                                "createdAt",
                                 "active",
                                 "closed",
                                 "acceptingOrders",
@@ -367,7 +368,7 @@ def read_snapshot(path, tick, asof_ms, watch=(), *, families=False):
             rate=rate,
             size=size,
             band_cents=band,
-            end_ms=_market_end(m.get("endDate")),
+            end_ms=_timestamp_ms(m.get("endDate")),
             active=_active(m),
             closed=m.get("closed"),
             book_ms=None,
@@ -389,6 +390,8 @@ def read_snapshot(path, tick, asof_ms, watch=(), *, families=False):
             no_only_inside=False,
             reason="source_conflict" if cid in bad else "missing_pair",
         )
+        if cid not in bad and m.get("createdAt"):
+            markets[cid]["created_ms"] = _timestamp_ms(m["createdAt"])
         if families:
             markets[cid]["family"] = m.get("family", "unknown-metadata")
     pending = {}

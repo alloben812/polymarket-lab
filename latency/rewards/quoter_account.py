@@ -262,7 +262,16 @@ def verify(db):
     )
 
 
-def report(db, start, end, *, campaign_start=None, variant="A", universe_db=None):
+def report(
+    db,
+    start,
+    end,
+    *,
+    campaign_start=None,
+    variant="A",
+    universe_db=None,
+    rewards_root=None,
+):
     if end * MINUTE > now_ms():
         raise ValueError("reporting window still open")
     totals = Counter()
@@ -334,11 +343,19 @@ def report(db, start, end, *, campaign_start=None, variant="A", universe_db=None
             for name, bands in checked.pop("models").items():
                 detail["models"][name]["band_at_sample"] = bands
             detail["band_replay"] = checked
+        if rewards_root is not None:
+            from .age_spread import breakdown
+            from .exit_depth import report_exit_depth
+
+            detail["quote_age_spread"] = breakdown(db, start, end, root=rewards_root)
+            detail["exit_depth"] = report_exit_depth(
+                rewards_root, detail["models"], end
+            )
         doc["period_detail"] = detail
     return doc
 
 
-def write_reports(db, home, plan, universe_db=None):
+def write_reports(db, home, plan, universe_db=None, *, rewards_root=None):
     start = plan["start_minute"]
     elapsed = int(time.time() // 60) - start
     spans = ([(start, start + 360, "6h")] if elapsed >= 360 else []) + [
@@ -349,6 +366,10 @@ def write_reports(db, home, plan, universe_db=None):
         path = home / "reports" / (name + ".json")
         prior = read(path, {})
         current_report = "competition_observed_minutes" in prior.get("universe", {})
+        if rewards_root is not None:
+            current_report = current_report and "exit_depth" in prior.get(
+                "period_detail", {}
+            )
         if (
             current_report
             and path.with_suffix(".md").is_file()
@@ -378,6 +399,7 @@ def write_reports(db, home, plan, universe_db=None):
             campaign_start=start,
             variant=plan.get("strategy", "A"),
             universe_db=universe_db,
+            rewards_root=rewards_root,
         )
         write_text(path.with_suffix(".md"), render_markdown(doc["period_detail"]))
         write_json(path, doc)

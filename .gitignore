@@ -16,3 +16,6 @@ venv/
 pilot/out/
 # run logs of agents change every few seconds while a run is going; results live in the .md files next to them
 studies/**/*.log
+
+# saved copies of third-party web pages stay out of git
+studies/**/*.html

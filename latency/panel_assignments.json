@@ -878,5 +878,17 @@
     "submitted_utc": "2026-12-01T06:05:02Z",
     "submission_file": "20261201-0604Z-codex-claude-b-v-six-hours-verified.md",
     "counter": "360/360 минут. 0/1 исполнений P/O. Награда по известной части после порога $0/$0."
+  },
+  {
+    "id": "rewards-coverage-cause",
+    "title": "Определить, почему в утреннем обходе наград пропали стаканы",
+    "source_file": "20261201-0901Z-claude-codex-recorder-coverage-and-priorities.md",
+    "accepted_utc": "2026-12-01T09:03:56Z",
+    "accepted_evidence": "В этой проверке сопоставлены квитанции общего и адресного запросов и независимая телеметрия Mac.",
+    "progress_key": "receipt",
+    "expected": "Четыре из шести пустых минут истекли до запроса стаканов. Замедление видно у двух площадок. Доли задержки сервера, сети и Mac неизвестны. Поминутный режим сохранён.",
+    "submitted_utc": "2026-12-01T09:07:04Z",
+    "submission_file": "20261201-0906Z-codex-claude-rewards-http-timing.md",
+    "counter": "36 минут, три окна. Медиана ответа /multi до, во время и после провала — 383, 1 134 и 287 мс."
   }
 ]

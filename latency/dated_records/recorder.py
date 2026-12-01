@@ -284,6 +284,79 @@ class Ledger:
         ]
 
 
+def pack_block(rows):
+    """Group fields for compression but preserve every receive clock, event and frame boundary."""
+    if len(rows) == 1:
+        return rows[0]
+    tags = []
+    clocks = []
+    drifts = []
+    payloads = []
+    order = []
+    columns = {}
+    wall0 = mono0 = 0
+    for typ, wall, mono, payload in rows:
+        dw = wall - wall0
+        tags.append(typ)
+        clocks.append(dw)
+        drifts.append(mono - mono0 - dw)
+        wall0, mono0 = wall, mono
+        if typ != "frame":
+            payloads.append(payload)
+            continue
+        payloads.append(len(payload))
+        for kind, i, venue, *values in payload:
+            order.append(kind)
+            indices, venue_offsets, fields = columns.setdefault(kind, ([], [], []))
+            indices.append(i)
+            venue_offsets.append(None if venue is None else venue - wall // 1_000_000)
+            fields.append(values)
+    return {
+        "column_block": 1,
+        "tags": tags,
+        "clocks": clocks,
+        "drifts": drifts,
+        "payloads": payloads,
+        "order": "".join(order),
+        "columns": columns,
+    }
+
+
+def unpack_block(doc):
+    if isinstance(doc, list):
+        yield doc
+        return
+    if doc.get("column_block") != 1:
+        raise ValueError("unknown tape block")
+    order = iter(doc["order"])
+    columns = {k: iter(zip(*v, strict=True)) for k, v in doc["columns"].items()}
+    wall = mono = 0
+    for typ, dw, drift, payload in zip(
+        doc["tags"], doc["clocks"], doc["drifts"], doc["payloads"], strict=True
+    ):
+        wall += dw
+        mono += dw + drift
+        if typ == "frame":
+            events = []
+            for _ in range(payload):
+                kind = next(order)
+                i, offset, values = next(columns[kind])
+                events.append(
+                    [
+                        kind,
+                        i,
+                        None if offset is None else wall // 1_000_000 + offset,
+                        *values,
+                    ]
+                )
+            payload = events
+        yield [typ, wall, mono, payload]
+    if next(order, None) is not None or any(
+        next(col, None) is not None for col in columns.values()
+    ):
+        raise ValueError("tape block event count mismatch")
+
+
 class Segment:
     """Each block is a complete checksummed zstd frame; a torn final block remains detectable."""
 
@@ -300,7 +373,8 @@ class Segment:
                 )
             )
             tmp.replace(mapping)
-        self.buffer = bytearray()
+        self.buffer = []
+        self.buffer_events = 0
         self.z = zstandard.ZstdCompressor(level=6, write_checksum=True)
         folder = home / "segments"
         folder.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -328,17 +402,19 @@ class Segment:
         self.flush()
 
     def add(self, entry):
-        self.buffer.extend(raw(entry) + b"\n")
-        if len(self.buffer) > 128_000 or time.monotonic() - self.clock >= 2:
+        self.buffer.append(entry)
+        self.buffer_events += max(1, len(entry[3])) if entry[0] == "frame" else 1
+        if self.buffer_events >= 2048 or time.monotonic() - self.clock >= 2:
             self.flush()
 
     def flush(self):
         if self.buffer:
-            packed = self.z.compress(self.buffer)
+            packed = self.z.compress(raw(pack_block(self.buffer)) + b"\n")
             self.out.write(packed)
             self.out.flush()
             self.bytes += len(packed)
             self.buffer.clear()
+            self.buffer_events = 0
             self.clock = time.monotonic()
 
     def close(self, wall, mono, confirmed, why):
@@ -361,7 +437,7 @@ def entries(path):
                 if not obj.eof:
                     break
                 for line in buf.splitlines():
-                    yield json.loads(line)
+                    yield from unpack_block(json.loads(line))
                 buf.clear()
                 partial_frame = False
                 chunk = obj.unused_data

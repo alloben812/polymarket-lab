@@ -53,8 +53,11 @@ def net_hold(root, now):
     if exclusion_until(now, safety=65):
         return "protected_macro_window"
     policy = read(home / "ws-policy.json", {})
-    if policy.get("refused") or (DATA / "forward-paper/market.refused").exists():
+    shared = read(DATA / "forward-paper/market.refused", {})
+    if policy.get("refused") or shared.get("status") in (403, 451):
         return "ws_host_refused"
+    if shared.get("status") == 429 and shared.get("ts_ms", 0) / 1000 + 90 > now:
+        return "rate_pause"
     if policy.get("until", 0) > now:
         return "rate_pause"
     return None

@@ -182,3 +182,25 @@ def test_catalog_filter_and_unordered_invalidation(tmp_path):
     d.apply(["s", 1, 3, [["0.1", "5"]], []], 10)
     d.apply(["d", 1, 2, []], 12)
     assert d.levels() is None
+
+
+def test_columnar_stream_restores_exact_clocks_empty_frames_and_trade_order():
+    from .recorder import pack_block, unpack_block
+
+    rows = [
+        ["heartbeat", 1, 11, None],
+        ["frame", 1, 12, []],
+        [
+            "frame",
+            1999977,
+            2002001,
+            [
+                ["t", 5, 241, "BUY", "0.2", None, None, {}],
+                ["d", 3, None, [["SELL", "0.9", "0", None, None]]],
+                ["t", 9, 241, "SELL", "0.8", "3", None, {}],
+            ],
+        ],
+        ["end", 2400000, 2410000, {"confirmed_ns": 1999977}],
+    ]
+    assert list(unpack_block(json.loads(json.dumps(pack_block(rows))))) == rows
+    assert list(unpack_block(pack_block(rows[:1]))) == rows[:1]

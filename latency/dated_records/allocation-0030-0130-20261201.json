@@ -1,0 +1,336 @@
+{
+  "filesystem": {
+    "type": "apfs",
+    "allocation_block_bytes": 4096,
+    "statvfs_fragment_size": 4096
+  },
+  "window_start_utc": "2026-12-01T00:30:00.000000000Z",
+  "window_end_exclusive_utc": "2026-12-01T01:30:00.000000000Z",
+  "closed_slots": 12,
+  "elapsed_wall_seconds": 3600,
+  "measured_at_utc": "2026-12-01T01:30:13.655578000Z",
+  "byte_unit": "decimal bytes; allocated = st_blocks * 512; full elapsed UTC hour denominator",
+  "current_directory_allocated_bytes": 63594496,
+  "current_limit_bytes": 1500000000,
+  "scenario_limit_bytes": 6000000000,
+  "guard_reserve_bytes": 12000000,
+  "source_and_dense_bytes": {
+    "logical": 13760141,
+    "original_before": 24776704,
+    "original_after": 24776704,
+    "dense_copy": 13783040
+  },
+  "projected_additional_segment_bytes_per_14_days": {
+    "logical": 4623407376,
+    "original_before": 8324972544,
+    "original_after": 8324972544,
+    "dense_copy": 4631101440
+  },
+  "remaining_under_6GB_guard_after_14_more_days_other_files_constant": {
+    "original_after": -2400567040,
+    "dense_copy": 1293304064
+  },
+  "scope": "Observation on this filesystem after fsync and reopen. One temporary copy at a time. No storage-profile change. Other files, filesystem changes, and future traffic may change the projection.",
+  "rows": [
+    {
+      "file": "01796085002031027000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:12.827923000Z",
+      "checked_until_utc": "2026-12-01T01:30:12.831038000Z",
+      "source_before": {
+        "bytes": 1154499,
+        "allocated_bytes": 2105344,
+        "mtime_ns": 1796085300012119248
+      },
+      "source_after": {
+        "bytes": 1154499,
+        "allocated_bytes": 2105344,
+        "mtime_ns": 1796085300012119248
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1154499,
+        "allocated_bytes": 1155072,
+        "mtime_ns": 1796088612829055598
+      },
+      "source_before_sha256": "07a5f99f2fe81b5477c4360003ac19ff1c74acda3b3e1c690271f14089fb39f2",
+      "copy_sha256": "07a5f99f2fe81b5477c4360003ac19ff1c74acda3b3e1c690271f14089fb39f2",
+      "source_after_sha256": "07a5f99f2fe81b5477c4360003ac19ff1c74acda3b3e1c690271f14089fb39f2",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796085300008299000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:12.880232000Z",
+      "checked_until_utc": "2026-12-01T01:30:12.882939000Z",
+      "source_before": {
+        "bytes": 1170580,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796085600007363130
+      },
+      "source_after": {
+        "bytes": 1170580,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796085600007363130
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1170580,
+        "allocated_bytes": 1171456,
+        "mtime_ns": 1796088612881368595
+      },
+      "source_before_sha256": "ff22c9530427997d7d8643fa587d9f49d948f4fe182bed6c5f30aa00d867a7d7",
+      "copy_sha256": "ff22c9530427997d7d8643fa587d9f49d948f4fe182bed6c5f30aa00d867a7d7",
+      "source_after_sha256": "ff22c9530427997d7d8643fa587d9f49d948f4fe182bed6c5f30aa00d867a7d7",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796085600006811000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:12.933927000Z",
+      "checked_until_utc": "2026-12-01T01:30:12.936857000Z",
+      "source_before": {
+        "bytes": 1169830,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796085900026358617
+      },
+      "source_after": {
+        "bytes": 1169830,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796085900026358617
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1169830,
+        "allocated_bytes": 1171456,
+        "mtime_ns": 1796088612935184948
+      },
+      "source_before_sha256": "2a2395f9e571405cdd880898ad85c9b04b7bcc46682ff3fb58a78589c6b31179",
+      "copy_sha256": "2a2395f9e571405cdd880898ad85c9b04b7bcc46682ff3fb58a78589c6b31179",
+      "source_after_sha256": "2a2395f9e571405cdd880898ad85c9b04b7bcc46682ff3fb58a78589c6b31179",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796085900016409000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:12.993565000Z",
+      "checked_until_utc": "2026-12-01T01:30:12.996205000Z",
+      "source_before": {
+        "bytes": 1076849,
+        "allocated_bytes": 1105920,
+        "mtime_ns": 1796086200022745336
+      },
+      "source_after": {
+        "bytes": 1076849,
+        "allocated_bytes": 1105920,
+        "mtime_ns": 1796086200022745336
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1076849,
+        "allocated_bytes": 1077248,
+        "mtime_ns": 1796088612994655317
+      },
+      "source_before_sha256": "5111627090ed5261e5a304c7e1ece14eba70d6321385f890525b09361c5ffeca",
+      "copy_sha256": "5111627090ed5261e5a304c7e1ece14eba70d6321385f890525b09361c5ffeca",
+      "source_after_sha256": "5111627090ed5261e5a304c7e1ece14eba70d6321385f890525b09361c5ffeca",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796086200016664000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.050435000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.053754000Z",
+      "source_before": {
+        "bytes": 1129366,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796086500028709869
+      },
+      "source_after": {
+        "bytes": 1129366,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796086500028709869
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1129366,
+        "allocated_bytes": 1130496,
+        "mtime_ns": 1796088613051621883
+      },
+      "source_before_sha256": "26006b74b8dd6d765d6efa193a7b740d0ba369b39c2eb29af179573d6fc84447",
+      "copy_sha256": "26006b74b8dd6d765d6efa193a7b740d0ba369b39c2eb29af179573d6fc84447",
+      "source_after_sha256": "26006b74b8dd6d765d6efa193a7b740d0ba369b39c2eb29af179573d6fc84447",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796086500011679000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.108389000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.111727000Z",
+      "source_before": {
+        "bytes": 1169545,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796086800026778206
+      },
+      "source_after": {
+        "bytes": 1169545,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796086800026778206
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1169545,
+        "allocated_bytes": 1171456,
+        "mtime_ns": 1796088613109564229
+      },
+      "source_before_sha256": "2187c12e4c8ad57dd29b0f39a403494f78b62ca09c691e8d68ab47baf56b1f97",
+      "copy_sha256": "2187c12e4c8ad57dd29b0f39a403494f78b62ca09c691e8d68ab47baf56b1f97",
+      "source_after_sha256": "2187c12e4c8ad57dd29b0f39a403494f78b62ca09c691e8d68ab47baf56b1f97",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796086800017720000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.165122000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.168222000Z",
+      "source_before": {
+        "bytes": 1120982,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796087100024102385
+      },
+      "source_after": {
+        "bytes": 1120982,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796087100024102385
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1120982,
+        "allocated_bytes": 1122304,
+        "mtime_ns": 1796088613166246256
+      },
+      "source_before_sha256": "73c28a5ca2a808c34b9d361ad5c41242995d6ba9f2e0ec3928dc090880b4f541",
+      "copy_sha256": "73c28a5ca2a808c34b9d361ad5c41242995d6ba9f2e0ec3928dc090880b4f541",
+      "source_after_sha256": "73c28a5ca2a808c34b9d361ad5c41242995d6ba9f2e0ec3928dc090880b4f541",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796087100021641000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.217351000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.219844000Z",
+      "source_before": {
+        "bytes": 1135900,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796087400023688447
+      },
+      "source_after": {
+        "bytes": 1135900,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796087400023688447
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1135900,
+        "allocated_bytes": 1138688,
+        "mtime_ns": 1796088613218379421
+      },
+      "source_before_sha256": "a26de2c230ca57861582a1b453308fe63fda65f4c5d257ace576ac222694a3bf",
+      "copy_sha256": "a26de2c230ca57861582a1b453308fe63fda65f4c5d257ace576ac222694a3bf",
+      "source_after_sha256": "a26de2c230ca57861582a1b453308fe63fda65f4c5d257ace576ac222694a3bf",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796087400009664000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.269113000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.271620000Z",
+      "source_before": {
+        "bytes": 1126915,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796087700010465803
+      },
+      "source_after": {
+        "bytes": 1126915,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796087700010465803
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1126915,
+        "allocated_bytes": 1130496,
+        "mtime_ns": 1796088613270152424
+      },
+      "source_before_sha256": "ca2970858e1dfcc8e47c25e4ad5d8eacef17cdc4e39b063cb8f82b67e89466c5",
+      "copy_sha256": "ca2970858e1dfcc8e47c25e4ad5d8eacef17cdc4e39b063cb8f82b67e89466c5",
+      "source_after_sha256": "ca2970858e1dfcc8e47c25e4ad5d8eacef17cdc4e39b063cb8f82b67e89466c5",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796087700006879000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.320371000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.323094000Z",
+      "source_before": {
+        "bytes": 1192046,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796088000020434607
+      },
+      "source_after": {
+        "bytes": 1192046,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796088000020434607
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1192046,
+        "allocated_bytes": 1196032,
+        "mtime_ns": 1796088613321470891
+      },
+      "source_before_sha256": "b0f99e645c1da911eafc7e920686831edf699eb1f2b4712a5b48f55fb6657feb",
+      "copy_sha256": "b0f99e645c1da911eafc7e920686831edf699eb1f2b4712a5b48f55fb6657feb",
+      "source_after_sha256": "b0f99e645c1da911eafc7e920686831edf699eb1f2b4712a5b48f55fb6657feb",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796088000013804000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.375688000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.378408000Z",
+      "source_before": {
+        "bytes": 1119199,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796088300032057320
+      },
+      "source_after": {
+        "bytes": 1119199,
+        "allocated_bytes": 2154496,
+        "mtime_ns": 1796088300032057320
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1119199,
+        "allocated_bytes": 1122304,
+        "mtime_ns": 1796088613376857809
+      },
+      "source_before_sha256": "c52ae8ec6876e0fc4e999cdbd1655893395ea668f239db7a72881ee913537ce9",
+      "copy_sha256": "c52ae8ec6876e0fc4e999cdbd1655893395ea668f239db7a72881ee913537ce9",
+      "source_after_sha256": "c52ae8ec6876e0fc4e999cdbd1655893395ea668f239db7a72881ee913537ce9",
+      "same_volume": true,
+      "distinct_inodes": true
+    },
+    {
+      "file": "01796088300015435000.jsonl.zst",
+      "checked_from_utc": "2026-12-01T01:30:13.431008000Z",
+      "checked_until_utc": "2026-12-01T01:30:13.434058000Z",
+      "source_before": {
+        "bytes": 1194430,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796088600033681986
+      },
+      "source_after": {
+        "bytes": 1194430,
+        "allocated_bytes": 2158592,
+        "mtime_ns": 1796088600033681986
+      },
+      "dense_after_fsync_and_reopen": {
+        "bytes": 1194430,
+        "allocated_bytes": 1196032,
+        "mtime_ns": 1796088613432127395
+      },
+      "source_before_sha256": "492e10bfd2b8629820127dc9afe6f8c5757b2e43b34e08f987cacb7f8f1be4c1",
+      "copy_sha256": "492e10bfd2b8629820127dc9afe6f8c5757b2e43b34e08f987cacb7f8f1be4c1",
+      "source_after_sha256": "492e10bfd2b8629820127dc9afe6f8c5757b2e43b34e08f987cacb7f8f1be4c1",
+      "same_volume": true,
+      "distinct_inodes": true
+    }
+  ]
+}

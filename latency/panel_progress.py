@@ -649,7 +649,8 @@ def postgame_progress(data, result):
     state = running("recording", stamp, 2) if capture.get("state") == "streaming" else WAITING
     first = summary.get("coverage", {}).get("first_book_ns") or capture.get("first_book_ns")
     expected = "Недельная сводка после " + utc(first + 7 * 86400 * 10**9, 10**9) if first else None
-    cell = summary.get("cells", {}).get("5000|0.995|conservative", {})
+    cells = summary.get("cells", {})
+    cell = cells.get("5000|0.995|conservative", {})
     counter = f"Стаканы обеих сторон — {num(capture.get('seeded_markets'))} из {num(capture.get('active_markets'))} рынков. "
     if health.get("state") == "error" or not summary.get("last_segment"):
         counter += "Бумажный расчёт ждёт проверки сегмента."
@@ -664,6 +665,11 @@ def postgame_progress(data, result):
                     f"Из них рассчитано — {num(cell.get('settled_filled'))}, "
                     f"с подтверждённым убытком — {num(cell.get('losses'))}. "
                     f"Объём исполнения неизвестен полностью или частично у {num(cell.get('uncertain'))} заявок.")
+        conservative = cells.get("5000|0.990|conservative", {}).get("filled_orders")
+        estimated = cells.get("5000|0.990|estimated_cancels", {}).get("filled_orders")
+        if conservative is not None and estimated is not None:
+            counter += (" По 0,990 заявок с модельным исполнением без поправки на отмены — "
+                        f"{num(conservative)}, с поправкой — {num(estimated)}.")
     result["postgame-paper"] = item(counter, stamp, state, expected)
 
 

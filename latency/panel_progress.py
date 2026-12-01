@@ -660,8 +660,9 @@ def postgame_progress(data, result):
             state = WAITING
         counter += (f"Сигналов — {num(summary.get('signals'))}. Счёт $5 000 по 0,995 "
                     f"без отмен в очереди — {num(cell.get('orders'))} заявок, "
-                    f"{num(cell.get('filled_orders'))} с известным исполнением, "
-                    f"{num(cell.get('losses'))} с подтверждённым убытком. "
+                    f"{num(cell.get('filled_orders'))} с известным исполнением. "
+                    f"Из них рассчитано — {num(cell.get('settled_filled'))}, "
+                    f"с подтверждённым убытком — {num(cell.get('losses'))}. "
                     f"Объём исполнения неизвестен полностью или частично у {num(cell.get('uncertain'))} заявок.")
     result["postgame-paper"] = item(counter, stamp, state, expected)
 

@@ -1,0 +1,383 @@
+{
+  "binding": {
+    "condition_id": "0xff1ff6e0338c3157ca5fc059a4ba09853763c5116fa5983b0cdb83b42e5011a9",
+    "delay_s": null,
+    "end_ms": 1796126400000,
+    "local_day": "2026-12-01",
+    "op": "exact",
+    "rules_sha256": "863732a525ac89a113bdb3f8e2cc0228037208c9c572ba53a790b9e7510a260f",
+    "source": "NOAA Aviation Weather Center METAR",
+    "station": "LTAC",
+    "threshold": 1,
+    "tokens": {
+      "No": "46581523497498743689445179878025175508715591084614900040321014010797088115340",
+      "Yes": "49794469940688479649225947043604063820684559211575923196480933701426615475800"
+    },
+    "zone": "Europe/Istanbul"
+  },
+  "chunks": {
+    "1796112730632": {
+      "connection_markers": [
+        [
+          "segment",
+          1796112731705
+        ]
+      ],
+      "counts": {
+        "No": {
+          "best_bid_ask": 263,
+          "book": 1,
+          "price_change": 1447
+        },
+        "Yes": {
+          "best_bid_ask": 263,
+          "book": 1,
+          "price_change": 1447
+        }
+      },
+      "file_order_reversals": [],
+      "first_frame": 1796112732335,
+      "last_frame": 1796113330641,
+      "observed": {
+        "nominal": {
+          "prints_next_60s": [],
+          "sides": {
+            "No": {
+              "bbo_since": "2026-12-01T08:19:54.196+00:00",
+              "bid_ask": [
+                [
+                  "0.85",
+                  "5"
+                ],
+                [
+                  "0.92",
+                  "41.38"
+                ]
+              ],
+              "sized_top_since": "2026-12-01T08:19:54.196+00:00"
+            },
+            "Yes": {
+              "bbo_since": "2026-12-01T08:19:54.196+00:00",
+              "bid_ask": [
+                [
+                  "0.08",
+                  "41.38"
+                ],
+                [
+                  "0.15",
+                  "5"
+                ]
+              ],
+              "sized_top_since": "2026-12-01T08:19:54.196+00:00"
+            }
+          },
+          "time": "2026-12-01T08:20:00.000+00:00"
+        }
+      },
+      "prints": [],
+      "sha256": {
+        "book.jsonl.gz": "e276ada6c2e495f52ca3bf5d217287dbe98f9bcf8809e61cff91b6be139189b1",
+        "manifest.json": "79e0d97ba73304cc72802b9bc8ded42aca796c1164894c5d1bf976bc2029040d",
+        "metar.jsonl.gz": "4dbd1403a22ed0e2305ff895d754a8a95f350987408391c178fafa7ffc249f81"
+      }
+    },
+    "1796113371834": {
+      "connection_markers": [
+        [
+          "segment",
+          1796113372143
+        ]
+      ],
+      "counts": {
+        "No": {
+          "best_bid_ask": 35,
+          "book": 10,
+          "last_trade_price": 9,
+          "price_change": 717,
+          "tick_size_change": 2
+        },
+        "Yes": {
+          "best_bid_ask": 35,
+          "book": 10,
+          "price_change": 717,
+          "tick_size_change": 2
+        }
+      },
+      "file_order_reversals": [
+        [
+          1796113931413,
+          1796113931403
+        ]
+      ],
+      "first_frame": 1796113373024,
+      "last_frame": 1796113971845,
+      "observed": {
+        "previous_station_read": {
+          "prints_next_60s": [
+            [
+              1796113426871,
+              "No",
+              "BUY",
+              "0.999",
+              "85"
+            ]
+          ],
+          "sides": {
+            "No": null,
+            "Yes": null
+          },
+          "time": "2026-12-01T08:22:52.534+00:00"
+        },
+        "station_received": {
+          "prints_next_60s": [
+            [
+              1796113571083,
+              "No",
+              "SELL",
+              "0.999",
+              "5"
+            ],
+            [
+              1796113585802,
+              "No",
+              "SELL",
+              "0.999",
+              "5"
+            ]
+          ],
+          "sides": {
+            "No": {
+              "bbo_since": "2026-12-01T08:24:32.698+00:00",
+              "bid_ask": [
+                [
+                  "0.999",
+                  "9536.63"
+                ],
+                null
+              ],
+              "sized_top_since": "2026-12-01T08:25:49.633+00:00"
+            },
+            "Yes": {
+              "bbo_since": "2026-12-01T08:24:32.698+00:00",
+              "bid_ask": [
+                null,
+                [
+                  "0.001",
+                  "9536.63"
+                ]
+              ],
+              "sized_top_since": "2026-12-01T08:25:49.633+00:00"
+            }
+          },
+          "time": "2026-12-01T08:25:57.400+00:00"
+        }
+      },
+      "prints": [
+        [
+          1796113426871,
+          "No",
+          "BUY",
+          "0.999",
+          "85"
+        ],
+        [
+          1796113455632,
+          "No",
+          "BUY",
+          "0.998",
+          "100.190381"
+        ],
+        [
+          1796113455746,
+          "No",
+          "BUY",
+          "0.998",
+          "99.198397"
+        ],
+        [
+          1796113455845,
+          "No",
+          "BUY",
+          "0.998",
+          "20"
+        ],
+        [
+          1796113458857,
+          "No",
+          "BUY",
+          "0.998",
+          "56.95"
+        ],
+        [
+          1796113472430,
+          "No",
+          "BUY",
+          "0.999",
+          "132.37"
+        ],
+        [
+          1796113524168,
+          "No",
+          "SELL",
+          "0.999",
+          "21.05"
+        ],
+        [
+          1796113571083,
+          "No",
+          "SELL",
+          "0.999",
+          "5"
+        ],
+        [
+          1796113585802,
+          "No",
+          "SELL",
+          "0.999",
+          "5"
+        ]
+      ],
+      "sha256": {
+        "book.jsonl.gz": "a94aaa26f5a7a99dce86b058b9dadc72aeffed20b7b57115d7a61bb674d3e154",
+        "manifest.json": "1bc4a9e229b2ae0c3f2d8b404822b764c35c6bfed86a4167a88925386c0499bc",
+        "metar.jsonl.gz": "0003f7f1318a26db99381dd11aacfb9604542b719351681cf53aed5d16a277b3"
+      }
+    },
+    "1796114001910": {
+      "connection_markers": [
+        [
+          "segment",
+          1796114002301
+        ]
+      ],
+      "counts": {
+        "No": {
+          "best_bid_ask": 2,
+          "book": 3,
+          "last_trade_price": 2,
+          "price_change": 207
+        },
+        "Yes": {
+          "best_bid_ask": 2,
+          "book": 3,
+          "price_change": 207
+        }
+      },
+      "file_order_reversals": [],
+      "first_frame": 1796114002987,
+      "last_frame": 1796114601958,
+      "observed": {},
+      "prints": [
+        [
+          1796114150889,
+          "No",
+          "SELL",
+          "0.999",
+          "10.92"
+        ],
+        [
+          1796114291957,
+          "No",
+          "SELL",
+          "0.999",
+          "1.16"
+        ]
+      ],
+      "sha256": {
+        "book.jsonl.gz": "b79f88fc56712c3676515b0efce1b25f3461de296856d484eef1db6934d6d0a1",
+        "manifest.json": "9d4c1a80d525819b00b19e865aea7482fa0adf8db8dbe2985432097b6b925509",
+        "metar.jsonl.gz": "782aedc15780cd1c4dc6d6be3768edc6510c841472fea86ca8af8f1ac20aa2ce"
+      }
+    }
+  },
+  "clock_checks": {
+    "first_reaction": {
+      "anchor_basis": "previous_source_reading",
+      "anchor_bounds_ms": [
+        1796113372534,
+        1796113557400
+      ],
+      "first_ask_withdrawal_before_quote_ms": null,
+      "quote": {
+        "lag_ms": null,
+        "quality": "capture_clock_reversal",
+        "received_ms": null
+      },
+      "source_received_ms": 1796113557400,
+      "trade": {
+        "lag_ms": null,
+        "quality": "capture_clock_reversal",
+        "received_ms": null
+      },
+      "window_end_ms": null
+    },
+    "missing_inputs": [
+      "delay_s"
+    ],
+    "paper": null,
+    "poll_interval_ms": 184866,
+    "quality": "source_clock_missing_or_outside_60s",
+    "receipt_baseline_diagnostic": {
+      "base_ms": 1796113557400,
+      "old_ask": null,
+      "old_shares_at_arrival": null,
+      "old_shares_at_receipt": null,
+      "old_usd_at_arrival": null,
+      "old_usd_at_receipt": null,
+      "paper": null,
+      "quality": "no_pre_fact_ask"
+    }
+  },
+  "clock_utc_20ms": "over",
+  "external_clock_samples": [
+    {
+      "bound_ms": 54.195,
+      "end": "2026-12-01T08:20:04.870+00:00",
+      "file": "2993522.json",
+      "sha256": "95d040c806ef6d53dee1b1dbd2e6da0ffaddfd2b0293cc0377adf852b6505b40"
+    },
+    {
+      "bound_ms": 51.361,
+      "end": "2026-12-01T08:30:46.802+00:00",
+      "file": "2993523.json",
+      "sha256": "ce8854e1388fbce2b73b3106889fc9b41a1be27b59839249015536add8a89eab"
+    }
+  ],
+  "observation_station_local": "2026-12-01T11:20:00+03:00",
+  "observed_reductions_through_last_chunk": 107,
+  "source_fact": {
+    "condition_id": "0xff1ff6e0338c3157ca5fc059a4ba09853763c5116fa5983b0cdb83b42e5011a9",
+    "event": "highest-temperature-in-ankara-on-december-1-2026",
+    "family": "weather",
+    "final": true,
+    "independent": true,
+    "key": "LTAC/2026-12-01/1/exact",
+    "moment": "LTAC/1796113200",
+    "outcome": "No",
+    "previous_ms": 1796113372534,
+    "prior_daily_high": 1,
+    "received_ms": 1796113557400,
+    "source": "NOAA Aviation Weather Center METAR",
+    "source_ms": 1796113200000,
+    "source_value": 2,
+    "token": "46581523497498743689445179878025175508715591084614900040321014010797088115340"
+  },
+  "target_poll_bounds": [
+    [
+      1796113371840,
+      1796113372534
+    ],
+    [
+      1796113432777,
+      1796113436131
+    ],
+    [
+      1796113496382,
+      1796113496800
+    ],
+    [
+      1796113557050,
+      1796113557400
+    ]
+  ]
+}

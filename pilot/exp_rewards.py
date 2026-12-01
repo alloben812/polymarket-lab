@@ -774,6 +774,14 @@ class Session:
         if f + tr + notional > MAX_SESSION_FILLED:
             raise Refusal(f"session filled {f} + resting {tr} + {notional} > filled cap {MAX_SESSION_FILLED} "
                           f"(would be exceeded if everything resting filled)")
+        wc = self.worst_case(m, side, notional)
+        if wc > MAX_WORST_CASE_LOSS:
+            raise Refusal(f"worst-case cap: session worst case would be {wc} pUSD > {MAX_WORST_CASE_LOSS} "
+                          f"(this market {m.worst_case(side, notional)} with the new {notional}, other markets "
+                          f"{wc - m.worst_case(side, notional)}); the minimum quote does not fit into what is left")
+        loss = -self.unrealised()            # review N3: the loss stop is checked before any new order too
+        if loss >= LOSS_STOP:
+            raise Refusal(f"loss stop: filled positions at the mark are {loss:.2f} pUSD below cost (cap {LOSS_STOP})")
         n = self.day_placements(day_of(now))
         if n + 1 > MAX_DAY_PLACEMENTS:
             raise Refusal(f"{n} placements already today (UTC); cap {MAX_DAY_PLACEMENTS}")
@@ -803,11 +811,15 @@ class Session:
         now = env.now()
         q = Quote(uuid.uuid4().hex[:16], m.cid, side, m.token(side), price, size, mid, now, 0)
         try:
-            self.check_caps(m, notional)
+            self.check_caps(m, notional, side)
         except Refusal as e:
-            out(f"    {m.label} {side}: not placed: {e}")
-            self.rec("skip", cid=m.cid, side=side, price=price, size=size, reason=scrub(e))
-            if "STOP" in str(e) or "today" in str(e) or "end time" in str(e):
+            key = f"{side}:{str(e).split(':')[0]}"
+            if m.last_skip != key:            # once per side and kind of refusal, not every 30 s
+                m.last_skip = key
+                out(f"    {m.label} {side}: not placed: {e}")
+                self.rec("skip", cid=m.cid, side=side, price=price, size=size, reason=scrub(e),
+                         worst_case=self.worst_case(), worst_case_cap=MAX_WORST_CASE_LOSS)
+            if "STOP" in str(e) or "today" in str(e) or "end time" in str(e) or str(e).startswith("loss stop"):
                 self.begin_stop(str(e))
             elif "filled cap" in str(e) and self.session_filled() + notional > MAX_SESSION_FILLED:
                 self.begin_stop(f"session filled cap reached: filled {self.session_filled()} pUSD")
@@ -826,8 +838,16 @@ class Session:
             return None
         self.guard_signed(signed, q.token, notional, expiration, now)       # Refusal stops the session
         day = day_of(now)
+        m.last_skip = ""
+        if m.first_quote_t is None:
+            m.first_quote_t = now
+            cr = m.plan.get("created_at")
+            age = round((now - datetime.fromisoformat(cr.replace("Z", "+00:00")).timestamp()) / 3600, 2) if cr else None
+            m.plan["age_h_first_quote"] = age
+            self.rec("first-quote", cid=m.cid, label=m.label, created_at=cr, age_h=age)
         self.rec("placed", key=q.key, cid=m.cid, label=m.label, side=side, token=q.token, price=price, size=size,
-                 notional=notional, mid=mid, expiration=expiration)          # BEFORE posting: worst-case accounting
+                 notional=notional, mid=mid, expiration=expiration,          # BEFORE posting: worst-case accounting
+                 worst_case=self.worst_case(m, side, notional))
         self.day_counts[day] = self.day_placements(day) + 1
         m.quotes.append(q)
         m.current[side] = q
@@ -926,17 +946,22 @@ class Session:
     def reconcile(self, m: Mkt, final: bool = False) -> None:
         """Post-error quotes (may rest without an id) and, at the end, every open order on this market's tokens.
 
-        Found post-error order (same token, price, size) -> its id is taken. Not found -> counted as fully filled
-        (a full fill also removes it from the list) and that side is never quoted again. At the end, any other open
-        order on the market's tokens is cancelled (one runner per account)."""
+        Found post-error order (same token, price, size) -> its id is taken. Not found on ABSENT_READS reads, each at
+        least ABSENT_GAP_S after the previous one (review N2: the exchange may list a stored order late) -> counted
+        as fully filled and that side is never quoted again; until then it counts as resting (and so as filled in
+        the worst case). In the final reconcile one read is enough (nothing is quoted after it). Any other open order
+        on the market's tokens is cancelled whenever it is seen (one runner per account); open orders are read at
+        least every STRAY_EVERY_S, every cycle while an outcome is unknown, and in every shutdown attempt."""
         unknown = [q for q in m.quotes if q.status == "post-error" and not q.absent and not q.order_id]
-        if not self.live or (not unknown and not final):
+        now = self.env.now()
+        if not self.live or (not unknown and not final and now - m.last_oo < STRAY_EVERY_S):
             return
         try:
             found = self.api(self.env.open_orders, m.cid)
         except Exception:  # noqa: BLE001
             out(f"    {m.label}: open orders unreadable; {len(unknown)} order(s) with unknown outcome stay counted")
             return
+        m.last_oo = now
         known = {q.order_id for q in m.quotes if q.order_id}
         toks = {m.plan["yes_token"], m.plan["no_token"]}
         stray = []
@@ -954,6 +979,10 @@ class Session:
             self.rec("adopted", key=q.key, cid=m.cid, side=q.side, order_id=q.order_id)
         for q in unknown:
             if not q.order_id:
+                if not q.absent_reads or now - q.absent_reads[-1] >= ABSENT_GAP_S:
+                    q.absent_reads.append(now)
+                if len(q.absent_reads) < ABSENT_READS and not final:
+                    continue                # not listed (yet): stays counted as resting, read again
                 q.absent = True
                 m.filled[q.side] = True
                 if m.current.get(q.side) is q:
@@ -963,22 +992,27 @@ class Session:
                 self.rec("fill", key=q.key, cid=m.cid, side=q.side, price=q.price, shares=q.size, total=q.size,
                          cost=q.notional, order_id=None, how="assumed (post error, not in open orders)",
                          mid=m.last_mid)
-        if final and stray:
+        if stray:
             ids = [o["id"] for o in stray]
             try:
                 done = set(self.api(self.env.cancel, ids))
             except Exception:  # noqa: BLE001
                 done = set()
             for o in stray:
+                conf = o["id"] in done
+                if (o["id"], conf) in self.stray_seen:      # review N6: one record per order and outcome
+                    continue
+                self.stray_seen.add((o["id"], conf))
                 out(f"    {m.label}: other open order on this market's tokens (BUY {o['size']} @ {o['price']}): "
-                    f"cancel {'confirmed' if o['id'] in done else 'NOT confirmed: cancel it on polymarket.com'}")
-                self.rec("stray", cid=m.cid, order_id=o["id"], confirmed=o["id"] in done)
+                    f"cancel {'confirmed' if conf else 'NOT confirmed: cancel it on polymarket.com'}")
+                self.rec("stray", cid=m.cid, order_id=o["id"], confirmed=conf)
 
     # -- cycle
     def cycle_market(self, m: Mkt) -> None:
         env, p = self.env, m.plan
         now = env.now()
         if m.retired:
+            self.reconcile(m)                          # review N1: a post-error order here is found and cancelled
             self.close_quotes(m, m.quotes, "retired")
             if m.has_position():                       # the loss stop keeps watching what is held
                 self.mark_from_books(m)
@@ -1041,9 +1075,15 @@ class Session:
             v = p["v"]
             centre = a["score_mid"] if a["score_mid"] is not None else (m.last_mid or Decimal("0.5"))
             est = p["rate"] / 1440 * Decimal(str(a["share"]))
+            adj_spread = (a["adj_ask"] - a["adj_bid"]) if a["adj_bid"] is not None and a["adj_ask"] is not None \
+                else None
+            in_band = "both" if a["q1_ours"] > 0 and a["q2_ours"] > 0 else \
+                ("one" if a["q1_ours"] > 0 or a["q2_ours"] > 0 else "none")
             self.rec("book", cid=m.cid, label=m.label, rate=p["rate"], band=v, min_size=p["min_size"],
                      size=p["size"], raw_bid=a["raw_bid"], raw_ask=a["raw_ask"], adj_bid=a["adj_bid"],
-                     adj_ask=a["adj_ask"], adj_mid=a["mid"], score_mid=a["score_mid"], no_best_ask=a["no_best_ask"],
+                     adj_ask=a["adj_ask"], adj_spread=adj_spread, adj_mid=a["mid"], score_mid=a["score_mid"],
+                     no_best_ask=a["no_best_ask"], own_score=a["qmin_ours"], others_score=a["c_others"],
+                     in_band=in_band, worst_case=self.worst_case(),
                      quotable=a["ok"], why=a["why"], yes_quote=ql.get("yes"), no_quote=ql.get("no"),
                      filled_yes=m.filled["yes"], filled_no=m.filled["no"],
                      q1_ours=a["q1_ours"], q2_ours=a["q2_ours"], qmin_ours=a["qmin_ours"],
@@ -1189,9 +1229,11 @@ class Session:
     def run(self) -> int:
         self.check_server_clock(force=True)            # Refusal before the first order
         out(f"  session {self.session}: {len(self.markets)} market(s), until {utc(self.end_ts)}")
-        self.rec("session-start", end_utc=utc(self.end_ts), markets=[
+        self.rec("session-start", end_utc=utc(self.end_ts), version=VERSION, worst_case_cap=MAX_WORST_CASE_LOSS,
+                 markets=[
             {"cid": m.cid, "label": m.label, "rate": str(m.plan["rate"]), "band": str(m.plan["v"]),
-             "min_size": str(m.plan["min_size"]), "size": str(m.plan["size"]), "end_utc": utc(m.plan["end_ts"])}
+             "min_size": str(m.plan["min_size"]), "size": str(m.plan["size"]), "end_utc": utc(m.plan["end_ts"]),
+             "created_at": m.plan.get("created_at")}
             for m in self.markets])
         while not self.stopping:
             self.cycles += 1
@@ -1225,6 +1267,7 @@ class Session:
 
     def shutdown(self) -> None:
         """Cancel everything with confirmation (retried), find unknown orders, report the filled positions."""
+        ignore_sigint()                                # review N4: a second Ctrl+C cannot cut the cancels short
         if not self.stopping:
             self.begin_stop("session end")
         for attempt in range(CANCEL_RETRIES):
@@ -1321,7 +1364,7 @@ def _cmd_run(a, locks: list) -> int:
             if open_found:
                 raise Refusal(f"{len(open_found)} open order(s) of this account already rest in the configured "
                               f"markets; cancel them on polymarket.com first")
-        plans, total = [], Decimal(0)
+        plans, total, worst = [], Decimal(0), Decimal(0)
         for mk in cfg.markets:
             cid = mk["condition_id"]
             try:
@@ -1342,19 +1385,40 @@ def _cmd_run(a, locks: list) -> int:
                 out(f"  market {mk['label']}: REFUSED: {why}")
                 _rec_check(cfg, a.live, mk, "refused", why)
                 continue
+            an = p["analysis"]
+            wm = max(an["yes_target"], an["no_target"]) * p["size"]    # one side can lose at most its order
+            if worst + wm > MAX_WORST_CASE_LOSS:
+                why = (f"worst-case cap: minimum quote Yes {an['yes_target'] * p['size']} / No "
+                       f"{an['no_target'] * p['size']} pUSD gives this market a worst case of {wm}; with the markets "
+                       f"already accepted ({worst}) the session's worst case would be {worst + wm} > "
+                       f"{MAX_WORST_CASE_LOSS} pUSD; not quoted")
+                out(f"  market {mk['label']}: REFUSED: {why}")
+                _rec_check(cfg, a.live, mk, "refused", why, worst_case_market=str(wm), worst_case_before=str(worst))
+                continue
+            worst += wm
             total += p["planned"]
             p["label"] = mk["label"]
+            try:
+                p["created_at"] = env.created_at(cid)        # record only (market age), never a check
+            except Exception as e:  # noqa: BLE001
+                p["created_at"] = None
+                out(f"  market {mk['label']}: createdAt unreadable ({scrub(type(e).__name__)}); age not recorded")
             plans.append(p)
-            an = p["analysis"]
             out(f"  market {mk['label']}: OK: rate {p['rate']}/day, band {p['v']}, min size {p['min_size']}, "
                 f"adj. mid {an['mid']}, plan BUY {p['size']} YES @ {an['yes_target']} + NO @ {an['no_target']} "
-                f"= {p['planned']} pUSD; ends {utc(p['end_ts'])}")
+                f"= {p['planned']} pUSD; worst case {wm} (session {worst} of {MAX_WORST_CASE_LOSS}); created "
+                f"{p['created_at'] or 'unknown'}; ends {utc(p['end_ts'])}")
             _rec_check(cfg, a.live, mk, "accepted", "", rate=str(p["rate"]), band=str(p["v"]),
-                       size=str(p["size"]), planned=str(p["planned"]))
+                       size=str(p["size"]), planned=str(p["planned"]), worst_case_market=str(wm),
+                       worst_case_session=str(worst), created_at=p["created_at"], version=VERSION)
         if not plans:
             raise Refusal("no market passed the checks; nothing to quote")
         if total > MAX_TOTAL_RESTING:
             raise Refusal(f"internal: planned resting {total} > cap {MAX_TOTAL_RESTING}")
+        if worst > MAX_WORST_CASE_LOSS:
+            raise Refusal(f"internal: planned worst case {worst} > cap {MAX_WORST_CASE_LOSS}")
+        out(f"  planned worst case {worst} pUSD at the current prices (cap {MAX_WORST_CASE_LOSS}); every order is "
+            f"checked against the cap before it is signed")
         if a.live:
             bal = env.balance()
             out(f"  pUSD balance {bal}; worst-case resting {total}")
@@ -1389,10 +1453,10 @@ def install_stop_signals():
     if threading.current_thread() is not threading.main_thread():
         return lambda: None
     sigs = [signal.SIGTERM] + ([signal.SIGHUP] if hasattr(signal, "SIGHUP") else [])
-    old = {sg: signal.getsignal(sg) for sg in sigs}
+    old = {sg: signal.getsignal(sg) for sg in sigs + [signal.SIGINT]}   # SIGINT: shutdown ignores it (N4)
 
     def handler(signum, frame):
-        for sg in sigs:
+        for sg in sigs + [signal.SIGINT]:
             signal.signal(sg, signal.SIG_IGN)
         out(f"  signal {signal.Signals(signum).name}: stopping, every resting order is cancelled")
         raise KeyboardInterrupt
@@ -1404,6 +1468,15 @@ def install_stop_signals():
         for sg, h in old.items():
             signal.signal(sg, h)
     return restore
+
+
+def ignore_sigint() -> None:
+    """From the start of the shutdown on, Ctrl+C is ignored (main thread only); install_stop_signals' restore()
+    puts the previous handler back after the shutdown."""
+    import signal
+    import threading
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
 def _rec_check(cfg: Config, live: bool, mk: dict, verdict: str, reason: str, **kw) -> None:
@@ -2572,7 +2645,7 @@ def main(argv=None) -> int:
     exp_bids.out = out                     # exp_bids.RealEnv.cancel and exp_bids.scrub print through it
     a = build_parser().parse_args(argv)
     live = getattr(a, "live", False)
-    out(f"=== exp_rewards.py {a.command} {'LIVE' if live else ('dry-run' if a.command == 'run' else '')} "
+    out(f"=== exp_rewards.py v{VERSION} {a.command} {'LIVE' if live else ('dry-run' if a.command == 'run' else '')} "
         f"{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
     try:
         return {"run": cmd_run, "report": cmd_report, "selftest": cmd_selftest}[a.command](a)

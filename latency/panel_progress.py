@@ -633,6 +633,12 @@ def dated_progress(data, result):
         )
         if settlement.get("conflicts"):
             counter += f" · противоречий — {num(settlement['conflicts'])}"
+        for city, counts in (settlement.get("bucket_outcomes") or {}).items():
+            yes, no = counts["yes"], counts["no"]
+            if yes or no or counts["earlier_only"]:
+                counter += f" · {city} — итог у {num(yes + no)} из {num(counts['total'])} корзин (YES {num(yes)}, NO {num(no)})"
+                if counts["earlier_only"]:
+                    counter += f", ранее подтверждено ещё {num(counts['earlier_only'])}"
         result["precip-settlement-source"] = item(counter, stamp, result["dated-precip"]["state"])
 
     annual = read(folder / "annual-review.json")

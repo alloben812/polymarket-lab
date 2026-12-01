@@ -7,11 +7,13 @@ import json
 import re
 import sqlite3
 import zlib
+from urllib.parse import parse_qs, urlsplit
 
 from latency.run import DATA
 
 
 DB = "settlement-history.sqlite"
+LIST_DB = "precipitation-list-history.sqlite"
 EVENT = (
     "id",
     "title",
@@ -40,11 +42,13 @@ MARKET = (
 )
 
 
-def state(event):
+def state(event, *, keep_order_acceptance=False):
     selected = {k: event[k] for k in EVENT if k in event}
     rows = []
     for m in event["markets"]:
         row = {k: m[k] for k in MARKET if k in m}
+        if keep_order_acceptance and "acceptingOrders" in m:
+            row["acceptingOrders"] = m["acceptingOrders"]
         resolved = str(m.get("umaResolutionStatus", "")).casefold() == "resolved"
         if "outcomePrices" in m and (m.get("closed") is True or resolved):
             row["outcomePrices"] = m["outcomePrices"]
@@ -58,14 +62,35 @@ def state(event):
 def record(root, page):
     match = re.fullmatch(r"/events/([0-9]+)", page["request"])
     if not match:
-        return
+        return record_precipitation_list(root, page)
     eid = match[1]
     if len(page["events"]) != 1 or str(page["events"][0]["id"]) != eid:
         raise ValueError("direct response event identity mismatch")
+    save_event(root, page, page["events"][0], DB)
+
+
+def record_precipitation_list(root, page):
+    route = urlsplit(page["request"])
+    if (
+        route.path != "/events/keyset"
+        or route.scheme
+        or route.netloc
+        or parse_qs(route.query).get("tag_slug") != ["precipitation"]
+    ):
+        return
+    from .precipitation_registry import CITIES
+
+    for event in page["events"]:
+        if str(event["id"]) in CITIES:
+            save_event(root, page, event, LIST_DB)
+
+
+def save_event(root, page, event, database):
+    eid = str(event["id"])
     raw_sha = page["response_sha256"]
     if not re.fullmatch(r"[0-9a-f]{64}", raw_sha):
         raise ValueError("invalid upstream response digest")
-    with closing(sqlite3.connect(root / DB, timeout=10)) as db, db:
+    with closing(sqlite3.connect(root / database, timeout=10)) as db, db:
         db.execute("PRAGMA foreign_keys=ON")
         db.execute(
             "CREATE TABLE IF NOT EXISTS states(sha256 TEXT PRIMARY KEY, content_zlib BLOB NOT NULL)"
@@ -74,13 +99,23 @@ def record(root, page):
             event_id TEXT NOT NULL, received_ms INTEGER NOT NULL, response_sha256 TEXT NOT NULL,
             response_bytes INTEGER NOT NULL, state_sha256 TEXT NOT NULL REFERENCES states(sha256),
             PRIMARY KEY(event_id, received_ms, response_sha256))""")
+        if database == LIST_DB:
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS request_origins(response_sha256 TEXT PRIMARY KEY, request TEXT NOT NULL)"
+            )
+            db.execute(
+                "INSERT OR IGNORE INTO request_origins VALUES(?,?)",
+                (raw_sha, page["request"]),
+            )
         key = (eid, page["received_ms"], raw_sha)
         if db.execute(
             "SELECT 1 FROM observations WHERE event_id=? AND received_ms=? AND response_sha256=?",
             key,
         ).fetchone():
             return
-        raw = state(page["events"][0])
+        from .precipitation_registry import CITIES
+
+        raw = state(event, keep_order_acceptance=eid in CITIES)
         digest = sha256(raw).hexdigest()
         db.execute(
             "INSERT OR IGNORE INTO states VALUES (?,?)", (digest, zlib.compress(raw))
@@ -91,9 +126,9 @@ def record(root, page):
         )
 
 
-def versions(root, event_id):
-    """Yield the first observation of each successive state, including reversions."""
-    path = root / DB
+def versions(root, event_id, *, listing=False, changes_only=True):
+    """Yield successive states, or every receipt for cross-source ordering."""
+    path = root / (LIST_DB if listing else DB)
     if not path.exists():
         return
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
@@ -105,12 +140,20 @@ def versions(root, event_id):
             ORDER BY o.received_ms,o.response_sha256""",
             (str(event_id),),
         ):
-            if payload_sha == prev:
+            if changes_only and payload_sha == prev:
                 continue
             raw = zlib.decompress(body)
             if sha256(raw).hexdigest() != payload_sha:
                 raise ValueError("stored event state hash mismatch")
+            source_page = {}
+            if listing:
+                (request,) = db.execute(
+                    "SELECT request FROM request_origins WHERE response_sha256=?",
+                    (source,),
+                ).fetchone()
+                source_page["request"] = request
             yield dict(
+                **source_page,
                 received_ms=when,
                 response_sha256=source,
                 state_sha256=payload_sha,

@@ -5,6 +5,7 @@ from collections import Counter
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
+from heapq import merge
 import gzip
 import os
 import json
@@ -402,9 +403,11 @@ def notes_at(root, cutoff):
     return rows
 
 
-def history_market(bundle, eid, mid):
+def history_market(bundle, eid, mid, field="history", *, side=None):
     """Use a strictly observed archived version if a market disappears from the current scan."""
-    h = bundle.get("history", {}).get(eid, {}).get(mid)
+    h = bundle.get(field, {}).get(eid, {}).get(mid)
+    if side and h:
+        h = h[side]
     if not h:
         return None
     if digest(canonical(h["payload"])) != h["selected_payload_sha256"]:
@@ -416,48 +419,110 @@ def history_market(bundle, eid, mid):
 
 
 def capture_history(root, bundle):
-    if not (root / "settlement-history.sqlite").is_file():
-        return
     from .settlement_history import versions
 
     cutoff = round(stamp(bundle["as_of_utc"]) * 1000)
+    original = baseline()
     for eid in CITIES:
-        market_ids = {
-            m["market_id"] for m in baseline()["markets"] if m["event_id"] == eid
+        frozen = {
+            m["market_id"]: m for m in original["markets"] if m["event_id"] == eid
         }
-        present = {
-            m["market_id"]
-            for m in bundle["market_observations"]
-            if m["event_id"] == eid and source_for(bundle, eid, m["market_id"], m)
-        }
-        missing = market_ids - present
-        if not missing:
-            continue
-        hist = {}
-        for version in versions(root, eid):
+        hist, terminal = {}, {}
+        archived = merge(
+            versions(root, eid, changes_only=False),
+            versions(root, eid, listing=True, changes_only=False),
+            key=lambda v: v["received_ms"],
+        )
+        for version in archived:
             if version["received_ms"] > cutoff:
-                continue
+                break
             e = version["event"]
+            event = {k: e.get(k) for k in ("id", "slug", "closed", "archived")}
+            extras = {str(m["id"]) for m in e["markets"]} - frozen.keys()
+            if extras:
+                event["unexpected_market_ids"] = sorted(extras)
             for m in e["markets"]:
                 mid = str(m["id"])
-                if mid not in missing or (
-                    mid in hist
-                    and hist[mid]["receipt"]["received_ms"] >= version["received_ms"]
-                ):
+                if mid not in frozen:
                     continue
-                payload = [
-                    {k: e.get(k) for k in ("id", "slug", "closed", "archived")},
-                    m,
-                ]
-                hist[mid] = {
+                payload = [event, m]
+                observation = {
                     "payload": payload,
                     "selected_payload_sha256": digest(canonical(payload)),
                     "receipt": {
                         k: version[k]
                         for k in ("received_ms", "response_sha256", "state_sha256")
-                    },
+                    }
+                    | {"request": version.get("request", f"/events/{eid}")},
                 }
+                hist[mid] = observation
+                side = bin_result(m)
+                if (
+                    side
+                    and m.get("description") == frozen[mid]["rules"]
+                    and m.get("question") == frozen[mid]["question"]
+                    and m.get("groupItemTitle") == frozen[mid]["group_item_title"]
+                    and m.get("umaResolutionStatus") == "resolved"
+                    and m.get("acceptingOrders") is False
+                ):
+                    terminal.setdefault(mid, {})[side] = observation
         bundle.setdefault("history", {})[eid] = hist
+        if terminal:
+            bundle.setdefault("terminal_history", {})[eid] = terminal
+
+
+def verified_observation(observation, e, m, leg, contracts):
+    ev, raw, page = observation
+    rh = leg["rules_sha256"]
+    sides = raw["outcomes"]
+    sides = json.loads(sides) if isinstance(sides, str) else sides
+    matched = pair(raw["clobTokenIds"], sides) == {
+        "Yes": leg["yes_token"],
+        "No": leg["no_token"],
+    }
+    if (
+        not matched
+        or ev["slug"] != e["slug"]
+        or raw["conditionId"] != m["condition_id"]
+    ):
+        raise ValueError("market, event or outcome identity changed")
+    current_rule = raw.get("description")
+    current_sha = (
+        digest(current_rule.encode()) if isinstance(current_rule, str) else None
+    )
+    if current_sha:
+        contracts[current_sha] = current_rule
+    if (
+        raw.get("groupItemTitle") != m["group_item_title"]
+        or raw.get("question") != m["question"]
+    ):
+        current_sha = None  # changed question or bucket needs a fresh human review
+    return {
+        **page["receipt"],
+        "origin": page.get("origin", "current_catalog"),
+        "received_utc": utc(page["receipt"]["received_ms"]),
+        "rules_sha256": current_sha,
+        "same_contract": current_sha == rh,
+        "closed": raw.get("closed"),
+        "closed_time": raw.get("closedTime"),
+        "event_closed": ev.get("closed"),
+        "gamma_active": raw.get("active"),
+        "archived": raw.get("archived"),
+        "accepting_orders": raw.get("acceptingOrders"),
+        "uma_status": raw.get("umaResolutionStatus"),
+        "binary_settlement": bin_result(raw),
+    }
+
+
+def confirmed_binary(obs):
+    if (
+        obs
+        and obs["same_contract"]
+        and obs["uma_status"] == "resolved"
+        and obs["accepting_orders"] is False
+    ):
+        return obs["binary_settlement"]
+    return None
 
 
 def report(bundle, notes=()):
@@ -528,55 +593,55 @@ def report(bundle, notes=()):
                     "archived": m["archived"],
                 },
             )
-            latest = source_for(
-                bundle, eid, mid, current.get((eid, mid))
-            ) or history_market(bundle, eid, mid)
-            leg["latest"] = None
+            current_obs = source_for(bundle, eid, mid, current.get((eid, mid)))
+            historical = history_market(bundle, eid, mid)
+            available = [obs for obs in (current_obs, historical) if obs]
+            latest = max(
+                available,
+                key=lambda obs: obs[2]["receipt"]["received_ms"],
+                default=None,
+            )
+            leg["latest"] = (
+                verified_observation(latest, e, m, leg, contracts) if latest else None
+            )
             if latest:
-                ev, raw, page = latest
-                sides = raw["outcomes"]
-                sides = json.loads(sides) if isinstance(sides, str) else sides
-                matched = pair(raw["clobTokenIds"], sides) == {
-                    "Yes": leg["yes_token"],
-                    "No": leg["no_token"],
-                }
-                if (
-                    not matched
-                    or ev["slug"] != e["slug"]
-                    or raw["conditionId"] != m["condition_id"]
-                ):
-                    raise ValueError("market, event or outcome identity changed")
-                current_rule = raw.get("description")
-                current_sha = (
-                    digest(current_rule.encode())
-                    if isinstance(current_rule, str)
-                    else None
+                event = latest[0]
+                unexpected.update(
+                    str(row["id"])
+                    for row in event.get("markets", [])
+                    if str(row["id"]) not in mids
                 )
-                if current_sha:
-                    contracts[current_sha] = current_rule
+                unexpected.update(event.get("unexpected_market_ids", []))
+                observed.append(latest[1])
+            earlier = []
+            for side in bundle.get("terminal_history", {}).get(eid, {}).get(mid, {}):
+                archived = history_market(
+                    bundle, eid, mid, "terminal_history", side=side
+                )
+                proof = verified_observation(archived, e, m, leg, contracts)
+                if confirmed_binary(proof) == side:
+                    earlier.append(proof)
+            outcomes = {
+                confirmed_binary(proof) for proof in [*earlier, leg["latest"]]
+            } - {None}
+            if len(outcomes) > 1:
+                leg["conflicting_terminal_outcomes"] = sorted(outcomes)
+            elif earlier and not confirmed_binary(leg["latest"]):
+                leg["previously_confirmed"] = earlier[0]
+                obs = leg["latest"]
                 if (
-                    raw.get("groupItemTitle") != m["group_item_title"]
-                    or raw.get("question") != m["question"]
+                    obs
+                    and obs["same_contract"]
+                    and obs["uma_status"] == "resolved"
+                    and obs["accepting_orders"] is None
+                    and obs["binary_settlement"]
                 ):
-                    current_sha = (
-                        None  # changed question or bucket needs a fresh human review
-                    )
-                observed.append(raw)
-                leg["latest"] = {
-                    **page["receipt"],
-                    "origin": page.get("origin", "current_catalog"),
-                    "received_utc": utc(page["receipt"]["received_ms"]),
-                    "rules_sha256": current_sha,
-                    "same_contract": current_sha == rh,
-                    "closed": raw.get("closed"),
-                    "closed_time": raw.get("closedTime"),
-                    "event_closed": ev.get("closed"),
-                    "gamma_active": raw.get("active"),
-                    "archived": raw.get("archived"),
-                    "accepting_orders": raw.get("acceptingOrders"),
-                    "uma_status": raw.get("umaResolutionStatus"),
-                    "binary_settlement": bin_result(raw),
-                }
+                    if obs["binary_settlement"] == confirmed_binary(earlier[0]):
+                        leg["corroborates_previous_settlement"] = True
+                    else:
+                        leg["terminal_disagreement_without_order_status"] = obs[
+                            "binary_settlement"
+                        ]
             legs.append(leg)
         legs.sort(key=lambda bucket: Decimal(bucket["lower_inclusive"] or "-1"))
         if (
@@ -593,6 +658,7 @@ def report(bundle, notes=()):
             and len(observed) == len(legs)
             and all(
                 bucket["latest"]["same_contract"]
+                and bucket["latest"]["accepting_orders"] is not True
                 and (
                     bucket["latest"]["origin"] != "historical_last_seen"
                     or bucket["latest"]["binary_settlement"]
@@ -609,10 +675,20 @@ def report(bundle, notes=()):
             else None
         )
         payout_conflict = (
-            eligible
-            and all(m["latest"]["binary_settlement"] is not None for m in legs)
-            and sum(m["latest"]["binary_settlement"] == "Yes" for m in legs) != 1
+            any(
+                m.get("conflicting_terminal_outcomes")
+                or m.get("terminal_disagreement_without_order_status")
+                for m in legs
+            )
+            or sum(confirmed_binary(m["latest"]) == "Yes" for m in legs) > 1
+            or (
+                eligible
+                and all(m["latest"]["binary_settlement"] is not None for m in legs)
+                and sum(m["latest"]["binary_settlement"] == "Yes" for m in legs) != 1
+            )
         )
+        if payout_conflict:
+            winning = None
         leg = next((bucket for bucket in legs if bucket["market_id"] == winning), None)
         relevant = [
             n
@@ -664,9 +740,9 @@ def report(bundle, notes=()):
     return out
 
 
-def panel_summary(doc):
+def panel_summary(doc, *, include_market_outcomes=False):
     events = doc["events"]
-    return {
+    result = {
         "as_of_utc": doc["as_of_utc"],
         "observed_ladders": sum(all(m["latest"] for m in e["markets"]) for e in events),
         "rule_markets": sum(len(e["markets"]) for e in events),
@@ -694,6 +770,29 @@ def panel_summary(doc):
             for e in events
         ),
     }
+    if include_market_outcomes:
+        cities = {}
+        for event in events:
+            counts = Counter()
+            previously = 0
+            for m in event["markets"]:
+                if m.get("conflicting_terminal_outcomes") or m.get(
+                    "terminal_disagreement_without_order_status"
+                ):
+                    continue
+                if m.get("corroborates_previous_settlement"):
+                    counts[confirmed_binary(m["previously_confirmed"])] += 1
+                else:
+                    counts[confirmed_binary(m["latest"])] += 1
+                    previously += bool(m.get("previously_confirmed"))
+            cities[event["city"]] = dict(
+                yes=counts["Yes"],
+                no=counts["No"],
+                total=len(event["markets"]),
+                earlier_only=previously,
+            )
+        result["bucket_outcomes"] = cities
+    return result
 
 
 def main():
@@ -730,6 +829,14 @@ def main():
         p.error("--panel requires --live")
     if a.live:
         b = capture()
+        if a.panel:
+            # Preserve evidence already present on disk, including a listing received before this version shipped.
+            from .settlement_history import record_precipitation_list
+
+            for page in b["pages"].values():
+                record_precipitation_list(
+                    ROOT, {**page["receipt"], "events": page["events"]}
+                )
         capture_history(ROOT, b)
         b["numeric_sources"] = notes_at(a.evidence_dir, b["as_of_utc"])
     else:
@@ -744,13 +851,16 @@ def main():
                 f.write(data)
     r = report(b, b.get("numeric_sources", []))
     if a.panel:
-        write_json(ROOT / "precipitation-review.json", panel_summary(r))
+        write_json(
+            ROOT / "precipitation-review.json",
+            panel_summary(r, include_market_outcomes=True),
+        )
     if a.output:
         write_json(a.output, json.loads(canonical(r)))
     else:
         print(
             json.dumps(
-                panel_summary(r) if a.panel else r,
+                panel_summary(r, include_market_outcomes=True) if a.panel else r,
                 ensure_ascii=False,
                 indent=2,
                 sort_keys=True,

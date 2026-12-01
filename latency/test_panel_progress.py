@@ -58,6 +58,11 @@ def test_dated_review_counters_keep_candidates_and_confirmed_results_separate(tm
     assert "диапазон — 1 из 3" in rows["precip-settlement-source"]["counter"]
     assert "точная цифра расчёта — у 0" in rows["precip-settlement-source"]["counter"]
     assert "противоречий — 1" in rows["precip-settlement-source"]["counter"]
+    source = base / "precipitation-review.json"
+    summary = json.loads(source.read_text())
+    summary["bucket_outcomes"] = {"NYC": {"yes": 0, "no": 5, "total": 6, "earlier_only": 0}}
+    write(source, **summary)
+    assert "NYC — итог у 5 из 6 корзин (YES 0, NO 5)" in progress(tmp_path)["precip-settlement-source"]["counter"]
 
 
 def test_two_day_archive_keeps_completed_hours_visible_after_restart(tmp_path):

@@ -149,6 +149,8 @@ def apply_registry(result, data):
             status = result[key]
             status["state"] = DONE
             status["expected"] = "Сдача опубликована в журнале"
+            if row.get("counter"):
+                status["counter"] = row["counter"]
             if not status["last_data_utc"]:
                 status["last_data_utc"] = stamp
 

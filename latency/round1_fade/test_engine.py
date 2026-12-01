@@ -97,3 +97,41 @@ def test_tick_extremes_tie_is_earliest_direction():
         (1000, 1000, 9, 0.1),
     ]
     assert list(moves(tape, 0, 60_000, 5))[0]["side"] == 1
+
+
+def test_stored_source_uses_visible_partition_changes_before_touching_prices():
+    from .engine import book_activity, select_stored
+
+    def row(i, k, t):
+        return dict(token=i, kind=k, rt=t)
+
+    p = dict(
+        opening={},
+        rows=[
+            row(0, "book", 1),
+            row(1, "book", 1),
+            row(1, "price_change", 20),
+            row(0, "price_change", 40),
+            row(0, "price_change", 50),
+        ],
+    )
+    act = book_activity(p)
+    assert select_stored(p, act, 10) == (None, "ambiguous_book_source")
+    assert select_stored(p, act, 20) == (1, "most_received_price_changes")
+    assert select_stored(p, act, 40) == (None, "ambiguous_book_source")
+    assert select_stored(p, act, 50) == (0, "most_received_price_changes")
+    p["opening"] = {0: {"depth_asof": 4, "at": 5}}
+    assert select_stored(p, act, 10) == (0, "unique_native_opening_depth")
+    assert select_stored(p, act, 20) == (None, "opening_activity_conflict")
+    assert select_stored(p, act, 40) == (None, "ambiguous_book_source")
+    assert select_stored(p, act, 50) == (0, "most_received_price_changes")
+
+
+def test_empty_observed_book_and_no_source_are_distinct():
+    from .engine import book_activity, select_stored
+
+    p = dict(opening={}, rows=[])
+    assert select_stored(p, book_activity(p), 50) == (None, "missing_book")
+    p["rows"].append(dict(token=1, kind="book", rt=50, ts=50, ord=1, bids=[], asks=[]))
+    assert select_stored(p, book_activity(p), 50) == (1, "unique_native_snapshot")
+    assert book_at(p["rows"], None, 50) == (({}, {}), None)

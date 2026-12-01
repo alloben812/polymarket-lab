@@ -121,6 +121,40 @@ def prices(depth, stored, bought, buy):
     )
 
 
+def book_activity(part):
+    """Physical partition and local receipt clock; other tokens' snapshots do not count as updates."""
+    return {
+        k: tuple(
+            sorted(r["rt"] for r in part["rows"] if r["kind"] == k and r["token"] == i)
+            for i in (0, 1)
+        )
+        for k in ("price_change", "book")
+    }
+
+
+def select_stored(part, activity, q):
+    """Parent NOTES §12 with the live clock: only price-change rows already received can vote."""
+    counts = [bisect_right(ts, q) for ts in activity["price_change"]]
+    seed = {
+        i
+        for i, v in part["opening"].items()
+        if v.get("depth_asof") is not None and v["at"] <= q
+    }
+    if counts[0] != counts[1]:
+        side = 0 if counts[0] > counts[1] else 1
+        if len(seed) == 1 and side not in seed:
+            return None, "opening_activity_conflict"
+        return side, "most_received_price_changes"
+    if counts[0] > 0:
+        return None, "ambiguous_book_source"
+    if len(seed) == 1:
+        return next(iter(seed)), "unique_native_opening_depth"
+    seen = seed | {i for i, ts in enumerate(activity["book"]) if bisect_right(ts, q)}
+    if not max(counts) and len(seen) == 1:
+        return next(iter(seen)), "unique_native_snapshot"
+    return None, ("ambiguous_book_source" if seen or max(counts) else "missing_book")
+
+
 def assess(market, parts, primary, *, collected_until):
     """parts have hour_start, normalized events and per-token opening seeds."""
     start_ms = market["start_ms"]
@@ -156,26 +190,17 @@ def assess(market, parts, primary, *, collected_until):
         for s in (0, 1)
     }
 
+    activity = {p["hour_start"]: book_activity(p) for p in parts}
+
     def state(q):
         part = max(
             (p for p in parts if p["hour_start"] <= q), key=lambda p: p["hour_start"]
         )
-        # Real, non-derived opening state identifies the recorded token. If
-        # absent, choose only an unambiguous observed non-mirrored depth stream.
-        opts = set(part["opening"])
-        proven = {
-            r["token"]
-            for r in rows
-            if r["rt"] <= q and r["kind"] in {"book", "price_change"}
-        }
-        if len(opts) == 1:
-            s = next(iter(opts))
-        elif len(proven) == 1:
-            s = next(iter(proven))
-        else:
-            return None, None, None
+        s, source = select_stored(part, activity[part["hour_start"]], q)
+        if s is None:
+            return None, None, None, source
         book, record = book_at(bytoken[s], part["opening"].get(s), q)
-        return s, book, record
+        return s, book, record, source
 
     events = []
     for d in (5, 30):
@@ -190,7 +215,9 @@ def assess(market, parts, primary, *, collected_until):
                 raise ValueError("unobserved decision or exit horizon")
             alive = bisect_right(available, q) > bisect_left(available, q - 60000)
             was_resolved = resolved <= q
-            stored, book, bbo = state(q) if not was_resolved else (None, None, None)
+            stored, book, bbo, book_source = (
+                state(q) if not was_resolved else (None, None, None, "resolved")
+            )
             checked = book is not None and bbo is not None
             matched = bool(
                 checked
@@ -198,7 +225,9 @@ def assess(market, parts, primary, *, collected_until):
                 and isclose(min(book[1], default=1), bbo[1], abs_tol=EPS)
             )
             entry = prices(book, stored, side, True) if book else []
-            exit_state = state(exit_q) if resolved > exit_q else (None, None, None)
+            exit_state = (
+                state(exit_q) if resolved > exit_q else (None, None, None, "resolved")
+            )
             winners = market.get("winner")
             for stake in (50, 500):
                 item = {
@@ -222,12 +251,21 @@ def assess(market, parts, primary, *, collected_until):
                     "average_price": None,
                     "v_hold": None,
                     "v_exit10": None,
+                    "stored_token": stored,
+                    "stored_token_source": book_source,
+                    "exit_stored_token": exit_state[0],
+                    "exit_stored_token_source": exit_state[3],
                     "reason": None,
                 }
                 if was_resolved:
                     item["reason"] = "resolved"
                 elif book is None:
-                    item["reason"] = "missing_book"
+                    item["reason"] = (
+                        "ambiguous_book_source"
+                        if book_source
+                        in ("ambiguous_book_source", "opening_activity_conflict")
+                        else "missing_book"
+                    )
                 elif bbo is None:
                     item["reason"] = "missing_quote"
                 elif max(book[0], default=0) >= min(book[1], default=1):

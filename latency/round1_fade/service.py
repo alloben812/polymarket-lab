@@ -21,7 +21,7 @@ from . import source
 from .source import ROOT, HERE, Wire, Retry, Pause, permitted, manifest, write_json
 
 LABEL = "lab.polymarket.round1-soccer-fade"
-VERSION = 1
+VERSION = 2
 
 
 def utc():
@@ -176,30 +176,17 @@ def collection(root, wire, h, pos):
             extract.extract(root, cache, db, k, proofs[k], wanted, "resolution", a)
         for k in order[1:]:
             kh = milliseconds(k)
-            need = {}
-            for cid, m in wanted.items():
-                query = [
-                    q
+            # A unique usable native opening can contradict activity-based identity.
+            # Read it even when a snapshot and BBO were already seen before the first order.
+            need = {
+                cid: m
+                for cid, m in wanted.items()
+                if any(
+                    kh <= q < kh + engine.HOUR
                     for t, d in signal[cid]
                     for q in (t + (d + 1) * 1000, t + 600000)
-                    if kh <= q < kh + engine.HOUR
-                ]
-                if not query:
-                    continue
-                early = min(query)
-                seed_tokens, quote_tokens = set(), set()
-                for kind, blob in db.execute(
-                    "SELECT kind,raw FROM rows WHERE h=? AND cid=? AND rt<=? "
-                    "AND kind IN ('book','best_bid_ask')",
-                    (k, cid, early),
-                ):
-                    rec = extract.unpack(blob)
-                    if rec["ts"] >= kh:
-                        (seed_tokens if kind == "book" else quote_tokens).add(
-                            rec["token"]
-                        )
-                if len(seed_tokens) != 1 or not seed_tokens.issubset(quote_tokens):
-                    need[cid] = m
+                )
+            }
             extract.extract(root, cache, db, k, proofs[k], need, "opening", a)
         wire.update(stage="replaying", signal_markets=len(wanted))
         rows = []

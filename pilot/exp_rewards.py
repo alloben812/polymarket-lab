@@ -72,8 +72,9 @@ import exp_bids  # noqa: E402
 from smoke import Refusal  # noqa: E402
 from exp_bids import ADDRESS_RE, D, _dec, day_of, order_closed, read_records, tilde, utc  # noqa: E402
 
-VERSION = "1.3"                           # 1.1: worst-case cap, N1-N6; 1.2: third review R1-R4 (all live runs)
+VERSION = "1.4"                           # 1.1: worst-case cap, N1-N6; 1.2: third review R1-R4 (all live runs)
                                           # 1.3: fourth review F1-F4 (all stop signals ignored in the shutdown, exchange-closed record)
+                                          # 1.4: fifth review G1-G4 (SIGINT through the same handler, MATCHED carried in full)
 
 # ----------------------------------------------------------------------------- hard caps
 MAX_ORDER_NOTIONAL = Decimal("30")        # price * size of one order, pUSD
@@ -622,8 +623,8 @@ def carried_exposure(paths=None) -> dict:
     (condition id, side): the cost of every `fill` record (assumed fills included), plus, for every `placed` key
     with no terminal record, its full notional (unknown fate = filled in full, the worse reading). Terminal: an
     `order` record with status rejected or with closed true (fourth review F3: the exchange reported a terminal
-    status in the cycle's state read); a `cancel` record with closed true; an assumed fill; a fill whose total
-    reached the order's size. For a non-terminal key the full notional replaces (is not added to) its fill cost.
+    status in the cycle's state read; fifth review G3: not for state MATCHED, whose reported matched size may be
+    stale); a `cancel` record with closed true; an assumed fill; a fill whose total reached the order's size. For a non-terminal key the full notional replaces (is not added to) its fill cost.
     Returns {(cid, side): Decimal}."""
     if paths is None:
         paths = sorted(p for p in glob.glob(str(OUT_DIR / "exp-rewards-*.jsonl")) if not p.endswith(".dryrun.jsonl"))
@@ -641,8 +642,9 @@ def carried_exposure(paths=None) -> dict:
                 terminal.add(key)
             elif key in placed and D(r.get("total") or 0) >= placed[key][3] > 0:
                 terminal.add(key)
-        elif t == "order" and (r.get("status") == "rejected" or r.get("closed") is True):
-            terminal.add(key)
+        elif t == "order" and (r.get("status") == "rejected" or (
+                r.get("closed") is True and str(r.get("state") or "").strip().upper().split(".")[-1] != "MATCHED")):
+            terminal.add(key)               # G3: MATCHED means filled in full; terminal only by fills reaching the size
         elif t == "cancel" and r.get("closed") is True:
             terminal.add(key)
     res: dict = defaultdict(Decimal)
@@ -1547,7 +1549,7 @@ def _cmd_run(a, locks: list) -> int:
 
 def install_stop_signals():
     """SIGTERM (kill) and SIGHUP (terminal closed) end the session like Ctrl+C: everything is cancelled before exit.
-    The first such signal raises KeyboardInterrupt; further ones are ignored so they cannot cut the shutdown short.
+    The first such signal (Ctrl+C included, fifth review G1) raises KeyboardInterrupt; further ones are ignored so they cannot cut the shutdown short.
     Returns a function that restores the previous handlers. Main thread only (signal module rule)."""
     import signal
     import threading
@@ -1562,7 +1564,7 @@ def install_stop_signals():
         out(f"  signal {signal.Signals(signum).name}: stopping, every resting order is cancelled")
         raise KeyboardInterrupt
 
-    for sg in sigs:
+    for sg in sigs + [signal.SIGINT]:    # G1: a first Ctrl+C also ignores all three before KeyboardInterrupt is raised
         signal.signal(sg, handler)
 
     def restore():
@@ -2991,6 +2993,76 @@ def cmd_selftest(a) -> int:  # noqa: C901
                and ce.get((cid, "yes")) == P("2.40") == m0.side_exposure("yes")
                and not ce.get((cid, "no")) and not env.live_orders(),
                f"closed records {[(x['side'], x.get('state')) for x in oc]}, carried {ce}")
+
+        # fifth review G3: MATCHED means filled in full; a stale matched size below the order size must not lower what a
+        # later run carries (EXPIRED above keeps its fill cost)
+        clean()
+
+        class MatchedStale(FakeEnv):
+            def tick(self):
+                super().tick()
+                if self.t >= T0 + 100 and not getattr(self, "matched_", False):
+                    for o in self.orders.values():
+                        if o["status"] == "LIVE" and o["token"] == self.mk[cid]["yes"]:
+                            o["matched"], o["status"] = Decimal(5), "MATCHED"
+                            self.matched_ = True
+                            break
+        env = MatchedStale(client, True, T0, {cid: spec(1)})
+        s, r = run_cfg(env, True, [cid], minutes=5)
+        oc = [x for x in recs("order") if x.get("closed") is True]
+        ce = carried_exposure()
+        expect("G3: Yes quote (notional 9.60) reported MATCHED with matched 5 of 20: a later run carries Yes at 9.60, "
+               "not 2.40; No 0",
+               getattr(env, "matched_", False) and len(oc) == 1 and oc[0]["state"] == "MATCHED"
+               and ce.get((cid, "yes")) == P("9.60") and not ce.get((cid, "no")) and not env.live_orders(),
+               f"closed records {[(x['side'], x.get('state')) for x in oc]}, carried {ce}")
+
+        # fifth review G1: a first Ctrl+C goes through the same handler, so SIGTERM and SIGHUP are ignored before the
+        # KeyboardInterrupt is raised; restore() puts all three back
+        before = {sg: _signal.getsignal(sg) for sg in stop_sigs}
+        rst = install_stop_signals()
+        h_after = None
+        try:
+            os.kill(os.getpid(), _signal.SIGINT)
+            time.sleep(0.05)
+        except KeyboardInterrupt:
+            h_after = {sg: _signal.getsignal(sg) for sg in stop_sigs}
+        finally:
+            rst()
+        expect("G1: first Ctrl+C: SIGINT, SIGTERM and SIGHUP all ignored before KeyboardInterrupt is raised; restored after",
+               h_after is not None and all(h == _signal.SIG_IGN for h in h_after.values())
+               and all(_signal.getsignal(sg) == before[sg] for sg in stop_sigs), str(h_after))
+
+        # fifth review G4: the ignore call at the start of shutdown(): STOP file, then SIGHUP during the cancels
+        clean()
+
+        class StopThenHup(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 100 and not STOP_FILE.exists() and not getattr(self, "sent", False):
+                    self.sent = True
+                    STOP_FILE.write_text("")
+
+            def cancel(self, ids):
+                if getattr(self, "sent", False) and not getattr(self, "sent2", False):
+                    self.sent2 = True
+                    os.kill(os.getpid(), _signal.SIGHUP)
+                return super().cancel(ids)
+        before = {sg: _signal.getsignal(sg) for sg in stop_sigs}
+        env = StopThenHup(client, True, T0, {cid: spec(1)})
+        try:
+            s, r = run_cfg(env, True, [cid], minutes=30)
+            why = s.stop_reason
+        except KeyboardInterrupt:
+            r, why = None, "KeyboardInterrupt escaped the shutdown"
+        finally:
+            if STOP_FILE.exists():
+                STOP_FILE.unlink()
+        expect("G4: STOP file, then SIGHUP during the cancels: ignored, rc 0, nothing live, one session end, "
+               "handlers restored",
+               r == 0 and "STOP" in why and getattr(env, "sent2", False) and len(env.posted) >= 2
+               and not env.live_orders() and len(recs("session-end")) == 1
+               and all(_signal.getsignal(sg) == before[sg] for sg in stop_sigs), f"{why} rc {r}, live {len(env.live_orders())}")
 
         # ------------------------------------------------------------------ signed-order guard
         s5 = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)

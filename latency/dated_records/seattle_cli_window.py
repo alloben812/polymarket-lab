@@ -30,23 +30,23 @@ def selected(row, *keys):
     return {key: row[key] for key in keys}
 
 
-def publications(legs):
+def publications(legs, product=PRODUCT):
     home = ROOT / "iem"
     with closing(readonly(home / "evidence.sqlite")) as db:
         with db:
             db.execute("BEGIN")
             rows = list(product_rows(SimpleNamespace(conn=db)))
-            target = next(r for r in rows if r["product_id"] == PRODUCT)
+            target = next(r for r in rows if r["product_id"] == product)
             floor, seen = db.execute(
                 "SELECT lower_sent,seen FROM products WHERE product_id=? AND sha=?",
-                (PRODUCT, target["text_sha256"]),
+                (product, target["text_sha256"]),
             ).fetchone()
             polls = []
             for sent, received, body, members, members_sha, count in db.execute(
                 """SELECT p.sent,p.received,p.body_sha,m.items,m.sha,p.count FROM polls p
                    JOIN poll_members pm ON pm.poll=p.id JOIN membership m ON m.sha=pm.members_sha
-                   WHERE p.pil='CLISEW' AND p.sent>=? AND p.received<=? ORDER BY p.sent""",
-                (floor, seen),
+                   WHERE p.pil=? AND p.sent>=? AND p.received<=? ORDER BY p.sent""",
+                (target["pil"], floor, seen),
             ):
                 ids = dict(json.loads(members))
                 if (
@@ -61,7 +61,7 @@ def publications(legs):
                         body_sha256=body,
                         membership_sha256=members_sha,
                         count=len(ids),
-                        target_sha256=ids.get(PRODUCT),
+                        target_sha256=ids.get(product),
                     )
                 )
     if (
@@ -77,7 +77,9 @@ def publications(legs):
         raise ValueError("positive response checksum mismatch")
 
     observed = {
-        parse_row("CLISEW", r)["product_id"]: sha256(r["data"].encode()).hexdigest()
+        parse_row(target["pil"], r)["product_id"]: sha256(
+            r["data"].encode()
+        ).hexdigest()
         for r in json.loads(positive)["results"]
     }
     if observed != ids:
@@ -242,13 +244,13 @@ def prints_and_tops(home, token, start, end):
     )
 
 
-def direct_rest(legs, marks):
+def direct_rest(legs, marks, cutoff=SOURCE_CUTOFF):
     # Fix the observed interval so later publications cannot change this comparison.
     assets = {leg["no_token"]: leg["condition_id"] for leg in legs}
     samples = {k: [] for k in assets}
     hashes = {}
     for minute in range(
-        millis("2026-12-01T02:18:00Z") // 60000, millis(SOURCE_CUTOFF) // 60000
+        millis("2026-12-01T02:18:00Z") // 60000, millis(cutoff) // 60000
     ):
         row = c12_minute(
             DATA / "rewards/minutes" / f"{minute}.jsonl.zst", minute, assets
@@ -294,22 +296,30 @@ def direct_rest(legs, marks):
     return dict(minutes_sha256=hashes, no_books=result)
 
 
-def generate():
+def generate(
+    product=PRODUCT, market=MARKET, cutoff=SOURCE_CUTOFF, ws_end="2026-12-01T02:35:00Z"
+):
     event = next(
         e for e in json.loads(REGISTRY.read_bytes())["events"] if e["city"] == "Seattle"
     )
     legs = event["markets"]
-    publication, receive = publications(legs)
+    publication, receive = publications(legs, product)
     source = publication["target"]
     marks = dict(
         issuance=millis(source["issued_utc"]) * 10**6,
         first_text=receive,
         protocol=millis(source["decision_protocol_utc"]) * 10**6,
     )
+    if source["pil"] == "CLISEA":
+        marks["first_text_plus_5s"] = receive + 5 * 10**9
+        marks["first_causal_grid"] = (
+            (max(receive, marks["protocol"]) - marks["protocol"] + 60 * 10**9 - 1)
+            // (60 * 10**9)
+        ) * 60 * 10**9 + marks["protocol"]
     dead = [
         m
         for m in legs
-        if publication["history"]["CLISEW"]["first_by_issue"].get(m["market_id"])
+        if publication["history"][source["pil"]]["first_by_issue"].get(m["market_id"])
     ]
     evidence = {}
     for m in dead:
@@ -320,15 +330,15 @@ def generate():
                 for k, v in marks.items()
             },
         )
-    no_token = evidence[MARKET]["no_token"]
-    stop = millis("2026-12-01T02:35:00Z") * 10**6
+    no_token = evidence[market]["no_token"]
+    stop = millis(ws_end) * 10**6
     tape = prints_and_tops(ROOT / "recorder", no_token, marks["issuance"], stop)
     with closing(readonly(ROOT / "settlement-history.sqlite")) as conn:
         when, response, state, body = conn.execute(
             """SELECT received_ms,response_sha256,state_sha256,content_zlib FROM observations
                JOIN states ON states.sha256=state_sha256 WHERE event_id=? AND received_ms<?
                ORDER BY received_ms DESC LIMIT 1""",
-            (event["event_id"], millis(SOURCE_CUTOFF)),
+            (event["event_id"], millis(cutoff)),
         ).fetchone()
     raw = zlib.decompress(body)
     if sha256(raw).hexdigest() != state:
@@ -337,7 +347,7 @@ def generate():
     return dict(
         product=publication,
         market_settlement=dict(
-            cutoff_utc=SOURCE_CUTOFF,
+            cutoff_utc=cutoff,
             received_ms=when,
             response_sha256=response,
             state_sha256=state,
@@ -346,8 +356,12 @@ def generate():
         ),
         marks_ns=marks,
         ws=evidence,
-        newly_crossed_wfo_no_tape=tape,
-        live_no_rest=direct_rest(dead, marks),
+        **{
+            "newly_crossed_wfo_no_tape"
+            if source["pil"] == "CLISEW"
+            else "newly_crossed_seatac_no_tape": tape
+        },
+        live_no_rest=direct_rest(dead, marks, cutoff),
         eligible_limit=str(LIMIT),
     )
 

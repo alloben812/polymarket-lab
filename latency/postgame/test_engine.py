@@ -408,3 +408,193 @@ def test_closed_or_contradictory_after_observation_cannot_credit_cash(tmp_path):
             and e.ms["m"]["orders"][CELL]["settled_ns"] is None
         )
         assert e.summary()["cells"][CELL]["settlement_incomplete"] == 1
+
+
+def test_expensive_duplicate_is_irrelevant_and_valid_print_survives(tmp_path):
+    with Engine(tmp_path / "x") as e:
+        enter(e)
+        e.process_segment(
+            "prints",
+            [
+                trade(302, ".999", "4", venue_ms=100),
+                trade(302.2, ".999", "4", venue_ms=100),
+                trade(303, ".995", "30", venue_ms=101),
+            ],
+        )
+        o = e.ms["m"]["orders"][CELL]
+        assert D(o["filled"]) == 20 and not o["unknown"] and o["state"] == "open"
+        assert e.summary()["cells"][CELL]["ambiguous_prints"] == 0
+
+
+def test_indistinguishable_eligible_copy_preserves_confirmed_queue_and_future_fills(
+    tmp_path,
+):
+    with Engine(tmp_path / "x") as e:
+        enter(e)
+        e.process_segment(
+            "prints",
+            [
+                trade(302, ".995", "4", venue_ms=100),
+                trade(302.1, ".995", "4", venue_ms=100),
+                trade(302.2, ".005", "4", token="mB", side="BUY", venue_ms=100),
+                trade(303, ".995", "30", venue_ms=101),
+                row(
+                    "settlement",
+                    310,
+                    winner_token="mB",
+                    closed_ms=(BASE + 310 * NS) // 1_000_000,
+                ),
+            ],
+        )
+        o = e.ms["m"]["orders"][CELL]
+        assert D(o["filled"]) == 24 and D(o["possible_fill_upper"]) == 28
+        assert o["uncertain_prints"] == 1 and D(o["net"]) == -D(".995") * 24
+        assert (
+            D(e.summary()["cells"][CELL]["free_cash_floor_usd"])
+            == 1000 - D(".995") * 28
+        )
+        other = e.ms["m"]["orders"]["1000|0.990|conservative"]
+        assert not other["unknown"]
+
+
+def test_official_and_local_capital_clocks_remain_separate(tmp_path):
+    with Engine(tmp_path / "x") as e:
+        enter(e)
+        e.process_segment(
+            "res",
+            [
+                trade(303, ".995", "30"),
+                row(
+                    "settlement",
+                    914,
+                    winner_token="mA",
+                    closed_ms=(BASE + 314 * NS) // 1_000_000,
+                ),
+            ],
+        )
+        s = e.summary()["cells"][CELL]
+        assert s["official_close_minus_placement_seconds"]["median"] == 13
+        assert s["observed_capital_release_minus_placement_seconds"]["median"] == 613
+        assert s["filled_capital_return_seconds"]["median"] == 613
+
+
+def test_snapshot_tick_beats_gamma_and_two_tokens_can_conflict(tmp_path):
+    with Engine(tmp_path / "fine") as e:
+        rows = seeds(tick=".01")
+        rows[1]["tick_size"] = rows[2]["tick_size"] = ".001"
+        e.process_segment("s", rows + [delta(250, ".98", "40")], end_ns=BASE + 301 * NS)
+        assert CELL in e.ms["m"]["orders"] and e.ms["m"]["tick"] == 10
+    with Engine(tmp_path / "disagree") as e:
+        rows = seeds(tick=".01")
+        rows[1]["tick_size"], rows[2]["tick_size"] = ".001", ".01"
+        e.process_segment("s", rows + [delta(250, ".98", "40")], end_ns=BASE + 301 * NS)
+        assert e.ms["m"]["tick"] is None and e.ms["m"]["tick_conflict"]
+        assert e.ms["m"]["skips"][CELL] == "unknown_conflicting_ticks"
+
+
+def test_gap_discards_prior_ws_ticks_and_old_catalog_then_reseeds(tmp_path):
+    with Engine(tmp_path / "x") as e:
+        rows = seeds(tick=".01")
+        rows[1]["tick_size"] = rows[2]["tick_size"] = ".001"
+        e.process_segment("a", rows + [row("gap", 32, since_ns=BASE + 31 * NS)])
+        assert not e.ms["m"]["ws_tick"] and e.ms["m"]["tick"] is None
+        stale = {
+            **market(tick=".001"),
+            "recv_ns": BASE + 33 * NS,
+            "source_received_ms": BASE // 1_000_000,
+        }
+        e.process_segment(
+            "b",
+            [
+                stale,
+                {**book(34), "tick_size": ".01"},
+                {
+                    **book(34, "mB", [[".001", "100"]], [[".005", "10"]]),
+                    "tick_size": ".01",
+                },
+                delta(310, ".98", "40"),
+            ],
+            end_ns=BASE + 336 * NS,
+        )
+        assert e.ms["m"]["skips"][CELL] == "tick" and e.ms["m"]["tick"] == 100
+
+
+def test_post_payout_conflict_reverses_once_keeps_evidence_and_health(tmp_path):
+    with Engine(tmp_path / "x") as e:
+        enter(e)
+        win = row(
+            "settlement",
+            314,
+            winner_token="mA",
+            closed_ms=(BASE + 314 * NS) // 1_000_000,
+        )
+        e.process_segment("paid", [trade(305, ".995", "20"), win])
+        assert D(e.summary()["cells"][CELL]["settled_net_usd"]) == D(".050")
+        others = [{**r, "recv_ns": BASE + 320 * NS} for r in seeds("z")]
+        e.process_segment(
+            "next", others + [delta(550, ".98", "40", "zA")], end_ns=BASE + 622 * NS
+        )
+        e.process_segment(
+            "dispute", [row("market_resolved", 625, winning_asset_id="mB")]
+        )
+        for k in range(2):
+            e.process_segment(str(k), [{**win, "recv_ns": BASE + (626 + k) * NS}])
+        s = e.summary()["cells"][CELL]
+        assert (
+            not s["settled_amounts_exact"]
+            and s["settled_filled"] == 0
+            and D(s["settled_net_usd"]) == 0
+        )
+        assert (
+            s["capital_sequence_uncertain"]
+            and s["possibly_capital_dependent_orders"] == 1
+        )
+        assert D(s["free_cash_floor_usd"]) == D("940.05") and D(
+            s["committed_usd"]
+        ) == D("59.95")
+        assert (
+            next(x for x in e.loss_exhibits() if x["cell"] == CELL)["classification"]
+            == "outcome_conflict_pending"
+        )
+        assert "m" in e.watched()
+
+
+@pytest.mark.parametrize(
+    "seconds,signals,orders", [(300, 0, 0), (301, 1, 0), (302, 1, 1)]
+)
+def test_strict_admission_deadline_including_pending_and_late_markets(
+    tmp_path, seconds, signals, orders
+):
+    path = tmp_path / "x"
+    with Engine(path) as e:
+
+        def initial():
+            yield seeds()[0]
+            e.set_admission_deadline(BASE + seconds * NS)
+            yield from seeds()[1:]
+            yield delta(250, ".98", "40")
+
+        e.process_segment("a", initial(), end_ns=BASE + 303 * NS)
+    with Engine(path) as e:
+        assert (
+            e.summary()["signals"] == signals
+            and e.summary()["cells"][CELL]["orders"] == orders
+        )
+        later = [{**r, "recv_ns": BASE + 304 * NS} for r in seeds("z")]
+        e.process_segment(
+            "b",
+            later
+            + [
+                trade(305, ".995", "20"),
+                row(
+                    "settlement",
+                    311,
+                    winner_token="mA",
+                    closed_ms=(BASE + 311 * NS) // 1_000_000,
+                ),
+                delta(550, ".98", "40", "zA"),
+            ],
+            end_ns=BASE + 690 * NS,
+        )
+        x = e.summary()
+        assert x["signals"] == signals and x["cells"][CELL]["settled_filled"] == orders

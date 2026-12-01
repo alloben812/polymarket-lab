@@ -91,6 +91,7 @@ class Engine:
             CREATE TABLE IF NOT EXISTS markets(cid TEXT PRIMARY KEY,body TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS segments(id TEXT PRIMARY KEY,sha TEXT NOT NULL,through INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY,v TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS accepted_print_keys(cid TEXT,signature TEXT,PRIMARY KEY(cid,signature)) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY,cid TEXT NOT NULL,
                 at_ns INTEGER NOT NULL,kind TEXT NOT NULL,cell TEXT,segment TEXT NOT NULL,body TEXT NOT NULL);
             CREATE INDEX IF NOT EXISTS audit_cid ON audit(cid,seq);
@@ -105,6 +106,7 @@ class Engine:
         meta = {k: json.loads(v) for k, v in self.db.execute("SELECT k,v FROM meta")}
         self.through = meta.get("through", 0)
         self.started = meta.get("started", None)
+        self.deadline = meta.get("admission_deadline")
         self.ac = meta.get(
             "accounts",
             {
@@ -126,6 +128,32 @@ class Engine:
     def __exit__(self, *_):
         self.close()
 
+    def set_admission_deadline(self, ns):
+        """Strict UTC cutoff for signals and placement; existing orders continue through settlement."""
+        ns = int(ns)
+        if self.deadline == ns:
+            return
+        if ns < self.through or (self.deadline is not None and ns > self.deadline):
+            raise ValueError(
+                "cannot retroactively move or extend the admission boundary"
+            )
+        was_in_transaction = self.db.in_transaction
+        self.db.execute(
+            "INSERT OR REPLACE INTO meta VALUES('admission_deadline',?)", (encoded(ns),)
+        )
+        if not was_in_transaction:
+            self.db.commit()
+        self.deadline = ns
+        for cid in self.ms:
+            self._schedule(cid)
+
+    def stop_new_orders(self):
+        if self.deadline is None or self.deadline > self.through:
+            self.set_admission_deadline(self.through)
+
+    def _admitted(self, ns):
+        return self.deadline is None or ns < self.deadline
+
     def _log(self, m, t, kind, cell=None, **fields):
         self.db.execute(
             "INSERT INTO audit(cid,at_ns,kind,cell,segment,body) VALUES(?,?,?,?,?,?)",
@@ -137,14 +165,18 @@ class Engine:
         a["cash"] = money(D(a["cash"]) + delta)
         a["committed"] = money(D(a["committed"]) + committed)
         a["peak"] = money(max(D(a["peak"]), D(a["committed"])))
-        if D(a["cash"]) < 0 or D(a["committed"]) < 0:
+        if (D(a["cash"]) < 0 and not a.get("reversed_payout_ns")) or D(
+            a["committed"]
+        ) < 0:
             raise ValueError("paper capital invariant")
 
     def _schedule(self, cid):
         m = self.ms[cid]
         due = []
         if not m["closed"] and not m["q"] and m["since"] is not None:
-            due.append(max(m["eligible_ns"], m["since"] + 300 * NS))
+            q = max(m["eligible_ns"], m["since"] + 300 * NS)
+            if self._admitted(q):
+                due.append(q)
         if m.get("return_due") is not None:
             due.append(m["return_due"])
         if m["pending"]:
@@ -184,6 +216,7 @@ class Engine:
                     not m["closed"]
                     and not m["q"]
                     and m["since"] is not None
+                    and self._admitted(tick)
                     and tick >= max(m["eligible_ns"], m["since"] + 300 * NS)
                 ):
                     m["q"], m["side"] = tick, m["high"]
@@ -207,13 +240,18 @@ class Engine:
 
     def _place(self, m, t):
         m["pending"] = False
+        if not self._admitted(t):
+            m["skips"].update({c: "admission_deadline" for c in CELLS})
+            return
         b = m["books"][m["side"]]
         bid, ask = top(b)
         for cell, (_, p, _) in CELLS.items():
             units = int(p * 10000)
             shares = (BUDGET / p).quantize(D(".01"), rounding=ROUND_FLOOR)
             reason = None
-            if not m["tick"] or not all(x["ready"] for x in m["books"].values()):
+            if m.get("tick_conflict"):
+                reason = "unknown_conflicting_ticks"
+            elif not m["tick"] or not all(x["ready"] for x in m["books"].values()):
                 reason = "unknown_book_or_tick"
             elif units % m["tick"]:
                 reason = "tick"
@@ -271,11 +309,36 @@ class Engine:
                 source=b.get("last_ref"),
             )
 
+    @staticmethod
+    def _upper_fill(o):
+        if o["state"] == "censored":
+            return D(o["shares"])
+        return min(
+            D(o["shares"]),
+            D(o["filled"])
+            + max(D(0), D(o.get("ambiguous_volume", "0")) - D(o["ahead"])),
+        )
+
+    def _ambiguous(self, m, cell, o, t, volume, reason):
+        # Keep the confirmed queue and process later independent prints normally.
+        # Extra volume contributes only to an upper bound on shares and reserved cash.
+        size = D(o["shares"]) + D(o["ahead"]) if volume is None else volume
+        o["ambiguous_volume"] = str(D(o.get("ambiguous_volume", "0")) + size)
+        o["uncertain_prints"] = o.get("uncertain_prints", 0) + 1
+        o["unknown"] = True
+        if CELLS[cell][2] == "estimated_cancels":
+            unmatched = self._offset(o["drops"], size)
+            o["credits"] = [r for r in o["credits"] if t - r[0] <= NS]
+            if unmatched:
+                o["credits"].append([t, str(unmatched)])
+        self._log(m, t, reason, cell, row=self.ordinal, possible_volume=str(size))
+
     def _end(self, m, o, cell, t, reason):
         if o["state"] != "open":
             return
         _, p, _ = CELLS[cell]
-        cost = p * D(o["filled"])
+        cost = p * self._upper_fill(o)
+        o["held_cost"] = str(cost)
         o.update(
             state="ended", end=t, end_reason=reason, release_ns=t, drops=[], credits=[]
         )
@@ -292,7 +355,18 @@ class Engine:
 
     def _censor(self, m, t, why):
         m.update(
-            since=None, high=None, paired=False, last_book=None, dedup=[], mirror=[]
+            since=None,
+            high=None,
+            paired=False,
+            last_book=None,
+            dedup=[],
+            mirror=[],
+            ws_tick=False,
+            tick_sources={},
+            tick_venue={},
+            tick_conflict=False,
+            tick=None,
+            gap_ns=t,
         )
         if m["q"] is None:
             m["left_open"] = False
@@ -341,6 +415,7 @@ class Engine:
                 m, t, "market_closed", winner=m["winner"], closed_ms=m.get("closed_ms")
             )
         if m.get("outcome_conflict"):
+            self._revoke_disputed(m, t)
             m["return_due"] = None
             return
         if (
@@ -353,6 +428,46 @@ class Engine:
             m["return_due"] = max(t, release)
             if m["return_due"] == t:
                 self._pay(m, t)
+
+    def _revoke_disputed(self, m, t):
+        for c, o in m["orders"].items():
+            # A contrary source can arrive after the Gamma payout. Reverse exactly its
+            # ledger entry once. Later potentially capital-dependent orders remain traceable.
+            if o["settled_ns"] is None:
+                continue
+            at = o["settled_ns"]
+            prior = o["net"]
+            paid = D(
+                o.get(
+                    "cash_paid",
+                    o.get(
+                        "cash_release_floor",
+                        str(D(o["filled"]) if D(prior) > 0 else D(0)),
+                    ),
+                )
+            )
+            held = D(
+                o.get(
+                    "held_at_payment",
+                    o.get("held_cost", str(D(o["filled"]) * CELLS[c][1])),
+                )
+            )
+            if held == 0 and paid == 0:
+                continue
+            a = self.ac[c]
+            if paid:
+                a["reversed_payout_ns"] = min(a.get("reversed_payout_ns", at), at)
+            self._cash(c, -paid, held)
+            o.update(state="conflict", settled_ns=None, net=None, revoked_payout_ns=at)
+            self._log(
+                m,
+                t,
+                "payout_revoked",
+                c,
+                former_net=prior,
+                former_paid=str(paid),
+                restored_commitment=str(held),
+            )
 
     def _clip_closed_fills(self, m, t, close):
         for c, o in m["orders"].items():
@@ -378,9 +493,9 @@ class Engine:
             qty = sum((v for at, v in eligible), D(0))
             excess = D(o["filled"]) - qty
             if excess:
-                if o["state"] != "censored":
-                    cost = excess * CELLS[c][1]
-                    self._cash(c, cost, -cost)
+                if o["state"] != "censored" and "held_cost" not in o:
+                    # A legacy ended order held exactly its pre-adjustment filled cost.
+                    o["held_cost"] = str(D(o["filled"]) * CELLS[c][1])
                 o["filled"] = str(qty)
                 o["first_fill"] = min((at for at, v in eligible), default=None)
                 self._log(
@@ -403,16 +518,21 @@ class Engine:
             qty = D(o["filled"])
             pays = qty if m["side"] == winner else D(0)
             pnl = pays - p * qty
-            if o["state"] == "censored":
-                # A missing trade could fill up to all remaining shares. Use only
-                # provable cash for future reservations; never book the bound as P&L.
-                safe = (
-                    BUDGET + pnl if m["side"] == winner else BUDGET - p * D(o["shares"])
-                )
-                self._cash(c, safe, -BUDGET)
+            held = (
+                BUDGET
+                if o["state"] == "censored"
+                else D(o.get("held_cost", str(p * qty)))
+            )
+            upper = self._upper_fill(o)
+            if o.get("placed_after_close"):
+                upper = D(0)
+            safe = held + pnl if m["side"] == winner else held - p * upper
+            o["cash_paid"] = str(safe)
+            o["held_at_payment"] = str(held)
+            self._cash(c, safe, -held)
+            if o["unknown"]:
                 o["cash_release_floor"] = str(safe)
-            else:
-                self._cash(c, pays, -p * qty)
+            o["possible_fill_upper"] = str(upper)
             o.update(
                 state="settled",
                 settled_ns=t,
@@ -454,6 +574,31 @@ class Engine:
         rows[:] = [r for r in rows if D(r[1]) > 0]
         return size
 
+    def _wire_tick(self, m, token, value, t, v):
+        values = m.setdefault("tick_sources", {})
+        valid = None
+        try:
+            if value is not None:
+                tick = price(value)
+                if tick and 10000 % tick == 0:
+                    valid = tick
+        except (ValueError, ArithmeticError):
+            pass
+        clocks = m.setdefault("tick_venue", {})
+        for tok in [token] if token in m["tokens"] else m["tokens"]:
+            if v is not None and clocks.get(tok) is not None and v < clocks[tok]:
+                continue
+            if v is not None:
+                clocks[tok] = v
+            values[tok] = valid
+        m["ws_tick"] = True
+        choices = set(values.values())
+        conflict = len(choices - {None}) > 1
+        if conflict and not m.get("tick_conflict"):
+            self._log(m, t, "tick_conflict", ticks=dict(values), row=self.ordinal)
+        m["tick_conflict"] = conflict
+        m["tick"] = next(iter(choices)) if len(choices) == 1 else None
+
     def _book(self, m, e, t):
         tok = e.get("asset_id")
         if tok not in m["books"] or m["closed"]:
@@ -474,6 +619,8 @@ class Engine:
             if cell in m["orders"] and m["side"] == tok
         }
         if kind == "book":
+            if e.get("tick_size") is not None:
+                self._wire_tick(m, tok, e["tick_size"], t, v)
             b.update(
                 ready=True,
                 bids=book_levels(e["bids"]),
@@ -562,30 +709,29 @@ class Engine:
             for o in m["orders"].values():
                 if o["state"] == "open" and t <= o["end"]:
                     o["frozen_later"] = True
-        active = [
-            o
-            for o in m["orders"].values()
+        side = e.get("side")
+        expected_side = "SELL" if tok == m["side"] else "BUY"
+        if side in ("BUY", "SELL") and side != expected_side:
+            return
+        tick = price(e["price"]) if e.get("price") is not None else None
+        level = (
+            (tick if tok == m["side"] else 10000 - tick) if tick is not None else None
+        )
+        active = {
+            c: o
+            for c, o in m["orders"].items()
             if o["state"] == "open"
             and o["placed"] < t <= o["end"]
             and D(o["filled"]) < D(o["shares"])
-        ]
+            and (level is None or level <= int(CELLS[c][1] * 10000))
+        }
         if not active:
             return
-        side = e.get("side")
-        if side in ("BUY", "SELL") and (
-            (tok == m["side"] and side != "SELL")
-            or (tok != m["side"] and side != "BUY")
-        ):
+        if side not in ("BUY", "SELL") or e.get("size") is None or level is None:
+            volume = amount(e["size"]) if e.get("size") is not None else None
+            for c, o in active.items():
+                self._ambiguous(m, c, o, t, volume, "incomplete_trade")
             return
-        if (
-            side not in ("BUY", "SELL")
-            or e.get("size") is None
-            or e.get("price") is None
-        ):
-            self._censor(m, t, "incomplete_trade")
-            return
-        tick = price(e["price"])
-        level = tick if tok == m["side"] else 10000 - tick
         size = amount(e["size"])
         if not size:
             return
@@ -604,32 +750,32 @@ class Engine:
             ]
         )
         key = sha256(key.encode()).hexdigest()
-        m["dedup"] = [x for x in m["dedup"] if t - x[0] <= NS]
-        if (v is not None or e.get("trade_id")) and any(
-            x[1] == key for x in m["dedup"]
-        ):
+        if v is not None or e.get("trade_id"):
+            duplicate = (
+                self.db.execute(
+                    "INSERT OR IGNORE INTO accepted_print_keys VALUES(?,?)",
+                    (m["cid"], key),
+                ).rowcount
+                == 0
+            )
+        else:
+            m["dedup"] = [x for x in m["dedup"] if t - x[0] <= NS]
+            duplicate = any(x[1] == key for x in m["dedup"])
+            if not duplicate:
+                m["dedup"].append([t, key])
+        if duplicate:
             if not e.get("trade_id"):
-                self._censor(m, t, "ambiguous_same_token_trade")
+                for c, o in active.items():
+                    self._ambiguous(m, c, o, t, size, "ambiguous_same_token_trade")
             return
-        m["dedup"].append([t, key])
         m["mirror"] = [x for x in m["mirror"] if t - x[0] <= NS]
         for i, entry in enumerate(m["mirror"]):
             if entry[1] != tok and entry[2] == level and D(entry[3]) == size:
                 m["mirror"].pop(i)
                 return
         m["mirror"].append([t, tok, level, str(size)])
-        for c, o in m["orders"].items():
-            if (
-                o["state"] != "open"
-                or not o["placed"] < t <= o["end"]
-                or D(o["filled"]) >= D(o["shares"])
-            ):
-                continue
+        for c, o in active.items():
             _, p, model = CELLS[c]
-            if m["last_book"] is None or t - m["last_book"] > 600 * NS:
-                o["frozen_later"] = True
-            if level > int(p * 10000):
-                continue
             if model == "estimated_cancels":
                 pending = self._offset(o["drops"], size)
                 o["credits"] = [r for r in o["credits"] if t - r[0] <= NS]
@@ -708,7 +854,12 @@ class Engine:
             raise ValueError("token pair changed")
         if not m["q"]:
             m["eligible_ns"] = (start + 60000 * SPORT_MIN[sport]) * 1_000_000
-        if e.get("tick_size") and not m.get("ws_tick"):
+        observed = int(e.get("source_received_ms") or t // 1_000_000) * 1_000_000
+        if (
+            e.get("tick_size")
+            and not m.get("ws_tick")
+            and observed >= m.get("gap_ns", 0)
+        ):
             m["tick"] = price(e["tick_size"])
         if e.get("closed") or e.get("resolved") or e.get("winner_token"):
             self._resolve(m, t, e.get("winner_token"), e.get("closed_ms"))
@@ -743,10 +894,9 @@ class Engine:
         elif kind == "last_trade_price":
             self._trade(self.ms[cid], e, t)
         elif kind == "tick_size_change":
-            self.ms[cid]["tick"] = (
-                price(e["new_tick_size"]) if e.get("new_tick_size") else None
+            self._wire_tick(
+                self.ms[cid], e.get("asset_id"), e.get("new_tick_size"), t, venue_ms(e)
             )
-            self.ms[cid]["ws_tick"] = True
         elif kind in ("settlement", "market_resolved"):
             self._resolve(
                 self.ms[cid],
@@ -838,7 +988,7 @@ class Engine:
             for m in self.ms.values()
             if m["pending"]
             or any(
-                o["state"] in ("open", "censored")
+                o["state"] in ("open", "censored", "conflict")
                 or (o["state"] == "ended" and D(o["filled"]) > 0)
                 for o in m["orders"].values()
             )
@@ -848,7 +998,8 @@ class Engine:
         """Book at placement, eligible prints, end and settlement with sealed-segment coordinates."""
         out = []
         for m in self.ms.values():
-            if not m["winner"] or m.get("outcome_conflict") or m["winner"] == m["side"]:
+            conflict = bool(m.get("outcome_conflict"))
+            if not conflict and (not m["winner"] or m["winner"] == m["side"]):
                 continue
             for cell, order in m["orders"].items():
                 if D(order["filled"]) <= 0:
@@ -866,7 +1017,12 @@ class Engine:
                         game=m["game"],
                         cell=cell,
                         side=m["side"],
-                        winner=m["winner"],
+                        winner=None if conflict else m["winner"],
+                        classification="outcome_conflict_pending"
+                        if conflict
+                        else "losing_fill",
+                        gamma_winner=m["winner"],
+                        ws_winner=m.get("ws_winner"),
                         order=order,
                         evidence=trail,
                     )
@@ -885,6 +1041,10 @@ class Engine:
             filled = [o for o in oo if D(o["filled"]) > 0]
             paid = [o for o in filled if o["settled_ns"] is not None]
             cash = self.ac[c]
+            reversal = cash.get("reversed_payout_ns")
+            dependent = [
+                o for o in oo if reversal is not None and o["placed"] >= reversal
+            ]
             net = sum((D(o["net"]) for o in paid), D(0))
 
             def quant(vals):
@@ -901,6 +1061,7 @@ class Engine:
                 filled_orders=len(filled),
                 settled_filled=len(paid),
                 losses=sum(D(o["net"]) < 0 for o in paid),
+                ambiguous_prints=sum(o.get("uncertain_prints", 0) for o in oo),
                 uncertain=sum(o["unknown"] for o in oo),
                 unknown_outcome_filled=sum(
                     o["settled_ns"] is None and not m["winner"]
@@ -908,7 +1069,7 @@ class Engine:
                     if (o := m["orders"].get(c)) and D(o["filled"]) > 0
                 ),
                 settlement_incomplete=sum(
-                    o["state"] in ("ended", "censored")
+                    o["state"] in ("ended", "censored", "conflict")
                     and D(o["filled"]) > 0
                     and o["settled_ns"] is None
                     for o in oo
@@ -926,7 +1087,13 @@ class Engine:
                 ),
                 open_orders=sum(o["state"] == "open" for o in oo),
                 settled_net_usd=str(net),
-                settled_amounts_exact=not any(o["unknown"] for o in oo),
+                settled_amounts_exact=not any(
+                    o["unknown"] or o["state"] == "conflict" for o in oo
+                )
+                and not dependent,
+                capital_sequence_uncertain=bool(dependent),
+                possibly_capital_dependent_orders=len(dependent),
+                reversed_payout_ns=reversal,
                 outcome_conflicts=sum(
                     bool(m.get("outcome_conflict"))
                     for m in self.ms.values()
@@ -936,12 +1103,23 @@ class Engine:
                 realized_cost_usd=str(
                     sum((D(o["filled"]) * CELLS[c][1] for o in paid), D(0))
                 ),
-                free_cash_floor_usd=cash["cash"],
+                free_cash_floor_usd=str(max(D(0), D(cash["cash"]))),
+                quarantine_deficit_usd=str(max(D(0), -D(cash["cash"]))),
                 peak_committed_usd=cash["peak"],
                 committed_usd=cash["committed"],
                 queue_ahead_shares=quant([float(o["initial_ahead"]) for o in oo]),
                 first_fill_seconds=quant(
                     [(o["first_fill"] - o["placed"]) / NS for o in filled]
+                ),
+                official_close_minus_placement_seconds=quant(
+                    [
+                        (o["official_closed_ms"] * 1_000_000 - o["placed"]) / NS
+                        for o in paid
+                        if o.get("official_closed_ms") is not None
+                    ]
+                ),
+                observed_capital_release_minus_placement_seconds=quant(
+                    [(o["settled_ns"] - o["placed"]) / NS for o in paid]
                 ),
                 filled_capital_return_seconds=quant(
                     [(o["settled_ns"] - o["placed"]) / NS for o in paid]
@@ -956,6 +1134,7 @@ class Engine:
                 for m in self.ms.values()
             ),
             stale_signals=sum(m["alive"] is False for m in self.ms.values()),
+            admission_deadline_ns=self.deadline,
             through_ns=self.through,
             started_ns=self.started,
             markets=len(self.ms),

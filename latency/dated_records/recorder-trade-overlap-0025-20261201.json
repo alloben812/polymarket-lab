@@ -1,0 +1,343 @@
+{
+  "command": "latency/.venv/bin/python -m latency.dated_records.recorder_trade_overlap",
+  "window_utc": "[2026-12-01 00:25:00, 2026-12-01 00:30:00)",
+  "segment": "01796084700011752000.jsonl.zst",
+  "segment_sha256": "379024b595e758a778562d45dc1a229934691117a82d3219dacbc41cf572141f",
+  "method": "WS last_trade_price versus C-12 /v2/trades?taker_only=true. Pairs require the same condition, reported token/outcome, BUY/SELL and share quantity. Each row must have exactly one candidate in both directions within \u00b12000 ms of the reported API second start. The price check uses the exact decimal representations in the sealed sources. WS timestamps have milliseconds. API timestamps have whole seconds. Each collector records local receipt separately.",
+  "caveat": "These sources expose no common execution ID. A pair is a correspondence of observed fields. API boundary witnesses apply to that public feed. Detailed API rows are available for the subset mapped that minute. Each zero is a count in these observations.",
+  "source_coverage": {
+    "header_ns": 1796084700011752000,
+    "confirmed_through_ns": 1796084999998064000,
+    "footer_ns": 1796085000003210000,
+    "ws_venue_outside": 0,
+    "ws_receive_outside": 0,
+    "venue_vs_receive_minute_crossings": 0,
+    "ws_in_outer_2s": 0,
+    "api_detailed_in_outer_2s": 0
+  },
+  "minutes": [
+    {
+      "minute": 29934745,
+      "api_sha256": "b28645f8a9a1a83636b9cbdb72e2ea60b601340f01d391a058c77e7c1f1e10e5",
+      "metadata_sha256": "146672b9490511ac2dfb19aa2e9dbe5f7120f06c991038fa11cac035dd914c6d",
+      "recorded_api_tokens": 346,
+      "conflicting_token_mappings": 0,
+      "api_pairs": 173,
+      "ws_all": 42,
+      "ws_in_api_map": 27,
+      "api_cid_counts": 42,
+      "api_detailed": 27,
+      "unbound_api_detail_rows": 0,
+      "api_global_rows_without_resolved_cid": 12,
+      "oldest_witness_s": 1796084699,
+      "latest_witness_s": 1796084774,
+      "sealed_at_ms": 1796084875808
+    },
+    {
+      "minute": 29934746,
+      "api_sha256": "55928bbae3821f8c9cc8d15eecef296e688a396e299fd1d070783ddde2a46e8f",
+      "metadata_sha256": "c055d223ddb9eeaf04f1efc27c79cd517b4e579f1a5587e180e8a1523a629294",
+      "recorded_api_tokens": 344,
+      "conflicting_token_mappings": 0,
+      "api_pairs": 172,
+      "ws_all": 3,
+      "ws_in_api_map": 3,
+      "api_cid_counts": 3,
+      "api_detailed": 3,
+      "unbound_api_detail_rows": 0,
+      "api_global_rows_without_resolved_cid": 5,
+      "oldest_witness_s": 1796084759,
+      "latest_witness_s": 1796085086,
+      "sealed_at_ms": 1796085115637
+    },
+    {
+      "minute": 29934747,
+      "api_sha256": "40e502fcd4e2dc00b4ce605dd8458ab1c2d2d14e135ebcd3745c3624312e0794",
+      "metadata_sha256": "cee3e53367474fee74be5cb301a9525d6c3b3d42b9d90c0acd366339842b7d24",
+      "recorded_api_tokens": 346,
+      "conflicting_token_mappings": 0,
+      "api_pairs": 173,
+      "ws_all": 28,
+      "ws_in_api_map": 5,
+      "api_cid_counts": 28,
+      "api_detailed": 5,
+      "unbound_api_detail_rows": 0,
+      "api_global_rows_without_resolved_cid": 5,
+      "oldest_witness_s": 1796084819,
+      "latest_witness_s": 1796085086,
+      "sealed_at_ms": 1796085115637
+    },
+    {
+      "minute": 29934748,
+      "api_sha256": "5d01302ed8e1208eb409bdc9973fbc488c892728c5737749bd58733d33df0382",
+      "metadata_sha256": "91e734c33b98ed990a73543db0464c98cc6d4de5d38b66d7757648a0a0431c8e",
+      "recorded_api_tokens": 346,
+      "conflicting_token_mappings": 0,
+      "api_pairs": 173,
+      "ws_all": 4,
+      "ws_in_api_map": 3,
+      "api_cid_counts": 4,
+      "api_detailed": 3,
+      "unbound_api_detail_rows": 0,
+      "api_global_rows_without_resolved_cid": 30,
+      "oldest_witness_s": 1796084879,
+      "latest_witness_s": 1796085086,
+      "sealed_at_ms": 1796085115395
+    },
+    {
+      "minute": 29934749,
+      "api_sha256": "c7e115b14f0c110d8b570569869e0dd7f6bce09c3cb98c7cd789cb11f8ee78e7",
+      "metadata_sha256": "5072f272524c1a62933341033907126a2c943ffcedbad516595f9054afaf3e4b",
+      "recorded_api_tokens": 346,
+      "conflicting_token_mappings": 0,
+      "api_pairs": 173,
+      "ws_all": 3,
+      "ws_in_api_map": 1,
+      "api_cid_counts": 3,
+      "api_detailed": 1,
+      "unbound_api_detail_rows": 0,
+      "api_global_rows_without_resolved_cid": 22,
+      "oldest_witness_s": 1796084939,
+      "latest_witness_s": 1796085086,
+      "sealed_at_ms": 1796085115129
+    }
+  ],
+  "families": {
+    "precip_london": {
+      "dated_markets": 7,
+      "common_markets_min": 2,
+      "common_markets_max": 2,
+      "ws_all": 0,
+      "api_cid_counts": 0,
+      "ws_detailed": 0,
+      "api_detailed": 0,
+      "strict_pairs": 0,
+      "differing_price_pairs": 0
+    },
+    "precip_nyc": {
+      "dated_markets": 6,
+      "common_markets_min": 2,
+      "common_markets_max": 2,
+      "ws_all": 0,
+      "api_cid_counts": 0,
+      "ws_detailed": 0,
+      "api_detailed": 0,
+      "strict_pairs": 0,
+      "differing_price_pairs": 0
+    },
+    "precip_seattle": {
+      "dated_markets": 7,
+      "common_markets_min": 3,
+      "common_markets_max": 3,
+      "ws_all": 0,
+      "api_cid_counts": 0,
+      "ws_detailed": 0,
+      "api_detailed": 0,
+      "strict_pairs": 0,
+      "differing_price_pairs": 0
+    },
+    "spotify_wrapped": {
+      "dated_markets": 572,
+      "common_markets_min": 9,
+      "common_markets_max": 9,
+      "ws_all": 24,
+      "api_cid_counts": 24,
+      "ws_detailed": 0,
+      "api_detailed": 0,
+      "strict_pairs": 0,
+      "differing_price_pairs": 0
+    },
+    "time_poy": {
+      "dated_markets": 64,
+      "common_markets_min": 50,
+      "common_markets_max": 51,
+      "ws_all": 50,
+      "api_cid_counts": 50,
+      "ws_detailed": 33,
+      "api_detailed": 33,
+      "strict_pairs": 27,
+      "differing_price_pairs": 6
+    },
+    "year_in_search": {
+      "dated_markets": 926,
+      "common_markets_min": 106,
+      "common_markets_max": 107,
+      "ws_all": 6,
+      "api_cid_counts": 6,
+      "ws_detailed": 6,
+      "api_detailed": 6,
+      "strict_pairs": 5,
+      "differing_price_pairs": 1
+    }
+  },
+  "cid_counts": {
+    "ws": 80,
+    "api": 80,
+    "positive_market_minutes": 25,
+    "distinct_cids": 21,
+    "ws_without_api_token_detail": 41,
+    "api_counts_without_token_detail": 41
+  },
+  "aggregate_disagreements": [],
+  "overlap": {
+    "ws_rows": 39,
+    "api_rows": 39,
+    "same_token_side_size_time_unambiguous": 39,
+    "exact_reported_price": 32,
+    "exact_price_abs_time_le_1000ms": 25,
+    "exact_price_same_epoch_second": 3,
+    "price_abs_nonzero_le_1e_minus_6": 4,
+    "price_differences": [
+      {
+        "cid": "0x2ec3186c25af8ca0e431db6fee3513489f6eddd7242c42eee59931b483d766ce",
+        "token": "23290231001956224045200722936263539744197541041811570296625986343049561705983",
+        "side": "BUY",
+        "size": "1.327705",
+        "ws_price": "0.949",
+        "api_price": "0.9489999661",
+        "ws_venue_ms": 1796084709492,
+        "api_second": 1796084709,
+        "api_minus_ws_ms": -492,
+        "ws_received_ns": 1796084709508155000
+      },
+      {
+        "cid": "0xb5a2140e3cb91b8ef6161a20cfa220b6399e2e3a45b17889545d26ee558691f4",
+        "token": "2734353881059876794275504027994144455214066090279717680127765584400380491372",
+        "side": "BUY",
+        "size": "7.1",
+        "ws_price": "0.949",
+        "api_price": "0.9489859155",
+        "ws_venue_ms": 1796084719863,
+        "api_second": 1796084720,
+        "api_minus_ws_ms": 137,
+        "ws_received_ns": 1796084719880783000
+      },
+      {
+        "cid": "0xfc1fb9cc9e8780cd38b3efcc0b300a915cfd6616063f2c96fc2aa7c1d4052b8a",
+        "token": "52642915203339576125883499092197257237083202059197896961767172621393229293158",
+        "side": "BUY",
+        "size": "52.9",
+        "ws_price": "0.91",
+        "api_price": "0.9143289225",
+        "ws_venue_ms": 1796084719872,
+        "api_second": 1796084720,
+        "api_minus_ws_ms": 128,
+        "ws_received_ns": 1796084719890594000
+      },
+      {
+        "cid": "0xb5a2140e3cb91b8ef6161a20cfa220b6399e2e3a45b17889545d26ee558691f4",
+        "token": "2734353881059876794275504027994144455214066090279717680127765584400380491372",
+        "side": "BUY",
+        "size": "40",
+        "ws_price": "0.949",
+        "api_price": "0.94875",
+        "ws_venue_ms": 1796084720006,
+        "api_second": 1796084721,
+        "api_minus_ws_ms": 994,
+        "ws_received_ns": 1796084720020071000
+      },
+      {
+        "cid": "0x2ec3186c25af8ca0e431db6fee3513489f6eddd7242c42eee59931b483d766ce",
+        "token": "23290231001956224045200722936263539744197541041811570296625986343049561705983",
+        "side": "BUY",
+        "size": "1.327705",
+        "ws_price": "0.949",
+        "api_price": "0.9489999661",
+        "ws_venue_ms": 1796084797977,
+        "api_second": 1796084798,
+        "api_minus_ws_ms": 23,
+        "ws_received_ns": 1796084797997831000
+      },
+      {
+        "cid": "0x2ec3186c25af8ca0e431db6fee3513489f6eddd7242c42eee59931b483d766ce",
+        "token": "23290231001956224045200722936263539744197541041811570296625986343049561705983",
+        "side": "BUY",
+        "size": "1.327705",
+        "ws_price": "0.949",
+        "api_price": "0.9489999661",
+        "ws_venue_ms": 1796084920040,
+        "api_second": 1796084921,
+        "api_minus_ws_ms": 960,
+        "ws_received_ns": 1796084920207961000
+      },
+      {
+        "cid": "0xba056555dcd92891a5d844c9c01e40ca8abaf1bd47a87938dbc181c0a87753fd",
+        "token": "66353149719135016505839007950465310304633640554818946381464074435615253882639",
+        "side": "BUY",
+        "size": "2.457003",
+        "ws_price": "0.814",
+        "api_price": "0.8139998201",
+        "ws_venue_ms": 1796084947482,
+        "api_second": 1796084948,
+        "api_minus_ws_ms": 518,
+        "ws_received_ns": 1796084947572420000
+      }
+    ],
+    "distinct_exact_examples": [
+      {
+        "cid": "0x2ec3186c25af8ca0e431db6fee3513489f6eddd7242c42eee59931b483d766ce",
+        "token": "55324856138639668378123269728786302535994859173020263965580593909204298656516",
+        "side": "BUY",
+        "size": "19",
+        "ws_price": "0.055",
+        "api_price": "0.055",
+        "ws_venue_ms": 1796084706404,
+        "api_second": 1796084706,
+        "api_minus_ws_ms": -404,
+        "ws_received_ns": 1796084706522475000
+      },
+      {
+        "cid": "0x2ec3186c25af8ca0e431db6fee3513489f6eddd7242c42eee59931b483d766ce",
+        "token": "55324856138639668378123269728786302535994859173020263965580593909204298656516",
+        "side": "BUY",
+        "size": "9",
+        "ws_price": "0.055",
+        "api_price": "0.055",
+        "ws_venue_ms": 1796084706542,
+        "api_second": 1796084706,
+        "api_minus_ws_ms": -542,
+        "ws_received_ns": 1796084706647296000
+      },
+      {
+        "cid": "0x46375e6b364dd2226b5026e608e931c833f9533d6be62ec56c65df95df1799b5",
+        "token": "33824188058809549120240914700613455641313944727712843640671703357157954395781",
+        "side": "SELL",
+        "size": "201.16",
+        "ws_price": "0.61",
+        "api_price": "0.61",
+        "ws_venue_ms": 1796084719828,
+        "api_second": 1796084720,
+        "api_minus_ws_ms": 172,
+        "ws_received_ns": 1796084719853098000
+      }
+    ],
+    "time_offset_min_max_ms": [
+      -542,
+      1761
+    ],
+    "no_time_side_size_counterpart_ws": 0,
+    "no_time_side_size_counterpart_api": 0,
+    "ambiguous_ws": 0,
+    "ambiguous_api": 0,
+    "duplicate_reported_signatures_with_time": {
+      "ws": {
+        "repeated_keys": 0,
+        "surplus_rows": 0
+      },
+      "api": {
+        "repeated_keys": 0,
+        "surplus_rows": 0
+      }
+    },
+    "duplicate_reported_signatures_ignoring_time": {
+      "ws": {
+        "repeated_keys": 3,
+        "surplus_rows": 6
+      },
+      "api": {
+        "repeated_keys": 3,
+        "surplus_rows": 6
+      }
+    }
+  }
+}

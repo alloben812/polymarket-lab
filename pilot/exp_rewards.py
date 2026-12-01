@@ -1502,7 +1502,7 @@ def cmd_report(a) -> int:
         return 0
     rows = read_records(paths)
     est = defaultdict(lambda: defaultdict(Decimal))
-    labels = {}
+    labels, fills_of, age_of = {}, defaultdict(list), {}
     for r in rows:
         k = (r.get("day"), r.get("cid"))
         if r.get("type") == "book":
@@ -1510,16 +1510,20 @@ def cmd_report(a) -> int:
             s = est[k]
             s["minutes"] += 1
             s["est"] += D(r.get("est_minute") or 0)
-            if r.get("yes_quote") is not None and r.get("no_quote") is not None:
-                s["both_live"] += 1
-            if D(r.get("est_minute") or 0) > 0:
-                s["scoring"] += 1
+            if r.get("yes_quote") is not None or r.get("no_quote") is not None:
+                s["quoted"] += 1
+            ib = r.get("in_band") or ("both" if (r.get("q1_ours") or 0) > 0 and (r.get("q2_ours") or 0) > 0 else
+                                      "one" if (r.get("q1_ours") or 0) > 0 or (r.get("q2_ours") or 0) > 0 else "none")
+            s["band_" + ib] += 1
         elif r.get("type") == "placed":
             est[k]["placed"] += 1
         elif r.get("type") == "fill":
             est[k]["fills"] += 1
-            est[k]["fill_shares"] += D(r.get("shares") or 0)
             est[k]["fill_cost"] += D(r.get("cost") or 0)
+            fills_of[k].append(f"{str(r.get('side')).upper()} {r.get('shares')} @ {r.get('price')}"
+                               + (" (assumed)" if "assumed" in str(r.get("how")) else ""))
+        elif r.get("type") == "first-quote" and r.get("cid") not in age_of:
+            age_of[r["cid"]] = r.get("age_h")
     ends = [r for r in rows if r.get("type") == "session-end"]
     stops = [r.get("reason") for r in rows if r.get("type") == "stop"]
     credited, totals = {}, {}
@@ -1547,21 +1551,27 @@ def cmd_report(a) -> int:
                 client.close()
     today = day_of(time.time())
     out(f"  files {len(paths)}; sessions ended {len(ends)}; stops: {stops or '-'}")
-    out("\nPer market and UTC day (estimate = sum over recorded minutes of rate/1440 x our share by the formula,")
-    out("bound C for the others, all reward configs in force; a minute without a record counts 0;")
-    out("credited = venue per-market earnings x asset rate, NATIVE rewards only (the per-market endpoint has no")
-    out("sponsored flag): in a sponsored market it can look low; compare the day totals below, which include both):")
-    out(f"  {'day':10} {'market':22} {'min':>5} {'both':>5} {'score':>5} {'placed':>6} {'fills':>5} "
-        f"{'fill cost':>9} {'estimate':>9} {'cred.nat':>9}")
+    out("\nPer market and UTC day. min = minutes recorded; quoted = minutes with at least one quote live; band 2/1/0 =")
+    out("minutes with our quotes in the reward band on both sides / one side / none; estimate = sum over recorded")
+    out("minutes of rate/1440 x our share by the formula (bound C for the others, all reward configs in force; a minute")
+    out("without a record counts 0); credited = venue per-market earnings x asset rate (--live only), NATIVE rewards")
+    out("only (the per-market endpoint has no sponsored flag): in a sponsored market it can look low; compare the day")
+    out("totals below, which include both; age = market age in hours at the first quote (Gamma createdAt):")
+    out(f"  {'day':10} {'market':20} {'min':>5} {'quoted':>6} {'band2':>5} {'band1':>5} {'band0':>5} {'placed':>6} "
+        f"{'fills':>5} {'fill cost':>9} {'estimate':>9} {'cred.nat':>9} {'age h':>7}")
     for (day, cid), s in sorted(est.items(), key=lambda x: (x[0][0] or "", x[0][1] or "")):
         if not cid:
             continue
         cr = credited.get((day, cid))
         crs = "n/a" if not a.live else (f"{cr:.4f}" if cr is not None else "0/none")
         flag = " (day not over)" if day == today else ""
-        out(f"  {day:10} {labels.get(cid, cid[:10])[:22]:22} {int(s['minutes']):>5} {int(s['both_live']):>5} "
-            f"{int(s['scoring']):>5} {int(s['placed']):>6} {int(s['fills']):>5} {s['fill_cost']:>9.2f} "
-            f"{s['est']:>9.4f} {crs:>9}{flag}")
+        age = age_of.get(cid)
+        out(f"  {day:10} {labels.get(cid, cid[:10])[:20]:20} {int(s['minutes']):>5} {int(s['quoted']):>6} "
+            f"{int(s['band_both']):>5} {int(s['band_one']):>5} {int(s['band_none']):>5} {int(s['placed']):>6} "
+            f"{int(s['fills']):>5} {s['fill_cost']:>9.2f} {s['est']:>9.4f} {crs:>9} "
+            f"{('-' if age is None else f'{float(age):.1f}'):>7}{flag}")
+        if fills_of.get((day, cid)):
+            out(f"      fills: {'; '.join(fills_of[(day, cid)])}")
     if a.live:
         out("\nVenue daily totals (all markets of the account, native + sponsored) vs the estimate summed over markets:")
         for day, t in sorted(totals.items()):
@@ -1712,6 +1722,9 @@ class FakeEnv:
 
     def server_offset(self):
         return self.offset
+
+    def created_at(self, cid):
+        return self.mk[cid].get("created_at")
 
     def open_orders(self, cid):
         if self.oo_fails:

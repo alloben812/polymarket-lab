@@ -1,0 +1,535 @@
+{
+  "all_12_boundaries_sealed": true,
+  "closed_new_format_slots": 12,
+  "documented_gap_ends": [
+    {
+      "end_ns": 1796085002220723000,
+      "reason": "process_restart",
+      "since_ns": 1796085000207425000
+    }
+  ],
+  "documented_gap_seconds": 2.013298,
+  "expected_slots": 12,
+  "ignored_unsealed_files": [],
+  "included_map_files": [
+    {
+      "allocated_bytes": 212992,
+      "bytes": 208933,
+      "file": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403.json.zst",
+      "sha256": "e038c68d841a89dc4c47ccbbcb30ca1bf7d5c3aebcd04f7fd4fa136e907350f5"
+    }
+  ],
+  "legacy_tail_allocated_bytes": 335872,
+  "legacy_tail_bytes": 335225,
+  "mapping_allocated_bytes_once": 212992,
+  "mapping_bytes_once": 208933,
+  "maps_in_rate": false,
+  "new_allocated_bytes_per_day_at_elapsed_hour_rate": 594640896,
+  "new_allocated_bytes_per_day_at_observed_rate": 595007937,
+  "new_allocated_bytes_per_elapsed_hour_second": 6882.417777777778,
+  "new_allocated_bytes_per_observed_second": 6886.6659381783975,
+  "new_bytes_per_day_at_elapsed_hour_rate": 330243384,
+  "new_bytes_per_day_at_observed_rate": 330447226,
+  "new_bytes_per_elapsed_3600_seconds": 13760141,
+  "new_bytes_per_elapsed_hour_second": 3822.261388888889,
+  "new_bytes_per_observed_second": 3824.6206730819413,
+  "new_format_unobserved_seconds_in_elapsed_hour": 2.220723,
+  "observed_new_format_seconds": 3597.779277,
+  "other_unclassified_allocated_bytes": 0,
+  "other_unclassified_bytes": 0,
+  "projected_14_days_segment_allocated_bytes_at_elapsed_hour_rate": 8324972544,
+  "projected_14_days_segment_bytes_at_elapsed_hour_rate": 4623407376,
+  "rotation_links": {
+    "01796085002031027000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796085299982870000,
+      "next_file": "01796085300008299000.jsonl.zst",
+      "next_wire_ns": 1796085300008299000,
+      "verified": true
+    },
+    "01796085300008299000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796085599988514000,
+      "next_file": "01796085600006811000.jsonl.zst",
+      "next_wire_ns": 1796085600006811000,
+      "verified": true
+    },
+    "01796085600006811000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796085899996988000,
+      "next_file": "01796085900016409000.jsonl.zst",
+      "next_wire_ns": 1796085900016409000,
+      "verified": true
+    },
+    "01796085900016409000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796086199991809000,
+      "next_file": "01796086200016664000.jsonl.zst",
+      "next_wire_ns": 1796086200016664000,
+      "verified": true
+    },
+    "01796086200016664000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796086499980066000,
+      "next_file": "01796086500011679000.jsonl.zst",
+      "next_wire_ns": 1796086500011679000,
+      "verified": true
+    },
+    "01796086500011679000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796086799991290000,
+      "next_file": "01796086800017720000.jsonl.zst",
+      "next_wire_ns": 1796086800017720000,
+      "verified": true
+    },
+    "01796086800017720000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796087099999100000,
+      "next_file": "01796087100021641000.jsonl.zst",
+      "next_wire_ns": 1796087100021641000,
+      "verified": true
+    },
+    "01796087100021641000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796087399995681000,
+      "next_file": "01796087400009664000.jsonl.zst",
+      "next_wire_ns": 1796087400009664000,
+      "verified": true
+    },
+    "01796087400009664000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796087699978736000,
+      "next_file": "01796087700006879000.jsonl.zst",
+      "next_wire_ns": 1796087700006879000,
+      "verified": true
+    },
+    "01796087700006879000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796087999946023000,
+      "next_file": "01796088000013804000.jsonl.zst",
+      "next_wire_ns": 1796088000013804000,
+      "verified": true
+    },
+    "01796088000013804000.jsonl.zst": {
+      "issue": null,
+      "last_wire_ns": 1796088299983329000,
+      "next_file": "01796088300015435000.jsonl.zst",
+      "next_wire_ns": 1796088300015435000,
+      "verified": true
+    }
+  },
+  "sealed_new_allocated_bytes": 24776704,
+  "sealed_new_format_bytes": 13760141,
+  "slots": [
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T00:35:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 335872,
+          "bytes": 335225,
+          "confirmed_ns": 1796085000207425000,
+          "end_ns": 1796085001306711000,
+          "file": "01796085000003180000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796085000003180000,
+          "format": "legacy_rows",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796085000207425000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796084999998064000,
+          "reason": "operator_stop",
+          "session": 1796084479157989000,
+          "sha256": "962effff3f90fdd3e40c1e12622e852b310357a944f9426686ee22a4b8713f5c",
+          "start_ns": 1796085000003180000
+        },
+        {
+          "allocated_bytes": 2105344,
+          "bytes": 1154499,
+          "confirmed_ns": 1796085300008299000,
+          "end_ns": 1796085300008471000,
+          "file": "01796085002031027000.jsonl.zst",
+          "first_canonical_seed_ns": 1796085002220723000,
+          "first_wire_ns": 1796085002220723000,
+          "format": "lossless_columns",
+          "fresh_connection": true,
+          "initial_segment_seed_markets": 714,
+          "last_initial_segment_seed_ns": 1796085071100257000,
+          "last_wire_ns": 1796085299982870000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": 868,
+          "opening_seeded": 0,
+          "prior_receipt_ns": null,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "07a5f99f2fe81b5477c4360003ac19ff1c74acda3b3e1c690271f14089fb39f2",
+          "start_ns": 1796085002031027000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2105344,
+      "sealed_new_bytes": 1154499,
+      "start_utc": "2026-12-01T00:30:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T00:40:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2154496,
+          "bytes": 1170580,
+          "confirmed_ns": 1796085600006811000,
+          "end_ns": 1796085600007034000,
+          "file": "01796085300008299000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796085300008299000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796085599988514000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796085299982870000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "ff22c9530427997d7d8643fa587d9f49d948f4fe182bed6c5f30aa00d867a7d7",
+          "start_ns": 1796085300008299000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2154496,
+      "sealed_new_bytes": 1170580,
+      "start_utc": "2026-12-01T00:35:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T00:45:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2154496,
+          "bytes": 1169830,
+          "confirmed_ns": 1796085900016409000,
+          "end_ns": 1796085900022713000,
+          "file": "01796085600006811000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796085600006811000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796085899996988000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796085599988514000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "2a2395f9e571405cdd880898ad85c9b04b7bcc46682ff3fb58a78589c6b31179",
+          "start_ns": 1796085600006811000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2154496,
+      "sealed_new_bytes": 1169830,
+      "start_utc": "2026-12-01T00:40:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T00:50:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 1105920,
+          "bytes": 1076849,
+          "confirmed_ns": 1796086200016664000,
+          "end_ns": 1796086200016920000,
+          "file": "01796085900016409000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796085900016409000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796086199991809000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796085899996988000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "5111627090ed5261e5a304c7e1ece14eba70d6321385f890525b09361c5ffeca",
+          "start_ns": 1796085900016409000
+        }
+      ],
+      "sealed_new_allocated_bytes": 1105920,
+      "sealed_new_bytes": 1076849,
+      "start_utc": "2026-12-01T00:45:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T00:55:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2154496,
+          "bytes": 1129366,
+          "confirmed_ns": 1796086500011679000,
+          "end_ns": 1796086500012563000,
+          "file": "01796086200016664000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796086200016664000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796086499980066000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796086199991809000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "26006b74b8dd6d765d6efa193a7b740d0ba369b39c2eb29af179573d6fc84447",
+          "start_ns": 1796086200016664000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2154496,
+      "sealed_new_bytes": 1129366,
+      "start_utc": "2026-12-01T00:50:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T01:00:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2154496,
+          "bytes": 1169545,
+          "confirmed_ns": 1796086800017720000,
+          "end_ns": 1796086800022151000,
+          "file": "01796086500011679000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796086500011679000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796086799991290000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796086499980066000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "2187c12e4c8ad57dd29b0f39a403494f78b62ca09c691e8d68ab47baf56b1f97",
+          "start_ns": 1796086500011679000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2154496,
+      "sealed_new_bytes": 1169545,
+      "start_utc": "2026-12-01T00:55:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T01:05:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2158592,
+          "bytes": 1120982,
+          "confirmed_ns": 1796087100021641000,
+          "end_ns": 1796087100022079000,
+          "file": "01796086800017720000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796086800017720000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796087099999100000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796086799991290000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "73c28a5ca2a808c34b9d361ad5c41242995d6ba9f2e0ec3928dc090880b4f541",
+          "start_ns": 1796086800017720000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2158592,
+      "sealed_new_bytes": 1120982,
+      "start_utc": "2026-12-01T01:00:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T01:10:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2158592,
+          "bytes": 1135900,
+          "confirmed_ns": 1796087400009664000,
+          "end_ns": 1796087400011020000,
+          "file": "01796087100021641000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796087100021641000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796087399995681000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796087099999100000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "a26de2c230ca57861582a1b453308fe63fda65f4c5d257ace576ac222694a3bf",
+          "start_ns": 1796087100021641000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2158592,
+      "sealed_new_bytes": 1135900,
+      "start_utc": "2026-12-01T01:05:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T01:15:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2158592,
+          "bytes": 1126915,
+          "confirmed_ns": 1796087700006879000,
+          "end_ns": 1796087700008051000,
+          "file": "01796087400009664000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796087400009664000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796087699978736000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796087399995681000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "ca2970858e1dfcc8e47c25e4ad5d8eacef17cdc4e39b063cb8f82b67e89466c5",
+          "start_ns": 1796087400009664000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2158592,
+      "sealed_new_bytes": 1126915,
+      "start_utc": "2026-12-01T01:10:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T01:20:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2158592,
+          "bytes": 1192046,
+          "confirmed_ns": 1796088000013804000,
+          "end_ns": 1796088000014334000,
+          "file": "01796087700006879000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796087700006879000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796087999946023000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796087699978736000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "b0f99e645c1da911eafc7e920686831edf699eb1f2b4712a5b48f55fb6657feb",
+          "start_ns": 1796087700006879000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2158592,
+      "sealed_new_bytes": 1192046,
+      "start_utc": "2026-12-01T01:15:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T01:25:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2154496,
+          "bytes": 1119199,
+          "confirmed_ns": 1796088300015435000,
+          "end_ns": 1796088300016006000,
+          "file": "01796088000013804000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796088000013804000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796088299983329000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796087999946023000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "c52ae8ec6876e0fc4e999cdbd1655893395ea668f239db7a72881ee913537ce9",
+          "start_ns": 1796088000013804000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2154496,
+      "sealed_new_bytes": 1119199,
+      "start_utc": "2026-12-01T01:20:00.000000000Z"
+    },
+    {
+      "closed_new_format_boundary": true,
+      "end_utc": "2026-12-01T01:30:00.000000000Z",
+      "sealed_files": [
+        {
+          "allocated_bytes": 2158592,
+          "bytes": 1194430,
+          "confirmed_ns": 1796088600015778000,
+          "end_ns": 1796088600015854000,
+          "file": "01796088300015435000.jsonl.zst",
+          "first_canonical_seed_ns": null,
+          "first_wire_ns": 1796088300015435000,
+          "format": "lossless_columns",
+          "fresh_connection": false,
+          "initial_segment_seed_markets": null,
+          "last_initial_segment_seed_ns": null,
+          "last_wire_ns": 1796088599987364000,
+          "market_count": 1582,
+          "market_sha256": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+          "missing_first_segment_seed_markets": null,
+          "opening_seeded": 714,
+          "prior_receipt_ns": 1796088299983329000,
+          "reason": "rotate",
+          "session": 1796085002031027000,
+          "sha256": "492e10bfd2b8629820127dc9afe6f8c5757b2e43b34e08f987cacb7f8f1be4c1",
+          "start_ns": 1796088300015435000
+        }
+      ],
+      "sealed_new_allocated_bytes": 2158592,
+      "sealed_new_bytes": 1194430,
+      "start_utc": "2026-12-01T01:25:00.000000000Z"
+    }
+  ],
+  "state": "all_12_intervals_sealed",
+  "window_end_exclusive_utc": "2026-12-01T01:30:00.000000000Z",
+  "window_start_utc": "2026-12-01T00:30:00.000000000Z"
+}

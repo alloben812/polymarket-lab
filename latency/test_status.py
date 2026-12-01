@@ -155,6 +155,16 @@ def test_macro_waiting_then_recording_in_scheduled_window(source_dir, monkeypatc
     assert macro_state() == "withdrawn"
 
 
+@pytest.mark.parametrize("pid,expected", [(44, "active"), (None, "remaining")])
+def test_btc_replay_is_in_progress_while_supervisor_runs(source_dir, monkeypatch, pid, expected):
+    legacy = source_dir.parent / "c4-legacy"
+    legacy.mkdir()
+    (legacy / "status.json").write_text('{"phase":"replay","runtime":"abc"}')
+    monkeypatch.setattr(status, "jobs", lambda: {"c4-legacy": pid})
+    row = next(r for r in status.snapshot()["items"] if r["plan"] == "5.2")
+    assert row["work_state"] == expected
+
+
 def test_durable_131_clock_assessment_overrides_running_old_supervisor(
     source_dir, monkeypatch
 ):

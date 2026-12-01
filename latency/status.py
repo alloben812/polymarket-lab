@@ -420,7 +420,7 @@ def snapshot():
         if phase
         in {"needs_review", "disk_guard", "refused", "failed", "verify_evidence"}
         else "idle"
-        if phase != "recording"
+        if phase not in {"recording", "replay"}
         else "ok",
     )
 

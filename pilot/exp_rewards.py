@@ -31,8 +31,8 @@ Hard caps (constants below; no flag or config key changes them):
   about to be placed there; a market's worst case = the larger side; the session's = the sum over every market
   (retired ones included); checked for every order just before it is signed and for the whole config at the start
   (a market whose minimum quote does not fit is not quoted); loss stop 20 pUSD, also checked before every order
-  (filled positions marked every cycle at the adjusted midpoint, or at the token's best bid / 0 when there is no midpoint; retired markets with a position keep being
-  read): cancel everything and exit; <= 2,000 order placements per UTC day (all live sessions); session
+  (filled positions marked every cycle at the adjusted midpoint, or at the token's best bid / 0 when there is no
+  midpoint; retired markets with a position keep being read): cancel everything and exit; <= 2,000 order placements per UTC day (all live sessions); session
   <= 50 hours; <= 3 markets; one live session at a time (own lock + the shared exp_bids.py live lock).
   Stops besides the caps: STOP file, geoblock check failing (before the first order and every 30 min), repeated
   API errors (post errors included), a clock jump or a paused loop, local clock > 30 s off the exchange clock (GET

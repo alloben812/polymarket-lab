@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import time
+from types import SimpleNamespace
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -198,11 +199,11 @@ def manifest(root, wire, h):
     if path.exists():
         proof = json.loads(path.read_bytes())
     else:
-        loc = h[:10] + "/" + h[11:]
-        raw = wire.get(f"{ARCHIVE}/{loc}/{h}.manifest.json", 4_000_000)
-        doc = json.loads(raw)
-        if doc["hour"] != loc or doc["layout_check"] != "PASS":
-            raise ValueError("invalid archive manifest")
+        from latency.book_gate.part_b_source import index
+
+        # Use this worker's guarded transport for the listing and each range.
+        wire.update(stage="reading_manifest", source_hour=h, file=h + ".manifest.json")
+        _, doc, manifest_sha256, _ = index(SimpleNamespace(fetch=wire.get), h)
         files = [
             f
             for f in doc["files"]
@@ -221,7 +222,10 @@ def manifest(root, wire, h):
             ):
                 raise ValueError("invalid object descriptor")
         proof = dict(
-            hour=h, archive_revision=REVISION, manifest_sha256=digest(raw), files=files
+            hour=h,
+            archive_revision=REVISION,
+            manifest_sha256=manifest_sha256,
+            files=files,
         )
         path.parent.mkdir(exist_ok=True)
         write_json(path, proof)

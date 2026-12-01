@@ -1,0 +1,286 @@
+{
+  "provenance": {
+    "precipitation_window_20261201.json": "18d54a39dc2857ba09a0c420c57fd59eee117c41c82cf54662cee5dee13ad600",
+    "seattle-clm-gamma-1139.json.gz": "eb377266adac4aad4dc29f979b5f1a28df95607e0754522ec91d33f1e32f7539",
+    "nyc-five-closures-inputs-1209.json.gz": "d167592cdaec44a84e0914232b2d4aa9b86976115401c0b4c110322c2f41fc8a"
+  },
+  "gamma_before": {
+    "ms": 1796125177350,
+    "response_sha256": "7f32502b401bac83f1e90a01ef0111c7b1219c4cceb5fee60ecf23f8d824e6e2",
+    "normalized_sha256": "f0d9e3fa1dba22ed16bde701d9f72418a871eacc58c62e8f9fa113a0911b60ce"
+  },
+  "gamma_after": {
+    "bytes": 403740,
+    "received_ms": 1796126997313,
+    "request": "/events/keyset?tag_slug=precipitation&closed=false&end_date_min=2026-10-01T00%3A00%3A00Z&limit=50&order=id&ascending=true",
+    "response_sha256": "3520a5b2b3f83501dd6e68a4326d4601afb1fb5d822e5a455fae88b74c5249ac",
+    "normalized_sha256": "24e54e0711e4468b158803f7091787a9cfa47d0a5ebbf9603b609a4696b9d243",
+    "selected_event_set_sha256": "7a6bf18ea4f8a1d2a0c550af77d95b08f420d795df2ae46ea41a2f981cbb7956"
+  },
+  "family_and_panel": {
+    "as_of_utc": "2026-12-01T12:09:57.411Z",
+    "observed_ladders": 3,
+    "rule_markets": 20,
+    "closed_winning_ladders": 0,
+    "exact_values_confirmed": 0,
+    "official_readings_without_confirmed_value": 0,
+    "conflicts": 0
+  },
+  "nyc_family": {
+    "registered": 6,
+    "closed": 5,
+    "accepting": 1
+  },
+  "winning_interval": null,
+  "exact": null,
+  "nyc_clm_count": 0,
+  "markets": {
+    "<2\"": {
+      "cid": "0x7d42c4becab19b41f419263bfa0ba0231c24426d731e050f23bbdf41856cc58f",
+      "market_id": "6422698",
+      "before_status": "proposed",
+      "closed": true,
+      "closed_time": "2026-12-01 12:04:52.40117+00",
+      "accepting_orders": false,
+      "uma_status": "resolved",
+      "binary_settlement": "No",
+      "cli_dead": true,
+      "threshold": "2.05",
+      "first_qualifying_issue": {
+        "correction": false,
+        "decision_protocol_utc": "2026-11-13T06:47:00.000Z",
+        "first_text_seen_utc": "2026-12-01T00:20:59.348Z",
+        "issued_utc": "2026-11-13T06:37:00.000Z",
+        "period": "NOVEMBER 12 2026",
+        "pil": "CLINYC",
+        "precip_inches": "2.57",
+        "product_id": "202611130637-KOKX-CDUS41-CLINYC",
+        "station": "CENTRAL PARK NY",
+        "text_sha256": "3ff060db8a2e2124222d6f64db7545a59ed15c76bb7fcf9c38ea313ef07c8ed4",
+        "value_status": "numeric"
+      },
+      "first_local_receipt": "2026-12-01T00:19:36.016Z"
+    },
+    "2-3\"": {
+      "cid": "0x8a342eba5908eed9e80c2b7788dc36647940f6ab724b6d4b776bd553de6ae59b",
+      "market_id": "6422699",
+      "before_status": "proposed",
+      "closed": true,
+      "closed_time": "2026-12-01 12:04:52.404227+00",
+      "accepting_orders": false,
+      "uma_status": "resolved",
+      "binary_settlement": "No",
+      "cli_dead": true,
+      "threshold": "3.05",
+      "first_qualifying_issue": {
+        "correction": false,
+        "decision_protocol_utc": "2026-11-26T21:58:00.000Z",
+        "first_text_seen_utc": "2026-12-01T00:20:59.348Z",
+        "issued_utc": "2026-11-26T21:48:00.000Z",
+        "period": "NOVEMBER 26 2026",
+        "pil": "CLINYC",
+        "precip_inches": "3.68",
+        "product_id": "202611262148-KOKX-CDUS41-CLINYC",
+        "station": "CENTRAL PARK NY",
+        "text_sha256": "0c4d3f57453be54c9739c1b3bf9df28d4abd42f387ecf185f11351982504aef0",
+        "value_status": "numeric"
+      },
+      "first_local_receipt": "2026-12-01T00:19:36.016Z"
+    },
+    "3-3.5\"": {
+      "cid": "0x0c1f61f45b2aa41343889eb2f9b234583099125e98f4961fa1995cdcfd234f82",
+      "market_id": "6422706",
+      "before_status": "proposed",
+      "closed": true,
+      "closed_time": "2026-12-01 12:04:52.407273+00",
+      "accepting_orders": false,
+      "uma_status": "resolved",
+      "binary_settlement": "No",
+      "cli_dead": true,
+      "threshold": "3.55",
+      "first_qualifying_issue": {
+        "correction": false,
+        "decision_protocol_utc": "2026-11-26T21:58:00.000Z",
+        "first_text_seen_utc": "2026-12-01T00:20:59.348Z",
+        "issued_utc": "2026-11-26T21:48:00.000Z",
+        "period": "NOVEMBER 26 2026",
+        "pil": "CLINYC",
+        "precip_inches": "3.68",
+        "product_id": "202611262148-KOKX-CDUS41-CLINYC",
+        "station": "CENTRAL PARK NY",
+        "text_sha256": "0c4d3f57453be54c9739c1b3bf9df28d4abd42f387ecf185f11351982504aef0",
+        "value_status": "numeric"
+      },
+      "first_local_receipt": "2026-12-01T00:19:36.016Z"
+    },
+    "3.5-4.25\"": {
+      "cid": "0xa497de1a7b89bb3bc9f2f0f61111eaba0f315b2e3ef12934c421b4618bcff4f5",
+      "market_id": "6422708",
+      "before_status": "proposed",
+      "closed": true,
+      "closed_time": "2026-12-01 12:04:52.410565+00",
+      "accepting_orders": false,
+      "uma_status": "resolved",
+      "binary_settlement": "No",
+      "cli_dead": true,
+      "threshold": "4.30",
+      "first_qualifying_issue": {
+        "correction": false,
+        "decision_protocol_utc": "2026-11-27T06:40:00.000Z",
+        "first_text_seen_utc": "2026-12-01T00:20:59.348Z",
+        "issued_utc": "2026-11-27T06:30:00.000Z",
+        "period": "NOVEMBER 26 2026",
+        "pil": "CLINYC",
+        "precip_inches": "5.02",
+        "product_id": "202611270630-KOKX-CDUS41-CLINYC",
+        "station": "CENTRAL PARK NY",
+        "text_sha256": "700b5fd22efcfed68146453ae5e00b703503ede2532e909aba4a34c01a25dfac",
+        "value_status": "numeric"
+      },
+      "first_local_receipt": "2026-12-01T00:19:36.016Z"
+    },
+    "4.25-5.75\"": {
+      "cid": "0x30609432b839c64bc76f934667c25688d59b19e00b325cf05098e3f793c07569",
+      "market_id": "6422709",
+      "before_status": "proposed",
+      "closed": false,
+      "closed_time": null,
+      "accepting_orders": true,
+      "uma_status": "proposed",
+      "binary_settlement": null,
+      "cli_dead": false,
+      "threshold": "5.80",
+      "first_qualifying_issue": null,
+      "first_local_receipt": null
+    },
+    ">5.75\"": {
+      "cid": "0xd74d24ac149df6a68aac67e5101f3ab2de769a2e77943a28073a63cff61500fc",
+      "market_id": "6422710",
+      "before_status": "proposed",
+      "closed": true,
+      "closed_time": "2026-12-01 12:04:52.413574+00",
+      "accepting_orders": false,
+      "uma_status": "resolved",
+      "binary_settlement": "No",
+      "cli_dead": false,
+      "threshold": null,
+      "first_qualifying_issue": null,
+      "first_local_receipt": null
+    }
+  },
+  "prior_upper_no_offer": {
+    "received_utc": "2026-12-01T00:21:38.828Z",
+    "best_ask": "0.96",
+    "best_ask_shares": "267",
+    "book_sha256": "66dd2dbacc531e15a2bcd357c30ad17ef451634f700bae917aa1bc651f106a06",
+    "minute_sha256": "351b74b5a18bd9412dcd4e1d29d1f48e7e9cb06e637779a6105c4fae04243896"
+  },
+  "segments": {
+    "01796126400011580000.jsonl.zst": {
+      "sha256": "b57cfda1a90fde8cfdb9a134b7cb9e4a89e61ab0c1042acd672740a71711a12d",
+      "nyc_count": 6,
+      "footer": "rotate"
+    },
+    "01796126700014767000.jsonl.zst": {
+      "sha256": "b4e0defc3fb21c7573ea3be123212e2f82c04209f395a8f1058feff7743a2244",
+      "nyc_count": 6,
+      "footer": "catalog_changed"
+    },
+    "01796127002109202000.jsonl.zst": {
+      "sha256": "61bbf196ffc9b0d48ace470ae5fe8cecbf9bf8000cab5b4ef5f5497d655491aa",
+      "nyc_count": 1,
+      "footer": "rotate"
+    }
+  },
+  "market_data_gap_ns": [
+    1796126998406695000,
+    1796127002228619000
+  ],
+  "book_checks": {
+    "before_upper_close": {
+      "received_utc": "2026-12-01T12:04:52.413573999Z",
+      "upper": {
+        "canonical_last_ns": 1796126690057612000,
+        "no_from_yes": {
+          "asks": null,
+          "bids": [
+            "0.999",
+            "23072.13"
+          ]
+        },
+        "last_direct_no": {
+          "received_ns": 1796125971266732000,
+          "venue_ms": 1796125788670,
+          "ask": null,
+          "bid": [
+            "0.999",
+            "484.25"
+          ],
+          "matches_derived_top_and_sizes": false
+        }
+      },
+      "remaining_direct_yes": {
+        "asks": null,
+        "bids": [
+          "0.999",
+          "370.25"
+        ]
+      }
+    },
+    "gamma_received": {
+      "received_utc": "2026-12-01T12:09:57.313000000Z",
+      "upper": {
+        "canonical_last_ns": 1796126702334027000,
+        "no_from_yes": {
+          "asks": null,
+          "bids": null
+        },
+        "last_direct_no": {
+          "received_ns": 1796125971266732000,
+          "venue_ms": 1796125788670,
+          "ask": null,
+          "bid": [
+            "0.999",
+            "484.25"
+          ],
+          "matches_derived_top_and_sizes": false
+        }
+      },
+      "remaining_direct_yes": {
+        "asks": null,
+        "bids": [
+          "0.999",
+          "370.25"
+        ]
+      }
+    },
+    "first_after_subscription": {
+      "received_utc": "2026-12-01T12:10:02.228619000Z",
+      "upper": {
+        "state": "unknown",
+        "reason": "asset_not_subscribed"
+      },
+      "remaining_direct_yes": {
+        "asks": null,
+        "bids": [
+          "0.999",
+          "370.25"
+        ]
+      }
+    },
+    "next_minute": {
+      "received_utc": "2026-12-01T12:11:00.000000000Z",
+      "upper": {
+        "state": "unknown",
+        "reason": "asset_not_subscribed"
+      },
+      "remaining_direct_yes": {
+        "asks": null,
+        "bids": [
+          "0.999",
+          "370.25"
+        ]
+      }
+    }
+  }
+}

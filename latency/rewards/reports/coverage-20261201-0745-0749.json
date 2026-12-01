@@ -1,0 +1,467 @@
+{
+  "minutes": [
+    {
+      "utc": "2026-12-01T07:45:00.000+00:00",
+      "probe_sent": 1796111129033,
+      "probe_received": 1796111131379,
+      "probe_state": "late_response",
+      "requested": 18,
+      "accepted": 0,
+      "public_trade_rows": 65,
+      "accounts": {
+        "A": {
+          "decision_observed_utc": "2026-12-01T07:44:56.891+00:00",
+          "source_utc": "2026-12-01T07:43:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:44:00.037+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 8,
+          "quotes": 6,
+          "samples": {
+            "O_unknown_prior_to_quote": 3,
+            "P_unknown_prior_to_quote": 3
+          },
+          "book_age_ms_min_max": [
+            37941,
+            38755
+          ],
+          "decision_ledger_audit_sha256": [
+            "c7c1cc025704d958ab92002340a17a3dcb06db80893879fd37e627177647e606",
+            "7923be97c12f52fc2fe517262a20e2e7a9cc1e2d16d20c659d6c85c5e657dd84",
+            "5b0a39b43aa0c53abb72d7d0c893523deb852e1fa3774a3385200639a49a6766"
+          ]
+        },
+        "B": {
+          "decision_observed_utc": "2026-12-01T07:44:56.893+00:00",
+          "source_utc": "2026-12-01T07:43:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:44:00.037+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 9,
+          "quotes": 8,
+          "samples": {
+            "O_unknown_prior_to_quote": 4,
+            "P_unknown_prior_to_quote": 4
+          },
+          "book_age_ms_min_max": [
+            37627,
+            38755
+          ],
+          "decision_ledger_audit_sha256": [
+            "492186e0365e40b22ad46cdd8cabc8116d474786aa5183936e0a1221067e58be",
+            "8cbb44970590f6fff5f397788f791702b888e91f9d0f4f542a7cf2bfb37cf3bd",
+            "b74b8c7b32dad5bf356d9b0002c0c48192c2f36333a64f0d29461b0239c90acc"
+          ]
+        },
+        "V": {
+          "decision_observed_utc": "2026-12-01T07:44:56.895+00:00",
+          "source_utc": "2026-12-01T07:43:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:44:00.037+00:00",
+          "roster": 5,
+          "priced": 5,
+          "eligible": 5,
+          "quotes": 9,
+          "samples": {
+            "O_unknown_prior_to_quote": 4,
+            "P_unknown_prior_to_quote": 5
+          },
+          "book_age_ms_min_max": [
+            37941,
+            38755
+          ],
+          "decision_ledger_audit_sha256": [
+            "d77ce5361913a860c9573107c71fa2948d991095a8928a8348c8750852496e66",
+            "da56df1325dc639942540689f1989c6c6e02acfd7492a9f206d5081c9b00117c",
+            "b23bd4dd9f44c9e77f9e85d4de4dd13487c0debbd2af4b1a0c782ae111d842d5"
+          ]
+        }
+      }
+    },
+    {
+      "utc": "2026-12-01T07:46:00.000+00:00",
+      "probe_sent": 1796111189087,
+      "probe_received": 1796111189919,
+      "probe_state": "complete",
+      "requested": 8,
+      "accepted": 8,
+      "public_trade_rows": 65,
+      "accounts": {
+        "A": {
+          "decision_observed_utc": "2026-12-01T07:45:56.533+00:00",
+          "source_utc": "2026-12-01T07:44:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:45:00.087+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 8,
+          "quotes": 6,
+          "samples": {
+            "O_positive_probe": 3,
+            "P_positive_probe": 3
+          },
+          "book_age_ms_min_max": [
+            81,
+            81
+          ],
+          "decision_ledger_audit_sha256": [
+            "60bc97e9f9b08434c41dfd641d437504d2a6566940bb4b911184c58a6f9d7fab",
+            "e94972c1e287a40f0c55235b705092fd10aaf611dad43468cf63c0b2fae80090",
+            "667bf21939ec6d69ce141da8fb1761781433f557d7693e31316dc80059642b3a"
+          ]
+        },
+        "B": {
+          "decision_observed_utc": "2026-12-01T07:45:56.541+00:00",
+          "source_utc": "2026-12-01T07:44:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:45:00.087+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 4,
+          "quotes": 6,
+          "samples": {
+            "O_positive_probe": 3,
+            "P_positive_probe": 3
+          },
+          "book_age_ms_min_max": [
+            81,
+            81
+          ],
+          "decision_ledger_audit_sha256": [
+            "4e491c183e4f4a526f169db0dc3d22eb8bf7507445197e7320803c78f8990fc0",
+            "a2247aa01e3b8067353a6306a5fd634c64dd53f0440343c3a3f1ae32e5a6ae36",
+            "90d450f1a85527e68a0430e66c58905788a72e0df0bd4c8ae19a350009a943d9"
+          ]
+        },
+        "V": {
+          "decision_observed_utc": "2026-12-01T07:45:56.544+00:00",
+          "source_utc": "2026-12-01T07:44:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:45:00.087+00:00",
+          "roster": 5,
+          "priced": 5,
+          "eligible": 0,
+          "quotes": 0,
+          "samples": {},
+          "book_age_ms_min_max": null,
+          "decision_ledger_audit_sha256": [
+            "2b6ae14373ef28f3226575428dd1488c5f3e42d1b810cbc5bdc9058d64218b6b",
+            "28ef4be5be7afa5808d4dbe7d5e373adc940afd88d7ca1bdfa747b8fcf261532",
+            "13a4a434b9d41e593a2c95b0134e4a317d05843bd51cc510d1f2e84ba271c445"
+          ]
+        }
+      }
+    },
+    {
+      "utc": "2026-12-01T07:47:00.000+00:00",
+      "probe_sent": null,
+      "probe_received": null,
+      "probe_state": "empty_roster",
+      "requested": 0,
+      "accepted": 0,
+      "public_trade_rows": 58,
+      "accounts": {
+        "A": {
+          "decision_observed_utc": "2026-12-01T07:46:56.301+00:00",
+          "source_utc": "2026-12-01T07:45:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:46:00.084+00:00",
+          "roster": 10,
+          "priced": 0,
+          "eligible": 0,
+          "quotes": 0,
+          "samples": {},
+          "book_age_ms_min_max": null,
+          "decision_ledger_audit_sha256": [
+            "5f415761699c89b03967140c59c51fadb513e7d85cdea6f3f827a9f50239c0be",
+            "28ef4be5be7afa5808d4dbe7d5e373adc940afd88d7ca1bdfa747b8fcf261532",
+            "01f04847b9ebdbe0b42695825f027b3f075627f48418eba081f6cc269ef599cc"
+          ]
+        },
+        "B": {
+          "decision_observed_utc": "2026-12-01T07:46:56.303+00:00",
+          "source_utc": "2026-12-01T07:45:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:46:00.084+00:00",
+          "roster": 10,
+          "priced": 0,
+          "eligible": 0,
+          "quotes": 0,
+          "samples": {},
+          "book_age_ms_min_max": null,
+          "decision_ledger_audit_sha256": [
+            "0caafe7af57f01e89387c1e9222d8a4ae708f87f106bcb0a30e8758790d4a615",
+            "28ef4be5be7afa5808d4dbe7d5e373adc940afd88d7ca1bdfa747b8fcf261532",
+            "d6ef9fd4b36288d94912e380d020c0337284f512170ca8f99d5986377e550743"
+          ]
+        },
+        "V": {
+          "decision_observed_utc": "2026-12-01T07:46:56.304+00:00",
+          "source_utc": "2026-12-01T07:45:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:46:00.084+00:00",
+          "roster": 5,
+          "priced": 0,
+          "eligible": 0,
+          "quotes": 0,
+          "samples": {},
+          "book_age_ms_min_max": null,
+          "decision_ledger_audit_sha256": [
+            "e9459fe03a9820ad5b6f7f797283535c90b53da337fb0d1896d124893db2df72",
+            "28ef4be5be7afa5808d4dbe7d5e373adc940afd88d7ca1bdfa747b8fcf261532",
+            "52cd00fef82f07536afab09014a64bc069c4cbfb078936a84a97f161a9fd9436"
+          ]
+        }
+      },
+      "decision_source": {
+        "universe_closed": true,
+        "multi_closed": false,
+        "errors": [
+          {
+            "stage": "multi",
+            "reason": "late_response",
+            "retry_after_s": 0
+          }
+        ],
+        "eligible": 8634,
+        "both_books": 0,
+        "finished_ms": 1796111160084
+      }
+    },
+    {
+      "utc": "2026-12-01T07:48:00.000+00:00",
+      "probe_sent": 1796111309050,
+      "probe_received": 1796111310194,
+      "probe_state": "late_response",
+      "requested": 8,
+      "accepted": 0,
+      "public_trade_rows": 57,
+      "accounts": {
+        "A": {
+          "decision_observed_utc": "2026-12-01T07:47:56.755+00:00",
+          "source_utc": "2026-12-01T07:46:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:47:00.222+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 8,
+          "quotes": 6,
+          "samples": {
+            "O_positive_sweep": 3,
+            "P_positive_sweep": 3
+          },
+          "book_age_ms_min_max": [
+            18183,
+            19132
+          ],
+          "decision_ledger_audit_sha256": [
+            "f5b0e76c2d621d71d2ef3f5726fe44e45f5cacba9e8197d0760a8218a8de56b6",
+            "bd9f4966f76aa431806cecdb4c208d63fedeb4a34456cfca1c930d62d6cda9f0",
+            "98fd58a3fd77d099c3f27e30e9fa1c2b2dce43b0732562ca002ffdac3a7fc4f0"
+          ]
+        },
+        "B": {
+          "decision_observed_utc": "2026-12-01T07:47:56.758+00:00",
+          "source_utc": "2026-12-01T07:46:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:47:00.222+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 4,
+          "quotes": 6,
+          "samples": {
+            "O_positive_sweep": 3,
+            "P_positive_sweep": 3
+          },
+          "book_age_ms_min_max": [
+            18183,
+            19442
+          ],
+          "decision_ledger_audit_sha256": [
+            "8d847b217075e74755f386c63d4d28dca385ed73b33c54d8a874168e15a80dd6",
+            "151cfc0c658adb912a5bc132e8898c6357579e7c91ccd213b190b40ec03385b9",
+            "e183eb29dc2200f59e6a1ec3b6632d35a4483a2caa4a1c57b0c6558d28c93a7b"
+          ]
+        },
+        "V": {
+          "decision_observed_utc": "2026-12-01T07:47:56.760+00:00",
+          "source_utc": "2026-12-01T07:46:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:47:00.222+00:00",
+          "roster": 5,
+          "priced": 5,
+          "eligible": 0,
+          "quotes": 0,
+          "samples": {},
+          "book_age_ms_min_max": null,
+          "decision_ledger_audit_sha256": [
+            "ac02de5eb066ade0da631f55bd77eae6aeca1b99d454f3d210c32d5fd4139eb3",
+            "28ef4be5be7afa5808d4dbe7d5e373adc940afd88d7ca1bdfa747b8fcf261532",
+            "5336d2ad688e9f1d24ea97e31e33fbce706f59e090f40b05d95183b4334aacb5"
+          ]
+        }
+      }
+    },
+    {
+      "utc": "2026-12-01T07:49:00.000+00:00",
+      "probe_sent": 1796111369067,
+      "probe_received": 1796111369427,
+      "probe_state": "complete",
+      "requested": 18,
+      "accepted": 18,
+      "public_trade_rows": 68,
+      "accounts": {
+        "A": {
+          "decision_observed_utc": "2026-12-01T07:48:56.836+00:00",
+          "source_utc": "2026-12-01T07:47:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:48:00.059+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 7,
+          "quotes": 6,
+          "samples": {
+            "O_positive_probe": 3,
+            "P_positive_probe": 3
+          },
+          "book_age_ms_min_max": [
+            573,
+            573
+          ],
+          "decision_ledger_audit_sha256": [
+            "f575ed9019c88a7859bea67b8c5ceb1518f2eab33b0d6f35b47b131cd2b45350",
+            "7c888a9ed9a3b17c351677786270c6c4a74e27fb035aacecca3616e8969975ae",
+            "fafb5671f3a347426009027adc3d34bd9783ef4979fb1ee1a58ab13960adcbce"
+          ]
+        },
+        "B": {
+          "decision_observed_utc": "2026-12-01T07:48:56.839+00:00",
+          "source_utc": "2026-12-01T07:47:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:48:00.059+00:00",
+          "roster": 10,
+          "priced": 10,
+          "eligible": 9,
+          "quotes": 8,
+          "samples": {
+            "O_positive_probe": 4,
+            "P_positive_probe": 4
+          },
+          "book_age_ms_min_max": [
+            573,
+            573
+          ],
+          "decision_ledger_audit_sha256": [
+            "af5496804f8b9d3fa7f076cd69326598aab3ffb1ba826080c547d2b0ad0bc1a7",
+            "b4c2900acdc04f2d9f2f0f5b6500c646232cebe71a76f4562bf6f47b95760429",
+            "980027ce9bddf484993e844c5d9e131c82da26fbc47ecab807593bc2c8d26f1a"
+          ]
+        },
+        "V": {
+          "decision_observed_utc": "2026-12-01T07:48:56.841+00:00",
+          "source_utc": "2026-12-01T07:47:00.000+00:00",
+          "source_finished_utc": "2026-12-01T07:48:00.059+00:00",
+          "roster": 5,
+          "priced": 5,
+          "eligible": 5,
+          "quotes": 9,
+          "samples": {
+            "O_positive_probe": 4,
+            "P_positive_probe": 5
+          },
+          "book_age_ms_min_max": [
+            573,
+            573
+          ],
+          "decision_ledger_audit_sha256": [
+            "6150493ba6b19850cdd0f7d90a84d3c788c456ac9509a8c2ecac2f151315f2b8",
+            "f83f98a2e55054b8c20521400f483a8da75941f8a281d9453724d875a6e780e0",
+            "e68c5879505151066ed247005b83ccf87c9431f3d9b86fc0ab69433cfb6e4b1c"
+          ]
+        }
+      }
+    }
+  ],
+  "distinct_fallback_books_0748": {
+    "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9": {
+      "slug": "jon-ossoff-democratic-nomination-odds-leader-on-december-31",
+      "yes_received_utc": "2026-12-01T07:48:11.817+00:00",
+      "no_received_utc": "2026-12-01T07:48:11.817+00:00",
+      "yes_book_hash": "de3a534d5db52233c2fd952e64c9980b66c9aaff",
+      "no_book_hash": "c7ff20dc4953533b8d9659522a36bb4b8727d0fa",
+      "age_at_sample_ms": 18183,
+      "scores": {
+        "A/P": 0.0010657480605963721,
+        "A/O": 0.0010657480605963721,
+        "B/P": 0.0010657480605963721,
+        "B/O": 0.0010657480605963721
+      }
+    },
+    "0x784e0d72336da8163150019178d3e0499199e9a7a19cc662908d43ddae648f34": {
+      "slug": "highest-temperature-in-paris-on-december-2-2026-11c",
+      "yes_received_utc": "2026-12-01T07:48:11.367+00:00",
+      "no_received_utc": "2026-12-01T07:48:11.367+00:00",
+      "yes_book_hash": "46eb517e65f09ad3486e773fb9721866e846f20a",
+      "no_book_hash": "2d2290849d7b64f354ae55985778ef75ea6fe195",
+      "age_at_sample_ms": 18633,
+      "scores": {
+        "A/P": 0.0020664368975985546,
+        "A/O": 0.0020664368975985546
+      }
+    },
+    "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": {
+      "slug": "vote-of-confidence-in-knesset-by-december-6-2026",
+      "yes_received_utc": "2026-12-01T07:48:10.868+00:00",
+      "no_received_utc": "2026-12-01T07:48:10.868+00:00",
+      "yes_book_hash": "29b2d33d57186830006d7bd6b9ba2ce76d623747",
+      "no_book_hash": "efbfb2219c6b73a4d6ba3dbaecc109546b418bc9",
+      "age_at_sample_ms": 19132,
+      "scores": {
+        "A/P": 0.0009176303032828348,
+        "A/O": 0.0009176303032828348,
+        "B/P": 0.0009176303032828348,
+        "B/O": 0.0009176303032828348
+      }
+    },
+    "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300": {
+      "slug": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-25m-and-27pt5m",
+      "yes_received_utc": "2026-12-01T07:48:10.558+00:00",
+      "no_received_utc": "2026-12-01T07:48:10.558+00:00",
+      "yes_book_hash": "659c14abc90bdd430c6064d67582d3b65a7a270c",
+      "no_book_hash": "c8b5efda0ddf69045f0589aa598ff1ff3518dab6",
+      "age_at_sample_ms": 19442,
+      "scores": {
+        "B/P": 0.03611111111111111,
+        "B/O": 0.03611111111111111
+      }
+    }
+  },
+  "file_sha256": {
+    "2026-12-01T07:43:00.000+00:00": {
+      "minute": "9a24d3b492d52d0470e261abb98d627ab991a768ddbe6bef8bb90465d8024553",
+      "slot": "6d1ddbbbe8d960cdfb99e72b46fbd78a5f84c1d2fb34a5fa15d6bfacd052010c"
+    },
+    "2026-12-01T07:44:00.000+00:00": {
+      "minute": "b932e5fdcfe1615de7a35ec1b9b9f8f5b32d0d37cfcac4484256d58061621720",
+      "slot": "76c3f3f0c5377b6f7350b893d0a2fdfe542fa96c66b5f4fa8e59f5438f165da1"
+    },
+    "2026-12-01T07:45:00.000+00:00": {
+      "minute": "3302693ada416aecf9615f72d6b96d205ff74dc9d8788d6f0d7637d8090359b1",
+      "slot": "239fc249c4ab6086f7b13e04651a504ba3a006e945c8f97198922c7ef19a16e4",
+      "probe": "46677a9bc78a9b9fcf28c92be48d4e51d22e0a8d6526004ce1e168f20913bead",
+      "trades": "673c07e1203a3fb795cbaf15e65c2db866d0aacb42798706d78e4593a99adf4a"
+    },
+    "2026-12-01T07:46:00.000+00:00": {
+      "minute": "01dbb2060e46883574a286131ab2dbd3c97855d3b7f1c335ea3dd0f9f028049a",
+      "slot": "1f80856268fb8c9d0d330c250c936d01cc0864a9f0c159afbabf099890689a24",
+      "probe": "4bd6ce4517bc9909e267385fc08782e00bf5e0c5bd33caeac2ec918304807a7c",
+      "trades": "56adbe0071161225690939542a6c2d64784306382e7f791aa6f7e133659788f5"
+    },
+    "2026-12-01T07:47:00.000+00:00": {
+      "minute": "a5586d558f1d6d0a4ee160e4d4ebe9b70c3117b70c3218a47f10ea2f76e7cb36",
+      "slot": "5020c73d90855ed1f3481391ef400b4e090fbf705be25bd772071f1e2c2dea62",
+      "probe": "aac635fb30b77e6e9456c71694837b4dccff3f9c5e3dc225c9d71a04eaeee2dc",
+      "trades": "28006f3d6ac1ace2b147aa38c5de8ffdf31099a762f406fd82486ea779cde598"
+    },
+    "2026-12-01T07:48:00.000+00:00": {
+      "minute": "e76a95ee7873ec2f0e77f404b6a9b5177f6f3d3d9f63a0878e2c086595d30319",
+      "slot": "de2db5801d8b4efa562a5e752f8fc8b1ebe1c0aefa4f308bffdc9a42edfbcef6",
+      "probe": "31d64404720885e3b36b0c8db7027e0366549c2c30b8c52f059a322ecc1e16ea",
+      "trades": "389317a2c78e5742b3a4033997edd6a5c4673f9f64373bce5f84572673000c66"
+    },
+    "2026-12-01T07:49:00.000+00:00": {
+      "minute": "e91e66924b2f961f17bf698e923d6ec4db85d43eca5488dbd571ab506a764926",
+      "slot": "49df94d40243f95391db7ddd74c9702df6abc0ab0245069dc2b71586b6fe740c",
+      "probe": "b74e1594878e603ee19aba14e7fe5529867faf8092bc44a48c4d8a3b128b9c58",
+      "trades": "26e538ede7af4b40c530184e456faac88238b5a3ef74d52db78da59b557d348b"
+    }
+  }
+}

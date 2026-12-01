@@ -1,0 +1,337 @@
+{
+  "hour_utc": "2026-12-01T06:00:00.000+00:00",
+  "choices": {
+    "A": {
+      "ranked_utc": "2026-12-01T06:00:00.000+00:00",
+      "source_utc": "2026-12-01T05:58:00.000+00:00",
+      "evaluated_utc": "2026-12-01T05:59:56.748+00:00",
+      "observed_utc": "2026-12-01T05:59:56.748+00:00",
+      "persisted_utc": null,
+      "intent_sha256": null,
+      "decision_blob_sha256": "f7fbdb263258d055d4e68466ee717622acd3233df22e5061f384f8bdeb6bc1fa",
+      "reason": "sealed",
+      "roster": [
+        "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+        "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa",
+        "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+        "0x0a3dab3c8158758348424febb3b0918148ea14aee967a3f99b7d53dd61bd51fa",
+        "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000",
+        "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000",
+        "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000",
+        "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7"
+      ]
+    },
+    "B": {
+      "ranked_utc": "2026-12-01T06:00:00.000+00:00",
+      "source_utc": "2026-12-01T05:58:00.000+00:00",
+      "evaluated_utc": "2026-12-01T05:59:56.754+00:00",
+      "observed_utc": "2026-12-01T05:59:56.754+00:00",
+      "persisted_utc": "2026-12-01T05:59:56.754+00:00",
+      "intent_sha256": "3964b44d60332d7451b9d205c03745282f94dfc28769326759c149c814954dcb",
+      "decision_blob_sha256": "4926e9e8d37973de85d974a4ab64282303591cd0dbb04afd81f3e906cd0e12ef",
+      "reason": "sealed",
+      "roster": [
+        "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+        "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa",
+        "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+        "0x0a3dab3c8158758348424febb3b0918148ea14aee967a3f99b7d53dd61bd51fa",
+        "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000",
+        "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000",
+        "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000",
+        "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7"
+      ]
+    },
+    "V": {
+      "ranked_utc": "2026-12-01T06:00:00.000+00:00",
+      "source_utc": "2026-12-01T05:58:00.000+00:00",
+      "evaluated_utc": "2026-12-01T05:59:56.758+00:00",
+      "observed_utc": "2026-12-01T05:59:56.758+00:00",
+      "persisted_utc": "2026-12-01T05:59:56.759+00:00",
+      "intent_sha256": "8b5fc958963b3edec8740b9e0c3e73614811fe4356d36354b1f8af59f8c60637",
+      "decision_blob_sha256": "862b79734abb995b38ef63b80e5bdac9ae4ac6ae52999a41b8f55c54c3ff433a",
+      "reason": "sealed",
+      "roster": []
+    }
+  },
+  "source": {
+    "source_utc": "2026-12-01T05:58:00.000+00:00",
+    "sealed_utc": "2026-12-01T05:59:03.333+00:00",
+    "slot_sha256": "5fc98be2202b14577bf8fc9b5a8e2b441d3272d329d681395d2c0d12561216c0",
+    "archive_sha256": "f789cbffd407d0e2df1acae2004a5fea05e8e27adcf187a858466825d538b31c",
+    "rewards_listing_complete": true,
+    "all_books_complete": false,
+    "markets_in_reward_list": 8633,
+    "reduced_market_rows": 8633,
+    "both_books": 7680,
+    "with_mid": 7085,
+    "gamma_rows": 24,
+    "fallback_rows": 8609,
+    "active_all": {
+      "confirmed_open": 24,
+      "confirmed_inactive": 0,
+      "unknown": 8609
+    },
+    "active_extreme": {
+      "confirmed_open": 3,
+      "confirmed_inactive": 0,
+      "unknown": 2260
+    },
+    "extreme": 2263,
+    "extreme_low": 1969,
+    "extreme_high": 294,
+    "eligible_all": 8,
+    "eligible_extreme": 0,
+    "first_reason_among_rejected_extreme": {
+      "crossing_or_outside_ticks": 379,
+      "market_inactive_or_unknown": 28,
+      "missing_size_qualified_side": 19,
+      "outside_band": 75,
+      "pair_above_50": 21,
+      "rate_below_50": 1716,
+      "unknown_parameters": 25
+    },
+    "selected": [],
+    "errors": [
+      {
+        "stage": "books",
+        "reason": "late_response",
+        "retry_after_s": 0
+      }
+    ]
+  },
+  "previous_rosters_at_source": {
+    "A": {
+      "market_count": 9,
+      "in_direct_gamma": 9,
+      "direct_gamma_ids": [
+        "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000",
+        "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000",
+        "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000",
+        "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+        "0x032e44076a6a84f43f6ba9fced3d011d65fcc99f28736eb583fcc0b08698676f",
+        "0x0a3dab3c8158758348424febb3b0918148ea14aee967a3f99b7d53dd61bd51fa",
+        "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+        "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+        "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+      ],
+      "all_ids": [
+        "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000",
+        "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000",
+        "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000",
+        "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+        "0x032e44076a6a84f43f6ba9fced3d011d65fcc99f28736eb583fcc0b08698676f",
+        "0x0a3dab3c8158758348424febb3b0918148ea14aee967a3f99b7d53dd61bd51fa",
+        "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+        "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+        "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+      ],
+      "first_reason_in_extreme_subset": {}
+    },
+    "B": {
+      "market_count": 9,
+      "in_direct_gamma": 9,
+      "direct_gamma_ids": [
+        "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000",
+        "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000",
+        "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000",
+        "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+        "0x032e44076a6a84f43f6ba9fced3d011d65fcc99f28736eb583fcc0b08698676f",
+        "0x0a3dab3c8158758348424febb3b0918148ea14aee967a3f99b7d53dd61bd51fa",
+        "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+        "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+        "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+      ],
+      "all_ids": [
+        "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000",
+        "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000",
+        "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000",
+        "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+        "0x032e44076a6a84f43f6ba9fced3d011d65fcc99f28736eb583fcc0b08698676f",
+        "0x0a3dab3c8158758348424febb3b0918148ea14aee967a3f99b7d53dd61bd51fa",
+        "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+        "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+        "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+      ],
+      "first_reason_in_extreme_subset": {}
+    },
+    "V": {
+      "market_count": 7,
+      "in_direct_gamma": 0,
+      "direct_gamma_ids": [],
+      "all_ids": [
+        "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+        "0x4437c8690e2edae1ab7acb0dcb40e536109ae6366e630d97f0bd764c9545ae57",
+        "0x49f527b704f9f4bd5d80f4a8bf2dbf00033e5817d4c61dcf5798babebc25b169",
+        "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291",
+        "0x9438a0543ab229bab611313d082d3c184bdf114d3a8d787908f87bc79d3c2af7",
+        "0xc0b0a2ace09ec1ac4917f9632c3fff25de94573fc2d736cd126a5911bddd7105",
+        "0xeae6d971ac25c65e7a8165dd694a772f35b76bff20189aafa701408d2aa54600"
+      ],
+      "first_reason_in_extreme_subset": {
+        "market_inactive_or_unknown": 5,
+        "rate_below_50": 2
+      }
+    }
+  },
+  "blocked_at_activity_check": {
+    "count": 28,
+    "active_unknown": 28,
+    "end_time_known": 28
+  },
+  "next_observation": {
+    "source_utc": "2026-12-01T05:59:00.000+00:00",
+    "sealed_utc": "2026-12-01T06:00:00.106+00:00",
+    "slot_sha256": "dd4f795a06c0e23bdc7944075a12c82bad4975d5c43a6e020511965b24b4ad68",
+    "archive_sha256": "812812255a4ba7c01032249d4925fee66918a8faf4d553657ed63f8b7fc8d911",
+    "rewards_listing_complete": true,
+    "all_books_complete": false,
+    "markets_in_reward_list": 8633,
+    "reduced_market_rows": 8633,
+    "both_books": 8632,
+    "with_mid": 8024,
+    "gamma_rows": 5771,
+    "fallback_rows": 2862,
+    "active_all": {
+      "confirmed_open": 5771,
+      "confirmed_inactive": 0,
+      "unknown": 2862
+    },
+    "active_extreme": {
+      "confirmed_open": 1587,
+      "confirmed_inactive": 0,
+      "unknown": 988
+    },
+    "extreme": 2575,
+    "extreme_low": 2244,
+    "extreme_high": 331,
+    "eligible_all": 221,
+    "eligible_extreme": 17,
+    "first_reason_among_rejected_extreme": {
+      "crossing_or_outside_ticks": 440,
+      "end_under_24h_or_unknown": 1,
+      "market_inactive_or_unknown": 9,
+      "missing_size_qualified_side": 21,
+      "outside_band": 80,
+      "pair_above_50": 21,
+      "rate_below_50": 1960,
+      "unknown_parameters": 26
+    },
+    "selected": [
+      "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+      "0x9438a0543ab229bab611313d082d3c184bdf114d3a8d787908f87bc79d3c2af7",
+      "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+      "0xc0b0a2ace09ec1ac4917f9632c3fff25de94573fc2d736cd126a5911bddd7105",
+      "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291"
+    ],
+    "errors": [
+      {
+        "stage": "gamma",
+        "reason": "late_response",
+        "retry_after_s": 0
+      }
+    ]
+  },
+  "next_seal_after_decision_ms": 3347,
+  "next_seal_after_boundary_ms": 106,
+  "next_eligible_previous_state": {
+    "0x19383006e0698d09c73ce34cd933f10a4ac4fb51555d23b220969d1590828365": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x3fe0fd35b937d44062e410a14e8da07aa39b062fed5016a1fb329119be68ee0d": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x4437c8690e2edae1ab7acb0dcb40e536109ae6366e630d97f0bd764c9545ae57": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x55a5a4b50b7947482e95af8f638fa0b8d9a46740c5cd04c6799443e83565176a": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x9438a0543ab229bab611313d082d3c184bdf114d3a8d787908f87bc79d3c2af7": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0x9858a10c1e101d12aa68cb2e7952e6151bb4ea7e0652aec5187a723811561bd4": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0xb7080f5016e21ab105cd0ce9a06995e0456264aa6d05e11eae02bc036cc520a7": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0xc0b0a2ace09ec1ac4917f9632c3fff25de94573fc2d736cd126a5911bddd7105": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0xd56c7fef87fef04dea3cc6f1e4085b92c649fb55949fe8a607e03dc58d6e17a3": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0xdb32478aa8f311d6d5011a796bd7c321f6916715748a8a79f9446d29c29fd5ef": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0xe806bcecc517a4aab86c1d00f4f60c12d71d127e252ea45c6043bf6f75a74f05": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0xeae757a623cf6a8e4d63ab5ebca6739519f87f3506accbfdd75ae514a72bf461": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    },
+    "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": {
+      "was_extreme": true,
+      "active_in_source": null,
+      "reason_in_source": "market_inactive_or_unknown"
+    }
+  },
+  "observed_through_exclusive": "2026-12-01T06:11:00.000+00:00",
+  "checked_minutes": 11,
+  "observed": {
+    "P": {
+      "quote": 0,
+      "fill": 0,
+      "sample": 0
+    },
+    "O": {
+      "quote": 0,
+      "fill": 0,
+      "sample": 0
+    }
+  }
+}

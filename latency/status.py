@@ -882,22 +882,27 @@ def snapshot():
     if available:
         needed = available.get("required_hours", [])
         missing = available.get("missing_hours", [])
-        completed = len(list(comparison.glob("2026-11-30T??.json")))
+        completed = sum((comparison / f"2026-11-30T{hour}.json").is_file() for hour in needed)
+        job = "c11-november"
+        worker = read(comparison / "compare-status.json")
+        stamp = modified(comparison / "compare-status.json")
+        busy = (processes.get(job) and worker.get("stage") in {"reading_archive", "comparing_local"}
+                and 0 <= now - stamp <= 300 and not missing)
+        finished = bool(needed) and completed == len(needed)
+        phase, tone = "ждёт публикации архива", "scheduled"
+        detail = "Часы в ожидании (UTC) — " + ", ".join(missing)
+        if finished:
+            phase, tone = "сверка завершена", "finished"
+            detail = f"Готово часовых отчётов — {completed}."
+        elif busy:
+            phase, tone = "сверяет данные", "ok"
+            detail = f"Сейчас {worker.get('hour')} UTC. Архивных запросов — {n(worker.get('requests'))}."
+        elif not missing:
+            phase, detail = "ожидает обработки", "Проверка продолжится с первого незакрытого часа."
         add(
-            "3.7",
-            "Сверка архива с записью Mac",
-            None,
-            f"Доступно целевых часов — {len(needed) - len(missing)} из {len(needed)}",
-            "Часы в ожидании (UTC) — " + ", ".join(missing)
-            if missing
-            else f"Рассчитано часовых отчётов — {completed}.",
-            modified(comparison / "availability.json"),
-            phase="ждёт публикации архива"
-            if missing
-            else "сверка завершена"
-            if completed == len(needed)
-            else "часы опубликованы",
-            tone="scheduled" if missing or completed != len(needed) else "finished",
+            "3.7", "Сверка архива с записью Mac", job,
+            f"Доступно часов — {len(needed) - len(missing)} из {len(needed)} · сверено — {completed}",
+            detail, stamp or modified(comparison / "availability.json"), phase=phase, tone=tone,
         )
     return dict(
         checked=local(now),

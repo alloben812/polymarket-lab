@@ -369,12 +369,19 @@ def research_progress(data, result):
     if av:
         needed = set(av.get("required_hours", []))
         present = set(av.get("published_hours", []))
-        result["archive-compare"] = item(
-            f"Опубликовано {len(needed & present)} из {len(needed)} нужных часов архива",
-            utc(av.get("checked_utc")),
-            WAITING,
-            "После публикации нужных архивных часов",
-        )
+        worker = read(a / "compare-status.json")
+        hours_done = sum((a / f"2026-11-30T{hour}.json").is_file() for hour in needed)
+        stamp = utc(worker.get("updated_utc"))
+        state = WAITING
+        counter = f"Доступно {len(needed & present)} из {len(needed)} часов. Сверено {hours_done}."
+        expectation = "После публикации нужных архивных часов"
+        if worker.get("stage") in {"reading_archive", "comparing_local"} and not (needed - present):
+            state = running("recording", stamp, 5)
+            counter += f" Текущий час — {worker.get('hour')} UTC."
+            expectation = "После сверки четырёх часов и публикации итога в журнале"
+        elif needed and hours_done == len(needed):
+            expectation = "Часовые сравнения готовы, итог передаётся в журнал"
+        result["archive-compare"] = item(counter, stamp or utc(av.get("checked_utc")), state, expectation)
     paper = read(data / "forward-paper/status.json")
     if paper:
         feeds = paper.get("feeds", {})

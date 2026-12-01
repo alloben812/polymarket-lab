@@ -184,3 +184,24 @@ def test_durable_131_clock_assessment_overrides_running_old_supervisor(
         "полных окон по отчёту 8" in item["detail"]
         and "Binance — 10 окон" in item["detail"]
     )
+
+
+def test_archive_comparison_leaves_remaining_when_processing(source_dir, monkeypatch):
+    import json
+
+    folder = source_dir.parent / "archive_compare"
+    folder.mkdir()
+    (folder / "availability.json").write_text(json.dumps(
+        dict(required_hours=["15", "16"], published_hours=["15", "16"], missing_hours=[])))
+    worker = folder / "compare-status.json"
+    worker.write_text(json.dumps(dict(stage="reading_archive", hour="16", requests=21)))
+    os.utime(worker, (1800, 1800))
+    (folder / "2026-11-30T15.json").write_text("{}")
+    monkeypatch.setattr(status, "jobs", lambda: {"c11-november": 5})
+    def current():
+        return next(r for r in status.snapshot()["items"] if r["name"] == "Сверка архива с записью Mac")
+    assert current()["work_state"] == "active"
+    monkeypatch.setattr(status, "jobs", lambda: {})
+    assert current()["work_state"] == "remaining"
+    (folder / "2026-11-30T16.json").write_text("{}")
+    assert current()["work_state"] == "done"

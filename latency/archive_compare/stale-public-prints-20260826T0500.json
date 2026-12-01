@@ -1,0 +1,84 @@
+{
+  "local": {
+    "market": {
+      "cid": "0x721b63b667cf0290ca2fd6d29d3767783e4eeb76408887281931dd088c433f30",
+      "slug": "btc-updown-5m-1787720400",
+      "start_ms": 1787720400000,
+      "end_ms": 1787720700000,
+      "accept_ms": 1787634493000,
+      "close_ms": 1787720785000
+    },
+    "archive_revision": "2409b990b55e0ec107c0720a2d6ab54efac08c09",
+    "archive_manifest_sha256": "fabb5ddc9f5028d30a10371dc1f8faca3982de975a0145bfb3e225b874fc6c54",
+    "local_manifest_sha256": "b7a1b662345ffd1965240b6ea143a3e6594a4c83e2acd37f6ef1a17d6c040b42",
+    "crypto_parquet_sha256": "a552bb4b286687143eb8315c98e5220e7472ac9fcc5fcf1d72f5f2fcb8259f5f",
+    "crypto_rows_verified": 42331,
+    "local_part_sha256": "f191716fdbe345da7a6acb2cbb8b8241a74c6238f798615cfc3c3054494750b2",
+    "target_per_receive_minute_other_book_trade": [
+      [
+        0,
+        118,
+        0
+      ],
+      [
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        20,
+        0
+      ],
+      [
+        0,
+        6,
+        0
+      ]
+    ],
+    "crypto_all_trade_markets_per_receive_minute": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "c8_saved_rows_or_pages": {
+      "full.sqlite/pages": 0,
+      "state.sqlite/markets": 0,
+      "state.sqlite/pages": 0
+    },
+    "token_ids_saved_in_hour_manifest": null
+  },
+  "public": {
+    "source": "https://data-api.polymarket.com/v2/trades",
+    "query": {
+      "condition": "0x721b63b667cf0290ca2fd6d29d3767783e4eeb76408887281931dd088c433f30",
+      "start": 1787720400,
+      "end": 1787720699,
+      "taker_only": "true",
+      "limit": 10
+    },
+    "sent_ms": 1796089325004,
+    "received_ms": 1796089325149,
+    "requests": 1,
+    "http_status": 200,
+    "content_encoding": "gzip",
+    "wire_bytes": 95,
+    "encoded_body_sha256": "274553d62382aa8e3b1a73d96fb2c126028d3c07a07b497344e41e0d62a88e62",
+    "json_bytes": 84,
+    "json_response_sha256": "3e7deabdb549c372163e14e2879a73ed11e94f1baececf6e11387e80cacbb335",
+    "rows_returned": 0,
+    "rejected_rows": 0,
+    "observed_tokens_by_index": {},
+    "rows": [],
+    "has_more": false,
+    "json_response_utf8": "{\"data\":[],\"pagination\":{\"limit\":10,\"offset\":0,\"has_more\":false,\"next_cursor\":null}}",
+    "raw_body_evidence": "UTF-8 representation reconstructed offline from public envelope fields and verified byte-for-byte by the SHA-256 observed at receipt."
+  }
+}

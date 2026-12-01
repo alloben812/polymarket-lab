@@ -23,7 +23,7 @@ def digest(path):
         return h.hexdigest()
 
 
-def inspect(chunk, marks):
+def inspect(chunk, marks, slug=SLUG, *, include_quotes=False):
     folder = ROOT / chunk
     reduced = json.loads((ROOT / "reduced" / (chunk + ".json")).read_bytes())
     hashes = {"manifest.json": reduced["manifest_sha256"]}
@@ -32,7 +32,7 @@ def inspect(chunk, marks):
     if any(digest(folder / name) != h for name, h in hashes.items()):
         raise ValueError("sealed inputs differ from reduction")
     manifest = json.loads((folder / "manifest.json").read_bytes())
-    (market,) = [m for m in manifest["markets"] if m["slug"] == SLUG]
+    (market,) = [m for m in manifest["markets"] if m["slug"] == slug]
     if sha256(market["rules"].encode()).hexdigest() != market["rules_sha256"]:
         raise ValueError("source rules hash differs")
     tokens = {t: side for side, t in market["tokens"].items()}
@@ -103,7 +103,7 @@ def inspect(chunk, marks):
             sides=views,
             prints_next_60s=[p for p in prints if at < p[0] <= at + 60_000],
         )
-    return market, dict(
+    result = dict(
         sha256=hashes,
         observed=observations,
         counts=counts,
@@ -113,6 +113,12 @@ def inspect(chunk, marks):
         last_frame=tape.confirmed,
         file_order_reversals=reversals,
     )
+    if include_quotes:
+        result["bbo_changes"] = {
+            side: [row for row in tape.rows[token] if row[1] == "quote"]
+            for token, side in tokens.items()
+        }
+    return market, result
 
 
 def measure():

@@ -1,0 +1,64 @@
+# C-11. Повторный пропуск торговых сообщений 31 августа в 06:32 UTC
+
+В полностью прочитанном криптофайле **31 августа 2026 года** сообщения `last_trade_price` есть во всех минутах с 06:00 по 06:31 UTC, включая сделки по 25 рынкам в 06:31. **С 06:32 до 07:00 все 28 минут без единого такого сообщения**, хотя котировки приходили по 55–2 851 рынку в минуту, по 4 132 различным рынкам за интервал. Первая минута возобновления сообщений пока неизвестна. В этот же день ранее был ограниченный с двух сторон пропуск 00:45–01:10 UTC. [Первый пропуск 31 августа](stale_crypto_two_hours.md)
+
+| Минута UTC | Рынков со стаканом | Рынков с сообщением о сделке |
+|---|---:|---:|
+| 06:30 | 1 897 | 29 |
+| 06:31 | 1 567 | 25 |
+| 06:32 | 354 | 0 |
+| 06:33 | 212 | 0 |
+| 06:59 | 130 | 0 |
+
+С 06:32 до 07:00 в целевых BTC 5m записаны 823 строки, котировки есть в 24 из 28 минут. В 06:42, 06:47, 06:52 и 06:57 в целевом рынке нет ни одной строки. Это четыре последовательные третьи минуты своих пятиминутных окон. Публичные данные Gamma подтверждают открытость каждого целевого окна.
+
+Для 26 августа на интервале 04:03–07:00 по-прежнему 0 из 177 минут с сообщениями о сделках. Для 31 августа теперь измерены те же 177 минут: 117 из 117 до 06:00 и 32 из 60 в следующем часу, всего **149 из 177**. Для 3 сентября на 02:22 UTC 1 декабря измерены 117 из 117 до 06:00. Источник позволяет установить присутствие архивных сообщений. Причина пропуска и фактический оборот площадки в эти минуты остаются неизвестными. [Предыдущий срез с проверкой первых 117 минут на обеих контрольных датах](stale_crypto_aug26_through_0700.md)
+
+## Локальный повтор для нового часа
+
+Команда проверяет SHA-256 локальной части, принадлежность к исходному файлу и манифесту закреплённой ревизии, все 3 788 913 строк источника и поминутные маски. Сетевого доступа для повтора не требуется.
+
+```sh
+python3 - <<'PY'
+import gzip, hashlib, json
+from pathlib import Path
+
+r = Path("latency/data/archive_compare/stale")
+h = "2026-08-31T06"
+m = json.loads((r / "manifests" / (h + ".json")).read_bytes())
+f, = [f for f in m["files"] if f["category"] == "crypto"]
+g = (r / "parts" / h / (f["file"] + ".coverage.gz")).read_bytes()
+p = json.loads(gzip.decompress(g))
+s_bytes = (r / "summaries" / h / "crypto.json").read_bytes()
+s = json.loads(s_bytes)
+assert m["revision"] == "2409b990b55e0ec107c0720a2d6ab54efac08c09"
+assert p["manifest_sha256"] == m["manifest_sha256"] == "421417f15030391cd12939b43460d805250dd0f90cb0fdd90f214e589797b7ba"
+assert p["sha256"] == f["sha256"] == "9877789bd3f004f3d7dfd7452fb229276adfbbf9dc2b65944261bb886a51639d"
+assert hashlib.sha256(g).hexdigest() == "a42cf7fc988bc685b25c0429f4439d1d3920c0945c88c04fe5c8a1863531e547"
+assert hashlib.sha256(s_bytes).hexdigest() == "c8d2af23595b7450843e4a53dd722b2228fdea0c3376087be3b86d5233b16cf2"
+assert f["rows"] == p["input"] == p["inside"] == s["rows"] == 3788913 and s["parts"] == 1
+
+seen, sizes = set(), []
+for i in range(60):
+    bit = 1 << i
+    trades = sum(bool(rec[3] & bit) for rec in p["markets"].values())
+    books = {k for k, rec in p["markets"].items() if rec[2] & bit}
+    assert (trades > 0) == (i < 32) and (i != 31 or trades == 25)
+    if i >= 32:
+        seen.update(books)
+        sizes.append(len(books))
+    print(f"06:{i:02d}", len(books), trades)
+assert (len(sizes), min(sizes), max(sizes), len(seen)) == (28, 55, 2851, 4132)
+minutes = {}
+assert len(m["targets"]) == 12
+for t in m["targets"]:
+    assert t["acceptance_known"]
+    book = s["btc"].get(t["market"]["cid"].removeprefix("0x"), [[0, 0, 0]] * 5)
+    for j, counts in enumerate(book):
+        minutes[t["start_ms"] // 60000 % 60 + j] = counts
+assert set(minutes) == set(range(60))
+assert [i for i in range(60) if not any(minutes[i])] == [42, 47, 52, 57]
+assert sum(sum(minutes[i]) for i in range(32, 60)) == 823
+assert sum(minutes[i][1] > 0 for i in range(32, 60)) == 24
+PY
+```

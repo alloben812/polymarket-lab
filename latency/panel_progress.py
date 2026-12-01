@@ -62,9 +62,11 @@ def spotify_horizon(coverage):
         return "Для Spotify пока нет подтверждённого среза непрерывной записи."
     at = datetime.fromtimestamp(cutoff // second, UTC).strftime("%d.%m %H:%M:%S")
     prefix = f"Spotify, срез {at} UTC."
+    if not 0 <= time.time() - cutoff / second <= 30 * 60:
+        return prefix + " Свежих данных для расчёта 48 часов пока нет."
     if coverage.get("state") == "gap":
-        return prefix + " В записи разрыв. Рубеж 48 часов можно определить после восстановления книг."
-    if coverage.get("state") != "ok" or not 0 <= time.time() - cutoff / second <= 30 * 60:
+        return prefix + " В записи зафиксирован разрыв. Рубеж 48 часов можно определить после восстановления книг."
+    if coverage.get("state") != "ok":
         return prefix + " Свежих данных для расчёта 48 часов пока нет."
     groups = coverage.get("groups") or {}
     horizons = []

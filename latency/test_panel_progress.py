@@ -41,6 +41,8 @@ def test_spotify_horizon_uses_latest_valid_books_and_withholds_stale_dates(tmp_p
     assert "разрыв" in expected() and "03.12" not in expected()
     write(receipt, state="ok", sealed_through_ns=(at - 1801) * second, groups=groups)
     assert "Свежих данных" in expected() and "03.12" not in expected()
+    write(receipt, state="gap", sealed_through_ns=(at - 1801) * second, groups=groups)
+    assert "Свежих данных" in expected() and "разрыв" not in expected()
 
 
 def test_postgame_shows_capital_skips_for_comparable_accounts(tmp_path):

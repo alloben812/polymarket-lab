@@ -1,9 +1,8 @@
 from decimal import Decimal as D
-from pathlib import Path
 
 import pytest
 
-from .engine import CELLS, Engine, NS
+from .engine import Engine, NS
 
 BASE = 1_796_094_000 * NS
 CELL = "1000|0.995|conservative"
@@ -112,10 +111,15 @@ def test_hold_then_one_second_then_queue_order_and_complement_dedup(tmp_path):
         assert eng.watched() == [] and x["filled_capital_return_seconds"]["median"] == 9
         ex = next(i for i in eng.loss_exhibits() if i["cell"] == CELL)
         assert any(
-            l["kind"] == "eligible_print" and l["segment"] == "p" and D(l["fill"]) == 5
-            for l in ex["evidence"]
+            record["kind"] == "eligible_print"
+            and record["segment"] == "p"
+            and D(record["fill"]) == 5
+            for record in ex["evidence"]
         )
-        assert any(l["kind"] == "placed" and l["bids_top"] for l in ex["evidence"])
+        assert any(
+            record["kind"] == "placed" and record["bids_top"]
+            for record in ex["evidence"]
+        )
 
 
 def test_go_live_only_on_300s_and_liveness(tmp_path):

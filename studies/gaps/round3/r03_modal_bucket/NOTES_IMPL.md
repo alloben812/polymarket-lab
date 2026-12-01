@@ -120,3 +120,14 @@ Data folder: `data/r03_modal_bucket/` (the task names this folder; the protocol 
   Audited ladders = placed ladders of the selected variant (report) whose T hour is among the 40 hours; the book check uses top of book
   only (best_bid_ask of the stored token, mirrored for the other token; opening_state if no row before T), size at the touch is not checked, so
   the book-cost D1 is an upper bound on fills. "Empty at <= cost + 0.02" = the touch is worse than modelled cost + 0.02 or absent.
+- 2026-12-01 02:50 UTC, control and tapes: weather-temp control run with the frozen variant only (control sample of 300 ladders per period, all sample
+  ladders passed the ladder test); weather tapes fetched for the selected horizon (H = 6 h) only, page cap 6 per market. Tapes of the report
+  economics/counters modal markets came from disk (146) or the API (6), those of the tune period from disk (20) or the API (158); no
+  ladder had "liveness not computable" in any variant.
+- 2026-12-01 02:47 UTC, book audit: all 40 hours extracted (79 distinct T hours in the report sample; the first 40 of the sha1 order; the other 39 are not processed
+  because of the 40-hour cap). Limitation found when reading the result: a T on the exact hour start (46 of the 49 audited placed ladders) has its
+  10-minute liveness window [T - 10 min, T] in the previous hour file, which is not part of the 40 hours, so those ladders are "not evaluable" (neither live
+  nor confirmed frozen); the book state at T then comes from opening_state (the book at the hour start, i.e. at T). Reported separately in results.md.
+- Interpretation notes: (1) the 54 economics slugs of the discovery list come from the same filter as `checks2.py` (sched_T non-null); the README says 53 (one
+  event not identified), so the out-of-sample economics set is at most one ladder smaller than strictly necessary; (2) the 24 Elon events are the trackings of
+  xtracker with end before 2026-11-26.

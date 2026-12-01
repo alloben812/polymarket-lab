@@ -1,6 +1,45 @@
-# Independent safety review of `pilot/exp_rewards.py` (first review and second review, 2026-12-01)
+# Independent safety review of `pilot/exp_rewards.py` (first to fourth review, 2026-12-01)
 
-## Current verdict (second review, after fixes): PASS
+## Current verdict (fourth review, version 1.2): PASS
+
+There is no blocker and no major finding. There are 2 minor findings and 2 nits. Details are in "Fourth review" at
+the end of this file.
+
+- R1 is fixed. The 30 pUSD worst-case cap now covers all live runs together. A new live run reads the earlier live
+  records and carries their exposure. The carried amount is never lower than what the earlier run held in memory.
+  The second run in the selftest is refused at 14.40 + 15.90 = 30.30.
+- R2, R3 and R4 are fixed. Each fix has a selftest case, and that case fails when the fix is reverted.
+- **Minor F1.** If Ctrl+C comes first, a SIGTERM or SIGHUP during the cancels still escapes. For example, the
+  operator presses Ctrl+C and then closes the terminal window. Orders stay live until their GTD end (at most
+  15 minutes). There is no session-end record and no warning. The cap holds.
+- **Minor F2.** One weakening of the cross-run count survives the selftest: treating a cancel record without
+  `closed: true` as terminal.
+
+The cap holds on every exposure path I walked: a new order, a re-quote, a partial fill, a timed-out post, an
+unconfirmed cancel, two markets filling in the same cycle, a stop signal during the post, and a restart.
+
+## Third-review verdict (superseded, version 1.1, worst-case cap): NEEDS_WORK
+
+There is 1 major finding and there are 3 minor findings. Details are in "Third review" at the end of this file.
+
+Within one run of the program, the 30 pUSD worst-case cap holds on every path I could build. That covers a new
+order, a re-quote, a partial fill, a timed-out post, an unconfirmed cancel and two markets filling in the same cycle.
+
+The cap does not hold across runs:
+
+- **Major R1.** Each new run of `run --live` starts with a worst case of 0. Fills from earlier runs of the same
+  measurement are ignored, even when they are in the same record file. Three runs in a row, each one inside its own
+  cap, bought Yes for 86.40 pUSD in total.
+
+The minor findings:
+
+- An order can stay live after exit without a warning. This happens when a timed-out post is listed late at the
+  shutdown, or when a stop signal arrives during the post itself.
+- Six selftest mutations survive. None of them opens a cap at the last check before signing.
+
+The verdicts below are kept as history.
+
+## Second-review verdict (superseded): PASS
 
 No blockers and no major findings remain. Both majors from the first review (M1 and M2) are fixed, and each fix has a
 selftest that fails when the fix is reverted. All 7 first-review minors that needed a code change are fixed. There
@@ -291,3 +330,456 @@ cancel is not confirmed, which gives duplicate `stray` lines (cosmetic).
 - **Not tested:** anything against the real exchange. That covers the GET /time response, gamma tags with
   `include_tag=True` (empty tags would make the refusal reject more markets, which is the safe direction), and the
   earnings endpoints.
+
+## Third review (rework: worst-case cap)
+
+Reviewer: Claude, a fresh context. I did not write the program and I did not do the earlier reviews or edits.
+
+Scope, read against "Required changes" 1-6 of the rework task:
+
+- `pilot/exp_rewards.py`, version 1.1, 2,832 lines.
+- `pilot/EXP-REWARDS.md`.
+- The example config.
+
+How I worked:
+
+- Read in full: caps, `Quote` and `Mkt`, `Session` (`check_caps`, `place`, `close_quotes`, `reconcile`,
+  `cycle_market`, `check_marks`, `shutdown`), `_cmd_run`, the signal handling and `report`.
+- Read the selftest where it touches the caps and N1-N6.
+- Changed no file except this one.
+- Ran mutations and scenarios on copies in a scratch folder. They used the file's own `FakeEnv`, with the geoblock
+  call stubbed in the scenarios.
+- Sent no request to Polymarket. The dry run with valid-format ids ran with the network cut.
+
+### Verdict: NEEDS_WORK
+
+1 major finding (R1) and 3 minor findings (R2-R4). There is no blocker.
+
+Within one process, the worst-case cap is built correctly:
+
+- Every order goes through `check_caps` before `env.sign`. `check_caps` computes the session worst case with the new
+  order on its side.
+- A live quote counts at its full notional. That covers resting, an unconfirmed cancel and a post error with an
+  unknown outcome, so it is also the "filled in full" reading.
+- A closed quote counts at what it filled. An absent post-error quote counts at its full notional.
+- Retired markets stay in the sum.
+- Fills only turn live notional into a cost that is not larger, so no fill can raise the worst case. Only a
+  placement can, and every placement is checked.
+
+The major finding is about what "session" means to the program: one process. The owner's limit is for the
+measurement.
+
+### Major
+
+**R1. A restart gives a fresh 30 pUSD worst-case budget. Fills of earlier runs are not counted. (`Session.__init__`
+lines 614-635, `_cmd_run` lines 1360-1428.)**
+
+`Session` starts with empty `quotes` in every market. `_cmd_run` reads earlier records for only one purpose: the
+2,000-a-day placement count. It never reads the `fill` records of earlier runs, including assumed fills. The live
+start refuses when open orders exist, which covers resting orders across a restart, but not shares already bought.
+
+Those shares are never sold by the program, so they are still exposed. The loss stop also restarts from 0.
+
+Scenario (scratch copy, fake exchange, three runs of the same config and record name, each run 5 minutes, both
+markets at minimum size 30, mid 0.50, Yes filled in both markets in every run):
+
+- Each run ends with a session worst case of 28.80, within the cap.
+- The three runs bought Yes for 3 x 28.80 = **86.40 pUSD**. If Yes loses in both markets, all 86.40 is lost.
+- The same thing happens after a loss stop at 20: nothing stops the operator from starting again.
+
+The guide invites restarts:
+
+- The stop table: "Перед следующим запуском удалите файл".
+- Builder's answer 3: "запустить снова".
+- No line says that a second live run adds a new 30 to the owner's loss.
+
+The rework task lists "a restart of the program within the same session records" among the paths to check. On that
+path, the worst case of the measurement is 30 x the number of runs.
+
+Fix, before the live run:
+
+1. At a live start, read every live `exp-rewards-*.jsonl` file of this experiment, or of every experiment if the
+   owner's limit covers them all.
+2. Carry each market's exposure into the new run as fixed exposure on its side:
+   - per (condition id, side), the cost of every `fill` record, assumed fills included;
+   - every `placed` key with no terminal `cancel` or `order` record, counted as filled in full.
+3. Count markets that are not in the new config as a constant term.
+4. `Session.worst_case` adds this carried amount. `check_caps` and the planning check then use the remaining room.
+5. Refuse to start when the carried amount plus the planned minimum quotes passes 30, and print the numbers.
+
+Also:
+
+- Add a selftest with two runs into the same `OUT_DIR`: the second run's order is refused because of the first
+  run's fills.
+- Add one line to the guide: the cap covers all live runs of the measurement together.
+
+If the owner wants a separate budget per run, that has to be the owner's decision, written down. It cannot be the
+program's silent default.
+
+### Minor
+
+**R2. At the shutdown, a timed-out post that is listed late is written off as filled after one read, then stays
+live after exit with no warning. (`reconcile` lines 980-994 with `final=True`, `shutdown` lines 1273-1287.)**
+
+What happens:
+
+1. In the final reconcile, one open-orders read without the order sets `absent=True`, so `q.live` becomes False.
+2. `close_quotes` then has nothing left, and the retry loop ends after the first attempt.
+3. If the exchange lists the order later, nothing reads open orders again.
+4. The "NOT confirmed closed ... check open orders on polymarket.com" line covers only live quotes, so it is not
+   printed.
+5. The session end prints a position that may not exist.
+
+Scenario: a post times out at the first cycle, and open orders list an order only 120 s after it was stored. With
+`--max-minutes 1`, the run exits with rc 0 and the order is still live on the fake exchange, 780 s before its GTD
+end. The output says "post-error order not in open orders: counted as fully filled" and nothing else.
+
+The cap holds, because the order counts in full. But the program leaves an order alive after it stops and does not
+tell the operator. This is the remainder of N2, and the builder chose it ("в конце запуска хватает одного чтения").
+
+Fix: in the shutdown, keep such a quote in `left`. Count it as filled for the records, but treat it as possibly
+live. Then the retries read open orders again, and the end line names it with its GTD time.
+
+**R3. A stop signal during `env.post` leaves the quote in status `planned`. (`place` lines 852-869.)**
+
+The quote is added to `m.quotes` before the post, with status `planned`. Ctrl+C, SIGTERM and SIGHUP raise
+`KeyboardInterrupt` from the handler, and the exception can arrive while the POST is in flight. Then the quote stays
+`planned`:
+
+- It is not `live`, so it counts 0 in the worst case and the resting caps.
+- It is not `post-error`, so `reconcile` does not look for it as ours.
+
+At the shutdown, it is cancelled only if the final open-orders read lists it as a stray.
+
+Scenario with the fake exchange storing the order and then raising `KeyboardInterrupt`:
+
+- Listing without delay: it is cancelled as a stray.
+- Listing delayed 120 s: rc 130, the session worst case reads 0.00, and 1 order is still live after exit, with no
+  warning.
+
+No new order follows, so the cap is not passed. The order was checked before signing. The problem is an order alive
+after the stop, and accounting that reads 0.
+
+Fix: set `q.status = "post-error"` (unknown outcome) before calling `env.post`, and set posted or rejected on the
+answer. Every interrupted post is then counted, looked for and reported, as in R2.
+
+**R4. Selftest gaps that the mutations show.** None of these mutations opens a cap at the last check before signing.
+Each one weakens a second guard, or a fix, without a test noticing:
+
+- Planning check with `max(Yes, No)` replaced by `min(Yes, No)`, and planning check against `worst + wm/2`: both
+  survive. Every planning case has symmetric prices (mid 0.50), and the 47-size case is far over 30.
+  - Add the guide's own example: market A at mid 0.50, size 20, plus market B at mid 0.30, size 30. That is 9.60 +
+    20.40 = 30.00 accepted.
+  - Add a case at 30.01 that is refused only because the No side is the larger one.
+- `ABSENT_GAP_S = 0` survives. The N2 test does not pin the 30 s spacing. Add a case where the order is listed 35-45
+  s late, so that three reads 10 s apart would write it off and three reads 30 s apart would not.
+- The loss refusal in `check_caps` with the `begin_stop` call removed from `place` survives. `check_marks` stops the
+  run in the same cycle, so the effect is nil, but the claim "place() begins the stop" is untested.
+- SIGINT removed from the SIGTERM/SIGHUP handler's ignore list survives. It is redundant with `ignore_sigint()` in
+  `shutdown`.
+  - Related nit: after the first Ctrl+C, the `except KeyboardInterrupt` branch calls `begin_stop`, which writes a
+    record, before `shutdown` ignores SIGINT. A second Ctrl+C in that window of milliseconds still escapes. Call
+    `ignore_sigint()` first.
+- The final reconcile that never writes off (always waiting for 3 reads) survives. It is safer, not weaker; see R2.
+
+### Disclosed limits, accepted
+
+- Open orders that this run did not place are not counted in the worst case while they live. The live start
+  refuses when open orders exist, the locks allow one runner, and such orders are cancelled within 60 s. R3 is the
+  one path by which the program's own order joins this group.
+- When the midpoint moves after the start, a quote can stop fitting under the cap and its side stays unquoted. That
+  is safe, and it is said in the record.
+- The `createdAt` GET has never been sent to the real server. It feeds the records only, and a failure gives
+  "unknown".
+
+### Required changes 1-6, checked against the code
+
+| # | Item | Status | Evidence |
+| - | - | - | - |
+| 1 | `MAX_WORST_CASE_LOSS = 30`, a constant | **Holds within one run; across runs see R1** | Line 82. No flag or config key reaches it (unknown keys are refused, argparse has no such flag). Per side: `Mkt.side_exposure` (live = full notional, closed = filled cost, absent = full notional). Per market: max of the sides, `Mkt.worst_case`. Session: sum over all markets, retired included, `Session.worst_case`. Every order: `check_caps` line 777 inside `place`, before `env.sign`. Planning: `_cmd_run` line 1382 refuses the market and prints and records the numbers; with no market left, the run is refused. Skip record with `worst-case cap` and the numbers. Unknown states count as resting and as filled. |
+| 2 | 60 / 60 / 20 | **Done** | Lines 80, 81, 83. All three are in `check_caps`; the loss stop is also checked every cycle in `check_marks`. Mutations 150 / 100 / 30, check removed, and `tr` without the new order: all killed (builder's harness and mine). |
+| 3 | N1-N6 | **Done** (test gaps in R4) | See the table below. |
+| 4 | Records and report | **Done** | `first-quote` with `created_at` and `age_h`. The `book` record has `adj_spread`, `band`, `own_score` and `others_score`, plus `in_band`. The report prints per market and day: min, quoted, band2/1/0, placed, fills, fill cost, estimate, `cred.nat` (`--live` only), age, and a fills line with side, shares and price. Not run against the live earnings endpoint. |
+| 5 | Guide | **Done** | Caps table updated. Plain-language section with the two-market example; I recomputed its numbers (9.60, 20.40, 30.00, 21.30, 30.90, 7.50) and they are right. "Как выбираются рынки" is there. Missing: the cross-run statement, see R1. |
+| 6 | Selftest and version | **Done, gaps in R4** | 140 checks, ALL PASS. There is a two-market run-time refusal case (32.40 > 30). `VERSION = "1.1"` is printed and recorded. |
+
+### N1-N6, checked against the current code
+
+| # | Status | Evidence |
+| - | - | - |
+| N1 | **Fixed** | Line 1015: the retired branch runs `reconcile(m)` before `close_quotes`. An adopted order is cancelled in the same cycle. |
+| N2 | **Fixed** (gap pin and shutdown remainder: R2, R4) | Lines 980-985: 3 reads, at least 30 s apart, before a write-off. Strays are cancelled whenever seen, with reads at least every 60 s (line 957). The mutation `STRAY_EVERY_S = 100000` is killed. |
+| N3 | **Fixed** | Lines 782-784: the loss check is in `check_caps`. The boundary mutation `>=` to `>` is killed. |
+| N4 | **Fixed** (nit in R4) | `ignore_sigint()` at the start of `shutdown` (line 1270). The handler also ignores SIGINT. `restore()` puts SIGINT back. |
+| N5 | **Fixed** | Three new cases. The builder's harness kills all three mutations. |
+| N6 | **Fixed** | Guide lines 79 and 140 are corrected in place. `stray_seen` gives one record per order and outcome. |
+
+### Exposure paths walked
+
+| Path | Cap holds? | Why |
+| - | - | - |
+| New order | Yes | `check_caps` with the order on its side, before signing. The signed amount is guarded at <= the planned notional. |
+| Re-quote, old order not confirmed cancelled | Yes | `close_quotes` returns it in `left`, and the side is skipped (line 1130). The old order stays live, at full notional. Mutation K (place without confirmation) is killed. |
+| Partial fill, then re-quote | Yes | `note_fill` sets `filled[side]`, so the side is never quoted again. The remainder is cancelled and counts in full until it is confirmed closed. |
+| Placement timed out | Yes | `post-error`: live, counted in full. Re-quote is blocked while its id is unknown (no id means it cannot be cancelled, so it stays in `left`). Written off as filled in full after 3 reads. At the shutdown: R2. |
+| Cancel not confirmed | Yes | The quote stays live, counted in full. Six shutdown attempts, then "NOT confirmed closed". |
+| Two markets filling in the same cycle | Yes | Fills never raise the worst case: live notional becomes filled cost <= notional. |
+| Stop signal during the post | Cap yes, accounting no | R3. |
+| Restart within the same records | **No** | R1. |
+
+### What I ran
+
+- **Selftest** `cd pilot && .venv/bin/python -I exp_rewards.py selftest`: **140 checks, ALL PASS**, 3.7 s.
+- **Dry run on the shipped example config:** refused, "condition_id is a placeholder", rc 2.
+- **Dry run with valid-format ids** (scratch config, proxy 127.0.0.1:9, no key file):
+  - It signed with a throwaway key.
+  - The geoblock check failed and was only reported.
+  - Each market was refused as "check failed (TransportError)", then "no market passed the checks", rc 2.
+  - Nothing authenticated was sent.
+  - The `.dryrun.jsonl` it wrote held only `market-check` lines (condition ids, no key, no address). I deleted it.
+- **My own mutations** (19, on copies; the builder's 19 are separate):
+  - Killed (13): new order not counted; this market's exposure ignored; post-error without an id not counted as
+    resting; absent not counted as filled; loss check `>`; worst case `>=`; total resting without the new order;
+    strays read rarely; re-quote without a confirmed close; partial fill does not block the side; filled cap
+    without resting; market cap without the new order; closed quote counted at 0.
+  - Survived (6): listed in R4.
+- **Scenarios** (copy plus `FakeEnv`):
+  - R1: three restarts, 86.40 Yes cost.
+  - R2: late listing at the shutdown, 1 order live after exit.
+  - R3: `KeyboardInterrupt` during the post, 0 or 1 order live after exit, depending on the listing delay.
+- **Static checks:**
+  - No home path and no 40-hex address in the program, the guide or the config.
+  - `env.post` has one call site (line 861), and it is reached only through `place`.
+  - Signing is hard-wired to a post-only BUY with an expiration.
+  - `--live` is the only way to a live client.
+  - The key, the wallet and the signer are registered as secrets, and records go through `scrub`.
+  - `exp_bids.py`, `exp_fav.py`, `exp_release.py` and `smoke.py` have modification times before tonight's rework.
+    `live/` and `latency/` have no file newer than this review's previous version.
+- **Not tested:** anything against the real exchange or Gamma. That includes `createdAt`, the earnings endpoints and
+  how fast the exchange lists a stored order, which is what R2 depends on.
+
+## Fourth review (rework after R1-R4, version 1.2)
+
+Reviewer: Claude, a fresh context. I did not write the program and I did not do the earlier reviews or edits.
+
+Scope:
+
+- `pilot/exp_rewards.py`, version 1.2, 3,083 lines.
+- `pilot/EXP-REWARDS.md`, including "Третий ответ".
+- The example config.
+- The builder's notes on this rework.
+
+How I worked:
+
+- Read in full: `Quote`, `Mkt`, `carried_exposure`, `carried_worst`, `Session` (`__init__`, `worst_case`,
+  `check_caps`, `place`, `close_quotes`, `reconcile`, `write_off`, `cycle_market`, `check_marks`, `shutdown`),
+  `_cmd_run`, the signal handling, and the selftest cases R1-R4.
+- Changed no file except this one.
+- Ran mutations and scenarios on copies in a scratch folder, with copies of `smoke.py` and `exp_bids.py` next to
+  them, using the file's own `FakeEnv`.
+- Sent no request to Polymarket.
+
+### Verdict: PASS
+
+There is no blocker and no major finding. There are 2 minor findings (F1, F2) and 2 nits (F3, F4).
+
+### Earlier findings, checked against the current code
+
+| # | Status | Evidence |
+| - | - | - |
+| R1 (major) | **Fixed** | See below. |
+| R2 | **Fixed** | See below. |
+| R3 | **Fixed** | See below. |
+| R4 | **Fixed** | See below. |
+
+**R1 evidence.**
+
+- At a live start, `_cmd_run` (lines 1441-1453) calls `carried_exposure()` (lines 616-654) on every live
+  `exp-rewards-*.jsonl` file. `.dryrun.jsonl` files and dry-run lines are skipped.
+- Per (condition id, side), it counts:
+  - every `fill` cost, assumed fills included;
+  - plus, for every `placed` key that has no terminal record, the rest of its notional, so that key counts at its
+    full notional.
+- Terminal records are: `order` rejected, `cancel` with `closed: true`, an assumed fill, or a fill whose total
+  reached the size.
+- The carried amount is used in three places:
+  - in `Mkt.side_exposure`, for the markets in the config;
+  - as `carried_other`, for markets not in the config or refused at planning;
+  - in the planning `wm`, which adds only the increase over the market's carried maximum.
+- The start is refused at a carried amount of 30 or more. A consistency guard (line 1519) compares the session's
+  worst case at start with the carried total.
+
+I checked the bound: the carried amount is never lower than what the earlier run held in memory. A live quote at
+exit has no terminal record, so it counts in full. A closed quote counts at its fill cost. A quote closed by the
+exchange without a `cancel` record counts in full (F3).
+
+**R2 evidence.**
+
+- `reconcile(final=True)` never writes off (line 1044).
+- `close_quotes` keeps a post-error quote without an id in `left`, so all 6 shutdown attempts read open orders again.
+- After the last attempt, `write_off(..., maybe_live=True)` runs (lines 1350-1354).
+- The order is then named with its GTD time in the "NOT confirmed closed" lines and in `still_live`.
+
+**R3 evidence.**
+
+- `q.status = "post-error"` is set before `env.post` (line 919).
+- A `KeyboardInterrupt` during the POST leaves the quote counted at 9.60, looked for in open orders, and named in the
+  session end.
+
+**R4 evidence.** These cases were added:
+
+- the guide's 30.00 example;
+- 30.48, which is over the cap only because of the No side;
+- an order listed 40 s late, which pins `ABSENT_GAP_S`;
+- `place()` begins the loss stop itself;
+- the handler ignores SIGINT;
+- `ignore_sigint()` is called first in the `except KeyboardInterrupt` branch.
+
+All six earlier survivors are now killed (see "What I ran").
+
+### Required change 1 and the three lowered caps
+
+- `MAX_WORST_CASE_LOSS = 30` (line 82), `MAX_TOTAL_RESTING = 60`, `MAX_SESSION_FILLED = 60` and `LOSS_STOP = 20`
+  (lines 80, 81, 83) are module constants.
+- No config key reaches them: `CONFIG_KEYS` refuses unknown keys. No flag reaches them either: argparse has only
+  `--config`, `--live` and `--max-minutes`.
+- All four are checked in `check_caps` (lines 809-844). It runs inside `place` before `env.sign`, and only the
+  geoblock check sits between them. `env.post` has one call site (line 921).
+- Each cap has a selftest case that fails when the check is removed or the constant is raised. These mutations are
+  killed: 31, check removed, 150, 100, 30.
+
+### Exposure paths walked
+
+| Path | Cap holds? | Why |
+| - | - | - |
+| New order | Yes | `check_caps` with the order on its side and the carried amount, before signing. |
+| Re-quote, old order not confirmed cancelled | Yes | `close_quotes` returns it in `left` and the side is skipped (line 1194). The old order counts in full. |
+| Partial fill, then re-quote | Yes | `filled[side]` blocks the side for the rest of the run. A later run may quote it again, with the fill carried on that side. |
+| Placement timed out | Yes | `post-error` counts in full until it is found. If it is not found, it is written off as filled in full. A later run carries it in full. |
+| Cancel not confirmed | Yes | Live, so it counts in full. Named at exit. A later run carries it in full (no `closed: true`). See F2 for the test gap. |
+| Two markets filling in the same cycle | Yes | A fill turns live notional into a cost that is not larger. Only placements raise the worst case, and every placement is checked. |
+| Stop signal during the post | Yes | R3. |
+| Restart within the same records | Yes | R1. The selftest runs a second live run into the same folder and refuses its re-quote at 30.30. A start with 28.80 carried is refused. A market not in the config counts as a constant term. |
+| Earlier run's order still resting at the restart | Yes | Listed: the live start refuses. Not listed yet, or in another market: carried in full, and cancelled as a stray when seen. |
+| Ctrl+C, then SIGTERM or SIGHUP during the cancels | Cap yes, orders no | F1. |
+
+### Minor
+
+**F1. If Ctrl+C comes first, a SIGTERM or SIGHUP during the shutdown escapes. Orders stay live after exit with no
+warning. (`_cmd_run` lines 1525-1533, `shutdown` line 1334, `install_stop_signals` lines 1541-1564.)**
+
+How it happens:
+
+1. Ctrl+C raises `KeyboardInterrupt` through Python's default SIGINT handler, not through the program's handler. So
+   the SIGTERM and SIGHUP handlers stay armed.
+2. `ignore_sigint()` covers SIGINT only.
+3. A SIGHUP or SIGTERM during the shutdown in the `except KeyboardInterrupt` branch raises a new `KeyboardInterrupt`.
+   Nothing catches it.
+4. The same happens to a first SIGTERM or SIGHUP during the shutdown in the `except BaseException` branch.
+
+A plausible way to hit it: the operator presses Ctrl+C and then closes the terminal window while "stop retry" runs.
+
+Scratch scenario, a copy with `FakeEnv`: two orders posted, then `KeyboardInterrupt` in the loop, then a SIGHUP (or
+a SIGTERM) sent to the process at the first cancel call. The result for each signal:
+
+- `KeyboardInterrupt` escapes from `cmd_run`.
+- 2 orders are live after exit.
+- No `session-end` record is written.
+- No "NOT confirmed closed" line is printed.
+
+The cap holds:
+
+- Both orders were checked and count in full.
+- A later run refuses to start while they are listed, and otherwise carries them in full.
+- They die by GTD within 15 minutes.
+
+But the program leaves orders alive after it stops. This contradicts the handler's docstring ("further ones are
+ignored so they cannot cut the shutdown short"). It also contradicts guide line 372 ("как уже было с SIGTERM и
+SIGHUP"), which holds only when SIGTERM or SIGHUP comes first.
+
+Fix: at the start of `shutdown`, and first in both `except` branches, ignore SIGINT, SIGTERM and SIGHUP together.
+For example, make `ignore_sigint()` ignore all three; `restore()` already puts back all three. Then add a selftest
+case "Ctrl+C, then SIGHUP during the cancels: no live order after exit".
+
+**F2. A test gap in the cross-run count: a `cancel` record without `closed: true` is never tested as non-terminal.
+(`carried_exposure` line 644.)**
+
+- The mutation `elif t == "cancel":`, which treats any cancel record as terminal, survives the selftest.
+- With that mutation, an order whose cancel was not confirmed and which was still live at exit would be carried at
+  its fills only, usually 0, instead of its full notional.
+- The code is right today. The test does not pin it.
+
+Fix: add a line to the R1 record test: `placed` k5 for 10, then `cancel` k5 with `closed: false`, carried 10.
+
+### Nits
+
+**F3.** A quote that the exchange closes without a `cancel` record is carried in full by later runs. This happens
+when `refresh_state` in step 1 of the cycle reads it as closed: GTD expiry, or a cancel by the exchange. This is
+conservative and can only shrink the room a later run gets. If it eats the room in practice, write an `order` record
+with `closed` when step 1 sees a quote close.
+
+**F4.** "Второй ответ" (guide line 367) still says one read is enough at the end of a run. It is history and R2
+replaced it, but a reader could take it as current. A short "(заменено третьим ответом)" would help.
+
+### The builder's disclosed limits, accepted
+
+- The loss stop (20) and the filled cap (60) count one run only. Across runs, the loss is bounded by the
+  worst-case cap.
+  - The filled cap also holds across runs: each market's Yes plus No is at most twice its worst case, so the sum
+    over markets is at most 60.
+  - The loss stop is blind to carried positions. That is acceptable only because the cap is what holds the loss.
+- Dry runs carry nothing. They send no orders.
+- An assumed fill written at the stop (`maybe_live`) stays in the records as filled in full, even if it later turns
+  out unfilled. This is conservative.
+- No test against the real exchange. Nothing here changes that.
+
+### What I ran
+
+- **Selftest** `cd pilot && .venv/bin/python -I exp_rewards.py selftest`: **154 checks; ALL PASS**, 4.1 s.
+- **Dry run on the shipped example config** (`run --config experiments/rewards/rewards-example.json`): refused,
+  "condition_id is a placeholder", rc 2. Nothing was written to `out/` except the existing log.
+- **Dry run with valid-format ids**, on an unchanged copy in the scratch folder:
+  - The proxy was cut and there was no key file.
+  - It signed with a throwaway key, and the geoblock check was only reported.
+  - Both markets were refused as "check failed (TransportError)", then "no market passed the checks", rc 2.
+  - The record held only `market-check` lines, with no key and no address.
+- **Mutations** (28, each on its own copy, with the full selftest):
+  - Killed (25):
+    - carry dropped from `side_exposure`;
+    - `carried_other` dropped;
+    - planning start at 0 instead of the carried amount;
+    - non-terminal keys not carried;
+    - any `order` record terminal;
+    - any fill terminal;
+    - only one experiment's files read;
+    - R3 status line removed;
+    - final reconcile writes off;
+    - `maybe_live` not named;
+    - shutdown write-off removed;
+    - `close_quotes` drops a quote without an id;
+    - handler SIGINT ignore removed;
+    - `except` branch `ignore_sigint` removed;
+    - `place()` loss stop not begun;
+    - planning `min` instead of `max`;
+    - planning `wm/2`;
+    - `ABSENT_GAP_S = 0`;
+    - worst-case cap 31;
+    - worst-case check removed;
+    - resting cap 150;
+    - filled cap 100;
+    - loss stop 30;
+    - live quote at its fill cost;
+    - retired markets left out of the sum.
+  - Survived (3):
+    - `cancel` without `closed` treated as terminal: F2.
+    - Planning `wm` without the carry. This is stricter, not weaker: `max(cy+Y, cn+N) - max(cy, cn) <= max(Y, N)`.
+    - The start refusal at carried >= 30 removed. This is redundant: `wm > 0` for every market, so the planning check
+      refuses every market and the run stops with "no market passed".
+- **Scenario F1:** Ctrl+C, then SIGHUP, and separately SIGTERM, at the first cancel. Both escaped, with 2 orders live
+  after exit and no `session-end` record.
+- **Static checks:**
+  - No home path and no run of 40 or more hex characters in the program, the guide or the config.
+  - `env.post` has one call site.
+  - `exp_bids.py`, `exp_fav.py`, `exp_release.py` and `smoke.py` were not modified tonight. Their latest
+    modification is 2026-11-30 12:36 UTC.
+  - `live/` and `latency/` have no file newer than this review file's previous version.

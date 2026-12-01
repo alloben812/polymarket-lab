@@ -1,6 +1,6 @@
 import json,datetime as dt,collections,glob
 import numpy as np,pandas as pd
-R="/home/user/polymarket-lab/data/rewards_yield_map"
+R="data/rewards_yield_map"
 g=json.load(open(R+'/gamma.json')); c=json.load(open(R+'/candidates.json')); CIDS=sorted(c)
 def ep(s):
     s=s.replace(' ','T')

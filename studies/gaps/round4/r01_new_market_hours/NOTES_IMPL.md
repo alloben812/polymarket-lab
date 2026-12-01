@@ -107,3 +107,13 @@ start date). No rate filter, age bucket, reward, fill or net number had been com
     day to 30 Nov), then the (market, day) pairs the other fills need, in the order of a random shuffle with seed 20261201.
     Fills whose marks (b) or (c) were not replayed are listed as "missing" and valued as in 9; OLD is then reported with the
     covered share. Stop computing at 06:12 UTC (85 minutes after the start).
+
+## Addenda written after the freeze (NOTES_IMPL.frozen.md is unchanged)
+- 05:10 UTC (after the first full run of `r3_analyze.py` had printed the deciding numbers): the replay of 26 November for markets created inside the record
+  started from `ext/opening.parquet`, whose book as-of times are 2026-11-26 22:46 .. 2026-11-27 12:00 UTC and which was rewritten at 21:04:34 UTC on 30 Nov, after
+  the yield map's day-26 build. For markets with `createdAt` at or after 2026-11-26 00:00 the replay of day 0 now starts from an empty book. Deciding numbers before and
+  after are identical (`out/numbers_first_run.json` against `out/numbers.json`). Older markets keep the opening file; their day-26 marks (c) are exposed, see results.md.
+- The formula "collateral" (choice 7) and the minute tables' `cap` are as written; Table 4's reserve for a market with unpaired inventory is half the two-leg collateral of the hour's first minute
+  (the inventory cost itself counts as locked); this was fixed in the code before the account was first run.
+- Choice 1 asked for a count of young candidates lost to the 200-USD test: 0 of 347 candidates created in the window are outside the minute tables (`out/checks2.json`).
+- `r5_extra.py` sensitivities (markets with prints, without top events, NET6 from age 30 / 60 min on) were added after the deciding numbers were known; they are descriptive and decide nothing.

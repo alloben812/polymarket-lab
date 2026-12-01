@@ -72,7 +72,7 @@ import exp_bids  # noqa: E402
 from smoke import Refusal  # noqa: E402
 from exp_bids import ADDRESS_RE, D, _dec, day_of, order_closed, read_records, tilde, utc  # noqa: E402
 
-VERSION = "1.1"                           # 1.0 (first build, two reviews) -> 1.1: worst-case loss cap, N1-N6
+VERSION = "1.2"                           # 1.1: worst-case cap, N1-N6; 1.2: third review R1-R4 (all live runs)
 
 # ----------------------------------------------------------------------------- hard caps
 MAX_ORDER_NOTIONAL = Decimal("30")        # price * size of one order, pUSD
@@ -545,6 +545,7 @@ class Quote:
     absent: bool = False           # post-error and not in open orders: counted as fully filled
     last_state: str = ""
     absent_reads: list = field(default_factory=list)   # times of open-orders reads that did not list it (N2)
+    maybe_live: bool = False       # written off at the stop (counted filled) but possibly still resting (R2)
 
     @property
     def notional(self) -> Decimal:
@@ -580,6 +581,7 @@ class Mkt:
     first_quote_t: float | None = None
     last_skip: str = ""
     last_oo: float = -1e18         # last open-orders read of this market (strays)
+    carried: dict = field(default_factory=lambda: {"yes": Decimal(0), "no": Decimal(0)})   # earlier live runs (R1)
 
     def resting(self) -> Decimal:
         return sum((q.notional for q in self.quotes if q.live), Decimal(0))
@@ -589,7 +591,8 @@ class Mkt:
         (resting, or with an unknown outcome such as a post error not yet found) counts at its full notional, which
         is also the worse reading 'filled in full'; a closed quote at the cost of what it filled; an absent post-error
         quote at its full notional (assumed filled)."""
-        return sum((q.notional if q.live else q.filled_cost() for q in self.quotes if q.side == side), Decimal(0))
+        return self.carried[side] + sum((q.notional if q.live else q.filled_cost()
+                                         for q in self.quotes if q.side == side), Decimal(0))
 
     def worst_case(self, side: str | None = None, notional: Decimal = Decimal(0)) -> Decimal:
         """max(Yes exposure, No exposure), with `notional` added to `side` (side None: to whichever side is worse).
@@ -610,8 +613,56 @@ class Mkt:
         return any(q.matched > 0 or q.absent for q in self.quotes)
 
 
+def carried_exposure(paths=None) -> dict:
+    """Third review R1: exposure left by EARLIER live runs, which a new run must count (the program never sells, so
+    shares bought in an earlier run are still exposed; the worst-case cap covers all live runs together).
+
+    Reads every live record file exp-rewards-*.jsonl (all experiment names; dry-run files are skipped). Per
+    (condition id, side): the cost of every `fill` record (assumed fills included), plus, for every `placed` key
+    with no terminal record, its full notional (unknown fate = filled in full, the worse reading). Terminal: an
+    `order` record with status rejected; a `cancel` record with closed true; an assumed fill; a fill whose total
+    reached the order's size. For a non-terminal key the full notional replaces (is not added to) its fill cost.
+    Returns {(cid, side): Decimal}."""
+    if paths is None:
+        paths = sorted(p for p in glob.glob(str(OUT_DIR / "exp-rewards-*.jsonl")) if not p.endswith(".dryrun.jsonl"))
+    placed, fills, terminal = {}, defaultdict(Decimal), set()
+    for r in read_records(paths):
+        if r.get("mode") == "dry-run":
+            continue
+        t, key = r.get("type"), r.get("key")
+        if t == "placed" and key:
+            placed[key] = (r.get("cid"), r.get("side"), D(r.get("notional") or 0), D(r.get("size") or 0))
+        elif t == "fill":
+            if r.get("cid") and r.get("side") in ("yes", "no"):
+                fills[(key, r["cid"], r["side"])] += D(r.get("cost") or 0)
+            if str(r.get("how") or "").startswith("assumed"):
+                terminal.add(key)
+            elif key in placed and D(r.get("total") or 0) >= placed[key][3] > 0:
+                terminal.add(key)
+        elif t == "order" and r.get("status") == "rejected":
+            terminal.add(key)
+        elif t == "cancel" and r.get("closed") is True:
+            terminal.add(key)
+    res: dict = defaultdict(Decimal)
+    by_key = defaultdict(Decimal)
+    for (key, cid, side), c in fills.items():
+        res[(cid, side)] += c
+        by_key[key] += c
+    for key, (cid, side, notional, _size) in placed.items():
+        if key not in terminal and side in ("yes", "no"):
+            res[(cid, side)] += max(Decimal(0), notional - by_key.get(key, Decimal(0)))
+    return dict(res)
+
+
+def carried_worst(carried: dict, skip=()) -> Decimal:
+    """Sum over the markets in `carried` (except `skip`) of max(Yes carried, No carried)."""
+    cids = {c for c, _ in carried} - set(skip)
+    return sum((max(carried.get((c, "yes"), Decimal(0)), carried.get((c, "no"), Decimal(0))) for c in cids),
+               Decimal(0))
+
+
 class Session:
-    def __init__(self, cfg: Config, env, live: bool, plans: list[dict], end_ts: float):
+    def __init__(self, cfg: Config, env, live: bool, plans: list[dict], end_ts: float, carried: dict | None = None):
         self.cfg, self.env, self.live = cfg, env, live
         self.session = uuid.uuid4().hex[:12]
         self.markets = [Mkt(p["cid"], p["label"], p) for p in plans]
@@ -628,6 +679,12 @@ class Session:
         self.cycles = 0
         self.time_at = None
         self.stray_seen: set = set()
+        # R1: exposure of earlier live runs. Markets of this run carry theirs on their sides; every other market
+        # (not in the config, or refused at planning) is a constant term of the session worst case.
+        self.carried = dict(carried or {})
+        for m in self.markets:
+            m.carried = {sd: self.carried.get((m.cid, sd), Decimal(0)) for sd in ("yes", "no")}
+        self.carried_other = carried_worst(self.carried, skip=[m.cid for m in self.markets])
         for m in self.markets:
             m.last_revalidate = self.start
             mid0 = (m.plan.get("analysis") or {}).get("mid")
@@ -743,7 +800,7 @@ class Session:
     def worst_case(self, m: Mkt | None = None, side: str | None = None, notional: Decimal = Decimal(0)) -> Decimal:
         """Session worst case: sum over EVERY market of the session (retired ones included) of max(Yes exposure,
         No exposure); with `notional` added on `side` of market `m` (the order about to be placed)."""
-        tot = sum((x.worst_case() for x in self.markets if x is not m), Decimal(0))
+        tot = self.carried_other + sum((x.worst_case() for x in self.markets if x is not m), Decimal(0))
         if m is not None:
             tot += m.worst_case(side, notional)
         return tot
@@ -857,6 +914,9 @@ class Session:
                 f"exp {utc(expiration)}; NOT posted")
             self.rec("order", key=q.key, cid=m.cid, side=side, status="dry-run")
             return q
+        # third review R3: unknown outcome BEFORE the post, so that a stop signal (KeyboardInterrupt) arriving while
+        # the POST is in flight leaves a quote that is counted in full, looked for in open orders and reported
+        q.status = "post-error"
         try:
             r = env.post(signed)
         except Exception as e:  # noqa: BLE001  network error / 5xx / 429: the order may or may not rest
@@ -949,7 +1009,7 @@ class Session:
         Found post-error order (same token, price, size) -> its id is taken. Not found on ABSENT_READS reads, each at
         least ABSENT_GAP_S after the previous one (review N2: the exchange may list a stored order late) -> counted
         as fully filled and that side is never quoted again; until then it counts as resting (and so as filled in
-        the worst case). In the final reconcile one read is enough (nothing is quoted after it). Any other open order
+        the worst case). In the final reconcile nothing is written off: shutdown reads again in every retry and writes off after the last one (third review R2). Any other open order
         on the market's tokens is cancelled whenever it is seen (one runner per account); open orders are read at
         least every STRAY_EVERY_S, every cycle while an outcome is unknown, and in every shutdown attempt."""
         unknown = [q for q in m.quotes if q.status == "post-error" and not q.absent and not q.order_id]
@@ -981,17 +1041,10 @@ class Session:
             if not q.order_id:
                 if not q.absent_reads or now - q.absent_reads[-1] >= ABSENT_GAP_S:
                     q.absent_reads.append(now)
-                if len(q.absent_reads) < ABSENT_READS and not final:
-                    continue                # not listed (yet): stays counted as resting, read again
-                q.absent = True
-                m.filled[q.side] = True
-                if m.current.get(q.side) is q:
-                    m.current[q.side] = None
-                out(f"    {m.label} {q.side.upper()}: post-error order not in open orders: counted as fully filled, "
-                    f"side not quoted again")
-                self.rec("fill", key=q.key, cid=m.cid, side=q.side, price=q.price, shares=q.size, total=q.size,
-                         cost=q.notional, order_id=None, how="assumed (post error, not in open orders)",
-                         mid=m.last_mid)
+                if len(q.absent_reads) < ABSENT_READS or final:
+                    continue                # not listed (yet): stays counted as resting, read again (R2: at the
+                                            # stop never written off here; shutdown does it after every retry)
+                self.write_off(m, q, "assumed (post error, not in open orders)")
         if stray:
             ids = [o["id"] for o in stray]
             try:
@@ -1008,6 +1061,17 @@ class Session:
                 self.rec("stray", cid=m.cid, order_id=o["id"], confirmed=conf)
 
     # -- cycle
+    def write_off(self, m: Mkt, q: Quote, how: str, maybe_live: bool = False) -> None:
+        """A post-error order not found in open orders: counted as fully filled, its side never quoted again."""
+        q.absent, q.maybe_live = True, maybe_live
+        m.filled[q.side] = True
+        if m.current.get(q.side) is q:
+            m.current[q.side] = None
+        out(f"    {m.label} {q.side.upper()}: post-error order not in open orders: counted as fully filled"
+            + ("; it may still rest on the exchange" if maybe_live else ", side not quoted again"))
+        self.rec("fill", key=q.key, cid=m.cid, side=q.side, price=q.price, shares=q.size, total=q.size,
+                 cost=q.notional, order_id=None, how=how, mid=m.last_mid, maybe_live=maybe_live)
+
     def cycle_market(self, m: Mkt) -> None:
         env, p = self.env, m.plan
         now = env.now()
@@ -1281,10 +1345,20 @@ class Session:
             if not left:
                 break
             self.env.sleep(CANCEL_RETRY_S)
-        left = [q for q in self.all_quotes() if q.live]
+        # R2: a post-error order still not listed after every retry is counted as filled for the records, but it may
+        # rest on the exchange (listed late): it is named below with its GTD time like any unconfirmed order
+        for m in self.markets:
+            for q in m.quotes:
+                if q.status == "post-error" and q.live and not q.order_id:
+                    self.write_off(m, q, "assumed (post error, not listed at the stop; may still rest)",
+                                   maybe_live=True)
+        left = [q for q in self.all_quotes() if q.live or q.maybe_live]
         if left:
             out(f"  {len(left)} order(s) NOT confirmed closed: they expire by GTD by "
                 f"{utc(max(q.expiration for q in left))} at the latest; check open orders on polymarket.com")
+            for q in left:
+                out(f"    {q.side.upper()} BUY {q.size} @ {q.price} ({q.cid[:12]}...): "
+                    f"{'post error, never listed' if q.maybe_live else 'cancel not confirmed'}; GTD {utc(q.expiration)}")
         pos = self.positions()
         rows = [{"cid": cid, "label": p["label"], "side": side, "shares": str(p["shares"]), "cost": str(p["cost"]),
                  "mark": str(p["mark"]), "mark_how": p["mark_how"], "value": str(p["value"]),
@@ -1364,7 +1438,20 @@ def _cmd_run(a, locks: list) -> int:
             if open_found:
                 raise Refusal(f"{len(open_found)} open order(s) of this account already rest in the configured "
                               f"markets; cancel them on polymarket.com first")
-        plans, total, worst = [], Decimal(0), Decimal(0)
+        # third review R1: the worst-case cap covers ALL live runs of the measurement together. Exposure left by earlier
+        # live runs (fills, and placed orders of unknown fate counted as filled in full) is carried into this run.
+        carried = carried_exposure() if a.live else {}
+        carried_tot = carried_worst(carried)
+        if carried:
+            out(f"  earlier live runs: carried worst case {carried_tot} pUSD of the {MAX_WORST_CASE_LOSS} cap "
+                f"(over {len({c for c, _ in carried})} market(s)); this run may use {MAX_WORST_CASE_LOSS - carried_tot}")
+            for (c, sd), v in sorted(carried.items()):
+                if v:
+                    out(f"    carried {c[:12]}... {sd.upper()}: {v} pUSD")
+        if carried_tot >= MAX_WORST_CASE_LOSS:
+            raise Refusal(f"worst-case cap: earlier live runs already carry a worst case of {carried_tot} pUSD "
+                          f">= cap {MAX_WORST_CASE_LOSS}; not starting (the cap covers all live runs together)")
+        plans, total, worst = [], Decimal(0), carried_tot
         for mk in cfg.markets:
             cid = mk["condition_id"]
             try:
@@ -1378,12 +1465,15 @@ def _cmd_run(a, locks: list) -> int:
                 _rec_check(cfg, a.live, mk, "refused", scrub(f"check failed: {type(e).__name__}"))
                 continue
             an = p["analysis"]
-            wm = max(an["yes_target"], an["no_target"]) * p["size"]    # one side can lose at most its order
+            cy, cn = carried.get((cid, "yes"), Decimal(0)), carried.get((cid, "no"), Decimal(0))
+            # one side can lose at most its order plus what earlier runs bought on it; the market's carried worst case
+            # is already in `worst`, so only the increase is added
+            wm = max(cy + an["yes_target"] * p["size"], cn + an["no_target"] * p["size"]) - max(cy, cn)
             if worst + wm > MAX_WORST_CASE_LOSS:
                 why = (f"worst-case cap: minimum quote Yes {an['yes_target'] * p['size']} / No "
-                       f"{an['no_target'] * p['size']} pUSD gives this market a worst case of {wm}; with the markets "
-                       f"already accepted ({worst}) the session's worst case would be {worst + wm} > "
-                       f"{MAX_WORST_CASE_LOSS} pUSD; not quoted")
+                       f"{an['no_target'] * p['size']} pUSD (carried from earlier runs Yes {cy} / No {cn}) adds {wm} "
+                       f"to the worst case; with the carried and already accepted markets ({worst}) the session's "
+                       f"worst case would be {worst + wm} > {MAX_WORST_CASE_LOSS} pUSD; not quoted")
                 out(f"  market {mk['label']}: REFUSED: {why}")
                 _rec_check(cfg, a.live, mk, "refused", why, worst_case_market=str(wm), worst_case_before=str(worst))
                 continue
@@ -1425,12 +1515,15 @@ def _cmd_run(a, locks: list) -> int:
             out(f"  pUSD balance {bal}; worst-case resting {total}")
             if bal < total:
                 raise Refusal(f"balance {bal} pUSD < worst-case resting notional {total}; not starting")
-        s = Session(cfg, env, a.live, plans, end_ts)
+        s = Session(cfg, env, a.live, plans, end_ts, carried=carried)
+        if s.worst_case() != carried_tot:
+            raise Refusal(f"internal: session carried worst case {s.worst_case()} != planned {carried_tot}")
         a._session = s
         restore = install_stop_signals()
         try:
             return s.run()
         except KeyboardInterrupt:
+            ignore_sigint()                  # R4 nit: before begin_stop writes a record, not after
             s.begin_stop("interrupted (Ctrl+C, SIGTERM or SIGHUP)")
             s.shutdown()
             return 130
@@ -1999,6 +2092,26 @@ def cmd_selftest(a) -> int:  # noqa: C901
                and bk_[-1]["adj_spread"] == "0.02" and bk_[-1]["in_band"] == "both", json.dumps(bk_[-1])[:200])
         check("end_utc more than 50 h away refused",
               lambda: run_cfg(FakeEnv(client, False, T0, {cid: spec(1)}), False, [cid], end_h=51), True)
+        # third review R4: asymmetric prices (the guide's example), so that max(Yes, No) and the full wm are pinned
+        pa, pb = "0x" + "a7" * 32, "0x" + "b7" * 32
+        clean()
+        s3, _ = run_cfg(FakeEnv(client, False, T0, {pa: spec(40, min_size="20"),
+                                                     pb: spec(41, min_size="30", mid="0.30")}), False, [pa, pb],
+                        minutes=1)
+        mc = recs("market-check")
+        expect("planning, guide example: A mid 0.50 size 20 (9.60 a side) + B mid 0.30 size 30 (Yes 8.40, No 20.40: "
+               "the No side counts) = 30.00 -> both accepted",
+               len(s3.markets) == 2 and [r["verdict"] for r in mc] == ["accepted", "accepted"]
+               and mc[-1]["worst_case_session"] == "30.00", str([(r["verdict"], r.get("worst_case_session")) for r in mc]))
+        clean()
+        s3, _ = run_cfg(FakeEnv(client, False, T0, {pa: spec(40, min_size="21"),
+                                                     pb: spec(41, min_size="30", mid="0.30")}), False, [pa, pb],
+                        minutes=1)
+        mc = recs("market-check")
+        expect("planning: A size 21 (10.08) + B's No side 20.40 = 30.48 > 30 -> B refused (only the No side is over: "
+               "with Yes 8.40 it would fit)",
+               len(s3.markets) == 1 and mc[-1]["verdict"] == "refused" and "30.48" in mc[-1]["reason"],
+               str([(r["verdict"], r["reason"][:80]) for r in mc]))
 
         # ------------------------------------------------------------------ dry-run session
         clean()
@@ -2206,6 +2319,12 @@ def cmd_selftest(a) -> int:  # noqa: C901
         m_.quotes = [filled_q("w4", cid, "yes", "0.50", 40)]                                    # cost 20, mark 0
         check_msg("loss stop before an order (review N3): loss 20.00 >= 20 -> refused",
                   lambda: s_.check_caps(m3_, P("1"), "yes"), "loss stop")
+        sn3 = Session(cfg, FakeEnv(client, False, T0, {}), False, [], T0 + 3600)
+        mn3 = Mkt(cid2, "n3", {"size": P(20), "yes_token": "1", "no_token": "2"})
+        sn3.markets = [m_, mn3]
+        expect("R4/N3: place() refused by the loss stop begins the stop itself, nothing placed",
+               sn3.place(mn3, "yes", P("0.05"), P("0.5")) is None and sn3.stopping
+               and sn3.stop_reason.startswith("loss stop") and not mn3.quotes, sn3.stop_reason)
         m_.retired = ""
         s_.markets = []
         STOP_FILE.write_text("")
@@ -2394,6 +2513,19 @@ def cmd_selftest(a) -> int:  # noqa: C901
             expect(f"{_signal.Signals(sig).name} mid-session -> shutdown: every order cancelled, exit code 130, "
                    f"handler restored", r == 130 and env.posted and not env.live_orders()
                    and "SIGTERM" in s.stop_reason and _signal.getsignal(sig) == before, f"{s.stop_reason} rc {r}")
+        # third review R4: the SIGTERM/SIGHUP handler itself ignores SIGINT from the moment it fires
+        sigint_before = _signal.getsignal(_signal.SIGINT)
+        rst = install_stop_signals()
+        h_after = None
+        try:
+            os.kill(os.getpid(), _signal.SIGTERM)
+            time.sleep(0.05)
+        except KeyboardInterrupt:
+            h_after = _signal.getsignal(_signal.SIGINT)
+        finally:
+            rst()
+        expect("R4: SIGTERM handler: SIGINT ignored as soon as it fires (before any shutdown code); restored after",
+               h_after == _signal.SIG_IGN and _signal.getsignal(_signal.SIGINT) == sigint_before, str(h_after))
 
         # cancel never confirmed: no second order on the side, stays counted as resting
         clean()
@@ -2586,6 +2718,125 @@ def cmd_selftest(a) -> int:  # noqa: C901
                "cancelled at the end, no assumed fill",
                len(recs("adopted")) == 2 and not recs("fill") and s.session_filled() == 0 and not env.live_orders(),
                f"adopted {len(recs('adopted'))}, fills {len(recs('fill'))}")
+
+        # third review R4: the N2 spacing is pinned (listed 40 s late: 3 reads 10 s apart would write it off)
+        clean()
+
+        class LateList40(LateList):
+            def open_orders(self, c):
+                return [o for o in FakeEnv.open_orders(self, c) if self.t - self.orders[o["id"]]["t"] >= 40]
+        env = LateList40(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=3)
+        expect("R4/N2: post-error order listed 40 s late: reads counted only 30 s apart (ABSENT_GAP_S), so it is "
+               "adopted, not written off by three reads 10 s apart",
+               len(recs("adopted")) == 2 and not recs("fill") and not env.live_orders(),
+               f"adopted {len(recs('adopted'))}, fills {len(recs('fill'))}")
+
+        # third review R2: at the stop, a post-error order listed only after 120 s is not written off after one read
+        clean()
+
+        class LateList120(LateList):
+            def open_orders(self, c):
+                self.oo_reads = getattr(self, "oo_reads", 0) + 1
+                return [o for o in FakeEnv.open_orders(self, c) if self.t - self.orders[o["id"]]["t"] >= 120]
+        env = LateList120(client, True, T0, {cid: spec(1)})
+        s, r = run_cfg(env, True, [cid], minutes=1)
+        se = recs("session-end")[-1]
+        fl = recs("fill")
+        expect("R2: post-error orders still unlisted at the stop: open orders read in every shutdown retry, then "
+               "counted as filled (record says it may still rest) and named as NOT confirmed closed in the session end",
+               len(se["still_live"]) == 2 and len(fl) == 2 and all(f_.get("maybe_live") for f_ in fl)
+               and env.oo_reads >= CANCEL_RETRIES and s.worst_case() == P("9.60"),
+               f"still_live {len(se['still_live'])}, fills {len(fl)}, open-orders reads {env.oo_reads}")
+
+        # third review R3 (+ R4 nit): a stop signal while the POST is in flight
+        clean()
+        import signal as _sig
+
+        class IntPost(LateList120):
+            def post(self, signed):
+                FakeEnv.post(self, signed)
+                self.interrupted = True
+                raise KeyboardInterrupt
+
+            def now(self):
+                if getattr(self, "interrupted", False) and not hasattr(self, "sigint_at_stop"):
+                    self.sigint_at_stop = _sig.getsignal(_sig.SIGINT)
+                return self.t
+        env = IntPost(client, True, T0, {cid: spec(1)})
+        s, r = run_cfg(env, True, [cid], minutes=5)
+        se = recs("session-end")[-1]
+        expect("R3: KeyboardInterrupt during the POST: the quote counts as unknown (worst case 20 x 0.48 = 9.60, not 0), open "
+               "orders are read for it, and the session end names it as NOT confirmed closed; rc 130",
+               r == 130 and len(se["still_live"]) == 1 and s.worst_case() == P("9.60") and env.oo_reads >= 1,
+               f"rc {r}, still_live {se['still_live']}, worst {s.worst_case()}")
+        expect("R4 nit: after the interrupt, Ctrl+C is ignored before begin_stop writes its record",
+               getattr(env, "sigint_at_stop", None) == _sig.SIG_IGN, str(getattr(env, "sigint_at_stop", None)))
+
+        # third review R1: the worst-case cap covers all live runs together
+        clean()
+        cr = OUT_DIR / "exp-rewards-zz-20270101.jsonl"
+        cx = "0x" + "e1" * 32
+        lines = [
+            {"type": "placed", "mode": "live", "key": "k1", "cid": cx, "side": "yes", "notional": "10", "size": "20"},
+            {"type": "order", "mode": "live", "key": "k1", "status": "posted"},                    # fate unknown: 10
+            {"type": "placed", "mode": "live", "key": "k2", "cid": cx, "side": "no", "notional": "9", "size": "20"},
+            {"type": "order", "mode": "live", "key": "k2", "status": "rejected"},                  # terminal: 0
+            {"type": "placed", "mode": "live", "key": "k3", "cid": cx, "side": "no", "notional": "8", "size": "20"},
+            {"type": "fill", "mode": "live", "key": "k3", "cid": cx, "side": "no", "cost": "3", "total": "7"},
+            {"type": "cancel", "mode": "live", "key": "k3", "closed": True},                       # filled 3
+            {"type": "placed", "mode": "live", "key": "k4", "cid": cx, "side": "yes", "notional": "5", "size": "10"},
+            {"type": "fill", "mode": "live", "key": "k4", "cid": cx, "side": "yes", "cost": "2", "total": "4"},
+        ]                                                                                         # k4 open: 5 in all
+        cr.write_text("".join(json.dumps(x) + "\n" for x in lines))
+        (OUT_DIR / "exp-rewards-zz-20270101.dryrun.jsonl").write_text(json.dumps(
+            {"type": "fill", "mode": "dry-run", "key": "d", "cid": cx, "side": "yes", "cost": "50"}) + "\n")
+        ce = carried_exposure()
+        expect("R1: carried exposure from earlier live records: unknown-fate order in full (10), partly filled open "
+               "order in full (5, not 2 + 5), rejected 0, filled-then-cancelled at its fill cost (3); dry-run ignored",
+               ce.get((cx, "yes")) == 15 and ce.get((cx, "no")) == 3 and carried_worst(ce) == 15, str(ce))
+        clean()
+        r1a, r1b = "0x" + "f1" * 32, "0x" + "f2" * 32
+        env = FakeEnv(client, True, T0, {r1a: spec(30, min_size="30")})
+        env.fill_rules.append((r1a, "yes", 15, 30))
+        s1, _ = run_cfg(env, True, [r1a], minutes=5)
+        env2 = FakeEnv(client, True, T0 + 600, {r1a: spec(30, min_size="30",
+                                                          mid_fn=lambda t: "0.50" if t < T0 + 700 else "0.55")})
+        s2, _ = run_cfg(env2, True, [r1a], minutes=10)
+        sk = [r for r in recs("skip") if r.get("session") == s2.session and "worst-case cap" in r["reason"]]
+        pl2 = [r for r in recs("placed") if r.get("session") == s2.session]
+        expect("R1: two live runs into one record folder: run 1 bought Yes 14.40; run 2 carries it (worst case 14.40 "
+               "at its start), places Yes 14.40 (28.80), then its re-quote Yes 30 x 0.53 = 15.90 is refused because "
+               "14.40 carried + 15.90 = 30.30 > 30 (without the carry it would fit)",
+               s1.session_filled() == P("14.40") and s2.carried_other == 0 and s2.markets[0].carried["yes"] == P("14.40")
+               and sk and "30.30" in sk[0]["reason"]
+               and not any(r["side"] == "yes" and r["price"] == "0.53" for r in pl2)
+               and max(D(r["worst_case"]) for r in pl2) <= MAX_WORST_CASE_LOSS + 0 and not env2.live_orders(),
+               f"run1 filled {s1.session_filled()}, skips {len(sk)}: {sk[0]['reason'][:140] if sk else ''}")
+        expect("R1: run 2's placed records include the carried 14.40 in their worst case",
+               pl2 and all(D(r["worst_case"]) >= P("14.40") + D(r["notional"]) or r["side"] == "no" for r in pl2),
+               str([(r["side"], r["worst_case"]) for r in pl2]))
+        env3 = FakeEnv(client, True, T0 + 1800, {r1b: spec(31, min_size="30",
+                                                           mid_fn=lambda t: "0.50" if t < T0 + 1900 else "0.55")})
+        s3r, _ = run_cfg(env3, True, [r1b], minutes=10)
+        sk3 = [r for r in recs("skip") if r.get("session") == s3r.session and "worst-case cap" in r["reason"]]
+        expect("R1: run 3 quotes only another market: run 1's Yes 14.40 in the first market (run 2 bought nothing) is a "
+               "constant term; run 3's re-quote Yes 30 x 0.53 = 15.90 is refused as 14.40 + 15.90 = 30.30 > 30",
+               s3r.carried_other == P("14.40") and not s3r.markets[0].carried["yes"] and sk3
+               and "30.30" in sk3[0]["reason"] and not env3.live_orders(),
+               f"carried_other {s3r.carried_other}, skips {len(sk3)}")
+        clean()
+        env = FakeEnv(client, True, T0, {r1a: spec(30, min_size="30"), r1b: spec(31, min_size="30")})
+        env.fill_rules += [(r1a, "yes", 15, 30), (r1b, "yes", 15, 30)]
+        s1, _ = run_cfg(env, True, [r1a, r1b], minutes=5)
+        env2 = FakeEnv(client, True, T0 + 600, {r1b: spec(31, min_size="30"), cid: spec(1, min_size="20")})
+        check_msg("R1: run 1 bought Yes 14.40 in each of two markets (28.80); run 2 (one of them plus a new market) is "
+                  "refused at the start: every minimum quote would pass 30 with the carried amount",
+                  lambda: run_cfg(env2, True, [r1b, cid], minutes=5), "no market passed")
+        mcr = [r for r in recs("market-check") if r["verdict"] == "refused" and "worst-case cap" in r["reason"]]
+        expect("R1: ... the refusals name the carried amount (28.80 before, market not in the config counted too)",
+               len(mcr) == 2 and all(r["worst_case_before"] == "28.80" for r in mcr), str([r["reason"][:90] for r in mcr]))
+        clean()
 
         # review N5: the fallback mark takes our own resting remainder out of the bids
         sm2 = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)

@@ -79,27 +79,33 @@ def empty_coverage():
                 last_gap_ns=None, confirmed_ns=0, gaps=0, books=0, prints=0, segments=0)
 
 
+def credit_frame(coverage, event):
+    # Credit only adjacent real receipts on the same connection. Signal validation
+    # separately requires both initial books and market-specific fresh book activity.
+    kind, when = event["kind"], event["recv_ns"]
+    if kind in {"gap", "connected"} and not event.get("condition_id"):
+        if kind == "gap" and event.get("reason") != "startup":
+            coverage["gaps"] += 1
+            coverage["last_gap_ns"] = event.get("since_ns") or when
+        coverage["last_wire_ns"] = None
+    if kind not in WIRE:
+        return
+    previous = coverage["last_wire_ns"]
+    if kind == "book":
+        coverage["first_book_ns"] = coverage["first_book_ns"] or when
+        coverage["last_book_ns"] = when
+        coverage["books"] += 1
+    if kind == "last_trade_price":
+        coverage["prints"] += 1
+    first = coverage["first_book_ns"]
+    if previous is not None and first and 0 <= when - previous <= 15 * SECOND:
+        coverage["confirmed_ns"] += max(0, when - max(previous, first))
+    coverage["last_wire_ns"] = when
+
+
 def meter(events, coverage):
-    # The time between two real frames is credited only on the same connection.
-    # Per-market signal validation still needs both books and its own liveness test.
-    previous = coverage.get("last_wire_ns")
     for event in events:
-        kind, when = event["kind"], event["recv_ns"]
-        if kind in {"gap", "connected"} and not event.get("condition_id"):
-            if kind == "gap" and event.get("reason") != "startup":
-                coverage["gaps"] += 1
-                coverage["last_gap_ns"] = event.get("since_ns") or when
-            previous = coverage["last_wire_ns"] = None
-        if kind in WIRE:
-            if kind == "book":
-                coverage["first_book_ns"] = coverage["first_book_ns"] or when
-                coverage["last_book_ns"] = when
-                coverage["books"] += 1
-            if kind == "last_trade_price":
-                coverage["prints"] += 1
-            if previous is not None and coverage["first_book_ns"] and 0 <= when - previous <= 15 * SECOND:
-                coverage["confirmed_ns"] += max(0, when - max(previous, coverage["first_book_ns"]))
-            previous = coverage["last_wire_ns"] = when
+        credit_frame(coverage, event)
         yield event
 
 

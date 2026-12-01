@@ -72,9 +72,10 @@ import exp_bids  # noqa: E402
 from smoke import Refusal  # noqa: E402
 from exp_bids import ADDRESS_RE, D, _dec, day_of, order_closed, read_records, tilde, utc  # noqa: E402
 
-VERSION = "1.4"                           # 1.1: worst-case cap, N1-N6; 1.2: third review R1-R4 (all live runs)
+VERSION = "1.5"                           # 1.1: worst-case cap, N1-N6; 1.2: third review R1-R4 (all live runs)
                                           # 1.3: fourth review F1-F4 (all stop signals ignored in the shutdown, exchange-closed record)
                                           # 1.4: fifth review G1-G4 (SIGINT through the same handler, MATCHED carried in full)
+                                          # 1.5: sixth review H1-H3, format guard, wide-book market (addendum 2)
 
 # ----------------------------------------------------------------------------- hard caps
 MAX_ORDER_NOTIONAL = Decimal("30")        # price * size of one order, pUSD
@@ -83,6 +84,8 @@ MAX_TOTAL_RESTING = Decimal("60")         # all resting orders of the session, p
 MAX_SESSION_FILLED = Decimal("60")        # filled notional per session (filled + resting + new <= this) (was 100)
 MAX_WORST_CASE_LOSS = Decimal("30")       # sum over markets of max(Yes exposure, No exposure), see worst_case()
 LOSS_STOP = Decimal("20")                 # unrealised loss of filled positions at the mark -> stop (was 30)
+MAX_WIDE_MARKETS = 1                      # markets of one config with wide_book true (addendum 2: market A only)
+MAX_WIDE_MARKET_WORST = Decimal("12")     # wide-book market: worst case (larger side) of its quote, pUSD
 ABSENT_READS = 3                          # post-error order judged absent (assumed filled) only after this many
 ABSENT_GAP_S = 30                         # open-orders reads without it, each at least this far after the last one
 STRAY_EVERY_S = 60                        # open orders of each market read at least this often (strays cancelled)
@@ -107,6 +110,7 @@ GEO_EVERY_S = 1800                        # geoblock re-check in a live session
 BALANCE_EVERY_S = 300                     # balance check in a live session
 REVALIDATE_EVERY_S = 1800                 # reward list / end date / category re-check per market
 CANCEL_RETRY_S = 5
+STALE_OWN_S = 60                          # own order closed this recently: still taken out of the book (7th review)
 MAX_SERVER_OFFSET_S = 30                  # |local clock - exchange clock (GET /time)| above this: refuse / stop
 SERVER_TIME_EVERY_S = 1800                # server clock re-check in a live session
 MAX_MARK_AGE_S = 300                      # a held position without a fresh book this long -> stop (loss stop blind)
@@ -114,7 +118,7 @@ CANCEL_RETRIES = 6
 BAND_INNER = (Decimal("0.10"), Decimal("0.90"))   # docs: single-sided scoring only for a midpoint in [0.10, 0.90]
 SCORE_C = Decimal(3)                      # docs: scaling factor c = 3.0
 CONFIG_KEYS = {"name", "note", "end_utc", "min_daily_rate", "requote_ticks", "markets"}
-MARKET_KEYS = {"condition_id", "label"}
+MARKET_KEYS = {"condition_id", "label", "wide_book"}
 SPORTS_TAGS = {"sports", "nba", "nfl", "nhl", "mlb", "soccer", "football", "basketball", "baseball", "hockey",
                "tennis", "ufc", "mma", "boxing", "cricket", "golf", "f1", "formula-1", "rugby", "cycling", "ncaa",
                "cfb", "cbb", "epl", "la-liga", "serie-a", "bundesliga", "ligue-1", "champions-league", "wnba",
@@ -133,6 +137,7 @@ PLACEHOLDER_RE = re.compile(r"placeholder|replace", re.IGNORECASE)
 CID_RE = re.compile(r"0x[0-9a-fA-F]{64}")
 
 CLOB_TIME_URL = "https://clob.polymarket.com/time"
+CLOB_BOOK_URL = "https://clob.polymarket.com/book"       # public; read only for its `version` (format guard)
 GAMMA_MARKETS_URL = "https://gamma-api.polymarket.com/markets"   # createdAt (the SDK model drops it)
 HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "out"                                   # selftest points these to a temp dir
@@ -255,9 +260,15 @@ def parse_config(obj: dict) -> Config:
         label = m.get("label", f"m{i}")
         if not isinstance(label, str) or len(label) > 40:
             raise Refusal(f"config: market {i}: label must be a short string")
-        markets.append({"condition_id": cid.lower(), "label": label})
+        wide = m.get("wide_book", False)
+        if not isinstance(wide, bool):
+            raise Refusal(f"config: market {i}: wide_book must be true or false")
+        markets.append({"condition_id": cid.lower(), "label": label, "wide_book": wide})
     if len({m["condition_id"] for m in markets}) != len(markets):
         raise Refusal("config: the same condition_id is listed twice")
+    if sum(m["wide_book"] for m in markets) > MAX_WIDE_MARKETS:
+        raise Refusal(f"config: {sum(m['wide_book'] for m in markets)} markets set wide_book; at most "
+                      f"{MAX_WIDE_MARKETS} (hard cap)")
     return Config(name, end_ts, rate, rq, markets)
 
 
@@ -300,19 +311,29 @@ def levels(side) -> dict:
     return agg
 
 
+def _own_list(x) -> list:
+    """own_live value: one price, a list of prices (seventh review: live and just-closed own orders), or None."""
+    return [] if x is None else (list(x) if isinstance(x, (list, tuple)) else [x])
+
+
 def analyze(yes_book: dict, no_book: dict, own_live: dict, quotes_live: dict, size: Decimal, msz: Decimal,
-            v: Decimal, tick: Decimal) -> dict:
+            v: Decimal, tick: Decimal, wide: bool = False) -> dict:
     """Everything one cycle needs from the two books.
 
-    yes_book / no_book: {"bids": [(price, size)], "asks": [...]} as read. own_live: {"yes": price, "no": price} of our
-    orders resting on the exchange (live mode; subtracted from the Yes book: our No bid at q sits there as an ask at
+    yes_book / no_book: {"bids": [(price, size)], "asks": [...]} as read. own_live: {"yes": price or [prices], "no":
+    ...} of our orders resting on the exchange or closed less than STALE_OWN_S ago (live mode; subtracted from the Yes book: our No bid at q sits there as an ask at
     1 - q). quotes_live: our quotes counted as live for the score (live: resting; dry-run: virtual). Placement uses the
-    book without our orders (lab rule); the score uses the adjusted midpoint including our quotes (lab rule)."""
+    book without our orders (lab rule); the score uses the adjusted midpoint including our quotes (lab rule).
+    wide (the config's wide-book market only): the refusal of an adjusted spread wider than two bands is waived; every
+    other check stays. Our Yes bid is also taken out of the No book's asks (at 1 - q), so that no decision reads it."""
     bids, asks = levels(yes_book.get("bids", ())), levels(yes_book.get("asks", ()))
-    if own_live.get("yes") is not None and own_live["yes"] in bids:
-        bids[own_live["yes"]] = max(Decimal(0), bids[own_live["yes"]] - size)
-    if own_live.get("no") is not None and (1 - own_live["no"]) in asks:
-        asks[1 - own_live["no"]] = max(Decimal(0), asks[1 - own_live["no"]] - size)
+    own_y, own_n = _own_list(own_live.get("yes")), _own_list(own_live.get("no"))
+    for q in own_y:
+        if q in bids:
+            bids[q] = max(Decimal(0), bids[q] - size)
+    for q in own_n:
+        if (1 - q) in asks:
+            asks[1 - q] = max(Decimal(0), asks[1 - q] - size)
     r = {"ok": False, "why": "", "raw_bid": None, "raw_ask": None, "adj_bid": None, "adj_ask": None, "mid": None,
          "yes_target": None, "no_target": None, "no_best_ask": None}
     rb = [p for p, s in bids.items() if s > 0]
@@ -321,7 +342,11 @@ def analyze(yes_book: dict, no_book: dict, own_live: dict, quotes_live: dict, si
     aa = [p for p, s in asks.items() if s >= msz]
     r["raw_bid"], r["raw_ask"] = (max(rb) if rb else None), (min(ra) if ra else None)
     r["adj_bid"], r["adj_ask"] = (max(ab) if ab else None), (min(aa) if aa else None)
-    nb_asks = [D(p) for p, s in no_book.get("asks", ()) if D(s) > 0]
+    nasks = levels(no_book.get("asks", ()))
+    for q in own_y:
+        if (1 - q) in nasks:
+            nasks[1 - q] = max(Decimal(0), nasks[1 - q] - size)
+    nb_asks = [p for p, s in nasks.items() if s > 0]
     r["no_best_ask"] = min(nb_asks) if nb_asks else None
     if r["raw_bid"] is None or r["raw_ask"] is None:
         r["why"] = "book not two-sided"
@@ -329,7 +354,7 @@ def analyze(yes_book: dict, no_book: dict, own_live: dict, quotes_live: dict, si
         r["why"] = f"no level of at least the minimum size {msz} on one side: adjusted midpoint undefined"
     elif r["adj_ask"] <= r["adj_bid"]:
         r["why"] = "adjusted book crossed"
-    elif r["adj_ask"] - r["adj_bid"] > 2 * v:
+    elif r["adj_ask"] - r["adj_bid"] > 2 * v and not wide:
         r["why"] = (f"adjusted spread {r['adj_ask'] - r['adj_bid']} > 2 x band {2 * v}: midpoint would be set by "
                     f"stray orders")
     else:
@@ -401,6 +426,38 @@ def category_refusal(g: dict) -> str:
     return ""
 
 
+def signs_v2(token: str) -> bool:
+    """The format the client signs for: the SDK's own rule (`is_v2_position_id`, see V2-SIGNING-CHECK.md)."""
+    from polymarket._internal.protocol import is_v2_position_id
+    return bool(is_v2_position_id(str(token)))
+
+
+def format_refusal(env, side: str, token: str, retry: bool = False) -> str:
+    """'' when the token's signing format agrees with its public book's format, else the refusal with both readings.
+    The book is new format iff it reports version "v2"; old-format books leave version out. Any other value, a failed
+    read or a reply that is not this token's book: unreadable, refused. retry (the periodic re-check, seventh review):
+    an unreadable format is read once more after CANCEL_RETRY_S before the refusal; a mismatch is never retried."""
+    sign = "new (v2)" if signs_v2(token) else "old (CTF)"
+    for attempt in range(2 if retry else 1):
+        if attempt:
+            env.sleep(CANCEL_RETRY_S)
+        try:
+            ver = env.book_version(token)
+        except Exception as e:  # noqa: BLE001
+            unread = f"format guard: {side} token signs {sign}; book format unreadable ({scrub(type(e).__name__)})"
+            continue
+        if ver not in ("v2", None):
+            unread = f"format guard: {side} token signs {sign}; book format unreadable (version {scrub(repr(ver))[:40]})"
+            continue
+        break
+    else:
+        return unread
+    book = "new (v2)" if ver == "v2" else "old (no version)"
+    if (ver == "v2") != signs_v2(token):
+        return f"format guard: {side} token signs {sign} but its book reports {book}"
+    return ""
+
+
 def plan_market(env, cid: str, cfg: Config, now: float, books: bool = True) -> dict:
     """All public checks for one market; returns its plan or raises Refusal with the reason. books=False (the
     periodic re-check inside a session) skips the book checks, which every cycle makes anyway."""
@@ -426,16 +483,24 @@ def plan_market(env, cid: str, cfg: Config, now: float, books: bool = True) -> d
     yes_tok, no_tok = g["yes_token"], g["no_token"]
     if not yes_tok or not no_tok or yes_tok == no_tok:
         raise Refusal("market tokens unknown")
+    for side, tok in (("yes", yes_tok), ("no", no_tok)):          # at the start check and every re-check
+        why = format_refusal(env, side, tok, retry=not books)
+        if why:
+            raise Refusal(why)
     if not books:
         return {"cid": cid, "rate": rw["rate"]}
     yb, nb = env.book(yes_tok), env.book(no_tok)
     tick = D(yb["tick"])
     size = max(D(rw["min_size"]), D(yb.get("min_size") or 0))
     v = D(rw["max_spread"]) / 100
-    a = analyze(yb, nb, {}, {}, size, D(rw["min_size"]), v, tick)
+    wide = any(m["condition_id"] == cid and m.get("wide_book") for m in cfg.markets)
+    a = analyze(yb, nb, {}, {}, size, D(rw["min_size"]), v, tick, wide=wide)
     if not a["ok"]:
         raise Refusal(a["why"])
     ny, nn = a["yes_target"] * size, a["no_target"] * size
+    if wide and max(ny, nn) > MAX_WIDE_MARKET_WORST:
+        raise Refusal(f"wide-book market: minimum quote Yes {ny} / No {nn} pUSD, worst case {max(ny, nn)} > "
+                      f"{MAX_WIDE_MARKET_WORST} (wide-book cap)")
     if max(ny, nn) > MAX_ORDER_NOTIONAL:      # tested alone (asymmetric prices, pair < 55); check_caps repeats it
         raise Refusal(f"minimum size {size} at {a['yes_target']} / {a['no_target']} gives {max(ny, nn)} pUSD > "
                       f"per-order cap {MAX_ORDER_NOTIONAL}")
@@ -443,7 +508,7 @@ def plan_market(env, cid: str, cfg: Config, now: float, books: bool = True) -> d
         raise Refusal(f"two orders {ny} + {nn} pUSD > per-market cap {MAX_MARKET_RESTING}")
     return {"cid": cid, "rate": rw["rate"], "min_size": D(rw["min_size"]), "size": size, "v": v, "tick": tick,
             "yes_token": yes_tok, "no_token": no_tok, "question": g.get("question") or "", "end_ts": g["end_ts"],
-            "planned": ny + nn, "analysis": a}
+            "planned": ny + nn, "analysis": a, "wide_book": wide}
 
 
 # ----------------------------------------------------------------------------- exchange adapter
@@ -486,6 +551,20 @@ class RealEnv(exp_bids.RealEnv):
         b = self.c.get_order_book(asset_id=token)
         return {"bids": [(D(x.price), D(x.size)) for x in b.bids], "asks": [(D(x.price), D(x.size)) for x in b.asks],
                 "tick": D(b.tick_size), "min_size": D(b.min_order_size or smoke.DEFAULT_MIN_SIZE)}
+
+    def book_version(self, token: str):
+        """The public book's `version` field ("v2" for the new format; None when absent, the old format). The SDK's
+        book model drops the field, so the public GET /book is read here (no authentication)."""
+        import httpx
+        r = httpx.get(CLOB_BOOK_URL, params={"token_id": str(token)}, timeout=10,
+                      headers={"User-Agent": "research-probe/1.0"})
+        r.raise_for_status()
+        j = r.json()
+        if not isinstance(j, dict) or "bids" not in j or "asks" not in j:
+            raise ValueError("reply is not an order book")
+        if str(j.get("asset_id") or j.get("token_id") or "") != str(token):
+            raise ValueError("book of another token")
+        return j.get("version")
 
     def server_offset(self) -> float:
         """Local clock minus the exchange clock, seconds (public GET /time of the CLOB, 1 s resolution)."""
@@ -548,6 +627,7 @@ class Quote:
     last_state: str = ""
     absent_reads: list = field(default_factory=list)   # times of open-orders reads that did not list it (N2)
     maybe_live: bool = False       # written off at the stop (counted filled) but possibly still resting (R2)
+    gone_at: float | None = None   # first cycle that saw it no longer live (the public book may still show it)
 
     @property
     def notional(self) -> Decimal:
@@ -615,6 +695,12 @@ class Mkt:
         return any(q.matched > 0 or q.absent for q in self.quotes)
 
 
+def closed_terminal(r: dict) -> bool:
+    """Sixth review H2: an `order` or `cancel` record is terminal for the cross-run count when closed is true and the
+    normalised state is not MATCHED (MATCHED means filled in full; its reported matched size may be stale)."""
+    return r.get("closed") is True and str(r.get("state") or "").strip().upper().split(".")[-1] != "MATCHED"
+
+
 def carried_exposure(paths=None) -> dict:
     """Third review R1: exposure left by EARLIER live runs, which a new run must count (the program never sells, so
     shares bought in an earlier run are still exposed; the worst-case cap covers all live runs together).
@@ -622,9 +708,10 @@ def carried_exposure(paths=None) -> dict:
     Reads every live record file exp-rewards-*.jsonl (all experiment names; dry-run files are skipped). Per
     (condition id, side): the cost of every `fill` record (assumed fills included), plus, for every `placed` key
     with no terminal record, its full notional (unknown fate = filled in full, the worse reading). Terminal: an
-    `order` record with status rejected or with closed true (fourth review F3: the exchange reported a terminal
-    status in the cycle's state read; fifth review G3: not for state MATCHED, whose reported matched size may be
-    stale); a `cancel` record with closed true; an assumed fill; a fill whose total reached the order's size. For a non-terminal key the full notional replaces (is not added to) its fill cost.
+    `order` record with status rejected; an `order` or `cancel` record that closed_terminal() accepts (fourth
+    review F3: the exchange reported a terminal status; fifth review G3, sixth review H2: not for state MATCHED,
+    whose reported matched size may be stale); an assumed fill; a fill whose total reached the order's size. For a
+    non-terminal key the full notional replaces (is not added to) its fill cost.
     Returns {(cid, side): Decimal}."""
     if paths is None:
         paths = sorted(p for p in glob.glob(str(OUT_DIR / "exp-rewards-*.jsonl")) if not p.endswith(".dryrun.jsonl"))
@@ -642,11 +729,10 @@ def carried_exposure(paths=None) -> dict:
                 terminal.add(key)
             elif key in placed and D(r.get("total") or 0) >= placed[key][3] > 0:
                 terminal.add(key)
-        elif t == "order" and (r.get("status") == "rejected" or (
-                r.get("closed") is True and str(r.get("state") or "").strip().upper().split(".")[-1] != "MATCHED")):
+        elif t == "order" and (r.get("status") == "rejected" or closed_terminal(r)):
             terminal.add(key)               # G3: MATCHED means filled in full; terminal only by fills reaching the size
-        elif t == "cancel" and r.get("closed") is True:
-            terminal.add(key)
+        elif t == "cancel" and closed_terminal(r):
+            terminal.add(key)               # H2: the same rule for cancel records
     res: dict = defaultdict(Decimal)
     by_key = defaultdict(Decimal)
     for (key, cid, side), c in fills.items():
@@ -663,6 +749,49 @@ def carried_worst(carried: dict, skip=()) -> Decimal:
     cids = {c for c, _ in carried} - set(skip)
     return sum((max(carried.get((c, "yes"), Decimal(0)), carried.get((c, "no"), Decimal(0))) for c in cids),
                Decimal(0))
+
+
+def wide_history(name: str, paths=None) -> dict:
+    """Seventh review (major): the wide-book rules hold across all live runs of one experiment name (one session of
+    the protocol may span several runs). Reads the earlier live records of `name` and returns
+    {"wide_cids": cids named as the wide-book market (session-start, accepted market check), "fills": cids with a
+    fill record (assumed fills included), "retired": cids with a retire record, "last": {cid: {side: (mid, price)}}
+    of the last placed order of each side (the rule (c) reference book)}."""
+    if paths is None:
+        paths = sorted(p for p in glob.glob(str(OUT_DIR / f"exp-rewards-{name}-*.jsonl"))
+                       if not p.endswith(".dryrun.jsonl"))
+    h = {"wide_cids": set(), "fills": set(), "retired": set(), "last": defaultdict(dict)}
+    for r in read_records(paths):
+        if r.get("mode") != "live" or r.get("exp") != name:
+            continue
+        t, c = r.get("type"), r.get("cid")
+        if t == "session-start":
+            h["wide_cids"] |= {m.get("cid") for m in r.get("markets") or () if m.get("wide_book") and m.get("cid")}
+            if r.get("wide_book_cid"):
+                h["wide_cids"].add(r["wide_book_cid"])
+        elif t == "market-check" and r.get("verdict") == "accepted" and r.get("wide_book") and c:
+            h["wide_cids"].add(c)
+        elif t == "fill" and c:
+            h["fills"].add(c)
+        elif t == "retire" and c:
+            h["retired"].add(c)
+        elif t == "placed" and c and r.get("side") in ("yes", "no") and r.get("mid") is not None:
+            h["last"][c][r["side"]] = (D(r["mid"]), D(r["price"]))
+    h["last"] = dict(h["last"])
+    return h
+
+
+def wide_history_refusal(cid: str, h: dict, carried: dict) -> str:
+    """'' when the wide-book market `cid` may be quoted in this run, else the reason (seventh review, major)."""
+    cy, cn = carried.get((cid, "yes"), Decimal(0)), carried.get((cid, "no"), Decimal(0))
+    if cid in h["fills"]:
+        return "wide-book market: an earlier live run of this experiment had a fill here; no re-entry (addendum 2)"
+    if cid in h["retired"]:
+        return "wide-book market: an earlier live run of this experiment retired it; retired for the whole session"
+    if cy or cn:
+        return (f"wide-book market: earlier live runs carry exposure here (Yes {cy} / No {cn} pUSD); no re-entry on "
+                f"a filled side (addendum 2)")
+    return ""
 
 
 class Session:
@@ -768,7 +897,7 @@ class Session:
         token at its own best bid (what selling would get), 0 when it has none. Never the last known midpoint.
         Our own live BUY on a token is taken out of that token's bids."""
         now = self.env.now()
-        if a["mid"] is not None:
+        if a["mid"] is not None and not m.plan.get("wide_book"):     # wide book: its midpoint is no trading price
             m.mark, m.mark_how = {"yes": a["mid"], "no": 1 - a["mid"]}, "adjusted midpoint"
         else:
             mk = {}
@@ -779,7 +908,8 @@ class Session:
                     bids[q.price] = max(Decimal(0), bids[q.price] - (q.size - q.matched))
                 live_bids = [p for p, z in bids.items() if z > 0]
                 mk[side] = max(live_bids) if live_bids else Decimal(0)
-            m.mark, m.mark_how = mk, f"best bid of each token ({a['why'] or 'no midpoint'})"
+            why = a["why"] or ("wide book: its midpoint is no price" if m.plan.get("wide_book") else "no midpoint")
+            m.mark, m.mark_how = mk, f"best bid of each token ({why})"
         m.mark_t = now
 
     def positions(self) -> dict:
@@ -840,6 +970,12 @@ class Session:
             raise Refusal(f"worst-case cap: session worst case would be {wc} pUSD > {MAX_WORST_CASE_LOSS} "
                           f"(this market {m.worst_case(side, notional)} with the new {notional}, other markets "
                           f"{wc - m.worst_case(side, notional)}); the minimum quote does not fit into what is left")
+        if m.plan.get("wide_book"):           # addendum 2: the wide-book market's own caps, before every order
+            if m.filled["yes"] or m.filled["no"] or m.retired:
+                raise Refusal("wide-book market: a side was filled or the market is retired; no further order in it")
+            if m.worst_case(side, notional) > MAX_WIDE_MARKET_WORST:
+                raise Refusal(f"wide-book cap: this market's worst case would be {m.worst_case(side, notional)} "
+                              f"pUSD > {MAX_WIDE_MARKET_WORST}")
         loss = -self.unrealised()            # review N3: the loss stop is checked before any new order too
         if loss >= LOSS_STOP:
             raise Refusal(f"loss stop: filled positions at the mark are {loss:.2f} pUSD below cost (cap {LOSS_STOP})")
@@ -1100,7 +1236,7 @@ class Session:
             if q.matched > 0 and not q.closed:
                 self.close_quotes(m, [q], "after fill")
         self.reconcile(m)
-        if self.stopping:
+        if self.stopping or self.wide_fill_retire(m):
             return
         # 2. periodic re-check of the market's public facts
         if now - m.last_revalidate >= REVALIDATE_EVERY_S:
@@ -1128,14 +1264,10 @@ class Session:
             nb = self.api(env.book, p["no_token"])
         except Exception:  # noqa: BLE001
             return
-        own = {}
-        if self.live:
-            for side in ("yes", "no"):
-                q = m.current.get(side)
-                if q is not None and q.live and q.order_id:
-                    own[side] = q.price
+        own = self.own_prices(m, now)
         ql = {s: q.price for s in ("yes", "no") if (q := m.current.get(s)) is not None and q.live}
-        a = analyze(yb, nb, own, ql, p["size"], p["min_size"], p["v"], D(yb.get("tick") or p["tick"]))
+        a = analyze(yb, nb, own, ql, p["size"], p["min_size"], p["v"], D(yb.get("tick") or p["tick"]),
+                    wide=bool(p.get("wide_book")))
         if a["mid"] is not None:
             m.last_mid = a["mid"]
         elif a["raw_bid"] is not None and a["raw_ask"] is not None:
@@ -1174,6 +1306,8 @@ class Session:
             return
         m.pulled = ""
         tick = D(yb.get("tick") or p["tick"])
+        if p.get("wide_book") and self.wide_moved(m, a):
+            return
         need = {}
         for side in ("yes", "no"):
             if m.filled[side]:
@@ -1200,11 +1334,69 @@ class Session:
             if q is not None and q.live:
                 left = self.close_quotes(m, [q], f"re-quote ({why})")
                 if left or m.filled[side]:
+                    if self.wide_fill_retire(m):
+                        return
                     continue                # not confirmed closed (never two orders on one side) or just filled
-            if self.stopping:
+            if self.stopping or self.wide_fill_retire(m):
                 return
             target = a["yes_target"] if side == "yes" else a["no_target"]
             self.place(m, side, target, a["mid"])
+
+    def own_prices(self, m: Mkt, now: float) -> dict:
+        """Seventh review: our orders to take out of the public book. Every own order with an id that is live, or
+        in the wide-book market, that stopped being live less than STALE_OWN_S ago (a just-cancelled order the public
+        book may still show is the best level there and would move the midpoint; elsewhere it is not the touch, and
+        taking it out of a book that no longer shows it would understate the others). Live mode only."""
+        own: dict = {"yes": [], "no": []}
+        if not self.live:
+            return own
+        for q in m.quotes:
+            if not q.order_id or q.status not in ("posted", "post-error"):
+                continue
+            if q.live:
+                q.gone_at = None
+            elif q.gone_at is None:
+                q.gone_at = now
+            if q.live or (m.plan.get("wide_book") and now - q.gone_at < STALE_OWN_S):
+                own[q.side].append(q.price)
+        return own
+
+    def wide_retire(self, m: Mkt, why: str) -> None:
+        m.retired = scrub(why)
+        out(f"  {m.label}: wide-book market retired ({m.retired}); its quotes are cancelled, no new ones")
+        self.rec("retire", cid=m.cid, reason=m.retired, wide_book=True)
+        self.close_quotes(m, m.quotes, "retired (wide book)")
+        if m.has_position():
+            self.mark_from_books(m)
+
+    def wide_fill_retire(self, m: Mkt) -> bool:
+        """Addendum 2 (b): in the wide-book market a fill on one side, even partial, cancels the other side (the
+        retired branch repeats the cancel until it is confirmed) and retires the market for the rest of the session."""
+        if not m.plan.get("wide_book") or m.retired or not (m.filled["yes"] or m.filled["no"]):
+            return False
+        sd = "Yes" if m.filled["yes"] else "No"
+        self.wide_retire(m, f"{sd} filled in the wide-book market: other side cancelled, no further order")
+        return True
+
+    def wide_moved(self, m: Mkt, a: dict) -> bool:
+        """Addendum 2 (c): a re-quote in the wide-book market moves a price by at most one band; a larger move of
+        the others' midpoint (or of a target price) since the last quote of a side retires the market."""
+        v = m.plan["v"]
+        for side in ("yes", "no"):
+            last = next((q for q in reversed(m.quotes) if q.side == side and q.status != "rejected"), None)
+            if last is not None:
+                ref_mid, ref_price = last.mid_at_place, last.price
+            elif side in (m.plan.get("wide_ref") or {}):          # seventh review: last order of an earlier run
+                ref_mid, ref_price = m.plan["wide_ref"][side]
+            else:
+                continue
+            target = a["yes_target"] if side == "yes" else a["no_target"]
+            if abs(a["mid"] - ref_mid) > v or abs(target - ref_price) > v:
+                self.wide_retire(m, f"others' midpoint moved {ref_mid} -> {a['mid']} ({side} price "
+                                    f"{ref_price} -> {target}), more than one band {v}: the book it was chosen "
+                                    f"for is gone")
+                return True
+        return False
 
     def mark_from_books(self, m: Mkt) -> None:
         """Books of a market that is no longer quoted but holds a position: refresh its loss-stop marks."""
@@ -1214,10 +1406,24 @@ class Session:
             nb = self.api(self.env.book, p["no_token"])
         except Exception:  # noqa: BLE001
             return
-        a = analyze(yb, nb, {}, {}, p["size"], p["min_size"], p["v"], D(yb.get("tick") or p["tick"]))
+        now = self.env.now()
+        own = self.own_prices(m, now)
+        a = analyze(yb, nb, own, {}, p["size"], p["min_size"], p["v"], D(yb.get("tick") or p["tick"]))
         if a["mid"] is not None:
             m.last_mid = a["mid"]
         self.set_mark(m, a, yb, nb)
+        if now - m.last_record >= RECORD_EVERY_S:       # seventh review: sale values after a fill (addendum 2 report)
+            m.last_record = now
+            nbids = levels(nb.get("bids", ()))
+            for q in own["no"]:
+                if q in nbids:
+                    nbids[q] = max(Decimal(0), nbids[q] - p["size"])
+            nbb = [x for x, sz in nbids.items() if sz > 0]
+            self.rec("mark", cid=m.cid, label=m.label, yes_best_bid=a["raw_bid"], no_best_bid=max(nbb) if nbb else None,
+                     mark_yes=(m.mark or {}).get("yes"), mark_no=(m.mark or {}).get("no"), mark_how=m.mark_how,
+                     filled_yes=sum((q.matched for q in m.quotes if q.side == "yes"), Decimal(0)),
+                     filled_no=sum((q.matched for q in m.quotes if q.side == "no"), Decimal(0)),
+                     wide_book=bool(p.get("wide_book")))
 
     def check_marks(self) -> None:
         """Loss stop (every cycle) and its blind spot: a held position whose books could not be read for too long."""
@@ -1305,8 +1511,11 @@ class Session:
                  markets=[
             {"cid": m.cid, "label": m.label, "rate": str(m.plan["rate"]), "band": str(m.plan["v"]),
              "min_size": str(m.plan["min_size"]), "size": str(m.plan["size"]), "end_utc": utc(m.plan["end_ts"]),
-             "created_at": m.plan.get("created_at")}
-            for m in self.markets])
+             "created_at": m.plan.get("created_at"), "wide_book": bool(m.plan.get("wide_book"))}
+            for m in self.markets],
+                 wide_book_market=next((m.label for m in self.markets if m.plan.get("wide_book")), None),
+                 wide_book_cid=next((m.cid for m in self.markets if m.plan.get("wide_book")), None),
+                 wide_market_worst_cap=MAX_WIDE_MARKET_WORST)
         while not self.stopping:
             self.cycles += 1
             self.check_clock()
@@ -1459,11 +1668,33 @@ def _cmd_run(a, locks: list) -> int:
         if carried_tot >= MAX_WORST_CASE_LOSS:
             raise Refusal(f"worst-case cap: earlier live runs already carry a worst case of {carried_tot} pUSD "
                           f">= cap {MAX_WORST_CASE_LOSS}; not starting (the cap covers all live runs together)")
+        # seventh review (major): the wide-book rules across runs of the same experiment name
+        hist = wide_history(cfg.name) if a.live else {"wide_cids": set(), "fills": set(), "retired": set(), "last": {}}
+        wide_cfg = [mk["condition_id"] for mk in cfg.markets if mk.get("wide_book")]
+        other = sorted(hist["wide_cids"] - set(wide_cfg))
+        if wide_cfg and other:
+            raise Refusal(f"config: an earlier live run of experiment {cfg.name} named another wide-book market "
+                          f"({other[0][:12]}...); at most {MAX_WIDE_MARKETS} wide-book market per session (hard cap)")
         plans, total, worst = [], Decimal(0), carried_tot
         for mk in cfg.markets:
             cid = mk["condition_id"]
+            if mk.get("wide_book"):
+                why = wide_history_refusal(cid, hist, carried)
+                if why:
+                    out(f"  market {mk['label']} ({cid[:12]}...): REFUSED: {why}")
+                    _rec_check(cfg, a.live, mk, "refused", why)
+                    continue
             try:
                 p = plan_market(env, cid, cfg, env.now())
+                if p.get("wide_book") and hist["last"].get(cid):
+                    p["wide_ref"] = hist["last"][cid]             # rule (c): the book of the earlier runs
+                    an_, v_ = p["analysis"], p["v"]
+                    for sd_, (mid_, price_) in p["wide_ref"].items():
+                        tgt_ = an_["yes_target"] if sd_ == "yes" else an_["no_target"]
+                        if abs(an_["mid"] - mid_) > v_ or abs(tgt_ - price_) > v_:
+                            raise Refusal(f"wide-book market: others' midpoint moved {mid_} -> {an_['mid']} since "
+                                          f"the last order of an earlier run ({sd_} price {price_} -> {tgt_}), more "
+                                          f"than one band {v_}: the book it was chosen for is gone")
             except Refusal as e:
                 out(f"  market {mk['label']} ({cid[:12]}...): REFUSED: {e}")
                 _rec_check(cfg, a.live, mk, "refused", scrub(e))
@@ -1506,7 +1737,8 @@ def _cmd_run(a, locks: list) -> int:
             out(f"  market {mk['label']}: OK: rate {p['rate']}/day, band {p['v']}, min size {p['min_size']}, "
                 f"adj. mid {an['mid']}, plan BUY {p['size']} YES @ {an['yes_target']} + NO @ {an['no_target']} "
                 f"= {p['planned']} pUSD; worst case {wm} (session {worst} of {MAX_WORST_CASE_LOSS}); created "
-                f"{p['created_at'] or 'unknown'}; ends {utc(p['end_ts'])}")
+                f"{p['created_at'] or 'unknown'}; ends {utc(p['end_ts'])}"
+                + (f"; WIDE-BOOK market (worst case cap {MAX_WIDE_MARKET_WORST})" if p.get("wide_book") else ""))
             _rec_check(cfg, a.live, mk, "accepted", "", rate=str(p["rate"]), band=str(p["v"]),
                        size=str(p["size"]), planned=str(p["planned"]), worst_case_market=str(wm),
                        worst_case_session=str(worst), created_at=p["created_at"], version=VERSION)
@@ -1549,7 +1781,9 @@ def _cmd_run(a, locks: list) -> int:
 
 def install_stop_signals():
     """SIGTERM (kill) and SIGHUP (terminal closed) end the session like Ctrl+C: everything is cancelled before exit.
-    The first such signal (Ctrl+C included, fifth review G1) raises KeyboardInterrupt; further ones are ignored so they cannot cut the shutdown short.
+    The first such signal (Ctrl+C included, fifth review G1) raises KeyboardInterrupt; further ones are ignored so
+    they cannot cut the shutdown short. A failure of the handler's own print never replaces the KeyboardInterrupt
+    (sixth review H1).
     Returns a function that restores the previous handlers. Main thread only (signal module rule)."""
     import signal
     import threading
@@ -1561,7 +1795,10 @@ def install_stop_signals():
     def handler(signum, frame):
         for sg in sigs + [signal.SIGINT]:
             signal.signal(sg, signal.SIG_IGN)
-        out(f"  signal {signal.Signals(signum).name}: stopping, every resting order is cancelled")
+        try:                             # H1: an exception from out() must not replace KeyboardInterrupt
+            out(f"  signal {signal.Signals(signum).name}: stopping, every resting order is cancelled")
+        except BaseException:  # noqa: BLE001
+            pass
         raise KeyboardInterrupt
 
     for sg in sigs + [signal.SIGINT]:    # G1: a first Ctrl+C also ignores all three before KeyboardInterrupt is raised
@@ -1590,7 +1827,7 @@ def _rec_check(cfg: Config, live: bool, mk: dict, verdict: str, reason: str, **k
     p = OUT_DIR / f"exp-rewards-{cfg.name}-{day_of(t).replace('-', '')}{'.jsonl' if live else '.dryrun.jsonl'}"
     line = {"type": "market-check", "exp": cfg.name, "mode": "live" if live else "dry-run", "t": round(t, 3),
             "utc": utc(t), "day": day_of(t), "cid": mk["condition_id"], "label": mk["label"], "verdict": verdict,
-            "reason": reason, **kw}
+            "reason": reason, "wide_book": bool(mk.get("wide_book")), **kw}
     with open(p, "a", encoding="utf-8") as f:
         f.write(scrub(json.dumps(line, sort_keys=True)) + "\n")
 
@@ -1631,6 +1868,11 @@ def cmd_report(a) -> int:
             age_of[r["cid"]] = r.get("age_h")
     ends = [r for r in rows if r.get("type") == "session-end"]
     stops = [r.get("reason") for r in rows if r.get("type") == "stop"]
+    wide = {r["cid"]: r.get("label") or r["cid"][:10] for r in rows
+            if r.get("type") == "market-check" and r.get("wide_book") is True and r.get("cid")}
+    for r in rows:
+        if r.get("type") == "session-start":
+            wide.update({x["cid"]: x.get("label") for x in r.get("markets") or () if x.get("wide_book") is True})
     credited, totals = {}, {}
     if a.live:
         env = getattr(a, "_env", None)
@@ -1656,6 +1898,8 @@ def cmd_report(a) -> int:
                 client.close()
     today = day_of(time.time())
     out(f"  files {len(paths)}; sessions ended {len(ends)}; stops: {stops or '-'}")
+    out(f"  wide-book market (addendum 2, worst case cap {MAX_WIDE_MARKET_WORST} pUSD): "
+        + ("; ".join(f"{lb} ({c[:12]}...)" for c, lb in sorted(wide.items())) if wide else "none"))
     out("\nPer market and UTC day. min = minutes recorded; quoted = minutes with at least one quote live; band 2/1/0 =")
     out("minutes with our quotes in the reward band on both sides / one side / none; estimate = sum over recorded")
     out("minutes of rate/1440 x our share by the formula (bound C for the others, all reward configs in force; a minute")
@@ -1674,7 +1918,7 @@ def cmd_report(a) -> int:
         out(f"  {day:10} {labels.get(cid, cid[:10])[:20]:20} {int(s['minutes']):>5} {int(s['quoted']):>6} "
             f"{int(s['band_both']):>5} {int(s['band_one']):>5} {int(s['band_none']):>5} {int(s['placed']):>6} "
             f"{int(s['fills']):>5} {s['fill_cost']:>9.2f} {s['est']:>9.4f} {crs:>9} "
-            f"{('-' if age is None else f'{float(age):.1f}'):>7}{flag}")
+            f"{('-' if age is None else f'{float(age):.1f}'):>7}{flag}{' [wide book]' if cid in wide else ''}")
         if fills_of.get((day, cid)):
             out(f"      fills: {'; '.join(fills_of[(day, cid)])}")
     if a.live:
@@ -1788,6 +2032,15 @@ class FakeEnv:
             return {"bids": bids, "asks": asks, "tick": tick, "min_size": D(5)}
         return {"bids": [(1 - p, z) for p, z in asks], "asks": [(1 - p, z) for p, z in bids], "tick": tick,
                 "min_size": D(5)}
+
+    def book_version(self, token):
+        cid, s = self.spec_of(token)
+        v = s.get("book_version", "auto")
+        if v == "fail":
+            raise ConnectionError("simulated book format failure")
+        if v == "auto":
+            return "v2" if signs_v2(token) else None
+        return v
 
     # orders
     def sign(self, token, price, size, expiration):
@@ -2053,8 +2306,9 @@ def cmd_selftest(a) -> int:  # noqa: C901
         check("no level of minimum size at all: adjusted midpoint undefined -> refused",
               lambda: pm(min_size="400"), True)
 
-        def run_cfg(env, live, markets, minutes=None, end_h=24, **over):
-            c = cfg_obj(markets=[{"condition_id": c, "label": f"mk{i}"} for i, c in enumerate(markets)],
+        def run_cfg(env, live, markets, minutes=None, end_h=24, wide=(), **over):
+            c = cfg_obj(markets=[{"condition_id": c, "label": f"mk{i}", **({"wide_book": True} if i in wide else {})}
+                                 for i, c in enumerate(markets)],
                         end_utc=utc(env.now() + end_h * 3600), **over)
             f = tmp / f"cfg-{uuid.uuid4().hex[:6]}.json"
             f.write_text(json.dumps(c))
@@ -3063,6 +3317,320 @@ def cmd_selftest(a) -> int:  # noqa: C901
                r == 0 and "STOP" in why and getattr(env, "sent2", False) and len(env.posted) >= 2
                and not env.live_orders() and len(recs("session-end")) == 1
                and all(_signal.getsignal(sg) == before[sg] for sg in stop_sigs), f"{why} rc {r}, live {len(env.live_orders())}")
+
+        # ------------------------------------------------------------------ version 1.5
+        # sixth review H1: a failing print in the stop handler must not replace KeyboardInterrupt
+        real_out = globals()["out"]
+
+        def bad_out(*_a, **_k):
+            raise OSError("simulated log failure")
+        rst = install_stop_signals()
+        got = None
+        globals()["out"] = bad_out
+        try:
+            try:
+                os.kill(os.getpid(), _signal.SIGINT)
+                time.sleep(0.05)
+                got = "no exception"
+            except Exception as e:  # noqa: BLE001  (as the exchange-call wrappers do)
+                got = f"swallowed as API error: {type(e).__name__}"
+        except KeyboardInterrupt:
+            got = "KeyboardInterrupt"
+        finally:
+            globals()["out"] = real_out
+            rst()
+        expect("H1: out() raising inside the stop handler, SIGINT inside an except-Exception block: KeyboardInterrupt "
+               "still raised", got == "KeyboardInterrupt", got)
+
+        # sixth review H2: cancel record closed with state MATCHED and a stale matched size is not terminal
+        h2 = tmp / "h2-records.jsonl"
+        base_ = {"exp": "h2", "mode": "live", "cid": cid, "side": "yes", "key": "h2key"}
+        h2.write_text("\n".join(json.dumps({**base_, **x}) for x in (
+            {"type": "placed", "notional": "9.60", "size": "20", "price": "0.48"},
+            {"type": "fill", "shares": "5", "total": "5", "cost": "2.40", "how": "state"},
+            {"type": "cancel", "closed": True, "state": "MATCHED", "matched": "5", "confirmed": False})) + "\n")
+        ce = carried_exposure([str(h2)])
+        expect("H2: cancel record closed, state MATCHED, matched 5 of 20: a later run carries Yes at the full 9.60",
+               ce.get((cid, "yes")) == P("9.60"), str(ce))
+        h2b = tmp / "h2b-records.jsonl"
+        h2b.write_text(h2.read_text().replace('"MATCHED"', '"CANCELED"'))
+        expect("H2: the same cancel record with state CANCELED is terminal: carried at the fill cost 2.40",
+               carried_exposure([str(h2b)]).get((cid, "yes")) == P("2.40"), str(carried_exposure([str(h2b)])))
+
+        # format guard: the token's signing format must agree with its book's format
+        v2y, v2n = str((1 << 248) | (123 << 104)), str((1 << 248) | (123 << 104) | 1)
+        expect("format guard: the SDK rule reads the test tokens as intended (v2 ids new, CTF-like ids old)",
+               signs_v2(v2y) and signs_v2(v2n) and not signs_v2(tok(90, "yes")))
+
+        def pmf(books=True, **kw):
+            cidf = "0x" + "7f" * 32
+            env = FakeEnv(client, False, T0, {cidf: spec(90, **kw)})
+            return plan_market(env, cidf, cfg, T0, books=books)
+        check("format guard: agreeing new format (v2 token ids, book version v2) accepted",
+              lambda: pmf(yes=v2y, no=v2n)["planned"], False)
+        check("format guard: agreeing old format (CTF token ids, no book version) accepted",
+              lambda: pmf()["planned"], False)
+        check_msg("format guard: old-format token, book reports v2 -> refused with both readings",
+                  lambda: pmf(book_version="v2"), "signs old (CTF) but its book reports new (v2)")
+        check_msg("format guard: new-format token, book without version -> refused with both readings",
+                  lambda: pmf(yes=v2y, no=v2n, book_version=None), "signs new (v2) but its book reports old")
+        check_msg("format guard: book format unreadable (read fails) -> refused",
+                  lambda: pmf(book_version="fail"), "book format unreadable")
+        check_msg("format guard: book version of an unknown value -> refused as unreadable",
+                  lambda: pmf(yes=v2y, no=v2n, book_version="v3"), "book format unreadable")
+        check_msg("format guard: the periodic re-check (no book checks) refuses a mismatch too",
+                  lambda: pmf(books=False, book_version="v2"), "format guard")
+        clean()
+
+        class FormatFlip(FakeEnv):
+            def book_version(self, token):
+                return "v2" if self.t >= T0 + 600 else super().book_version(token)
+        env = FormatFlip(client, True, T0, {cid: spec(1)})
+        s, r = run_cfg(env, True, [cid], minutes=40)
+        rt = recs("retire")
+        expect("format guard in a session: the book's format changes; the re-check retires the market, both readings "
+               "recorded, nothing left live",
+               len(rt) == 1 and "format guard" in rt[0]["reason"] and "reports new (v2)" in rt[0]["reason"]
+               and not env.live_orders() and not [x for x in recs("placed") if x["t"] > rt[0]["t"]],
+               str([x["reason"][:90] for x in rt]))
+
+        # wide-book market (addendum 2)
+        def wcfg(*flags):
+            return cfg_obj(markets=[{"condition_id": real_ids[i], "label": f"w{i}", **({"wide_book": f}
+                                     if f is not None else {})} for i, f in enumerate(flags)])
+        check("wide_book: one market true, others default false -> parses",
+              lambda: [m["wide_book"] for m in parse_config(wcfg(True, None, False)).markets], False)
+        check_msg("wide_book: two markets true -> refused (MAX_WIDE_MARKETS 1)",
+                  lambda: parse_config(wcfg(True, True)), "at most 1")
+        check("wide_book: a non-boolean value refused", lambda: parse_config(wcfg("yes")), True)
+        cidw = "0x" + "5e" * 32
+        cfg_w = parse_config(cfg_obj(markets=[{"condition_id": cidw, "label": "wide", "wide_book": True}]))
+
+        def pmw(c=None, **kw):
+            env = FakeEnv(client, False, T0, {cidw: spec(91, half_spread="0.20", **kw)})
+            return plan_market(env, cidw, c or cfg_w, T0)
+        check_msg("wide book (others 0.30 / 0.70), market without wide_book: refused by the two-band rule",
+                  lambda: pmw(c=cfg), "2 x band")
+        check("wide book, wide_book true: two-band refusal waived, quote 0.48 / 0.48 (min size 20, worst 9.60) "
+              "accepted", lambda: (lambda p_: (p_["analysis"]["yes_target"], p_["analysis"]["no_target"],
+                                               p_["wide_book"]))(pmw()), False)
+        check_msg("wide book, min size 26: worst case 26 x 0.48 = 12.48 > 12 -> refused by the wide-book cap",
+                  lambda: pmw(min_size="26"), "wide-book cap")
+        check_msg("wide book, wide_book true, one-sided book still refused", lambda: pmw(one_sided=True),
+                  "not two-sided")
+        check_msg("wide book, wide_book true, no level of the minimum size still refused", lambda: pmw(min_size="400"),
+                  "minimum size")
+        pw = pmw()
+        pw["label"] = "wide"
+        s_w = Session(cfg_w, FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20")}), True, [pw], T0 + 3600)
+        check("wide book, before an order: 9.60 passes the caps", lambda: s_w.check_caps(s_w.markets[0], P("9.60"),
+                                                                                      "yes"), False)
+        check_msg("wide book, before an order: 12.48 refused by the wide-book cap (other caps would allow it)",
+                  lambda: s_w.check_caps(s_w.markets[0], P("12.48"), "yes"), "wide-book cap")
+        s_w.markets[0].filled["yes"] = True
+        check_msg("wide book, before an order: after a fill on one side no further order in that market",
+                  lambda: s_w.check_caps(s_w.markets[0], P("9.60"), "no"), "a side was filled")
+        s_w.markets[0].filled["yes"] = False
+        import httpx as _httpx
+        real_get = _httpx.get
+
+        class _BookResp:
+            def __init__(self, j): self.j = j
+            def raise_for_status(self): return None
+            def json(self): return self.j
+        replies = {"a": {"asset_id": "111", "bids": [], "asks": [], "version": "v2"},
+                   "b": {"asset_id": "111", "bids": [], "asks": []},
+                   "c": {"asset_id": "222", "bids": [], "asks": [], "version": "v2"},
+                   "d": {"error": "not found"}}
+        got_v = {}
+        for k_, j_ in replies.items():
+            _httpx.get = lambda *a_, j__=j_, **k__: _BookResp(j__)
+            try:
+                got_v[k_] = RealEnv.book_version(None, "111")
+            except Exception as e:  # noqa: BLE001
+                got_v[k_] = type(e).__name__
+            finally:
+                _httpx.get = real_get
+        expect("format guard adapter: book version v2 / absent read as 'v2' / None; a book of another token or a "
+               "reply that is no book raise (unreadable)",
+               got_v == {"a": "v2", "b": None, "c": "ValueError", "d": "ValueError"}, str(got_v))
+        bw = {"bids": [(P("0.30"), P(200)), (P("0.48"), P(20))], "asks": [(P("0.70"), P(200))]}
+        nbw = {"bids": [(P("0.30"), P(200))], "asks": [(P("0.52"), P(20)), (P("0.70"), P(200))]}
+        aw = analyze(bw, nbw, {"yes": P("0.48")}, {}, P(20), P(20), P("0.035"), P("0.01"), wide=True)
+        expect("wide book, only our Yes bid rests (best bid 0.48): midpoint 0.50 from the others' 0.30 / 0.70, and "
+               "the No book's best ask is the others' 0.70, not our mirrored 0.52",
+               aw["ok"] and aw["mid"] == P("0.50") and aw["no_best_ask"] == P("0.70"),
+               f"{aw['mid']} {aw['no_best_ask']} {aw['why']}")
+
+        s_w.set_mark(s_w.markets[0], aw, bw, nbw)
+        expect("wide book: the loss stop never values the wide-book market at its midpoint (best bid of each token)",
+               s_w.markets[0].mark_how.startswith("best bid") and s_w.markets[0].mark["yes"] == P("0.48"),
+               f"{s_w.markets[0].mark_how} {s_w.markets[0].mark}")
+
+        def only_side(side_ok):
+            class OnlySide(FakeEnv):
+                def sign(self, token, price, size, expiration):
+                    if token != self.mk[cidw][side_ok]:
+                        raise ValueError("simulated SDK refusal of the other side")
+                    return super().sign(token, price, size, expiration)
+            return OnlySide
+        for sd_ in ("yes", "no"):
+            clean()
+            env = only_side(sd_)(client, True, T0, {cidw: spec(91, half_spread="0.20")})
+            s, r = run_cfg(env, True, [cidw], minutes=10, wide=(0,))
+            bks = recs("book")
+            pl = recs("placed")
+            expect(f"wide book, only our {sd_.upper()} order rests (the best level of its side): never chased; one "
+                   f"order in 10 minutes, every recorded midpoint 0.50, not retired",
+                   len(pl) == 1 and pl[0]["side"] == sd_ and bks and all(b["adj_mid"] == "0.50" for b in bks)
+                   and not recs("retire"), f"placed {[(x['side'], x['price']) for x in pl]}, mids "
+                   f"{sorted({b['adj_mid'] for b in bks})}, retire {[x['reason'][:60] for x in recs('retire')]}")
+        ss = recs("session-start")
+        mcw = recs("market-check")
+        expect("wide book: the session-start and market-check records name the wide-book market",
+               ss and ss[-1]["wide_book_market"] == "mk0" and ss[-1]["markets"][0]["wide_book"] is True
+               and mcw and mcw[-1]["wide_book"] is True, f"{ss[-1].get('wide_book_market') if ss else None}")
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cmd_report(argparse.Namespace(files=[], dry_run=False, live=False))
+        expect("wide book: the report names the wide-book market", "wide-book market" in buf.getvalue()
+               and "mk0 (" in buf.getvalue() and "[wide book]" in buf.getvalue(),
+               [x for x in buf.getvalue().splitlines() if "wide" in x][:2])
+        clean()
+        env = FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20")})
+        env.fill_rules = [(cidw, "yes", 60, 5)]
+        s, r = run_cfg(env, True, [cidw], minutes=15, wide=(0,))
+        rt = recs("retire")
+        fl = recs("fill")
+        cno = [x for x in recs("cancel") if x["side"] == "no" and str(x["when"]).startswith("retired")]
+        expect("wide book: Yes filled 5 of 20 -> No cancelled with confirmation, market retired, no further order in "
+               "15 minutes (a GTD refresh would come at 11)",
+               fl and rt and "filled in the wide-book market" in rt[0]["reason"] and cno and cno[0]["confirmed"]
+               and len(recs("placed")) == 2 and not [x for x in recs("placed") if x["t"] > fl[0]["t"]],
+               f"retire {[x['reason'][:50] for x in rt]}, No cancels {cno[:1]}, placed {len(recs('placed'))}")
+        mkr = [x for x in recs("mark") if x["cid"] == cidw]
+        expect("seventh review: after the fill the retired wide-book market writes a 'mark' record every minute "
+               "(best bid of each token without our orders, the mark), the data for the +5/+30/+120 min sale values",
+               len(mkr) >= 10 and all(x["yes_best_bid"] == "0.30" and x["no_best_bid"] == "0.30" for x in mkr)
+               and all(b["t"] - a_["t"] >= RECORD_EVERY_S for a_, b in zip(mkr, mkr[1:])) and mkr[0]["filled_yes"] == "5",
+               f"{len(mkr)} marks, first {mkr[:1]}")
+        # seventh review (major): the wide-book rules hold across runs of one experiment name
+        t_run2 = env.t + 1200
+        env2 = FakeEnv(client, True, t_run2, {cidw: spec(91, half_spread="0.20")})
+        check_msg("seventh review: run 2 (same experiment, +20 min) after a Yes fill in the wide-book market: nothing "
+                  "to quote", lambda: run_cfg(env2, True, [cidw], minutes=15, wide=(0,)), "no market passed")
+        mc2 = [x for x in recs("market-check") if x["verdict"] == "refused"]
+        expect("seventh review: run 2 records the wide-book market as refused (earlier fill, no re-entry) and places "
+               "nothing in it",
+               mc2 and "earlier live run of this experiment had a fill" in mc2[-1]["reason"]
+               and not [x for x in recs("placed") if x["t"] >= t_run2] and not env2.live_orders(),
+               f"{[x['reason'][:70] for x in mc2]}")
+        env3 = FakeEnv(client, True, t_run2 + 60, {cidw: spec(91, half_spread="0.20"), cid2: spec(92, half_spread="0.20")})
+        check_msg("seventh review: a later config naming ANOTHER wide-book market under the same experiment name is "
+                  "refused (at most one per session)",
+                  lambda: run_cfg(env3, True, [cid2], minutes=15, wide=(0,)), "named another wide-book market")
+        expect("seventh review: the refused config placed nothing",
+               not [x for x in recs("placed") if x["t"] >= t_run2] and not env3.live_orders())
+        clean()
+        env = FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20",
+                                                    mid_fn=lambda t: "0.50" if t < T0 + 120 else "0.56")})
+        run_cfg(env, True, [cidw], minutes=10, wide=(0,))
+        envr = FakeEnv(client, True, env.t + 600, {cidw: spec(91, half_spread="0.20")})
+        check_msg("seventh review: run 2 after the wide-book market was retired (no fill) in run 1: refused",
+                  lambda: run_cfg(envr, True, [cidw], minutes=10, wide=(0,)), "no market passed")
+        expect("seventh review: the retire of run 1 is the recorded reason; nothing placed in run 2",
+               "retired it" in ([x for x in recs("market-check") if x["verdict"] == "refused"] or [{"reason": ""}])[-1]["reason"]
+               and not [x for x in recs("placed") if x["t"] >= envr.t - 1] and not envr.live_orders())
+        clean()
+        env = FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20")})
+        run_cfg(env, True, [cidw], minutes=5, wide=(0,))
+        t_ok = env.t + 600
+        env_ok = FakeEnv(client, True, t_ok, {cidw: spec(91, half_spread="0.20")})
+        s_ok, _ = run_cfg(env_ok, True, [cidw], minutes=5, wide=(0,))
+        n_ok = len([x for x in recs("placed") if x["t"] >= t_ok])
+        env_mv = FakeEnv(client, True, env_ok.t + 600, {cidw: spec(91, half_spread="0.20", mid="0.56")})
+        check_msg("seventh review rule (c) across runs: run 1 quoted at midpoint 0.50 and stopped with no fill; run 3 "
+                  "finds the others' midpoint at 0.56 (more than one band): refused",
+                  lambda: run_cfg(env_mv, True, [cidw], minutes=5, wide=(0,)), "no market passed")
+        expect("seventh review: a clean earlier run (no fill, no retire, nothing carried) does not block the wide-book "
+               "market (run 2 quoted it), and the moved book of run 3 is the recorded reason",
+               n_ok >= 2 and "since the last order of an earlier run" in
+               ([x for x in recs("market-check") if x["verdict"] == "refused"] or [{"reason": ""}])[-1]["reason"]
+               and not env_mv.live_orders(), f"run 2 placed {n_ok}")
+        s_rf = Session(cfg_w, FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20")}), True,
+                       [dict(pw, wide_ref={"yes": (P("0.50"), P("0.48"))})], T0 + 3600)
+        moved_rf = s_rf.wide_moved(s_rf.markets[0], {"mid": P("0.56"), "yes_target": P("0.54"), "no_target": P("0.42")})
+        s_rf2 = Session(cfg_w, FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20")}), True,
+                        [dict(pw, wide_ref={"yes": (P("0.50"), P("0.48"))})], T0 + 3600)
+        kept_rf = s_rf2.wide_moved(s_rf2.markets[0], {"mid": P("0.52"), "yes_target": P("0.50"), "no_target": P("0.46")})
+        expect("seventh review rule (c) across runs inside the session: before its first order of this run the "
+               "wide-book market is held to the last order of an earlier run (0.50 -> 0.56 retires, 0.50 -> 0.52 not)",
+               moved_rf and s_rf.markets[0].retired and not kept_rf and not s_rf2.markets[0].retired,
+               f"{moved_rf} {kept_rf}")
+        clean()
+        h0 = {"wide_cids": set(), "fills": set(), "retired": set(), "last": {}}
+        expect("seventh review: carried exposure alone (no fill or retire record of this experiment) refuses the "
+               "wide-book market; nothing carried, no history: allowed",
+               "carry exposure" in wide_history_refusal(cidw, h0, {(cidw, "no"): P("4.80")})
+               and wide_history_refusal(cidw, h0, {}) == "")
+        # seventh review (minor): own orders closed in the last minute still taken out of the wide book
+        s_st = Session(cfg_w, FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20")}), True, [dict(pw)],
+                       T0 + 3600)
+        m_st = s_st.markets[0]
+        q_st = Quote("k1", cidw, "yes", m_st.token("yes"), P("0.48"), P(20), P("0.50"), T0, 0, status="posted",
+                     order_id="o1", closed=True, cancelled=True)
+        m_st.quotes.append(q_st)
+        o1 = s_st.own_prices(m_st, T0 + 10)
+        o2 = s_st.own_prices(m_st, T0 + 40)
+        o3 = s_st.own_prices(m_st, T0 + 80)
+        stale = {"bids": [(P("0.30"), P(200)), (P("0.48"), P(20))], "asks": [(P("0.63"), P(200))]}
+        a_st = analyze(stale, {"bids": [], "asks": [(P("0.70"), P(200))]}, o2, {}, P(20), P(20), P("0.035"), P("0.01"),
+                       wide=True)
+        pw_n = dict(pw, wide_book=False)
+        s_n = Session(cfg, FakeEnv(client, True, T0, {cidw: spec(91)}), True, [pw_n], T0 + 3600)
+        s_n.markets[0].quotes.append(Quote("k2", cidw, "yes", "t", P("0.48"), P(20), P("0.50"), T0, 0,
+                                           status="posted", order_id="o2", closed=True))
+        o_n = s_n.own_prices(s_n.markets[0], T0 + 10)
+        expect("seventh review: a just-cancelled own Yes 0.48 the public book still shows is taken out of the wide book "
+               "for 60 s (midpoint 0.465 from the others' 0.30 / 0.63, not 0.555), then no longer; not in other markets",
+               o1["yes"] == [P("0.48")] and o2["yes"] == [P("0.48")] and o3["yes"] == [] and a_st["mid"] == P("0.465")
+               and o_n["yes"] == [], f"{o1} {o2} {o3} {a_st['mid']} {o_n}")
+        clean()
+
+        class FormatBlip(FakeEnv):
+            blips = 0
+
+            def book_version(self, token):
+                if T0 + 1800 <= self.t < T0 + 1900 and FormatBlip.blips == 0:
+                    FormatBlip.blips += 1
+                    raise ConnectionError("simulated one-off blip")
+                return super().book_version(token)
+        env = FormatBlip(client, True, T0, {cid: spec(1)})
+        run_cfg(env, True, [cid], minutes=40)
+        expect("seventh review: one failed book-format read at the 30-minute re-check is read again after "
+               f"{CANCEL_RETRY_S} s; the market is not retired",
+               FormatBlip.blips == 1 and not recs("retire") and len(recs("placed")) >= 2,
+               str([x["reason"][:80] for x in recs("retire")]))
+        clean()
+        env = FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20",
+                                                    mid_fn=lambda t: "0.50" if t < T0 + 120 else "0.56")})
+        s, r = run_cfg(env, True, [cidw], minutes=10, wide=(0,))
+        rt = recs("retire")
+        expect("wide book: others' midpoint 0.50 -> 0.56 (more than the band 0.035) retires the market instead of "
+               "re-quoting; nothing left live",
+               rt and "more than one band" in rt[0]["reason"] and len(recs("placed")) == 2 and not env.live_orders(),
+               f"retire {[x['reason'][:70] for x in rt]}, placed {[(x['side'], x['price']) for x in recs('placed')]}")
+        clean()
+        env = FakeEnv(client, True, T0, {cidw: spec(91, half_spread="0.20",
+                                                    mid_fn=lambda t: "0.50" if t < T0 + 120 else "0.53")})
+        s, r = run_cfg(env, True, [cidw], minutes=10, wide=(0,))
+        pl = recs("placed")
+        moves = [abs(P(b["price"]) - P(a_["price"])) for a_ in pl for b in pl if a_["side"] == b["side"]
+                 and b["t"] > a_["t"]]
+        expect("wide book: others' midpoint 0.50 -> 0.53 (within the band): re-quoted once per side, each price "
+               "moved by at most the band, not retired",
+               len(pl) == 4 and moves and max(moves) <= P("0.035") and not recs("retire"),
+               f"placed {[(x['side'], x['price']) for x in pl]}")
 
         # ------------------------------------------------------------------ signed-order guard
         s5 = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)

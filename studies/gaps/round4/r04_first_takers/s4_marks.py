@@ -40,7 +40,7 @@ def ms(s):
     return pd.to_datetime(s, utc=True, errors="coerce").astype("int64") // 10**6 if len(s) else s
 for col in ("createdAt", "endDate", "closedTime", "startDate"):
     x = pd.to_datetime(g[col], utc=True, errors="coerce")
-    g[col + "_ms"] = np.where(x.isna(), -1, x.astype("datetime64[ms]").astype("int64"))
+    g[col + "_ms"] = np.where(x.isna(), -1, x.dt.tz_convert(None).astype("datetime64[ms]").astype("int64"))
 def winner_idx(op):
     try:
         v = [float(x) for x in json.loads(op)]

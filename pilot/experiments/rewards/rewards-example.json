@@ -1,12 +1,12 @@
 {
   "name": "rewards-example",
-  "note": "EXAMPLE ONLY. The three condition ids are PLACEHOLDERS: the program refuses this file until each one is replaced by the condition id (0x + 64 hex) of a market the lab picked and checked. end_utc must be in the future and at most 50 hours after the start.",
+  "note": "EXAMPLE ONLY. The three condition ids are PLACEHOLDERS: the program refuses this file until each one is replaced by the condition id (0x + 64 hex) of a market the lab picked and checked. end_utc must be in the future and at most 50 hours after the start. wide_book (default false) may be true for at most one market (addendum 2 of the live rules); it waives only the two-band spread refusal for that market, whose quote worst case is capped at 12 pUSD.",
   "end_utc": "2026-12-03T12:00:00Z",
   "min_daily_rate": 20,
   "requote_ticks": 2,
   "markets": [
-    {"condition_id": "PLACEHOLDER-1-replace-with-a-real-condition-id", "label": "market-1"},
-    {"condition_id": "PLACEHOLDER-2-replace-with-a-real-condition-id", "label": "market-2"},
-    {"condition_id": "PLACEHOLDER-3-replace-with-a-real-condition-id", "label": "market-3"}
+    {"condition_id": "PLACEHOLDER-1-replace-with-a-real-condition-id", "label": "market-1", "wide_book": false},
+    {"condition_id": "PLACEHOLDER-2-replace-with-a-real-condition-id", "label": "market-2", "wide_book": false},
+    {"condition_id": "PLACEHOLDER-3-replace-with-a-real-condition-id", "label": "market-3", "wide_book": false}
   ]
 }

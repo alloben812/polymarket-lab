@@ -135,3 +135,20 @@ for code testing (5 prints in a handful of hours, no sums); the taker-side check
 - Stop computing at 08:26 UTC (165 min after the start). The extraction pass has a deadline of 07:50 UTC; hours after it are not
   processed and the birth window shrinks accordingly (stated in results.md). Memory: one process, books of at most the last 50 h of
   candidate markets; raw files deleted after each hour; new files in `data/round4_r04_first_takers/` kept under 1 GB (checked).
+
+## Addenda written after the freeze (NOTES_IMPL.frozen.md is unchanged; none of these was made after a deciding number was seen; a
+test run of the analysis scripts on the first 38 hours (births of 20 Nov 00h-07h, 06:29 UTC) had run before addendum 2; it only exercised the code and its numbers are not used)
+1. 06:19 UTC. Memory: the first extraction runs reached 4.6-6.9 GB of resident memory on crypto hours (13.6 million candidate rows
+   per hour, because the short-crypto slug markets are most of that file), above the 2.5 GB rule; they were killed and everything was
+   rerun from the first hour. Changes (code only): (a) markets of class `short_crypto_slug` are no longer replayed (their
+   price_change and best_bid_ask rows are dropped at read time); only their prints and resolutions are kept. Consequence for the
+   reported-apart short-crypto class: no pre-print book and no depth for them; their marks are settlement values (these markets live
+   under 24 h by construction; archive `market_resolved` rows give the winner), and their first record is the first print. This
+   departs from section 3 for that class only (marks (a)-(d) for all classes); the deciding classes L and S and esports are
+   unchanged. (b) the event loop runs in blocks of 200,000 events; the allocator is glibc malloc with `malloc_trim` after each
+   file; (c) any error inside a file aborts the whole run (no hour is written with a missing file); (d) the next archive hour
+   is downloaded only when 60% of the bytes of the current hour are processed and each raw file is deleted as soon as it is
+   processed (new files stay under 1 GB; first runs had two or three raw hours on disk at once, peak 850 MB).
+2. 06:38 UTC. s5_tables.py also writes descriptive tables not listed in section 5 (by category, sensitivities, mark sources, top
+   events); none enters the verdict. Table 1 for short crypto comes from the streaming aggregate of `s4_marks.py`
+   (settlement marks only; the +7 d column equals the outcome column there).

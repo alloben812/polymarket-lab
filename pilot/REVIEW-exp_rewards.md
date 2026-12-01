@@ -1,6 +1,40 @@
-# Independent safety review of `pilot/exp_rewards.py` (first to sixth review, 2026-12-01)
+# Independent safety review of `pilot/exp_rewards.py` (first to eighth review, 2026-12-01)
 
-## Current verdict (sixth review, version 1.4): PASS
+## Current verdict (eighth review, version 1.5 after fixes): PASS
+
+There is no blocker and no major finding. There are 2 minor findings (K1, K2) and 3 nits (K3-K5). Details are in
+"Eighth review (version 1.5, after fixes)" at the end of this file.
+
+- J1-J4 of the seventh review are closed. Each new selftest case fails when its rule is taken out on a copy (18
+  reverts). The carried-exposure case, which the builder did not revert, also fails.
+- No cap constant changed. Outside `pilot/` the builder changed nothing. Selftest: **209 checks; ALL PASS**.
+- **Minor K1.** The cross-run history refuses the earlier wide-book market only while the new config still sets
+  `wide_book: true` on it. Suppose run 2 lists the same market with the flag removed, and its book has narrowed to
+  two bands. Then it is quoted as an ordinary market and re-enters the filled side. On a copy, Yes was filled 20 of
+  20 in run 1 and run 2 placed Yes and No again: worst case 19.20 > 12. The session cap of 30 still holds. This needs
+  an operator to edit the config against the protocol. The fix is 3 lines.
+- **Minor K2.** The history is keyed by experiment name, which the builder disclosed. The guide does not tell the
+  operator to keep the name for the whole session.
+
+## Seventh-review verdict (superseded, version 1.5 before fixes): NEEDS_WORK
+
+There is 1 major finding (J1), 3 minor findings (J2-J4) and 2 nits (J5, J6). Details are in "Seventh review
+(version 1.5)" at the end of this file.
+
+- H1-H3 are closed. The format guard and every in-session rule of the wide-book market hold in the fake exchange.
+  Each new rule I took out on a copy made the selftest fail, except one redundant line (J5).
+- No cap constant changed. Outside `pilot/` the builder changed nothing. Selftest: **196 checks; ALL PASS**.
+- **Major J1.** The wide-book rules apply only within one run. A restart forgets them:
+  - After a fill the market is quoted again. In the fake exchange, run 1 had Yes filled 5 of 20 and retired the
+    market. Run 2 places Yes and No again, with Yes back on the filled side, worst case 12.00.
+  - The reference book of rule (c) is lost: run 2 measures moves from whatever book it finds.
+  - Run 2 may also name a different market as wide-book, so one live session can have two.
+
+  The 12 and 30 pUSD caps still hold across runs, because carried exposure is counted. What breaks is rule (b),
+  "no further order in it", and addendum 2's "no re-entry on a filled side". The guide tells the operator to start
+  again after some stops.
+
+## Sixth-review verdict (superseded, version 1.4): PASS
 
 There is no blocker and no major finding. There are 2 minor findings (H1, H2) and 1 nit (H3). Details are in "Sixth
 review (version 1.4)" at the end of this file.
@@ -1145,3 +1179,313 @@ lines 1560-1565).**
 - **H2 table**: `carried_exposure` on 8 hand-written record sets.
 - **Hung-up terminal**: a pty child with a SIGHUP handler that prints; the master closed; both prints succeeded.
 - **Network.** None. No commit, no push.
+
+## Seventh review (version 1.5)
+
+Reviewer: independent, fresh context. I did not write the program, and I edited only this file. Scope: `git diff
+65893ef -- pilot/` (`exp_rewards.py` +410/-37, `EXP-REWARDS.md`, the example config), checked against the seven
+required changes, addendum 2 of the live rules and V2-SIGNING-CHECK.md. Review time 06:32-06:41 UTC by `date -u`.
+
+### Verdict: NEEDS_WORK
+
+1 major (J1), 3 minor (J2-J4), 2 nits (J5, J6). The money caps hold on every path I walked, restarts included. J1
+breaks a wide-book rule that addendum 2 relies on, through a restart the guide itself describes. The fix is small.
+
+### Major
+
+**J1. The wide-book rules are kept in memory only. A restart quotes the market again after a fill, re-enters the
+filled side, and loses the rule (c) reference. A second run can also name a different wide-book market.**
+
+- Where the state lives:
+  - `wide_fill_retire` and the new block in `check_caps` read `m.filled` and `m.retired`. Both are new for every
+    `Session`.
+  - `wide_moved` compares with `m.quotes`, which is empty at the start of a run.
+  - `MAX_WIDE_MARKETS` is checked only inside one config (`parse_config`).
+  - Nothing reads the earlier live records' `fill`, `retire` or `session-start.wide_book_market` for this purpose.
+    `carried_exposure` reads only money.
+- Shown on a scratch copy (fake exchange, two live runs into one record folder):
+  - Run 1: Yes filled 5 of 20, No cancelled with confirmation, retired. Correct.
+  - Run 2, 20 minutes later, same config: the market check says `accepted`. It places **Yes 0.48 x 20 and No
+    0.48 x 20**. Its records show worst case 12.00 = carried 2.40 + 9.60, exactly at the wide cap.
+  - The same with Yes filled in full in run 1: run 2 refuses Yes (19.20 > 12) and places No.
+- What still holds: the 12 pUSD (carried exposure is in `m.worst_case`) and the 30 pUSD.
+- What breaks:
+  - Required change 5(b): "retired for the rest of the session: no further order in it".
+  - Addendum 2: "one fill per side, no re-entry on a filled side". In run 2 the Yes side goes from 5 shares to a
+    possible 25.
+  - Rule (c): "the book it was chosen for is gone". After a restart, moves are measured from the new book, so a
+    market retired for a two-band move is quoted again in the moved book.
+  - Addendum 2: "at most one market of a session". A restart with a config that names another market as wide-book
+    gives the session a second one.
+- Why this path is reachable: protocol.md defines one session of up to 48 hours, and a program run is shorter. The
+  guide tells the operator to "запустить снова" after a clock refusal (EXP-REWARDS.md, around line 379). Stops by
+  API errors, the clock or a crash end a run, not the measurement. The guide's own wording, "до конца запуска"
+  (until the end of the run), is accurate for the code, but the required change and the addendum say "session".
+- Fix (about 15 lines):
+  - At the start of a live run, read the earlier live records of the same experiment `name`.
+  - Refuse a `wide_book` market at the market check (record `refused`, both facts named) when those records hold
+    for its cid any of: a `fill` (assumed fills included), a `retire`, or a non-zero carried exposure. A simpler
+    form refuses on carried exposure > 0 or any `retire` record.
+  - Refuse the config when an earlier `session-start` of the same name has `wide_book_market` set to a different
+    cid.
+  - Selftest: the two-run scenario above. Run 2 must place nothing in the wide market and record the refusal. The
+    other-market config must be refused.
+
+### Minor
+
+**J2. After a fill the addendum-2 report items cannot be computed from the program's records.** Addendum 2 asks
+the report to give, for market A, what each bought position could be sold for at +5, +30 and +120 minutes. A fill
+retires the wide market at once. A retired market only feeds `mark_from_books`, which keeps marks in memory and
+writes no record. So after the fill there is no record of either token's best bid. The builder disclosed that the
+report lacks these lines, but not that the data is missing too. Fix: for a retired market that holds a position,
+write a small `mark` record every `RECORD_EVERY_S`: the best bid of each token without our orders, and the mark. Or
+state before the session that the other window's book record supplies these numbers.
+
+**J3. A non-subtracted own order still moves the wide-book midpoint.** This covers a post-error order without an id
+(disclosed) and a cancelled order the public book still shows for a moment. In a wide book that order is the best
+level by far. On a copy (others 0.37/0.63, mid 0.50 -> 0.52), the book still showed the cancelled own Yes 0.48 for
+60 s, and the next cycle read the midpoint as 0.565 and retired the market. Retiring is the safe outcome. When the
+others' best level is closer, the shift is under one band, and the program re-quotes once toward its own stale order
+(one step, at most one band, at most every 30 s). No money effect beyond that. Fix (optional): subtract every own
+quote that is live or was closed in the last cycle, not only `m.current`. At least name the stale-book case next to
+the post-error case in the disclosed limits.
+
+**J4. A transient read failure of the book format retires the market for the whole run (disclosed design choice).**
+`format_refusal` turns any exception into a refusal, and at the 30-minute re-check that retires the market. One
+network blip at a re-check costs market A for the rest of the run, and with J1 fixed it cannot come back in a later
+run either. That is the safe direction and follows "cannot be read -> refused" literally. Suggest one retry, after
+`CANCEL_RETRY_S`, before refusing at the re-check. The owner may also accept it as is.
+
+### Nits
+
+**J5.** The `wide_fill_retire(m)` call added just before `place` in the re-quote loop
+(`if self.stopping or self.wide_fill_retire(m): return`) is untested. Taking it out passes 196/196. It is redundant:
+`check_caps` refuses any order after a fill (that revert fails), and the next cycle retires the market. Keep it, and
+optionally add a case where the fill becomes known during the other side's re-quote cancel.
+
+**J6.** A re-quote that moves the midpoint by exactly one band can price the new Yes bid at our own still-resting
+No's mirror. Yes is re-quoted before No, and `analyze` subtracts our No from the asks. For example, v 0.04, mid
+0.50 -> 0.54: Yes 0.52 against our No 0.48. Post-only makes the exchange reject it (counted as a rejection), so
+nothing is taken. The same exists for ordinary markets since 1.0.
+
+### Required changes 1-7, checked against the code
+
+| # | Change | Code | Test; revert on my copy |
+| - | - | - | - |
+| 1 | H1 | `handler`: `out()` inside `try/except BaseException: pass`, then `raise KeyboardInterrupt` | "H1: ..."; 1.4 handler back: only H1 FAILs ("swallowed as API error: OSError") |
+| 2 | H2 | `closed_terminal(r)` used for `order` and `cancel` | "H2: ... 9.60" + CANCELED companion 2.40; cancel branch back to `closed is True`: only the 9.60 case FAILs |
+| 3 | H3 | both docstrings reflowed; the 192-character line is gone (lines over 120 characters: 31 -> 29, all older) | cosmetic |
+| 4 | format guard | `signs_v2` = SDK `is_v2_position_id` (the rule `orders.py:119` uses); `format_refusal` in `plan_market` for both tokens before the `books` split, so at the start and every re-check; v2 / absent / other value / failure / not a book / other token handled as required; both readings named | 7 unit cases + session flip + adapter; guard removed: 6 FAIL |
+| 5 | wide book | see the walk below | see below |
+| 6 | guide | caps table (2 rows), waiver note, format row, "Рынок с широким стаканом", "Проверка формата заявки", "Шестой ответ" (H1-H3, 196); example config `wide_book: false` x3 | - |
+| 7 | version | `VERSION = "1.5"`, one-line note | - |
+
+The format guard against real replies: I ran `format_refusal` with `RealEnv.book_version` on the three raw `/book`
+replies saved for V2-SIGNING-CHECK (scratch `vv/net`, read on 2026-12-01). Two v2 books with v2-namespace token ids
+were accepted. One CTF book with no `version` and a CTF id was accepted. The raw reply has `asset_id`, `bids` and
+`asks`, so the adapter's shape checks fit it. The guard does not refuse every market. A mismatch, an unknown value or
+a failed read is refused.
+
+### Wide-book scenarios walked (fake exchange, live mode, others 0.30/0.70 unless noted, band 0.035, min size 20)
+
+Run as extra cases on a scratch copy (`r7/base/exp_rewards_r7.py`). Results:
+
+| Scenario | Result |
+| - | - |
+| Both own orders resting, 20 min | Yes/No 0.48 at 0 s and the GTD refresh at 660 s; every midpoint 0.50; at most 1 live order per token; never chased |
+| Only one own order rests (other side refused by the SDK), each side | builder's case: 1 order in 10 min, midpoint 0.50; Yes or No subtraction removed: FAIL |
+| Yes filled in full | No cancel confirmed, retired, no further order |
+| Yes filled 5/20 | builder's case: same, 2 orders in 15 min |
+| No filled 3/20 while cancels fail | retired; the retired branch keeps cancelling each cycle; no order placed; cancels never confirmed, named at the stop (as before) |
+| Yes rejected at the post once | Yes re-posted after 30 s at 0.48; No unaffected; midpoint 0.50 |
+| Others' midpoint +1 tick (0.51) | no re-quote until the GTD refresh (requote_ticks 2), then 0.49 / 0.47 |
+| +half a band (to 0.515) | Yes left the band, re-quoted 0.48 -> 0.49 at 120 s; No at the refresh 0.46; no retire |
+| +two bands (0.57) | retired ("more than one band"), nothing live |
+| creeping +0.02 a minute | one re-quote, then retired when the move since the No quote passed one band |
+| maker joins inside the band (0.45 x 200, 0.48 x 200 at our price, 0.49 x 200) | midpoint 0.575 / 0.59 / 0.595, retired each time; nothing live |
+| maker joins below the minimum size (x 10) | ignored by the adjusted midpoint, no change |
+| book one-sided for 3 min | both pulled, back at 300 s at the same prices, no retire |
+| restart in the middle | **J1** |
+
+Caps of the wide market: `plan_market` refuses max(Yes, No) above 12 at the quote prices. `check_caps` refuses above
+12 before every order, with fills, resting orders and carried exposure, and refuses any order after a fill or a
+retire. Reverts: the plan cap, the order cap and the after-fill block each FAIL their case. The 12 sits inside the 30:
+`MAX_WORST_CASE_LOSS` is checked first and is unchanged. No wide path skips post-only or `guard_signed`.
+
+### Reverts I ran myself (15, each on its own copy with `exp_bids.py`, `smoke.py` and the example config, full selftest)
+
+| Rule taken out | Result |
+| - | - |
+| `wide_fill_retire` (returns False) | 196, FAILURES: only "Yes filled 5 of 20" |
+| `wide_moved` (returns False) | only "0.50 -> 0.56 retires" |
+| own Yes bid out of the No book's asks | only the analyze unit case |
+| own Yes bid out of the Yes book (old rule, wide path) | 4 FAIL (unit, chase YES, fill-retire, 0.53) |
+| own No bid out of the Yes book (old rule, wide path) | 5 FAIL (incl. 2 older cases and chase NO) |
+| `check_caps` after-fill block | only its case |
+| `check_caps` 12 cap | only its case |
+| `plan_market` 12 cap | only its case |
+| format guard off | 6 FAIL, all format cases |
+| H1 wrapper | only H1 |
+| H2 cancel branch | only the 9.60 case |
+| `set_mark` wide condition | only the mark case |
+| waiver off in the cycle | 5 FAIL |
+| `MAX_WIDE_MARKETS` check | only its case |
+| the second `wide_fill_retire` in the re-quote loop | **ALL PASS** (J5, redundant) |
+
+These agree with the builder's report of 23 reverts.
+
+### Earlier paths, re-checked
+
+- Caps: `git diff 65893ef -- pilot/exp_rewards.py` removes no line that assigns a `MAX_*`, `LOSS_STOP`, `ABSENT_*`,
+  `STRAY_*` or `CANCEL_*` constant. The only removed assignments are `VERSION` and `MARKET_KEYS`. Added:
+  `MAX_WIDE_MARKETS = 1`, `MAX_WIDE_MARKET_WORST = Decimal("12")`, `CLOB_BOOK_URL`. No flag or config key sets them.
+  Unknown keys are still refused, and a non-bool `wide_book` is refused.
+- Shutdown: unchanged apart from H1. The G1/G4/F1 cases pass.
+- Cross-run count: unchanged apart from H2. The R1/F2/F3/G3 cases pass.
+- The No-book subtraction now applies to every market. All 163 older cases still pass with it. It can only remove
+  our own mirrored level from `no_best_ask`, which makes the cross check read the others' book.
+
+### Scope
+
+- `git status` at 06:33 UTC: modified `pilot/exp_rewards.py`, `pilot/EXP-REWARDS.md`,
+  `pilot/experiments/rewards/rewards-example.json` (the builder), and three files under `studies/gaps/round4/` (other
+  agents, not the builder). Nothing is changed under `live/` or `latency/`. `exp_bids.py`, `exp_fav.py`,
+  `exp_release.py`, `smoke.py` and `V2-SIGNING-CHECK.md` are unchanged. There are no untracked files in `pilot/`.
+- I found no home path, wallet address or key in the changed files.
+
+### What I ran
+
+- **Selftest** `cd pilot && .venv/bin/python -I exp_rewards.py selftest`: **196 checks; ALL PASS**.
+- **Scenario copy** with 18 extra wide-book live runs (table above). The 196 checks also pass there.
+- **15 reverts** (table above).
+- **Format guard against the saved raw `/book` replies** (3 markets).
+- **Network.** None. No commit, no push. Scratch files are in `r7/` of the session scratch directory and may be
+  cleaned.
+
+## Eighth review (version 1.5, after fixes)
+
+Reviewer: independent, fresh context. I did not write the program, and I edited only this file. Scope: `git diff
+65893ef -- pilot/` (`exp_rewards.py` +654/-52 against 1.4, of which the seventh-review fixes are about 240 lines),
+`EXP-REWARDS.md` and the example config. I checked it against the seven required changes, addendum 2 of the live
+rules, V2-SIGNING-CHECK.md and findings J1-J6. Review time 06:46-06:53 UTC by `date -u`.
+
+### Verdict: PASS
+
+No blocker and no major finding. 2 minor findings (K1, K2) and 3 nits (K3-K5). On every path I walked, the money
+caps hold: 12 pUSD for the wide-book market while it is flagged, and 30 pUSD for the session across runs and
+experiment names. The program never chases its own order beyond what J3 already named. After a fill it places no
+order in the wide-book market, in this run or a later run of the same name. The format guard lets no mismatched or
+unreadable market through, and it does not refuse every market.
+
+### Seventh-review findings, checked against the current code
+
+| # | Finding | Now | Revert on my copy |
+| - | - | - | - |
+| J1 major | wide-book rules held in memory for one run | `wide_history(name)` reads the earlier live records of the same name: wide cids from session-start `markets[].wide_book` and `wide_book_cid` and accepted market-checks; fills (assumed included); retires; last `placed` (mid, price) per side. `wide_history_refusal` refuses on a fill, a retire or non-zero carried exposure (carried counts across all names). `_cmd_run` refuses a config whose wide market differs from an earlier one, and records `refused` for the market. Rule (c) is seeded from the earlier run at the market check and in `wide_moved`. **Closed**, apart from K1 and K2 | fills branch off: its case FAILs. Retired branch off: 2 FAIL. Carried branch off: its unit case FAILs (the builder did not run this one). Config check off: 2 FAIL. Market-check reference off: 2 FAIL. `wide_ref` not set: 2 FAIL. Seeding in `wide_moved` off: its case FAILs. Each single wide-cid source off: ALL PASS, because the sources are redundant. Both session-start and market-check sources off: 2 FAIL |
+| J2 minor | no data for the +5/+30/+120 min sale values | `mark_from_books` writes a `mark` record every `RECORD_EVERY_S` for a retired market that holds a position. It has each token's best bid without our orders, the marks and the filled shares. The report lines are still missing (disclosed); the data exists. **Closed** | record off: its case FAILs |
+| J3 minor | stale own order moves the wide midpoint | `own_prices`: every own order with an id that is live, and in the wide market also those that closed less than `STALE_OWN_S` = 60 s ago. A post-error order with no id is still not subtracted (disclosed). **Closed**; nit K3 | stale part off: its case FAILs |
+| J4 minor | one format-read blip retires the market | `format_refusal(retry=True)` at the 30-minute re-check: an unreadable format is read again after 5 s, a mismatch is not retried, and the start check has no retry. **Closed** | retry off: its case FAILs |
+| J5 nit | redundant `wide_fill_retire` before `place` | kept, as I suggested | - |
+| J6 nit | Yes at our own No's mirror | kept; post-only covers it | - |
+
+### Minor
+
+**K1. Removing the flag from the earlier wide-book market bypasses the cross-run refusal.** In `_cmd_run`,
+`wide_history_refusal` runs only `if mk.get("wide_book")`. The other-market check runs only `if wide_cfg and other`.
+So in a later run of the same name, a config that lists the earlier wide-book market **without** `wide_book: true`,
+and names no other wide market, passes both checks. If the book has narrowed to two bands, the market passes the
+ordinary checks and is quoted as an ordinary market. Then neither the 12 pUSD cap nor "no re-entry on a filled side"
+applies to it. On a scratch copy (fake exchange, one record folder):
+
+- Run 1: wide market, Yes filled 20 of 20, retired.
+- Run 2, 20 minutes later: the same cid without the flag, book at ±0.01. It placed Yes 0.48 x 20 and No 0.48 x 20,
+  then again at the GTD refresh, with recorded worst case **19.20** (carried 9.60 + 9.60).
+
+With a 5 of 20 fill the worst case was 12.00. The 30 pUSD session cap holds, because the carried exposure is
+counted. The path needs an operator to edit the config, which protocol.md does not allow during a session, and a
+narrowed book. That is why I rate it minor and not major.
+
+Fix (about 3 lines): in `_cmd_run`, apply `wide_history_refusal` to every config market whose cid is in
+`hist["wide_cids"]`, flagged or not. Or refuse the config when `hist["wide_cids"]` is non-empty and differs from
+`set(wide_cfg)`, which also covers the case of no wide market. Add the two-run case above.
+
+**K2. History keyed by experiment name; the guide does not say to keep the name.** The builder disclosed this. I
+confirmed it on the copy. After run 1 retired the wide market for a two-band move (no fill, nothing carried), run 2
+under a new `name` quoted the moved book (Yes 0.54 / No 0.42). With a fill, the rename does not help, because carried
+exposure covers all names and run 2 was refused. So no money cap is affected. The rules that a rename defeats are
+rule (c), "retired for the session" without a fill, and "at most one wide market per session". Fix: one sentence in
+EXP-REWARDS.md ("one session of the live rules = one experiment name; do not change `name` between its runs"). As an
+alternative, read the history of all names for the `wide_cids` and `retired` sets.
+
+### Nits
+
+**K3.** In the wide market, a GTD refresh at the same price leaves both the stale and the new own order in
+`own_prices` (`[0.48, 0.48]`). `analyze` then subtracts the size twice at 0.48. Suppose another maker of 20 has joined
+at our price. On the copy, the bid book 0.30 x 200 / 0.48 x 40 read midpoint 0.50 and adjusted bid 0.30. The others'
+0.48 was hidden for up to 60 s, which only delays the retire that this maker should cause (true midpoint 0.59). It
+has no money effect: post-only, and no new price is chosen from it beyond one band.
+
+**K4.** EXP-REWARDS.md, "Рынок с широким стаканом", second bullet: "рынок до конца запуска выбывает". The next
+paragraph, and now the code, make it last for the whole session (all runs of the name). Wording only.
+
+**K5.** H3 asked to reflow long docstrings. The seventh-review fix added a 164-character line in the `analyze`
+docstring ("...closed less than STALE_OWN_S ago (live mode; ..."). Lines over 120 characters: 31 in 1.4, 37 now. The
+other new ones are selftest lines.
+
+### Wide-book scenarios, re-walked after the fixes (fake exchange, live mode)
+
+| Scenario | Result |
+| - | - |
+| Both own orders resting | unchanged from the seventh review: midpoint 0.50 every minute, never chased (builder cases pass) |
+| Only one own order rests (each side) | one order in 10 min, midpoint 0.50, not retired (case passes; `own_prices` now also covers adopted orders and unconfirmed cancels) |
+| Yes filled 5/20 and 20/20 | No cancelled with confirmation, retired, `mark` record every minute; run 2 of the same name: market check `refused` ("had a fill"), nothing placed |
+| Yes rejected at the post | a rejected quote is skipped as the rule (c) reference; the reference falls back to the earlier run's last order, or none |
+| Others' book +1 tick / +half band / +two bands | unchanged (re-quote / one-band re-quote / retire); across runs: run 3 at 0.56 against run 1's 0.50 is refused at the market check; inside a run, before the first own order, 0.50 -> 0.56 retires and 0.50 -> 0.52 does not |
+| Another maker inside the band | retire (as before); at our exact price after a same-price refresh, delayed up to 60 s (K3) |
+| Book one-sided | pulled, back later, not retired (unchanged) |
+| Restart in the middle | same config: refused after a fill, a retire or carried exposure; seeded rule (c) after a clean stop; another wide market under the same name: config refused; **flag removed: K1**; **name changed: K2** |
+| Run 1 killed with orders resting | run 2 refuses at start (open orders found); a placed key with no terminal record is carried in full, so the wide market is refused |
+
+### Format guard after the retry
+
+`format_refusal` returns the mismatch at once, with no retry. With `retry` an unreadable format is read twice, at
+the re-check only. An unknown `version` value counts as unreadable and is retried and then refused. `signs_v2` is
+the SDK rule. The adapter's shape and token checks are unchanged. The start check has no retry, and a refusal there
+writes a `refused` market-check, not a `retire`, so it does not block later runs. A re-check that still fails after
+the retry writes a `retire`, which blocks the wide market for the session under J1's rule. That is the safe
+direction. The guard-off revert fails all 7 format cases.
+
+### Earlier paths, re-checked
+
+- **Caps.** The diff against 65893ef removes only `VERSION` and `MARKET_KEYS`. It adds `MAX_WIDE_MARKETS = 1`,
+  `MAX_WIDE_MARKET_WORST = 12`, `STALE_OWN_S = 60` and `CLOB_BOOK_URL`. No `MAX_*`, `LOSS_STOP`, `ABSENT_*`,
+  `STRAY_*` or `CANCEL_*` assignment changed. The 12 pUSD check in `check_caps` follows the unchanged 30 pUSD
+  check, and `m.worst_case` includes carried exposure of all names.
+- **Shutdown.** Unchanged apart from H1. H1 revert: only H1 FAILs.
+- **Cross-run count.** `carried_exposure` is unchanged apart from H2. H2 cancel-branch revert: only the 9.60 case
+  FAILs. `wide_history` only reads records and does not touch the count.
+- **Ordinary markets.** `own_prices` now subtracts every live own order with an id, not only `m.current`. That set
+  is the same or more correct (unconfirmed cancels, adopted orders). `mark_from_books` now takes own live orders
+  out before valuing at the midpoint, which is more correct. All 163 older cases pass.
+- `wide_fill_retire` off: 2 FAIL. `wide_moved` off: 3 FAIL. Guard off: 7 FAIL.
+
+### Scope
+
+- `git status` at 06:52 UTC shows the builder's modified files `pilot/exp_rewards.py`, `pilot/EXP-REWARDS.md` and
+  `pilot/experiments/rewards/rewards-example.json`. This file is modified too. Other agents changed or added files
+  under `studies/gaps/round4/r04_first_takers/`, not the builder.
+- `git diff 65893ef` is empty for `live/`, `latency/`, `exp_bids.py`, `exp_fav.py`, `exp_release.py`, `smoke.py`
+  and `V2-SIGNING-CHECK.md`. No untracked files in `pilot/`.
+- I found no home path, wallet address or key in the changed lines.
+
+### What I ran
+
+- **Selftest** `cd pilot && .venv/bin/python -I exp_rewards.py selftest`: **209 checks; ALL PASS**.
+- **18 reverts**, each on its own copy with `exp_bids.py`, `smoke.py` and the example config, full selftest. They
+  are listed in the tables above: J1 sources and branches, J2-J4, H1, H2, guard, `wide_fill_retire`, `wide_moved`.
+  Every one FAILs except the two single wide-cid sources, which are redundant.
+- **Scenario copy** with 4 extra cases: flag removed after a fill (K1, 5/20 and 20/20); rename after a fill
+  (refused through carried exposure); rename after a retire (K2); same-price double subtraction (K3). The 209 checks
+  also pass there.
+- **Network.** None. No commit, no push. Scratch files are in `r8/` of the session scratch directory and may be
+  cleaned.

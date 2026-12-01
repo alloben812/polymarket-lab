@@ -64,15 +64,17 @@ def fetch_hour(tag):
     return res
 
 
-def cand_mask(col, cset):
+def cand_mask(col, cset, bm=None):
+    """bm = (i, K): only markets whose last id byte modulo K is i (memory batches of one big file)"""
+    ok = (lambda x: x in cset) if bm is None else (lambda x: x in cset and x[-1] % bm[1] == bm[0])
     outs = []
     for ch in col.chunks:
         if isinstance(ch.type, pa.DictionaryType):
-            d = np.array([x in cset for x in ch.dictionary.to_pylist()], dtype=bool)
+            d = np.array([ok(x) for x in ch.dictionary.to_pylist()], dtype=bool)
             ii = ch.indices.to_numpy(zero_copy_only=False)
             outs.append(d[ii] if len(d) else np.zeros(len(ii), bool))
         else:
-            outs.append(np.array([x in cset for x in ch.to_pylist()], dtype=bool))
+            outs.append(np.array([ok(x) for x in ch.to_pylist()], dtype=bool))
     return np.concatenate(outs) if outs else np.zeros(0, bool)
 
 
@@ -95,14 +97,14 @@ def best(book):
     return pbb, pbk, abb, abk
 
 
-def proc_file(paths, cat, tag, st, cset, out, cset_rep):
+def proc_file(paths, cat, tag, st, cset, out, cset_rep, batch=None):
     pfs = [pq.ParquetFile(p) for p in paths]
     cols = ["event_type", "timestamp", "recv_lag_ms", "market", "asset_id", "best_bid", "best_ask", "price", "size", "side", "row_ordinal"]
     tabs = []; book_groups = []; res_tabs = []
     for fi, pf in enumerate(pfs):
         for g in range(pf.num_row_groups):
             t = pf.read_row_group(g, columns=cols + ["winning_asset_id"])
-            m = cand_mask(t["market"], cset)
+            m = cand_mask(t["market"], cset, batch)
             if not m.any():
                 continue
             t = t.filter(pa.array(m))
@@ -112,7 +114,7 @@ def proc_file(paths, cat, tag, st, cset, out, cset_rep):
             keep = pc.or_(pc.or_(pc.equal(et, "price_change"), pc.equal(et, "last_trade_price")),
                           pc.or_(pc.equal(et, "best_bid_ask"), pc.equal(et, "market_resolved")))
             # markets that are not replayed (short crypto slugs, reported apart): keep only prints and resolutions
-            rp = cand_mask(t["market"], cset_rep)
+            rp = cand_mask(t["market"], cset_rep, batch)
             bookish = pc.or_(pc.equal(et, "price_change"), pc.equal(et, "best_bid_ask"))
             keep = pc.and_(keep, pc.or_(pa.array(rp), pc.invert(bookish)))
             t = t.filter(keep)
@@ -121,7 +123,7 @@ def proc_file(paths, cat, tag, st, cset, out, cset_rep):
     books = []
     for fi, g in book_groups:
         t = pfs[fi].read_row_group(g, columns=["event_type", "timestamp", "recv_lag_ms", "market", "asset_id", "row_ordinal", "bids", "asks"])
-        m = cand_mask(t["market"], cset_rep)
+        m = cand_mask(t["market"], cset_rep, batch)
         m &= (t["event_type"].cast(pa.string()).to_numpy(zero_copy_only=False) == "book")
         if m.any():
             books.append(t.filter(pa.array(m)))
@@ -155,7 +157,7 @@ def proc_file(paths, cat, tag, st, cset, out, cset_rep):
         tro = T["row_ordinal"].to_numpy()
         tp, tz = f64(T["price"]), f64(T["size"]); tsd = (T["side"].to_numpy(zero_copy_only=False) == "BUY")
         tbb, tbk = f64(T["best_bid"]), f64(T["best_ask"])
-        rep_T = cand_mask(T["market"], cset_rep)
+        rep_T = cand_mask(T["market"], cset_rep, batch)
         wa = T["winning_asset_id"].to_pylist() if (et == 4).any() else None
     inv_m = {v: k for k, v in mk_lookup.items()}; inv_a = {v: k for k, v in as_lookup.items()}
     # book rows
@@ -396,8 +398,10 @@ def main():
     todo = [h for h in hours if h not in st["done"] and not os.path.exists(f"{HR}/{h}.done.json")]
     dl_h, dl_m = map(int, deadline.split(":"))
     q = queue.Queue(maxsize=1)
+    slot = threading.Semaphore(1)
     def producer():
         for h in todo:
+            slot.acquire()          # the next hour is downloaded only after the consumer has worked through most of the current one
             try:
                 r = fetch_hour(h)
             except Exception as ex:
@@ -414,21 +418,38 @@ def main():
         if (now.hour, now.minute) >= (dl_h, dl_m):
             print("deadline reached before", tag, flush=True); break
         if files is None:
-            print("FETCH FAILED", tag, flush=True); continue
+            print("FETCH FAILED", tag, flush=True); slot.release(); continue
         out_all = {"tr": [], "mid": [], "dep": [], "late": {"cid": [], "t": [], "bb": [], "bk": []}, "res": {"cid": [], "t": [], "winner": []}, "fs_new": {}}
         stats = {"tag": tag, "files": []}
-        for cat, paths in files.items():
+        tot_b = sum(os.path.getsize(p) for ps in files.values() for p in ps); done_b = 0; released = False
+        for cat, paths in sorted(files.items(), key=lambda kv: -sum(os.path.getsize(p) for p in kv[1])):
             out = {}
             try:
-                s = proc_file(paths, cat, tag, st, cset, out, cset_rep)
-                s['rss_mb'] = rss_mb()
+                K = 4 if cat == "weather" else 1      # the weather file has ~6 million candidate rows an hour: processed in 4 market batches
+                outs_b = []
+                for bi in range(K):
+                    ob = {}
+                    s = proc_file(paths, cat, tag, st, cset, ob, cset_rep, (bi, K) if K > 1 else None)
+                    s['rss_mb'] = rss_mb(); s['batch'] = bi
+                    gc.collect(); libc.malloc_trim(0)
+                    outs_b.append(ob)
+                    if K > 1: stats["files"].append(s)
+                for ob in outs_b:
+                    for k_ in ("tr", "mid", "dep"): out.setdefault(k_, []).extend(ob.get(k_, []))
+                    for k_ in ("late", "res"):
+                        for kk_, vv_ in ob.get(k_, {}).items(): out.setdefault(k_, {}).setdefault(kk_, []).extend(vv_)
+                    out.setdefault("fs_new", {}).update(ob.get("fs_new", {}))
                 if s['rss_mb'] > 2300: raise MemoryError('rss over 2300 MB')
             except BaseException:
                 import traceback; traceback.print_exc()
                 print("ABORT: error in", tag, cat, "- no silent holes; hour not written", flush=True)
                 os._exit(1)
-            stats["files"].append(s)
+            if K == 1: stats["files"].append(s)
             gc.collect(); libc.malloc_trim(0)
+            for p in paths:
+                done_b += os.path.getsize(p); os.remove(p)
+            if not released and done_b > 0.6 * tot_b:
+                released = True; slot.release()
             for k in ("tr", "mid", "dep"):
                 out_all[k] += out.get(k, [])
             for k in ("late", "res"):
@@ -445,8 +466,7 @@ def main():
         for a in dead:
             st["books"].pop(a, None); st["last_adj"].pop(a, None)
         pickle.dump(st, open(stp + ".tmp", "wb")); os.replace(stp + ".tmp", stp)
-        for cat, paths in files.items():
-            for p in paths: os.remove(p)
+        if not released: slot.release()
         try:
             for f in os.listdir(f"{OUT}/raw/{tag}"): os.remove(f"{OUT}/raw/{tag}/{f}")
             os.rmdir(f"{OUT}/raw/{tag}")

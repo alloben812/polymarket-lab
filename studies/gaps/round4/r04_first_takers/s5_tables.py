@@ -76,6 +76,13 @@ NUM.update({"births_deciding": int(len(dec_births)), "births_L": int((dec_births
             "top_event_share_D1": ts1, "side_check_share": side_pct, "mark24_missing_usd_share": float(miss_share),
             "D1_largest_day_share": float(dayshare.max() / dayshare.sum()) if len(dayshare) else None,
             "D1_largest_day": dayshare.idxmax() if len(dayshare) else None})
+Fd = F.assign(day=pd.to_datetime(F["t"], unit="ms", utc=True).dt.strftime("%Y-%m-%d"))
+NUM.update({"markets_with_first_trade": int(F["cid"].nunique()), "market_days_with_first_trade": int(Fd.groupby(["cid", "day"]).ngroups), "calendar_days_with_first_trade": int(Fd["day"].nunique()),
+            "births_with_first_trade_share": float(F["cid"].nunique() / max(1, len(dec_births))),
+            "top_event_share_D3_sells_by_notional": topshare(sells) if len(sells) else None,
+            "top_event_share_D1_by_buy_usd_with_mark": topshare(buys[buys.val24.notna()]) if len(buys) else None})
+dsh = buys.assign(day=pd.to_datetime(buys["t"], unit="ms", utc=True).dt.strftime("%Y-%m-%d")).groupby("day")["usd"].sum().sort_values(ascending=False)
+NUM["D1_top1_top3_day_share"] = [float(dsh.iloc[:1].sum() / dsh.sum()), float(dsh.iloc[:3].sum() / dsh.sum())] if len(dsh) else None
 # verdict, INCONCLUSIVE first
 reasons = []
 if events_with_birth < 20: reasons.append(f"events with a birth {events_with_birth} < 20")
@@ -125,6 +132,16 @@ S1.to_csv(f"{OUT}/sensitivities.csv", index=False)
 table_md(S1, "Sensitivities of the deciding numbers (no verdict attached; buys = D2 side, sells = D3 side)")
 NUM["sensitivities"] = rows
 
+# by category (descriptive)
+catmap = M["cat"].to_dict()
+Fc = F.assign(cat=F["cid"].map(catmap))
+rows = []
+for c_, d in Fc.groupby("cat"):
+    b, s_ = d[d.side == "buy"], d[d.side == "sell"]
+    rows.append({"category": c_, "births": int((dec_births["cat"] == c_).sum()), "events": int(d["ev_key"].nunique()), "buy_usd": b.usd.sum(), "D2": ratio(b), "sell_usd": s_.usd.sum(), "D3": ratio(s_)})
+Tc_ = pd.DataFrame(rows).sort_values("buy_usd", ascending=False)
+Tc_.to_csv(f"{OUT}/by_category.csv", index=False)
+table_md(Tc_, "By category (classes L+S, first trades; descriptive, no verdict attached)")
 # ------------------------------------------------------------------ Table 1
 def agg_block(d, cls_births):
     b, s = d[d.side == "buy"], d[d.side == "sell"]
@@ -193,6 +210,7 @@ cids = sorted(set(cl_)); code = {c: i for i, c in enumerate(cids)}
 mids = []
 for h in sorted(os.path.basename(f)[:13] for f in glob.glob(f"{HR}/*.done.json")):
     t = pq.read_table(f"{HR}/{h}.mid.parquet", columns=["cid", "t", "adj", "pbb", "pbk"])
+    if t.num_rows == 0: continue
     t = t.filter(pc.is_in(t["cid"], value_set=pa.array(cids)))
     if t.num_rows: mids.append(t)
 S = pa.concat_tables(mids).to_pandas()
@@ -235,6 +253,7 @@ T3 = pd.DataFrame(t3); table_md(T3, "Table 3: class L, sum of Yes-token midpoint
 dep = []
 for h in sorted(os.path.basename(f)[:13] for f in glob.glob(f"{HR}/*.done.json")):
     t = pq.read_table(f"{HR}/{h}.dep.parquet")
+    if t.num_rows == 0: continue
     dep.append(t.filter(pc.is_in(t["cid"], value_set=pa.array(births.index.tolist()))))
 Dp = pa.concat_tables(dep).to_pandas()
 Dp = Dp.drop_duplicates("cid", keep="first").merge(births[["cls"]], left_on="cid", right_index=True)

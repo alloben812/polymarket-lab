@@ -129,7 +129,7 @@ def test_actual_london_best_levels_mirror_and_conditional_size_control(tmp_path)
 def test_carry_checkpoint_and_no_future_depth_cross_gap(tmp_path):
     u = universe(tmp_path / "catalog.json")
     a = [["s", 0, 10, [["0.4", "20"]], [["0.7", "22"]]]]
-    l = write_slot(tmp_path, u, 100, [(101, a)], 110, 110, "rotate")
+    ledger = write_slot(tmp_path, u, 100, [(101, a)], 110, 110, "rotate")
     assert replay(tmp_path, "10", 108)["state"] == "observed"
     write_slot(
         tmp_path,
@@ -138,7 +138,7 @@ def test_carry_checkpoint_and_no_future_depth_cross_gap(tmp_path):
         [(120, [["d", 0, 11, [["BUY", "0.4", "21", None, None]]]])],
         122,
         120,
-        cache=l,
+        cache=ledger,
     )
     assert replay(tmp_path, "10", 115)["bids"] == [["0.4", "20"]]
     assert replay(tmp_path, "10", 120)["bids"] == [["0.4", "21"]]
@@ -204,3 +204,69 @@ def test_columnar_stream_restores_exact_clocks_empty_frames_and_trade_order():
     ]
     assert list(unpack_block(json.loads(json.dumps(pack_block(rows))))) == rows
     assert list(unpack_block(pack_block(rows[:1]))) == rows[:1]
+
+
+def test_offline_budget_projection_promotes_boundary_levels_and_keeps_both_outcomes(
+    tmp_path,
+):
+    from .recorder_budget import Projection
+
+    u = universe(tmp_path / "catalog.json")
+    market_a = u.markets[0] | {"study": "RND2-02"}
+    p = Projection([market_a])
+    p.header({"checkpoints": []})
+    seed = [
+        "s",
+        0,
+        1,
+        [["0.2", "63"], ["0.12", "200"]],
+        [["0.25", "200"], ["0.50", "300"], ["0.97", "200"]],
+    ]
+    first = p.event(seed, 100)
+    assert (
+        first[0] == "l"
+        and first[3] == [["0.2", "63"]]
+        and first[4] == [["0.25", "200"]]
+    )
+    assert p.event(["d", 0, 2, [["SELL", "0.97", "300", None, None]]], 110) is None
+    changed = p.event(
+        [
+            "d",
+            0,
+            3,
+            [["SELL", "0.25", "0", None, None], ["BUY", "0.2", "0", None, None]],
+        ],
+        120,
+    )
+    assert [1, "0.50", "300"] in changed[3]
+    assert [0, "0.12", "200"] in changed[3]
+    assert p.event(["d", 0, 1, []], 130) == ["u", 0, 1]
+    msg = ["t", 1, None, "BUY", "0.2", None, None, {}]
+    assert p.event(msg, 131) == msg
+
+
+def test_space_benchmark_one_pass_keeps_all_source_bytes(tmp_path):
+    from .recorder_benchmark import measure
+    from .recorder import raw
+    import zstandard
+
+    u = universe(tmp_path / "catalog.json")
+    h = dict(markets=u.markets, market_sha256=u.digest, checkpoints=[])
+    rows = [
+        ["header", 1000, 2000, h],
+        ["frame", 1010, 2010, [["s", 0, 10, [], []]]],
+        ["heartbeat", 1100, 2100, None],
+        ["end", 1200, 2200, {"confirmed_ns": 1100}],
+    ]
+    path = tmp_path / "legacy.zst"
+    path.write_bytes(
+        zstandard.ZstdCompressor(write_checksum=True).compress(
+            b"".join(raw(r) + b"\n" for r in rows)
+        )
+    )
+    result = measure(path)
+    assert result["old_uncompressed_sha256"] == result["restored_uncompressed_sha256"]
+    assert (
+        result["records"] == 4
+        and result["annual_cap_verification"]["unchanged_precip_events"] == 1
+    )

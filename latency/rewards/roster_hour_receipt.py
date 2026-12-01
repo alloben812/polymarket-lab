@@ -16,38 +16,13 @@ from .quoter_engine import MINUTE
 from .quoter_probe import read_receipt
 from .quoter_report import decision_diagnostics
 from .quoter_selection import read_snapshot, select_portfolio
-from .quoter_store import pack, unpack
-from .quoter_variants import account_home, qualifies
+from .quoter_store import unpack
+from .quoter_variants import account_home, qualifies, verify_decision
 from .trades import slot_path
 
 
 def utc(ms):
     return datetime.fromtimestamp(ms / 1000, UTC).isoformat(timespec="milliseconds")
-
-
-def verify_decision(db, tick, raw, observed, reason, strategy):
-    d = unpack(raw)
-    if reason != "sealed":
-        return d
-    if max(observed, d["evaluated_ms"]) >= tick * MINUTE:
-        raise ValueError("decision was not observed before its boundary")
-    if strategy != "A":
-        base = {
-            k: v
-            for k, v in d.items()
-            if k not in ("intent_sha256", "intent_persisted_ms")
-        }
-        actual = sha256(pack(base)).hexdigest()
-        if (
-            db.execute(
-                "SELECT sha256 FROM intent_commitments WHERE minute=?", (tick,)
-            ).fetchone()
-            != (actual,)
-            or actual != d["intent_sha256"]
-            or not d["evaluated_ms"] <= d["intent_persisted_ms"] < tick * MINUTE
-        ):
-            raise ValueError("decision differs from the pre-boundary commitment")
-    return d
 
 
 def trades(root, start, end):

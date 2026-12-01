@@ -356,6 +356,12 @@ def report(
             detail["decision_diagnostics"] = decision_diagnostics(
                 db, start, end, placements
             )
+            if end - start == 1440:
+                from .selection_capital import report as selection_capital
+
+                detail["selection_capital"] = selection_capital(
+                    db, start, end, campaign_start=campaign_start, variant=variant
+                )
             detail["quote_age_spread"] = breakdown(db, start, end, root=rewards_root)
             detail["exit_depth"] = report_exit_depth(
                 rewards_root, detail["models"], end
@@ -379,6 +385,8 @@ def write_reports(db, home, plan, universe_db=None, *, rewards_root=None):
             current_report = current_report and "decision_diagnostics" in prior.get(
                 "period_detail", {}
             )
+        if name.startswith("day-") and rewards_root is not None:
+            current_report = current_report and "selection_capital" in prior.get("period_detail", {})
         if (
             current_report
             and path.with_suffix(".md").is_file()

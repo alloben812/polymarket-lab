@@ -794,6 +794,10 @@ def render_markdown(data):
                 f"| {k} | {r['cid']} | {r['quotes']}/{r['fills']} | {r['samples']} | "
                 f"{fmt(r['mean_competitor'], 3)} | {fmt(r['mean_share'], 4)} | {fmt(r['gross_known_usd'], 4)} |"
             )
+    if "selection_capital" in data:
+        from .selection_capital import markdown as capital_markdown
+
+        lines.extend(["", capital_markdown(data["selection_capital"])])
     if "quote_age_spread" in data:
         from .age_spread import markdown as age_markdown
 

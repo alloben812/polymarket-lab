@@ -77,6 +77,31 @@ def commit_intent(db, tick, payload, clock):
     return dict(intent_sha256=digest, intent_persisted_ms=persisted_ms)
 
 
+def verify_decision(db, tick, raw, observed, reason, strategy):
+    d = unpack(raw)
+    if reason != "sealed":
+        return d
+    if max(observed, d["evaluated_ms"]) >= tick * 60_000:
+        raise ValueError("decision was not observed before its boundary")
+    if strategy != "A":
+        base = {
+            k: v
+            for k, v in d.items()
+            if k not in ("intent_sha256", "intent_persisted_ms")
+        }
+        actual = sha256(pack(base)).hexdigest()
+        if (
+            db.execute(
+                "SELECT sha256 FROM intent_commitments WHERE minute=?", (tick,)
+            ).fetchone()
+            != (actual,)
+            or actual != d["intent_sha256"]
+            or not d["evaluated_ms"] <= d["intent_persisted_ms"] < tick * 60_000
+        ):
+            raise ValueError("decision differs from the pre-boundary commitment")
+    return d
+
+
 def verify_intents(db):
     if not db.execute(
         "SELECT 1 FROM sqlite_master WHERE name='intent_commitments'"

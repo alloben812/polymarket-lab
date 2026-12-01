@@ -178,7 +178,55 @@ def sample_order(model, acc, cid, m, ts, e=None):
     return [log("sample", model, cid, ts, **fields)]
 
 
-def refresh(state, e):
+def place_candidate(state, acc, row, t, held):
+    """Apply the registered tests in order and reserve the accepted quote."""
+    cid = row["cid"]
+    if not row.get("selected", True):
+        return "not_selected", 0
+    if cid in state["settlements"]:
+        return "already_settled", 0
+    m = acc["markets"].setdefault(cid, market())
+    if m["uncertain"]:
+        return "uncertain_previous_inventory", 0
+    if not row.get("eligible", True):
+        return "ineligible", 0
+    prices = [row.get("yes_bid"), row.get("no_bid")]
+    size, rate, band = row.get("size"), row.get("rate"), row.get("band_cents")
+    if not all(
+        isinstance(x, (int, float)) and isfinite(x) for x in [*prices, size, rate, band]
+    ) or (
+        not all(0 < p < 1 for p in prices)
+        or sum(prices) >= 1 + EPS
+        or size <= 0
+        or rate < 0
+        or band <= 0
+        or row.get("book_ms", t) > t
+    ):
+        return "invalid_quote_inputs", 0
+    qty = m["qty"]
+    live = [qty[0] <= qty[1] + EPS, qty[1] <= qty[0] + EPS]
+    if sum(live) == 1:
+        side = 0 if live[0] else 1
+        if not row.get(("yes_only_inside", "no_only_inside")[side], False):
+            return "remaining_side_outside_band", 0
+    before = locked(m)
+    m["order"] = dict(
+        prices=prices,
+        live=live,
+        size=size,
+        placed=t,
+        rate=rate,
+        band_cents=band,
+        sampled=False,
+    )
+    need = locked(m) - before
+    if held + need > capital_limit(state, acc) + EPS:
+        m["order"] = None
+        return "insufficient_free_capital", 0
+    return "quoted", need
+
+
+def refresh(state, e, *, admissions=None):
     t = e["ts_ms"]
     if state["last_refresh"] == t:
         return []
@@ -205,60 +253,25 @@ def refresh(state, e):
         )
         for r in rows:
             cid = r["cid"]
-            if not r.get("selected", True) or cid in state["settlements"]:
-                continue
-            m = acc["markets"].setdefault(cid, market())
-            if m["uncertain"] or not r.get("eligible", True):
-                continue
-            prices = [r.get("yes_bid"), r.get("no_bid")]
-            size, rate, band = r.get("size"), r.get("rate"), r.get("band_cents")
-            if not all(
-                isinstance(x, (int, float)) and isfinite(x)
-                for x in [*prices, size, rate, band]
-            ):
-                continue
-            if (
-                not all(0 < p < 1 for p in prices)
-                or sum(prices) >= 1 + EPS
-                or size <= 0
-                or rate < 0
-                or band <= 0
-                or r.get("book_ms", t) > t
-            ):
-                continue
-            qty = m["qty"]
-            live = [qty[0] <= qty[1] + EPS, qty[1] <= qty[0] + EPS]
-            if sum(live) == 1:
-                side = 0 if live[0] else 1
-                if not r.get(("yes_only_inside", "no_only_inside")[side], False):
-                    continue
-            before = locked(m)
-            m["order"] = dict(
-                prices=prices,
-                live=live,
-                size=size,
-                placed=t,
-                rate=rate,
-                band_cents=band,
-                sampled=False,
-            )
-            need = locked(m) - before
-            if held + need > capital_limit(state, acc) + EPS:
-                m["order"] = None
-                continue
-            held += need
-            records.append(
-                log(
-                    "quote",
-                    model,
-                    cid,
-                    t,
-                    prices=prices,
-                    live=live.copy(),
-                    size=size,
-                    reserved_usd=locked(m),
+            result, need = place_candidate(state, acc, r, t, held)
+            if admissions is not None:
+                admissions[model][cid] = result
+            if result == "quoted":
+                m = acc["markets"][cid]
+                order = m["order"]
+                held += need
+                records.append(
+                    log(
+                        "quote",
+                        model,
+                        cid,
+                        t,
+                        prices=order["prices"],
+                        live=order["live"].copy(),
+                        size=order["size"],
+                        reserved_usd=locked(m),
+                    )
                 )
-            )
     state["last_refresh"] = t
     return records
 
@@ -502,7 +515,7 @@ def settle(state, e):
     return out
 
 
-def step(state, event):
+def step(state, event, *, admissions=None):
     t = event["ts_ms"]
     if (
         type(t) is not int
@@ -521,9 +534,10 @@ def step(state, event):
             m = acc["markets"].get(cid)
             if m:
                 out += sample_order(model, acc, cid, m, t, event)
+    elif kind == "refresh":
+        out = refresh(state, event, admissions=admissions)
     else:
         handler = {
-            "refresh": refresh,
             "trade": trade,
             "gap": gap,
             "mark": mark,

@@ -7087,7 +7087,7 @@
    "kind": "лежачие заявки и награды",
    "mechanism": "Вариант R15/R4-01: та же минимальная двусторонняя котировка, но выход в первую минуту с чужим баллом ≥ 10 или в возрасте 120 минут; вход с задержкой 1–15 минут после рождения; отбор рождений по признакам, известным при рождении (час, число ног, ставка на ногу, минимальный размер); серии с рождением по расписанию (погода, аренда GPU) ждутся заранее.",
    "markets": "новые рынки с наградой; в архиве 91 рынок 26–27.11 (погода 44, аренда H100/B200 14); рождения крупных пулов 19–06 UTC",
-   "state": "идея",
+   "state": "измерено по стаканам",
    "best_number": "R4-01 (HOLDS): 0–2 ч — награда 450,73 USD, исполнения −4,35 (a) / −9,45 (b) / −26,80 (c); 2–6 ч — 116,44 и −181,11 / −36,90 / −87,12; первые 30 минут — 40,6 % награды шести часов; медиана до чужого балла 10 — 2,36 ч. Всё по формуле, выплата не подтверждена.",
    "source": "критик раунда 3 (1.12.2026, начало 05:29:26 UTC); docs/strategy-pool.md, раздел «Раунд 3 (рождение рынка)»",
    "independent_audit": "нет",
@@ -7111,7 +7111,10 @@
     4,
     5
    ],
-   "judges_scores": "H12: money 3, test 4, operation 3; H19: 2/4/3; H4: 2/3/3; H5: 2/3/3"
+   "judges_scores": "H12: money 3, test 4, operation 3; H19: 2/4/3; H4: 2/3/3; H5: 2/3/3",
+   "updates": [
+    "1.12.2026, 07:54: R4-02 — SHORT по записанному правилу, независимая проверка HOLDS с оговоркой о малом запасе. Короткий заход (выход при первом конкуренте или через 2 часа): итог +372,99 USD при 1 489 долларо-часах залога против +453,25 при 9 238 у шестичасового; 13 исполнений вместо 67; медиана стояния 32,5 минуты; опоздание на 5 минут оставляет 95 % результата. Модельная заявка в минуты без сделок исполниться не может по построению; поведение видимой заявки запись не показывает."
+   ]
   },
   {
    "id": "RND3-02",
@@ -8681,7 +8684,8 @@
   "R3-02 addendum 1": "WORTH A PAPER RUN (audit WEAKENED: rests on zero losses in 103 fills)"
  },
  "round4_results": {
-  "R4-01 (R15)": "CANDIDATE (audit HOLDS): first six hours of new rewarded markets, formula reward 567.17 USD against fills of -46.35 USD on 91 markets of 26-27 Nov; permits nothing with money; the live measurement decides"
+  "R4-01 (R15)": "CANDIDATE (audit HOLDS): first six hours of new rewarded markets, formula reward 567.17 USD against fills of -46.35 USD on 91 markets of 26-27 Nov; permits nothing with money; the live measurement decides",
+  "R4-02 (RND3-01)": "SHORT (audit HOLDS, thin margin 0.823 vs 0.80): leaving at the first competitor or at 2 h keeps 82% of the six-hour net on one sixth of the collateral-hours; 13 fills instead of 67; permits nothing with money"
  },
  "round3": {
   "clock_utc": "2026-12-01 (date -u: начало 05:29:26 UTC)",

@@ -1,5 +1,6 @@
 """Reproduce the bounded Aug 31 gap from sealed minute masks in the crypto archive."""
 
+import argparse
 import gzip
 from hashlib import sha256
 import json
@@ -12,8 +13,8 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
-def read_hour(hour):
-    key = f"2026-08-31T{hour:02d}"
+def read_hour(hour, day="2026-08-31"):
+    key = f"{day}T{hour:02d}"
     manifest_bytes = (OUT / "manifests" / (key + ".json")).read_bytes()
     manifest = json.loads(manifest_bytes)
     (source,) = [f for f in manifest["files"] if f["category"] == "crypto"]
@@ -124,5 +125,54 @@ def measure():
     )
 
 
+def september_control():
+    """Measure a separate date at the UTC minutes fixed by the Aug 31 evidence."""
+    evidence = measure()
+
+    def minutes(clock_value):
+        h, m = map(int, clock_value.split(":"))
+        return 60 * h + m
+
+    start = minutes(evidence["first_absent"])
+    end = minutes(evidence["first_after"])
+    excluded = evidence["bounded_btc"]["third_with_quotes"]
+    minutes_with_print = 0
+    third_btc = {}
+    fingerprints = []
+    for hour in range(start // 60, (end - 1) // 60 + 1):
+        markets, btc, source = read_hour(hour, "2026-09-03")
+        fingerprints.append(source)
+        trade_mask = 0
+        for row in markets.values():
+            trade_mask |= row[3]
+        for minute in range(max(60 * hour, start), min(end, (hour + 1) * 60)):
+            minutes_with_print += bool(trade_mask & (1 << (minute % 60)))
+            if minute % 5 == 2 and clock(minute) not in excluded:
+                slug, (_, quotes, trade_rows) = btc[minute]
+                third_btc[clock(minute)] = dict(
+                    slug=slug, quote_rows=quotes, trade_rows=trade_rows
+                )
+    return dict(
+        date_utc="2026-09-03",
+        from_utc=clock(start),
+        until_exclusive_utc=clock(end),
+        minutes=end - start,
+        crypto_minutes_with_print=minutes_with_print,
+        btc_third_minutes=len(third_btc),
+        third_with_quotes_and_prints=sum(
+            v["quote_rows"] > 0 and v["trade_rows"] > 0 for v in third_btc.values()
+        ),
+        btc_third_by_minute=third_btc,
+        sealed_hours=fingerprints,
+    )
+
+
 if __name__ == "__main__":
-    print(json.dumps(measure(), indent=2))
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--september-control", action="store_true")
+    args = cli.parse_args()
+    print(
+        json.dumps(
+            september_control() if args.september_control else measure(), indent=2
+        )
+    )

@@ -53,13 +53,14 @@
     .work-done{--status-color:var(--ok);--status-fill:var(--ok-bg);--row-fill:var(--done-row)}
     .work-active{--status-color:var(--active);--status-fill:var(--active-bg);--row-fill:var(--active-row)}
     .work-waiting{--status-color:var(--warn);--status-fill:var(--warn-bg);--row-fill:var(--waiting-row)}
-    .work-withdrawn{--status-color:var(--muted);--status-fill:var(--idle-bg);--row-fill:var(--panel)}
+    .work-withdrawn,.work-unknown{--status-color:var(--muted);--status-fill:var(--idle-bg);--row-fill:var(--panel)}
     .task-row,tr.service-row{background:var(--row-fill);box-shadow:inset 4px 0 var(--status-color)}
     .badge.state{color:var(--status-color);background:var(--status-fill)}
     .badge.fresh{color:var(--muted);background:transparent;border:1px solid var(--border)}
     .badge.state::before,.task-tags .badge.state::before{content:"";width:.45rem;height:.45rem;align-self:center;background:currentColor;border-radius:50%}
     .work-done .badge.state::before,.work-done .task-tags .badge.state::before{content:"✓";width:auto;height:auto;background:none;font-weight:800}
-    #work-filter{border:none;margin:0 0 16px;padding:0;min-width:0}
+    #work-filter{position:sticky;top:0;z-index:1;border:0;border-bottom:1px solid var(--border);margin:0 0 16px;padding:6px 0;background:var(--bg);min-width:0}
+    html{scroll-padding-top:6rem}
     .filter-options{display:inline-flex;max-width:100%;flex-wrap:wrap;gap:3px;padding:3px;background:var(--panel);border:1px solid var(--border);border-radius:9px}
     .filter-options label{position:relative;cursor:pointer}
     .filter-options span{display:block;padding:7px clamp(9px,2vw,17px);border-radius:6px;color:var(--muted);font-size:.9rem;font-weight:650}
@@ -70,7 +71,11 @@
     #remaining-count{font:inherit;font-variant-numeric:tabular-nums}
     #work-filter input:focus-visible+span{outline:2px solid var(--active);outline-offset:2px}
     #filter-hint{margin:6px 0 0;color:var(--muted);font-size:.84rem}
-    @media(max-width:390px){.filter-options span{padding:7px 6px;font-size:.85rem}}
+    @media(max-width:390px){
+      .filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+      .filter-options span{text-align:center;padding:6px;font-size:.85rem}
+      html{scroll-padding-top:9rem}
+    }
     .service-heading{margin:0 0 10px;font-size:1.07rem}
     .section-count{font-size:.82rem;font-weight:500;color:var(--muted);white-space:nowrap;margin-inline-start:6px}
     .task-title{gap:3px 7px;line-height:1.3}.task-title h3{margin:0;font-size:.98rem}
@@ -172,11 +177,11 @@
       timeZone:'Europe/Belgrade', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
     });
     const unknown = 'неизвестно';
-    const taskStates = new Set(['по плану','в очереди','взята','идёт','ждёт данных','сдана']);
+    const waitingStates = new Set(['по плану','в очереди','взята','ждёт данных']);
     function taskGroup(state) {
       if (state === 'сдана') return 'done';
       if (state === 'идёт') return 'active';
-      return 'remaining';
+      return waitingStates.has(state) ? 'remaining' : 'unknown';
     }
     function shown(value) {
       if (typeof value === 'string' && value.trim()) return value.trim();
@@ -208,7 +213,7 @@
       li.dataset.taskId = task.id;
       const main = node('div','task-main'), title = node('div','task-title'), tags = node('span','task-tags');
       title.append(node('h3','',shown(task.title)));
-      tags.append(node('span','badge state',done?'Готово':taskStates.has(task.state)?task.state:'Состояние неизвестно'));
+      tags.append(node('span','badge state',done?'Готово':group==='unknown'?'Состояние неизвестно':task.state));
       if (fresh) tags.append(node('span','badge fresh','новое'));
       title.append(tags);
       const source = dated(planned?'Из общего плана':'Из журнала',task.source_utc);

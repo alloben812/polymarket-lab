@@ -577,6 +577,8 @@ def dated_progress(data, result):
             f"Рынков с исходным стаканом — {num(known)} из {num(group.get('markets'))}"
             f" · сообщений о сделках WS — {num(group.get('trades'))}"
         )
+        if isinstance(group.get("two_sided_markets"), int):
+            counter += f" · с ценами покупки и продажи — {num(group['two_sided_markets'])}"
         stamp = utc(group.get("last_data_utc"))
         live_books = (
             bool(known) and recorder.get("state") == "streaming"

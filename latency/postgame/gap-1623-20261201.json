@@ -1,0 +1,219 @@
+{
+  "cutoff_exclusive": "2026-12-01T16:24:00.000000000Z",
+  "windows": [
+    {
+      "last_wire": {
+        "segment": "01796142180028196000.jsonl.zst",
+        "row": 3618,
+        "kind": "price_change",
+        "received": "2026-12-01T16:23:03.680410000Z"
+      },
+      "controls": [
+        {
+          "segment": "01796142180028196000.jsonl.zst",
+          "row": 3619,
+          "kind": "gap",
+          "received": "2026-12-01T16:23:03.680410000Z",
+          "reason": "ConnectionClosedError",
+          "detected": "2026-12-01T16:23:04.412339000Z"
+        }
+      ],
+      "connected": {
+        "segment": "01796142193702728000.jsonl.zst",
+        "row": 1,
+        "kind": "connected",
+        "received": "2026-12-01T16:23:13.834495000Z"
+      },
+      "elapsed_seconds": "10.154085",
+      "first_data": {
+        "segment": "01796142193702728000.jsonl.zst",
+        "row": 2,
+        "kind": "book",
+        "received": "2026-12-01T16:23:13.834495000Z"
+      }
+    }
+  ],
+  "bounded_wire_audit": {
+    "segments": 2,
+    "global_gaps": 1,
+    "suspect_count": 0,
+    "suspect_gaps": [],
+    "last_wire_ns": 1796142209998834000
+  },
+  "files_sha256": {
+    "01796142180028196000.jsonl.zst": "dbd838f38106f6c63752eb47b9f7c70ea8d2e165bf63e088eda067612a51f122",
+    "01796142193702728000.jsonl.zst": "949ed8abd4e2d5f84630db86c3ed8de9a94fd56b5776b15f5f4b07e06e03598b",
+    "01796094840399520000.jsonl.zst": "7611d0b40009ef0cdda05752efe10ff37c59d2f4bd81ee80ca28c20249c48f7e"
+  },
+  "affected_ledger_rows_sha256": "8bc5dd021677df7b84d9c626cea32ff8e203b97a1aed27ef83cddad471231c36",
+  "per_control": [
+    {
+      "segment": "01796142180028196000.jsonl.zst",
+      "markets_receiving_ledger_gap": 193,
+      "newly_unknown_scenario_orders": 12
+    }
+  ],
+  "distinct_markets_with_unknown_fills": 3,
+  "confirmed_positions": {},
+  "per_scenario": {
+    "1000|0.995|conservative": {
+      "unknown_orders": 0,
+      "max_extra_cost_usd": "0",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.995|estimated_cancels": {
+      "unknown_orders": 0,
+      "max_extra_cost_usd": "0",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.990|conservative": {
+      "unknown_orders": 0,
+      "max_extra_cost_usd": "0",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "1000|0.990|estimated_cancels": {
+      "unknown_orders": 0,
+      "max_extra_cost_usd": "0",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.995|conservative": {
+      "unknown_orders": 3,
+      "max_extra_cost_usd": "149.99625",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.995|estimated_cancels": {
+      "unknown_orders": 3,
+      "max_extra_cost_usd": "149.99625",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.990|conservative": {
+      "unknown_orders": 3,
+      "max_extra_cost_usd": "149.98500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    },
+    "5000|0.990|estimated_cancels": {
+      "unknown_orders": 3,
+      "max_extra_cost_usd": "149.98500",
+      "already_filled_orders": 0,
+      "later_placements": 0,
+      "later_skips": {}
+    }
+  },
+  "distinct_markets_with_uncertain_orders": {
+    "since_1151_utc": "2026-12-01T11:51:10.746618000Z",
+    "previous_since_1151": 148,
+    "shared_with_previous_since_1151": 0,
+    "since_1151_including_current": 151,
+    "previous_since_launch": 161,
+    "shared_with_previous_since_launch": 0,
+    "since_launch_including_current": 164,
+    "all_episodes": [
+      {
+        "last_wire": "2026-12-01T07:12:31.391007000Z",
+        "segment": "01796109150000587000.jsonl.zst",
+        "markets": 13,
+        "scenario_orders": 100
+      },
+      {
+        "last_wire": "2026-12-01T11:51:10.746618000Z",
+        "segment": "01796125860009898000.jsonl.zst",
+        "markets": 62,
+        "scenario_orders": 314
+      },
+      {
+        "last_wire": "2026-12-01T14:05:34.201654000Z",
+        "segment": "01796133930004143000.jsonl.zst",
+        "markets": 49,
+        "scenario_orders": 244
+      },
+      {
+        "last_wire": "2026-12-01T14:39:25.325862000Z",
+        "segment": "01796135990097841000.jsonl.zst",
+        "markets": 18,
+        "scenario_orders": 96
+      },
+      {
+        "last_wire": "2026-12-01T16:13:12.031432000Z",
+        "segment": "01796141580025871000.jsonl.zst",
+        "markets": 19,
+        "scenario_orders": 118
+      },
+      {
+        "last_wire": "2026-12-01T16:23:03.680410000Z",
+        "segment": "01796142180028196000.jsonl.zst",
+        "markets": 3,
+        "scenario_orders": 12
+      }
+    ]
+  },
+  "affected_markets": [
+    {
+      "market": "itf-macedo1-tosett1-2026-12-01",
+      "cid": "0x1abb84b19c1eef2d4615361ee945811fd02545add034c22372c5e61230633c69",
+      "quoted_side": "Rafael Tosetto",
+      "action_by_account": {
+        "1000|0.995|conservative": "capital",
+        "1000|0.995|estimated_cancels": "capital",
+        "1000|0.990|conservative": "capital",
+        "1000|0.990|estimated_cancels": "capital",
+        "5000|0.995|conservative": "placed",
+        "5000|0.995|estimated_cancels": "placed",
+        "5000|0.990|conservative": "placed",
+        "5000|0.990|estimated_cancels": "placed"
+      }
+    },
+    {
+      "market": "itf-havila1-orsani1-2026-12-01",
+      "cid": "0x4d76b040d6fd76637a905d4ed409e2891fe48e58c99b9fefd93d43d0392eab84",
+      "quoted_side": "Balthazar Orsanic",
+      "action_by_account": {
+        "1000|0.995|conservative": "capital",
+        "1000|0.995|estimated_cancels": "capital",
+        "1000|0.990|conservative": "capital",
+        "1000|0.990|estimated_cancels": "capital",
+        "5000|0.995|conservative": "placed",
+        "5000|0.995|estimated_cancels": "placed",
+        "5000|0.990|conservative": "placed",
+        "5000|0.990|estimated_cancels": "placed"
+      }
+    },
+    {
+      "market": "itf-panagi1-nepliy1-2026-12-01",
+      "cid": "0xcacd6159c8ae4ea69e8dca8d2ac413c2e52707199e2b269a181eabb9b5ed3b31",
+      "quoted_side": "Elina Nepliy",
+      "action_by_account": {
+        "1000|0.995|conservative": "capital",
+        "1000|0.995|estimated_cancels": "capital",
+        "1000|0.990|conservative": "capital",
+        "1000|0.990|estimated_cancels": "capital",
+        "5000|0.995|conservative": "placed",
+        "5000|0.995|estimated_cancels": "placed",
+        "5000|0.990|conservative": "placed",
+        "5000|0.990|estimated_cancels": "placed"
+      }
+    }
+  ],
+  "ledger_since_interruption_through_cutoff": {
+    "censored": 12,
+    "gap": 193
+  },
+  "first_resumed_segment": {
+    "subscribed_assets": 388,
+    "all_received_books": true,
+    "last_first_book": "2026-12-01T16:23:20.181770000Z"
+  }
+}

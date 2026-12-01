@@ -1,0 +1,663 @@
+[
+  {
+    "utc": "2026-12-01T11:49:00+00:00",
+    "public_sweep": {
+      "minute_utc": "2026-12-01T11:49:00.000+00:00",
+      "current_complete": true,
+      "multi_complete": false,
+      "eligible": 8424,
+      "pairs": 1011,
+      "sweep_sealed_utc": "2026-12-01T11:50:07.845+00:00",
+      "books_complete": false,
+      "sweep_errors": [
+        {
+          "stage": "multi",
+          "reason": "TimeoutError",
+          "retry_after_s": 0
+        },
+        {
+          "stage": "gamma",
+          "reason": "TimeoutError",
+          "retry_after_s": 0
+        },
+        {
+          "stage": "gamma",
+          "reason": "late_response",
+          "retry_after_s": 0
+        }
+      ],
+      "probe_status": "complete",
+      "requested": 19,
+      "received_utc": "2026-12-01T11:49:29.309+00:00",
+      "accepted": 19,
+      "minute_sha256": "4cdc7aade3446e8e4ff9c6b7083a2d7820670e72d9787d9992a2f9910dd2ae43",
+      "probe_sha256": "addd3839b8af99ce4547ca90d63894307b95a509e1449430a5f866edc7a49c14"
+    },
+    "deduplicated_market_minutes": {
+      "observations": {
+        "known": 16
+      },
+      "distinct_cid_minutes": 9,
+      "distinct_by_status": {
+        "known": 9
+      }
+    },
+    "targeted_sample": {
+      "status": "complete",
+      "requested_markets": 19,
+      "valid_pairs": 19,
+      "sent_ms": 1796125769152,
+      "received_ms": 1796125769309,
+      "scheduled_ms": 1796125770000
+    },
+    "decisions": {
+      "A": {
+        "source_minute": 29935428,
+        "decision_blob_sha256": "83320220bcf9df78bb76e399162ad7d1f99898a54caa8d8af1c88a9605ca81c1",
+        "audit_sha256": "6e7079523d957e69a40c3754f3df93fafa29396a0ecadd78ff94c9acc9dad729"
+      },
+      "B": {
+        "source_minute": 29935428,
+        "decision_blob_sha256": "ac2f9779be3261ea9ea3e397b2e4cd59b0ac89638f76d36d163771bf492752f1",
+        "audit_sha256": "fc099961a0483f9737cd6536737b4b825db2cf32d6d44964aa802268bb73146d"
+      },
+      "V": {
+        "source_minute": 29935428,
+        "decision_blob_sha256": "dc38372545ec9a2b7cd7f8d70e00dfe9d6719e6ec2f3c121d29e2937e3453696",
+        "audit_sha256": "fd295266948a09e6a095be2ba70f73ec30a50ccb9ce5ab1c03a30a6d7147edc7"
+      }
+    },
+    "models": {
+      "A/P": {
+        "placements": 1,
+        "fills": 0,
+        "samples": 1,
+        "known_samples": 1
+      },
+      "A/O": {
+        "placements": 1,
+        "fills": 0,
+        "samples": 1,
+        "known_samples": 1
+      },
+      "B/P": {
+        "placements": 4,
+        "fills": 0,
+        "samples": 4,
+        "known_samples": 4
+      },
+      "B/O": {
+        "placements": 3,
+        "fills": 0,
+        "samples": 3,
+        "known_samples": 3
+      },
+      "V/P": {
+        "placements": 4,
+        "fills": 0,
+        "samples": 4,
+        "known_samples": 4
+      },
+      "V/O": {
+        "placements": 3,
+        "fills": 0,
+        "samples": 3,
+        "known_samples": 3
+      }
+    }
+  },
+  {
+    "utc": "2026-12-01T11:50:00+00:00",
+    "public_sweep": {
+      "minute_utc": "2026-12-01T11:50:00.000+00:00",
+      "current_complete": false,
+      "multi_complete": false,
+      "eligible": 5000,
+      "pairs": 0,
+      "sweep_sealed_utc": "2026-12-01T11:50:37.798+00:00",
+      "books_complete": false,
+      "sweep_errors": [
+        {
+          "stage": "current",
+          "reason": "TimeoutError",
+          "retry_after_s": 0
+        }
+      ],
+      "probe_status": "late_response",
+      "requested": 19,
+      "received_utc": "2026-12-01T11:50:31.220+00:00",
+      "accepted": 0,
+      "minute_sha256": "0fb4e8b0bf2438b5ffc43f8a42d8bc17a7cf8f5781c625fdf685f60030884e6a",
+      "probe_sha256": "ce596cc91f3670958659007d9d3bba39613dabbfef0ce123355abb4465f188b6"
+    },
+    "deduplicated_market_minutes": {
+      "observations": {
+        "unknown": 16
+      },
+      "distinct_cid_minutes": 9,
+      "distinct_by_status": {
+        "unknown": 9
+      }
+    },
+    "targeted_sample": {
+      "status": "late_response",
+      "requested_markets": 19,
+      "valid_pairs": 0,
+      "sent_ms": 1796125829158,
+      "received_ms": 1796125831220,
+      "scheduled_ms": 1796125830000
+    },
+    "decisions": {
+      "A": {
+        "source_minute": 29935428,
+        "decision_blob_sha256": "82d9c45fd18ae45e103e81c3635b1782743755c8590e24dc8acb7cd58ac81063",
+        "audit_sha256": "2d7f80b800ecf0033aea7fa14cdb499191e975ff3ab70c11644772f16c4ca0ec"
+      },
+      "B": {
+        "source_minute": 29935428,
+        "decision_blob_sha256": "f548efe9aaeb767403075d1d1dbd88d3bec512ceeeb95491042d2a35d872fffd",
+        "audit_sha256": "71a4a4d5c5e6d97b352b7f6ae438c757d76c0aae1dc7f014d34cfb9c2bea131e"
+      },
+      "V": {
+        "source_minute": 29935428,
+        "decision_blob_sha256": "d15d6d7e972fb927e0c473435cde694daae1864cf345211ba7ed28964eca695c",
+        "audit_sha256": "e7329e1972133bf515d68b4761a8b99ffede1b352d76e0635f8d44c33a60d71f"
+      }
+    },
+    "models": {
+      "A/P": {
+        "placements": 1,
+        "fills": 0,
+        "samples": 1,
+        "known_samples": 0
+      },
+      "A/O": {
+        "placements": 1,
+        "fills": 0,
+        "samples": 1,
+        "known_samples": 0
+      },
+      "B/P": {
+        "placements": 4,
+        "fills": 0,
+        "samples": 4,
+        "known_samples": 0
+      },
+      "B/O": {
+        "placements": 3,
+        "fills": 0,
+        "samples": 3,
+        "known_samples": 0
+      },
+      "V/P": {
+        "placements": 4,
+        "fills": 0,
+        "samples": 4,
+        "known_samples": 0
+      },
+      "V/O": {
+        "placements": 3,
+        "fills": 0,
+        "samples": 3,
+        "known_samples": 0
+      }
+    }
+  },
+  {
+    "utc": "2026-12-01T11:51:00+00:00",
+    "public_sweep": {
+      "minute_utc": "2026-12-01T11:51:00.000+00:00",
+      "current_complete": false,
+      "multi_complete": false,
+      "eligible": 0,
+      "pairs": 0,
+      "sweep_sealed_utc": "2026-12-01T11:51:09.952+00:00",
+      "books_complete": false,
+      "sweep_errors": [
+        {
+          "stage": "current",
+          "reason": "TimeoutError",
+          "retry_after_s": 0
+        }
+      ],
+      "probe_status": "empty_roster",
+      "requested": 0,
+      "received_utc": null,
+      "accepted": 0,
+      "minute_sha256": "8f230698e4e0e7e2a2f2ff2cc6532ce86833a97bcbf6f50ace8e8cbeaf86f9e0",
+      "probe_sha256": "e6480c15bd81608696feeb870cb53bc7aac4e97172e37a45e84f970542869fa0"
+    },
+    "deduplicated_market_minutes": {
+      "observations": {},
+      "distinct_cid_minutes": 0,
+      "distinct_by_status": {}
+    },
+    "targeted_sample": {
+      "status": "empty_roster",
+      "requested_markets": 0,
+      "valid_pairs": 0,
+      "sent_ms": null,
+      "received_ms": null,
+      "scheduled_ms": 1796125890000
+    },
+    "decisions": {
+      "A": {
+        "source_minute": 29935430,
+        "decision_blob_sha256": "354c62b25dfdd115e3fb50d458245608f8f9bef4d3171147db9c44b4bf0b711a",
+        "audit_sha256": "4ff4c301c38409f9369addafbdb96c031464e5572b2cbd06d6ae39e49eeb4554"
+      },
+      "B": {
+        "source_minute": 29935430,
+        "decision_blob_sha256": "d61db307bbad12ddbd3581226265ac55fca72cfc7d3719860c8a4a345d5c4050",
+        "audit_sha256": "e0c4fd8e4ef4eaa2f290717f365187938d3ad75d01f34f05c0da20fd9360e218"
+      },
+      "V": {
+        "source_minute": 29935430,
+        "decision_blob_sha256": "6560862ad0499cb24c8683b1ae3d48c5dc8e90cba910e61a657acb6e7461cef4",
+        "audit_sha256": "d64e4cc7f2722ffa170d6626e69b84a29fe9df1807fbe48e091c901f1d8dd128"
+      }
+    },
+    "models": {
+      "A/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "A/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      }
+    }
+  },
+  {
+    "utc": "2026-12-01T11:52:00+00:00",
+    "public_sweep": {
+      "minute_utc": "2026-12-01T11:52:00.000+00:00",
+      "current_complete": false,
+      "multi_complete": false,
+      "eligible": 0,
+      "pairs": 0,
+      "sweep_sealed_utc": "2026-12-01T11:52:12.261+00:00",
+      "books_complete": false,
+      "sweep_errors": [
+        {
+          "stage": "current",
+          "reason": "TimeoutError",
+          "retry_after_s": 0
+        }
+      ],
+      "probe_status": "empty_roster",
+      "requested": 0,
+      "received_utc": null,
+      "accepted": 0,
+      "minute_sha256": "031072cf2ff309d97ed383ca098e251ca52447c4a93599b1bae780732491c010",
+      "probe_sha256": "3d1f117862c8c887d5c1f2228cd476141a2fee4d8e27d1d5ed22f0f64bac7ce3"
+    },
+    "deduplicated_market_minutes": {
+      "observations": {},
+      "distinct_cid_minutes": 0,
+      "distinct_by_status": {}
+    },
+    "targeted_sample": {
+      "status": "empty_roster",
+      "requested_markets": 0,
+      "valid_pairs": 0,
+      "sent_ms": null,
+      "received_ms": null,
+      "scheduled_ms": 1796125950000
+    },
+    "decisions": {
+      "A": {
+        "source_minute": 29935431,
+        "decision_blob_sha256": "0cb19eb0c90911c4d6649683e2558224cc4fff1d62852b84a5d80da733f0bceb",
+        "audit_sha256": "20264090cd6dbdeac79dc3686cb613b065456b9c3ea0505063f93fb029167aeb"
+      },
+      "B": {
+        "source_minute": 29935431,
+        "decision_blob_sha256": "b45461980f7343a9eab1c4a16e7f9254852d90679dac9fc71169235339c80209",
+        "audit_sha256": "38cc43418d5c5a193f305b949a982fe4c99549437e18e90d9f26b964512131b7"
+      },
+      "V": {
+        "source_minute": 29935431,
+        "decision_blob_sha256": "ef3d4c2605d39d4b04d225b40b333a6598b431aacba6a30a73af5d7d4b0ce7c1",
+        "audit_sha256": "9d97e751c645a979e88c5e5886c08427a3c4566a48e9b0a94bd545b687cb1805"
+      }
+    },
+    "models": {
+      "A/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "A/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      }
+    }
+  },
+  {
+    "utc": "2026-12-01T11:53:00+00:00",
+    "public_sweep": {
+      "minute_utc": "2026-12-01T11:53:00.000+00:00",
+      "current_complete": true,
+      "multi_complete": true,
+      "eligible": 8443,
+      "pairs": 8442,
+      "sweep_sealed_utc": "2026-12-01T11:54:00.160+00:00",
+      "books_complete": false,
+      "sweep_errors": [
+        {
+          "stage": "gamma",
+          "reason": "late_response",
+          "retry_after_s": 0
+        }
+      ],
+      "probe_status": "empty_roster",
+      "requested": 0,
+      "received_utc": null,
+      "accepted": 0,
+      "minute_sha256": "75644609b06a6403c54d7cdbf530c79fac4bf3b437664d239bf3fc37660f8016",
+      "probe_sha256": "f45b23f35ed024e2062266f7321aed79a2abd472277a1ff83355069320cdd2ad"
+    },
+    "deduplicated_market_minutes": {
+      "observations": {},
+      "distinct_cid_minutes": 0,
+      "distinct_by_status": {}
+    },
+    "targeted_sample": {
+      "status": "empty_roster",
+      "requested_markets": 0,
+      "valid_pairs": 0,
+      "sent_ms": null,
+      "received_ms": null,
+      "scheduled_ms": 1796126010000
+    },
+    "decisions": {
+      "A": {
+        "source_minute": 29935432,
+        "decision_blob_sha256": "6bbad919c5e2d8bfdf95afd45ff3dfe1d5a7b13571416ddc5c14259f9f65ce3c",
+        "audit_sha256": "72a0363a8bb848f1df6e28584553fcb8299760311022cd6b730a1bc78fc0ba51"
+      },
+      "B": {
+        "source_minute": 29935432,
+        "decision_blob_sha256": "d10e74214502f6d5483cdba07ea4ffc7c143c7b268520f58d70ce146dd14454d",
+        "audit_sha256": "e758ed2fa59b4b2812307016993a7c5c7cf6525bb58d34135937f8ad981d1b88"
+      },
+      "V": {
+        "source_minute": 29935432,
+        "decision_blob_sha256": "71552221bd1a0e5e7df59c2e9c07223989d090986357f0e4f5280c6ca42bb99a",
+        "audit_sha256": "9cf7cf9109c6fe290e22836b24edf01d7476adeaf2fc4f44d896837298105916"
+      }
+    },
+    "models": {
+      "A/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "A/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      }
+    }
+  },
+  {
+    "utc": "2026-12-01T11:54:00+00:00",
+    "public_sweep": {
+      "minute_utc": "2026-12-01T11:54:00.000+00:00",
+      "current_complete": true,
+      "multi_complete": true,
+      "eligible": 8439,
+      "pairs": 8438,
+      "sweep_sealed_utc": "2026-12-01T11:54:58.699+00:00",
+      "books_complete": false,
+      "sweep_errors": [],
+      "probe_status": "empty_roster",
+      "requested": 0,
+      "received_utc": null,
+      "accepted": 0,
+      "minute_sha256": "ab15fbeef6ce24a985d7e1a8494003ae90d357c8f78d59ca73704210def2d30e",
+      "probe_sha256": "4507385cadac3a917263584beb47abe59c7f21f834160895c41833c4d2b75e5c"
+    },
+    "deduplicated_market_minutes": {
+      "observations": {},
+      "distinct_cid_minutes": 0,
+      "distinct_by_status": {}
+    },
+    "targeted_sample": {
+      "status": "empty_roster",
+      "requested_markets": 0,
+      "valid_pairs": 0,
+      "sent_ms": null,
+      "received_ms": null,
+      "scheduled_ms": 1796126070000
+    },
+    "decisions": {
+      "A": {
+        "source_minute": 29935432,
+        "decision_blob_sha256": "3be338c361610d0e83afac8afc432f19b900c41de48f37c4590afea15af93b4b",
+        "audit_sha256": "4cd35783ed92456cf70777fe93958ac951ee7deab61a30b1ec7c02b6c62e87e7"
+      },
+      "B": {
+        "source_minute": 29935432,
+        "decision_blob_sha256": "d223c0bc9d06f50d68b75c5497df297789305ee59fe1e9905536cf129add9801",
+        "audit_sha256": "f76bbc00e145e1bcf271bb92d006098815046b1f3a355fac83f3bd034b9a01c0"
+      },
+      "V": {
+        "source_minute": 29935432,
+        "decision_blob_sha256": "15e4c06c030ab8e915ef766ad1edab409e8cd284e9905d853c2d4706935119b6",
+        "audit_sha256": "abf60cab2ff20d3aba15a6e8a07d6a4112b352bd16581b21ddb2bc9df25df158"
+      }
+    },
+    "models": {
+      "A/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "A/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "B/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/P": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      },
+      "V/O": {
+        "placements": 0,
+        "fills": 0,
+        "samples": 0,
+        "known_samples": 0
+      }
+    }
+  },
+  {
+    "utc": "2026-12-01T11:55:00+00:00",
+    "public_sweep": {
+      "minute_utc": "2026-12-01T11:55:00.000+00:00",
+      "current_complete": true,
+      "multi_complete": true,
+      "eligible": 8439,
+      "pairs": 8438,
+      "sweep_sealed_utc": "2026-12-01T11:55:57.087+00:00",
+      "books_complete": false,
+      "sweep_errors": [],
+      "probe_status": "partial",
+      "requested": 19,
+      "received_utc": "2026-12-01T11:55:29.253+00:00",
+      "accepted": 17,
+      "minute_sha256": "7b6471486e093be25171fcbd68371fffcf6958168993a6787efe348e90456130",
+      "probe_sha256": "77c661d08cc7191cd6938f4ddb63dc4e56c09014eeb64f6433940985a7b3de20"
+    },
+    "deduplicated_market_minutes": {
+      "observations": {
+        "known": 16
+      },
+      "distinct_cid_minutes": 9,
+      "distinct_by_status": {
+        "known": 9
+      }
+    },
+    "targeted_sample": {
+      "status": "partial",
+      "requested_markets": 19,
+      "valid_pairs": 17,
+      "sent_ms": 1796126129152,
+      "received_ms": 1796126129253,
+      "scheduled_ms": 1796126130000
+    },
+    "decisions": {
+      "A": {
+        "source_minute": 29935433,
+        "decision_blob_sha256": "1a6c16f0a2ffdd46d4d251063539afab533ec4db25c2165ff228cafe880b4461",
+        "audit_sha256": "aa8c1e95722379f72f8750b06841f7b05e6637f3bdf35d48859cd75cbe654511"
+      },
+      "B": {
+        "source_minute": 29935433,
+        "decision_blob_sha256": "58758b3fbd9d19d7947071c9413109f5e0697cdb091fe2f2327db87dce2866ff",
+        "audit_sha256": "5583a77cc5574604d822ec42f2c93cf11fe0a5c96331d4e20cf4a424f42f8aef"
+      },
+      "V": {
+        "source_minute": 29935433,
+        "decision_blob_sha256": "6456646cf4284590d8042b69ee5f5b28034e924fddd054aea86cfdb326d66fd8",
+        "audit_sha256": "502dee161d68e11c46be69a66aa708da709bf852efaf487bf71a2db802abb7d6"
+      }
+    },
+    "models": {
+      "A/P": {
+        "placements": 1,
+        "fills": 0,
+        "samples": 1,
+        "known_samples": 1
+      },
+      "A/O": {
+        "placements": 1,
+        "fills": 0,
+        "samples": 1,
+        "known_samples": 1
+      },
+      "B/P": {
+        "placements": 4,
+        "fills": 0,
+        "samples": 4,
+        "known_samples": 4
+      },
+      "B/O": {
+        "placements": 3,
+        "fills": 0,
+        "samples": 3,
+        "known_samples": 3
+      },
+      "V/P": {
+        "placements": 4,
+        "fills": 0,
+        "samples": 4,
+        "known_samples": 4
+      },
+      "V/O": {
+        "placements": 3,
+        "fills": 0,
+        "samples": 3,
+        "known_samples": 3
+      }
+    }
+  }
+]

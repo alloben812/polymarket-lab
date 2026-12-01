@@ -53,7 +53,7 @@ def public_minute(tick):
         sweep_errors=slot["errors"],
         probe_status=probe["status"],
         requested=probe["requested_markets"],
-        received_utc=utc(probe["received_ms"]),
+        received_utc=utc(probe["received_ms"]) if probe["received_ms"] is not None else None,
         accepted=len(accepted),
         minute_sha256=seal(raw),
         probe_sha256=seal(receipt_path(ROOT / "quoter", tick)),

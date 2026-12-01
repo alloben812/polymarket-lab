@@ -1,0 +1,486 @@
+{
+  "archive_revision": "2409b990b55e0ec107c0720a2d6ab54efac08c09",
+  "control_day": {
+    "categories": {
+      "ai": {
+        "input": {
+          "hour": "2026-08-26T00",
+          "local_manifest_sha256": "f30201ac2044ebd6f5e308cc86c9220625cfaa4268cfcf4d1a23e6d8252520de",
+          "mask_sha256": "423d426fdc4971cdf601eb3bf15cc8ed280993e1618855098d3e2041af188faa",
+          "parquet_sha256": "75bf41fc4efe7bc88a2ad710641e0c350a3c95cf87161602e04d6cec5f12ab3e",
+          "rows": 1789903,
+          "summary_sha256": "ec869877841eb442cffc31896d689fa1c9a5aee2cecc85d66161c7036aa14f2b"
+        },
+        "last_trade_minute_utc": "00:59",
+        "post_quote_markets": 2082,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 88,
+        "post_trade_minutes": 15,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 106,
+        "pre_trade_minutes": 37,
+        "trade_markets_0044": 1,
+        "trade_markets_0045": 31
+      },
+      "business": {
+        "input": {
+          "hour": "2026-08-26T00",
+          "local_manifest_sha256": "f30201ac2044ebd6f5e308cc86c9220625cfaa4268cfcf4d1a23e6d8252520de",
+          "mask_sha256": "bbc3848657cc8baa863fcef26b07bf3da5c90cfb0c7fa27b59572a38f8c61e0b",
+          "parquet_sha256": "48830fda315d0d701c1f8fdcfcfa4057c6b98715adde48de96dcf7322312f4a5",
+          "rows": 136590,
+          "summary_sha256": "0eb2fda98b4e619fc81cb300a93d82f6b0ece17c1627ded86e01511c61db347a"
+        },
+        "last_trade_minute_utc": "00:59",
+        "post_quote_markets": 184,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 2,
+        "post_trade_minutes": 4,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 6,
+        "pre_trade_minutes": 16,
+        "trade_markets_0044": 0,
+        "trade_markets_0045": 0
+      },
+      "crypto": {
+        "input": {
+          "hour": "2026-08-26T00",
+          "local_manifest_sha256": "f30201ac2044ebd6f5e308cc86c9220625cfaa4268cfcf4d1a23e6d8252520de",
+          "mask_sha256": "4caddfc11215c3a3be0289eabbc094b3edded0e05c7d2b7f261395402706f240",
+          "parquet_sha256": "e4ddc36533460772362c86ef225990d2e68dd45a8ba169726099bc9391483d92",
+          "rows": 9055890,
+          "summary_sha256": "5667f6c866c8399510b0490ebccc2da22bfa905bdbb4df073ffd5936486735a3"
+        },
+        "last_trade_minute_utc": "00:59",
+        "post_quote_markets": 6086,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 164,
+        "post_trade_minutes": 15,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 310,
+        "pre_trade_minutes": 45,
+        "trade_markets_0044": 36,
+        "trade_markets_0045": 37
+      },
+      "earnings": {
+        "input": {
+          "hour": "2026-08-26T00",
+          "local_manifest_sha256": "f30201ac2044ebd6f5e308cc86c9220625cfaa4268cfcf4d1a23e6d8252520de",
+          "mask_sha256": "922680581e7db0d859c3a9b4ccee6d5b4024b241e17c2d1007767f086c61d09e",
+          "parquet_sha256": "c52ee76e34df91d06eba651c0450121c6c2e4985692bef75533b010124299eca",
+          "rows": 6404,
+          "summary_sha256": "34dc0439d79132ec156b874ca23c6c1f1972bcf78bdf9d317aef59e119d5493d"
+        },
+        "last_trade_minute_utc": "00:59",
+        "post_quote_markets": 40,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 2,
+        "post_trade_minutes": 2,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 1,
+        "pre_trade_minutes": 2,
+        "trade_markets_0044": 0,
+        "trade_markets_0045": 0
+      },
+      "economy": {
+        "input": {
+          "hour": "2026-08-26T00",
+          "local_manifest_sha256": "f30201ac2044ebd6f5e308cc86c9220625cfaa4268cfcf4d1a23e6d8252520de",
+          "mask_sha256": "f2ac9feaad39eacf08c06ba989550ac502b04d89aeb108dff5ce11e5d7bb7688",
+          "parquet_sha256": "838efe542ea708851b039c054107e308f0393319625e4d98dcf6fda415739805",
+          "rows": 620681,
+          "summary_sha256": "8ba7354dd745875375e8030f83f23f8e39867ab63836a33195b1725cfd18a702"
+        },
+        "last_trade_minute_utc": "00:59",
+        "post_quote_markets": 593,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 22,
+        "post_trade_minutes": 14,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 17,
+        "pre_trade_minutes": 20,
+        "trade_markets_0044": 2,
+        "trade_markets_0045": 2
+      },
+      "elections": {
+        "input": {
+          "hour": "2026-08-26T00",
+          "local_manifest_sha256": "f30201ac2044ebd6f5e308cc86c9220625cfaa4268cfcf4d1a23e6d8252520de",
+          "mask_sha256": "1a4fa6089fc8276d5573d689485ffade47081050b3a8c87a0bcb1706b68122cd",
+          "parquet_sha256": "7e90189b257e3c32f8d1df22c17cbc839528d2acfb4352a9facb48596495c2f9",
+          "rows": 8034451,
+          "summary_sha256": "f121f2b825ad14047be27146bf86c4d853bfb7fc61af64b7bc535b5a256d4c41"
+        },
+        "last_trade_minute_utc": "00:59",
+        "post_quote_markets": 10177,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 148,
+        "post_trade_minutes": 15,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 275,
+        "pre_trade_minutes": 45,
+        "trade_markets_0044": 28,
+        "trade_markets_0045": 24
+      }
+    },
+    "combined": {
+      "post_quote_markets": 19162,
+      "post_trade_markets": 426,
+      "pre_trade_markets": 715
+    },
+    "crypto_elections": {
+      "0000_to_0045": {
+        "any": {
+          "both": 0,
+          "crypto": 6106,
+          "crypto_only": 6106,
+          "elections": 10171,
+          "elections_only": 10171,
+          "union": 16277
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 6062,
+          "crypto_only": 6062,
+          "elections": 10171,
+          "elections_only": 10171,
+          "union": 16233
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 310,
+          "crypto_only": 310,
+          "elections": 275,
+          "elections_only": 275,
+          "union": 585
+        }
+      },
+      "0044": {
+        "any": {
+          "both": 0,
+          "crypto": 2665,
+          "crypto_only": 2665,
+          "elections": 8313,
+          "elections_only": 8313,
+          "union": 10978
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 2665,
+          "crypto_only": 2665,
+          "elections": 8313,
+          "elections_only": 8313,
+          "union": 10978
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 36,
+          "crypto_only": 36,
+          "elections": 28,
+          "elections_only": 28,
+          "union": 64
+        }
+      },
+      "0045": {
+        "any": {
+          "both": 0,
+          "crypto": 2728,
+          "crypto_only": 2728,
+          "elections": 8152,
+          "elections_only": 8152,
+          "union": 10880
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 2728,
+          "crypto_only": 2728,
+          "elections": 8152,
+          "elections_only": 8152,
+          "union": 10880
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 37,
+          "crypto_only": 37,
+          "elections": 24,
+          "elections_only": 24,
+          "union": 61
+        }
+      },
+      "0045_to_0100": {
+        "any": {
+          "both": 0,
+          "crypto": 6093,
+          "crypto_only": 6093,
+          "elections": 10177,
+          "elections_only": 10177,
+          "union": 16270
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 6086,
+          "crypto_only": 6086,
+          "elections": 10177,
+          "elections_only": 10177,
+          "union": 16263
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 164,
+          "crypto_only": 164,
+          "elections": 148,
+          "elections_only": 148,
+          "union": 312
+        }
+      }
+    },
+    "date_utc": "2026-08-26",
+    "markets_in_multiple_categories": 0
+  },
+  "post_utc_half_open": [
+    "00:45",
+    "01:00"
+  ],
+  "pre_utc_half_open": [
+    "00:00",
+    "00:45"
+  ],
+  "receive_clock": "timestamp + recv_lag_ms, UTC",
+  "source_day": {
+    "categories": {
+      "ai": {
+        "input": {
+          "hour": "2026-08-31T00",
+          "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+          "mask_sha256": "49bda91fbd34b64a615865e410cb29d2f31f302834d4f92fcb1377ab11ecc708",
+          "parquet_sha256": "54d5e5302a6c788f28bb0e73f5d8d1d32710bf64976eb627fe5d60f9eaa51acb",
+          "rows": 1223329,
+          "summary_sha256": "5b985f29827af3a61bbffcaf79843af3964cbd000e2a2873815e903517453fd7"
+        },
+        "last_trade_minute_utc": "00:44",
+        "post_quote_markets": 758,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 0,
+        "post_trade_minutes": 0,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 78,
+        "pre_trade_minutes": 38,
+        "trade_markets_0044": 2,
+        "trade_markets_0045": 0
+      },
+      "business": {
+        "input": {
+          "hour": "2026-08-31T00",
+          "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+          "mask_sha256": "1178a8a3b2b8308e2118458e70602890748dd3ae688b4583c712bcde8ab3035a",
+          "parquet_sha256": "170f0d20dd89b9f6e5c9ade27c2a91ddba4d87a438f172fd59e09f8b70c6d338",
+          "rows": 56934,
+          "summary_sha256": "cebf0bc65c49d534466e0441528d4670dcb0fc70c8a7edb2873c2f14af3d81f2"
+        },
+        "last_trade_minute_utc": "00:44",
+        "post_quote_markets": 80,
+        "post_quote_minutes": 12,
+        "post_trade_markets": 0,
+        "post_trade_minutes": 0,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 7,
+        "pre_trade_minutes": 9,
+        "trade_markets_0044": 1,
+        "trade_markets_0045": 0
+      },
+      "crypto": {
+        "input": {
+          "hour": "2026-08-31T00",
+          "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+          "mask_sha256": "10da3bb958bc19798303d2777a8052e5bea5bd5d5051a1779cbd9983520e5f65",
+          "parquet_sha256": "31566bc8dc8b9c3a383af63de953fb7a1b549113dd90b465d7c498b7d7dee503",
+          "rows": 6353882,
+          "summary_sha256": "49c00940282aab868a1a12f49e9220a75fadffe63791210e2e3cdff34b51820c"
+        },
+        "last_trade_minute_utc": "00:44",
+        "post_quote_markets": 2869,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 0,
+        "post_trade_minutes": 0,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 316,
+        "pre_trade_minutes": 45,
+        "trade_markets_0044": 30,
+        "trade_markets_0045": 0
+      },
+      "earnings": {
+        "input": {
+          "hour": "2026-08-31T00",
+          "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+          "mask_sha256": "8874b8a0c16e5f0263fb7b613e941d99fa9e12937f39cceeba83df3e26a9b7c0",
+          "parquet_sha256": "50697e4e104416e0a20af6241cd397d5ccc5a68c5c28dac094f0b060f2414556",
+          "rows": 1109,
+          "summary_sha256": "c19d86bf9fb1e869efda609a4adfcaf60bef8640f2c3151398b882ba1b88aa5f"
+        },
+        "last_trade_minute_utc": "00:12",
+        "post_quote_markets": 7,
+        "post_quote_minutes": 7,
+        "post_trade_markets": 0,
+        "post_trade_minutes": 0,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 1,
+        "pre_trade_minutes": 1,
+        "trade_markets_0044": 0,
+        "trade_markets_0045": 0
+      },
+      "economy": {
+        "input": {
+          "hour": "2026-08-31T00",
+          "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+          "mask_sha256": "912d5f43b966bcfdd19cacfa949fcbc4ee5b79d49fb774954462b9682e8f0a2a",
+          "parquet_sha256": "6deacaa5c67fc0d338740761d8625cd63001a883a2dfc2c4c4b18e7b519cf29f",
+          "rows": 325216,
+          "summary_sha256": "660396d89ffb838e27642ad67d57bbbae9a2fd98374900fb2b64cd317d68176e"
+        },
+        "last_trade_minute_utc": "00:42",
+        "post_quote_markets": 292,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 0,
+        "post_trade_minutes": 0,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 26,
+        "pre_trade_minutes": 30,
+        "trade_markets_0044": 0,
+        "trade_markets_0045": 0
+      },
+      "elections": {
+        "input": {
+          "hour": "2026-08-31T00",
+          "local_manifest_sha256": "49e8183f1c7a13f772dc92042b61d695d0bbb3a5cebf2bbf020c38ac43e7a499",
+          "mask_sha256": "b9146795b3a62bce6118bc90cd689ac02f898a89aaae4ca03ed79320e3f16e65",
+          "parquet_sha256": "ffb9a15aeac9a668e4935f40314f2877aedf20df63f23dd48e99ef27bbbfe4e9",
+          "rows": 4297699,
+          "summary_sha256": "0b961573c811a4cc4aeac333d88dd1e6021d98b6e443daaac7051864c27c15a2"
+        },
+        "last_trade_minute_utc": "00:44",
+        "post_quote_markets": 4590,
+        "post_quote_minutes": 15,
+        "post_trade_markets": 0,
+        "post_trade_minutes": 0,
+        "pre_quote_minutes": 45,
+        "pre_trade_markets": 207,
+        "pre_trade_minutes": 45,
+        "trade_markets_0044": 7,
+        "trade_markets_0045": 0
+      }
+    },
+    "combined": {
+      "post_quote_markets": 8596,
+      "post_trade_markets": 0,
+      "pre_trade_markets": 635
+    },
+    "crypto_elections": {
+      "0000_to_0045": {
+        "any": {
+          "both": 0,
+          "crypto": 5347,
+          "crypto_only": 5347,
+          "elections": 9973,
+          "elections_only": 9973,
+          "union": 15320
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 5347,
+          "crypto_only": 5347,
+          "elections": 9973,
+          "elections_only": 9973,
+          "union": 15320
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 316,
+          "crypto_only": 316,
+          "elections": 207,
+          "elections_only": 207,
+          "union": 523
+        }
+      },
+      "0044": {
+        "any": {
+          "both": 0,
+          "crypto": 1936,
+          "crypto_only": 1936,
+          "elections": 6929,
+          "elections_only": 6929,
+          "union": 8865
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 1936,
+          "crypto_only": 1936,
+          "elections": 6929,
+          "elections_only": 6929,
+          "union": 8865
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 30,
+          "crypto_only": 30,
+          "elections": 7,
+          "elections_only": 7,
+          "union": 37
+        }
+      },
+      "0045": {
+        "any": {
+          "both": 0,
+          "crypto": 387,
+          "crypto_only": 387,
+          "elections": 1424,
+          "elections_only": 1424,
+          "union": 1811
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 383,
+          "crypto_only": 383,
+          "elections": 1424,
+          "elections_only": 1424,
+          "union": 1807
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 0,
+          "crypto_only": 0,
+          "elections": 0,
+          "elections_only": 0,
+          "union": 0
+        }
+      },
+      "0045_to_0100": {
+        "any": {
+          "both": 0,
+          "crypto": 2869,
+          "crypto_only": 2869,
+          "elections": 4590,
+          "elections_only": 4590,
+          "union": 7459
+        },
+        "quotes": {
+          "both": 0,
+          "crypto": 2869,
+          "crypto_only": 2869,
+          "elections": 4590,
+          "elections_only": 4590,
+          "union": 7459
+        },
+        "trades": {
+          "both": 0,
+          "crypto": 0,
+          "crypto_only": 0,
+          "elections": 0,
+          "elections_only": 0,
+          "union": 0
+        }
+      }
+    },
+    "date_utc": "2026-08-31",
+    "markets_in_multiple_categories": 0
+  }
+}

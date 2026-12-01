@@ -13,18 +13,18 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
-def read_sources(key):
+def read_sources(key, category="crypto"):
     manifest_bytes = (OUT / "manifests" / (key + ".json")).read_bytes()
     manifest = json.loads(manifest_bytes)
-    (source,) = [f for f in manifest["files"] if f["category"] == "crypto"]
-    summary_bytes = coverage_path(key, "crypto").read_bytes()
+    (source,) = [f for f in manifest["files"] if f["category"] == category]
+    summary_bytes = coverage_path(key, category).read_bytes()
     summary = json.loads(summary_bytes)
     mask_bytes = part_path(key, source).read_bytes()
     mask = json.loads(gzip.decompress(mask_bytes))
     if not (
         manifest["revision"] == REVISION
         and manifest["hour"] == summary["hour"] == mask["hour"] == key
-        and mask["category"] == summary["category"] == "crypto"
+        and mask["category"] == summary["category"] == category
         and source["sha256"] == mask["sha256"]
         and source["file"] == mask["file"]
         and mask["manifest_sha256"] == manifest["manifest_sha256"]

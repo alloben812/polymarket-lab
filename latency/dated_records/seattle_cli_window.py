@@ -160,7 +160,28 @@ def evidence_at(home, token, mark):
 
 def prints_and_tops(home, token, start, end):
     segments, events, eligible_changes = [], [], []
+    gaps = []
+    prior_confirmed = prior_reason = None
     prior_levels = object()
+
+    def mark_gap(confirmed, reason, next_header):
+        gaps.append(
+            dict(
+                last_confirmed_ns=confirmed,
+                next_header_ns=next_header,
+                first_new_receipt_ns=None,
+                first_valid_depth_ns=None,
+                reason=reason,
+            )
+        )
+        eligible_changes.append(
+            dict(
+                as_of_recv_ns=max(start, confirmed + 1),
+                canonical_last_update_ns=None,
+                eligible_mirrored_no_asks=None,
+            )
+        )
+
     files = sorted((home / "segments").glob("*.jsonl.zst"))
     for i, f in enumerate(files):
         opening = int(f.name.split(".")[0])
@@ -180,17 +201,42 @@ def prints_and_tops(home, token, start, end):
                 yes = u.tokens[market["tokens"][market["canonical"]]]["i"]
                 if token != market["tokens"][1 - market["canonical"]]:
                     raise ValueError("expected the distinct NO token")
-                base = next(q for q in payload["checkpoints"] if q[0] == yes)
-                _, venue, last, top, bids, asks = base
-                depth = Depth([dict(bids), dict(asks)], venue, last, top)
+                if segments and (
+                    session != segments[-1]["session"]
+                    or opening > segments[-1]["end_ns"]
+                ):
+                    if prior_confirmed >= opening:
+                        raise ValueError("overlapping receive clocks at gap")
+                    mark_gap(prior_confirmed, prior_reason, opening)
+                    prior_levels = None
+                depth = Depth()
+                pending = (
+                    gaps[-1]
+                    if gaps and gaps[-1]["first_valid_depth_ns"] is None
+                    else None
+                )
+                base = next((q for q in payload["checkpoints"] if q[0] == yes), None)
+                if base is not None and pending is None:
+                    _, venue, last, top, bids, asks = base
+                    depth = Depth([dict(bids), dict(asks)], venue, last, top)
             if kind == "end":
                 footer = when
+                prior_confirmed = payload.get("confirmed_ns") or opening
+                prior_reason = payload.get("reason")
             if kind == "frame":
                 for update in payload:
                     if update[1] == yes:
                         depth.apply(update, when)
-            if kind in ("frame", "heartbeat") and start <= when < end:
+            if kind in ("frame", "heartbeat") and when < end:
                 book = depth.levels(True)
+                if pending is not None:
+                    if pending["first_new_receipt_ns"] is None:
+                        pending["first_new_receipt_ns"] = when
+                    if book is not None:
+                        pending["first_valid_depth_ns"] = when
+                        pending = None
+                if when < start:
+                    continue
                 levels = (
                     None
                     if book is None
@@ -229,18 +275,19 @@ def prints_and_tops(home, token, start, end):
                 end_ns=footer,
             )
         )
-    if (
-        not segments
-        or segments[0]["first_ns"] > start
-        or segments[-1]["end_ns"] < end
-        or len({s["session"] for s in segments}) != 1
-        or any(b["first_ns"] > a["end_ns"] for a, b in zip(segments, segments[1:]))
-    ):
+    if not segments or segments[0]["first_ns"] > start:
         raise ValueError("requested WS interval not covered")
+    if segments[-1]["end_ns"] < end:
+        # A later sealed segment bounds a known interruption; never extend an open tail.
+        if prior_reason == "rotate" or int(files[-1].name.split(".")[0]) < end:
+            raise ValueError("requested WS interval not covered")
+    if prior_reason != "rotate" and prior_confirmed + 1 < end:
+        mark_gap(prior_confirmed, prior_reason, None)
     return dict(
         segments=segments,
         direct_no_events=events,
         mirrored_eligible_changes=eligible_changes,
+        **({"depth_gaps": gaps} if gaps else {}),
     )
 
 

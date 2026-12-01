@@ -139,6 +139,11 @@ def measure(end=END):
         direct_rest_minute_sha256=doc["live_no_rest"]["minutes_sha256"],
         ws_segments=doc["newly_crossed_seatac_no_tape"]["segments"],
         direct_no_events=doc["newly_crossed_seatac_no_tape"]["direct_no_events"],
+        **(
+            {"ws_depth_gaps": doc["newly_crossed_seatac_no_tape"]["depth_gaps"]}
+            if "depth_gaps" in doc["newly_crossed_seatac_no_tape"]
+            else {}
+        ),
         data_cutoff_utc_exclusive=end,
         continuous_5s_by_mark=evidence,
         scheduled_ticks=formal,

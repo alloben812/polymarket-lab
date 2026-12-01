@@ -40,8 +40,10 @@ Your test: ${t.id}. ${rules(t)} Record the sha256 of protocol.md and round2/COMM
 
 Work in ${ROOT}/studies/gaps/round3/${t.key}/ (scripts, NOTES_IMPL.md, results.md, out/). Large intermediate files go to ${ROOT}/data/${t.key}/ (git-ignored).
 
+A machine restart interrupted the first executor of this run about 18 minutes after it started (launched 2026-12-01 01:15 UTC); it had reported no number. Whatever it left is in the study folder and the data folder. If NOTES_IMPL.frozen.md exists there, it stays the frozen notes: follow it, do not rewrite its decisions, and put anything new into a dated section "After the restart" of NOTES_IMPL.md. Read its scripts critically before reusing them; reuse downloaded and extracted hours only where its own log marks them complete and redo anything half-written; do not trust any partial output table. If the folder holds only protocol.md, start from nothing. Write your intermediate tables to disk as you go, so that another restart loses little.
+
 Order of work:
-1. Write NOTES_IMPL.md with every implementation decision the protocol leaves open BEFORE you compute any deciding number, and save a copy as NOTES_IMPL.frozen.md at that moment.
+1. Write NOTES_IMPL.md with every implementation decision the protocol leaves open BEFORE you compute any deciding number, and save a copy as NOTES_IMPL.frozen.md at that moment (skip this step if the frozen notes already exist).
 2. ${t.extra}
 3. Compute every deciding number and every table the protocol lists. Write results.md in English: the verdict first with every condition and its value, then the tables, then "What would make this untrustworthy" with the checks you did, then "Ideas, not tested". Put small decisive tables into out/ as csv (under 1 MB each), including one row per order or entry so that an auditor can recompute.
 

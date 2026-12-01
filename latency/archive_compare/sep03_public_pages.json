@@ -1,0 +1,303 @@
+{
+  "endpoint": "https://data-api.polymarket.com/v2/trades",
+  "gap_receipt_sha256": "b18334bad1dd44941666ac64b3861e502c4c4e1787f7fd8bd9c38465b641ad8a",
+  "gap_utc_half_open": [
+    "2026-09-03T17:06:00+00:00",
+    "2026-09-03T19:00:00+00:00"
+  ],
+  "interpretation": "У девяти ответов API указал конец выдачи по данному запросу. У остальных трёх проверена только первая страница. Время сравнивалось по фактическим секундам возвращённых сделок. Фильтр taker_only и строки за пределами запрошенного интервала оставляют открытым вопрос о реальном количестве исполнений на площадке. Идентификатор токена в обезличенных строках отсутствует. Хеш обезличенного файла пересчитан, хеш исходного HTTP-тела взят из записи сборщика.",
+  "pages": [
+    {
+      "condition_id": "0xd5b03cdb63dd9ef35386b27a995d9446971ff4108eb334b29524f28a9cbef172",
+      "first_trade_utc": "2026-09-03T16:38:15+00:00",
+      "has_more": true,
+      "last_trade_utc": "2026-09-03T16:44:31+00:00",
+      "observed_utc": "2026-12-01T08:26:56.849184+00:00",
+      "outcome_indices": {
+        "0": 10
+      },
+      "page_rows": 10,
+      "recorded_http_body_sha256": "be1143d9b66c856c03bdcff30d2e9632086c469275cba701b0ae6af7ef3fc771",
+      "rows_before_gap": 10,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "cd23a8bbcc6b7c3d71a320b7303ad45e1de472cfd0659519281358c75d540793",
+      "slug": "btc-updown-5m-1788458400",
+      "window_utc": [
+        "2026-09-03T18:00:00+00:00",
+        "2026-09-03T18:05:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x97275439d98f21f2aa71df63d8f96eef975b090494b5f27ae91596bb9e1608e9",
+      "first_trade_utc": "2026-09-03T16:38:15+00:00",
+      "has_more": true,
+      "last_trade_utc": "2026-09-03T16:44:33+00:00",
+      "observed_utc": "2026-12-01T08:29:17.628345+00:00",
+      "outcome_indices": {
+        "0": 10
+      },
+      "page_rows": 10,
+      "recorded_http_body_sha256": "5eb80ca37dfe8054e444d1ebcc269c7d30a7af805b57d539c4ef37ebaaf96748",
+      "rows_before_gap": 10,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "911662417bf605cae2449690f8a83da2c12ec8558c44238c9f06e94328db1529",
+      "slug": "btc-updown-5m-1788458700",
+      "window_utc": [
+        "2026-09-03T18:05:00+00:00",
+        "2026-09-03T18:10:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0xc4fe5e81189477238d92abfc21f7a0d414a7f425c48f8396eb63367d8f15a4a7",
+      "first_trade_utc": "2026-09-03T16:38:15+00:00",
+      "has_more": true,
+      "last_trade_utc": "2026-09-03T16:44:33+00:00",
+      "observed_utc": "2026-12-01T08:29:18.033492+00:00",
+      "outcome_indices": {
+        "0": 10
+      },
+      "page_rows": 10,
+      "recorded_http_body_sha256": "ea268f98502dda5107531017af805baf19bd9d68f4d478c52eeeb85553cccb51",
+      "rows_before_gap": 10,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "34e5be61cd761f6903b7d7524b7e40db8dd14a93576a7b38466cbc809c725187",
+      "slug": "btc-updown-5m-1788459000",
+      "window_utc": [
+        "2026-09-03T18:10:00+00:00",
+        "2026-09-03T18:15:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0xd1424783f202967455a8db0d6108f0ec7c1546aeaab99a68bbba0fdb8afc6d3d",
+      "first_trade_utc": "2026-09-03T15:26:10+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T16:44:34+00:00",
+      "observed_utc": "2026-12-01T08:29:18.559695+00:00",
+      "outcome_indices": {
+        "0": 8
+      },
+      "page_rows": 8,
+      "recorded_http_body_sha256": "86cdec8b80133163e9fc1a72add2e431a292e97c29eaa4c74d08352728965e33",
+      "rows_before_gap": 8,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "a7618bfccdbb330f6b0cbd55ab761fbacf88b2de17b4229f2184bb3bfec80f60",
+      "slug": "btc-updown-5m-1788459300",
+      "window_utc": [
+        "2026-09-03T18:15:00+00:00",
+        "2026-09-03T18:20:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0xcc40fd5326c329e4252a6da2e821c0502d13bf86b3a594afa0b2eb809818600e",
+      "first_trade_utc": "2026-09-03T15:26:22+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:26:22+00:00",
+      "observed_utc": "2026-12-01T08:29:19.797519+00:00",
+      "outcome_indices": {
+        "0": 1
+      },
+      "page_rows": 1,
+      "recorded_http_body_sha256": "dddc6de8a07d65a0f6d591f184a8275d9d38fcae516372323674a2bf44a1dda6",
+      "rows_before_gap": 1,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "d110b5985219a02390d0797d3c009277953c82bf59fc3f336a12429fd6158db6",
+      "slug": "btc-updown-5m-1788459600",
+      "window_utc": [
+        "2026-09-03T18:20:00+00:00",
+        "2026-09-03T18:25:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x762036b493daa8df8879e66a02c92a02e7a2c8eed8937b5e2018f40e03fcfabb",
+      "first_trade_utc": "2026-09-03T15:27:12+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:27:12+00:00",
+      "observed_utc": "2026-12-01T08:29:22.152178+00:00",
+      "outcome_indices": {
+        "0": 1
+      },
+      "page_rows": 1,
+      "recorded_http_body_sha256": "33173309d0cafccfa07c3737e1ef02544eb51d3163d3c4c6536c13cfd90183e5",
+      "rows_before_gap": 1,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "5fac67f81bc054937f051ce69933a6366225254b5e6659879d911db1d81aad0f",
+      "slug": "btc-updown-5m-1788459900",
+      "window_utc": [
+        "2026-09-03T18:25:00+00:00",
+        "2026-09-03T18:30:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x98aa872d0c20d54918ed8e7d220c0f3a7fc0b7f34702f29f851f730e90f1f93a",
+      "first_trade_utc": "2026-09-03T15:27:28+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:27:28+00:00",
+      "observed_utc": "2026-12-01T08:29:25.670826+00:00",
+      "outcome_indices": {
+        "0": 1
+      },
+      "page_rows": 1,
+      "recorded_http_body_sha256": "05d494db6e6fff6a94be573874f84229a1769a85e262ce7b67c63b8923398575",
+      "rows_before_gap": 1,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "bbd7c8a0d81a0782b0ab45630516de94200d7a5fdf0e19f6b25c3b71c63582b8",
+      "slug": "btc-updown-5m-1788460200",
+      "window_utc": [
+        "2026-09-03T18:30:00+00:00",
+        "2026-09-03T18:35:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x53b7daf095ddf004423a8f265fc2deec4fc5a6541adfb092f8b7aa6cfd6c3e8c",
+      "first_trade_utc": "2026-09-03T15:27:42+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:27:42+00:00",
+      "observed_utc": "2026-12-01T08:29:29.039984+00:00",
+      "outcome_indices": {
+        "0": 1
+      },
+      "page_rows": 1,
+      "recorded_http_body_sha256": "ef8f5698e141dcfec15c072412452d15a7ef10e82fb4cc1afe3d2e377d1cd416",
+      "rows_before_gap": 1,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "76bd88e3959c6681aa10fdec96b2db529a1642c694d7563b1152839b0fe50a9e",
+      "slug": "btc-updown-5m-1788460500",
+      "window_utc": [
+        "2026-09-03T18:35:00+00:00",
+        "2026-09-03T18:40:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x13a5e8b006594680fdf82cd8c1cc8898dd1da82273a15c437ce88373d2a26f70",
+      "first_trade_utc": "2026-09-03T15:28:18+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:28:18+00:00",
+      "observed_utc": "2026-12-01T08:29:30.473826+00:00",
+      "outcome_indices": {
+        "0": 1
+      },
+      "page_rows": 1,
+      "recorded_http_body_sha256": "97f1c4ad261e330ed9236af247358c4a3fe8837be2569de85ca0d040fd4a1d84",
+      "rows_before_gap": 1,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "1c227fd569f07037316658a45d8f29ff303becda313d54b4c6f5037be5d066d4",
+      "slug": "btc-updown-5m-1788460800",
+      "window_utc": [
+        "2026-09-03T18:40:00+00:00",
+        "2026-09-03T18:45:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x5de3917f8a4d12ee4eb2e62f20fd8d74fdc26c6f92a9134be4e4458e9cd58e1d",
+      "first_trade_utc": "2026-09-03T15:28:49+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:28:49+00:00",
+      "observed_utc": "2026-12-01T08:29:30.889784+00:00",
+      "outcome_indices": {
+        "0": 1
+      },
+      "page_rows": 1,
+      "recorded_http_body_sha256": "24bd4bb9c9e52a31d800567368026a2e2a2de73381bfb62b183e830faba6e5a3",
+      "rows_before_gap": 1,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "1abfcec3dd8f69fe39022ec31f2e86f3ead5f880c092f1ac1d00890cbd0673ca",
+      "slug": "btc-updown-5m-1788461100",
+      "window_utc": [
+        "2026-09-03T18:45:00+00:00",
+        "2026-09-03T18:50:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x4798c0f01e227e05fa1063ad65286ae610edc51f0ce11913ace543892ae06503",
+      "first_trade_utc": "2026-09-03T15:29:15+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:29:30+00:00",
+      "observed_utc": "2026-12-01T08:29:31.127489+00:00",
+      "outcome_indices": {
+        "0": 2
+      },
+      "page_rows": 2,
+      "recorded_http_body_sha256": "fb116a6cc217376a1fd1707fb6b88455262a58a41c5e7c5515ce7bee45152abe",
+      "rows_before_gap": 2,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "a1f18290d0844155a1a31d00c1d43a99eec40fb7d3d8b7fa9ca6575a81e6d7d2",
+      "slug": "btc-updown-5m-1788461400",
+      "window_utc": [
+        "2026-09-03T18:50:00+00:00",
+        "2026-09-03T18:55:00+00:00"
+      ]
+    },
+    {
+      "condition_id": "0x2c57f25af9608d8039ca0eebf1fd443c1004d6b177ed6cec49afc2fd8783dfd1",
+      "first_trade_utc": "2026-09-03T15:16:13+00:00",
+      "has_more": false,
+      "last_trade_utc": "2026-09-03T15:29:46+00:00",
+      "observed_utc": "2026-12-01T08:29:31.262090+00:00",
+      "outcome_indices": {
+        "0": 1,
+        "1": 1
+      },
+      "page_rows": 2,
+      "recorded_http_body_sha256": "bb2c248f6af9d32148f62bcc9156b4b0758e1cc649cdf7d3b0938dd376fe9fdf",
+      "rows_before_gap": 2,
+      "rows_in_gap": 0,
+      "rows_in_own_window": 0,
+      "rows_with_token_id": 0,
+      "sanitized_file_sha256": "9b31da7528f476d55a48b5e416f9b179026afb55f881a7f1972b39f386186015",
+      "slug": "btc-updown-5m-1788461700",
+      "window_utc": [
+        "2026-09-03T18:55:00+00:00",
+        "2026-09-03T19:00:00+00:00"
+      ]
+    }
+  ],
+  "query_scope": "First page per condition, limit=10, taker_only=true, own window in epoch seconds",
+  "selection_manifest_sha256": "8d83477bf67a06fbbe93cfad40e97a3be8c1edd9da287f4d7bf635f4c4e78f00",
+  "totals": {
+    "by_continuation": {
+      "more_available": {
+        "pages": 3,
+        "rows": 30
+      },
+      "terminal": {
+        "pages": 9,
+        "rows": 18
+      }
+    },
+    "first_trade_utc": "2026-09-03T15:16:13+00:00",
+    "last_trade_utc": "2026-09-03T16:44:34+00:00",
+    "outcome_indices": {
+      "0": 47,
+      "1": 1
+    },
+    "pages": 12,
+    "rows": 48,
+    "rows_before_gap": 48,
+    "rows_in_gap": 0,
+    "rows_in_own_window": 0,
+    "rows_with_token_id": 0,
+    "rows_with_verified_condition": 48
+  }
+}

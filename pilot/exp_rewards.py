@@ -2508,10 +2508,121 @@ def cmd_selftest(a) -> int:  # noqa: C901
                     self.orders["0x" + "22" * 32] = {"token": tok(1, "no"), "price": D("0.20"), "size": D(20),
                                                      "exp": 0, "t": self.t, "status": "LIVE", "matched": D(0)}
         env = Stray(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=5)
+        sid = "0x" + "22" * 32
+        expect("another open order appears on the market's tokens: cancelled within a minute, in the session, not only "
+               "at the end (review N2; one runner per account)",
+               env.orders[sid]["status"] == "CANCELED" and len(recs("stray")) == 1 and not env.live_orders()
+               and min(t for t, i in env.cancel_log if i == sid) < T0 + 130,
+               f"cancelled at +{min((t for t, i in env.cancel_log if i == sid), default=0) - T0:.0f} s")
+        clean()
+
+        class StrayStuck(Stray):                        # the stray's cancel is never confirmed
+            def cancel(self, ids):
+                self.tries = getattr(self, "tries", 0) + (sid in ids)
+                return FakeEnv.cancel(self, [i for i in ids if i != sid])
+        env = StrayStuck(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=5)
+        expect("stray whose cancel is never confirmed: tried every minute and in every shutdown attempt, recorded once "
+               "(review N6)", len(recs("stray")) == 1 and getattr(env, "tries", 0) >= 6,
+               f"records {len(recs('stray'))}, cancel tries {getattr(env, 'tries', 0)}")
+
+        # worst-case cap at run time: two markets, the second market's order refused
+        clean()
+        wc1, wc2 = "0x" + "d1" * 32, "0x" + "d2" * 32
+        env = FakeEnv(client, True, T0, {wc1: spec(20, min_size="30"),
+                                         wc2: spec(21, min_size="30",
+                                                   mid_fn=lambda t: "0.50" if t < T0 + 100 else "0.62")})
+        s, _ = run_cfg(env, True, [wc1, wc2], minutes=10)
+        sk = [r for r in recs("skip") if "worst-case cap" in r["reason"]]
+        pl = recs("placed")
+        expect("two markets, worst case 14.40 + 14.40 = 28.80 at the start; market 2's midpoint moves to 0.62: its new "
+               "Yes order 30 x 0.60 = 18.00 would make the session's worst case 32.40 > 30 -> not placed, said in the "
+               "record; its No order (10.80) is placed; no placed order ever had a worst case above 30",
+               len(s.markets) == 2 and sk and all(r["cid"] == wc2 and r["side"] == "yes" for r in sk)
+               and "32.40" in sk[0]["reason"]
+               and not any(r["cid"] == wc2 and r["side"] == "yes" and r["price"] == "0.60" for r in pl)
+               and any(r["cid"] == wc2 and r["side"] == "no" and r["price"] == "0.36" for r in pl)
+               and max(D(r["worst_case"]) for r in pl) <= MAX_WORST_CASE_LOSS and not env.live_orders(),
+               f"skips {len(sk)}: {sk[0]['reason'][:120] if sk else ''}")
+
+        # review N1: post-error orders placed just before the market is retired, open orders unreadable in that cycle
+        clean()
+
+        class N1(FakeEnv):
+            def post(self, signed):
+                r = FakeEnv.post(self, signed)
+                if self.t >= T0 + 1780:
+                    raise TimeoutError("read timed out after the request was sent")
+                return r
+
+            def open_orders(self, c):
+                if T0 + 1795 <= self.t < T0 + 1805:
+                    raise ConnectionError("simulated")
+                return super().open_orders(c)
+        env = N1(client, True, T0, {cid: spec(1, mid_fn=lambda t: "0.50" if t < T0 + 1785 else "0.54",
+                                              listed_fn=lambda t: t < T0 + 1795)})
+        s, _ = run_cfg(env, True, [cid], minutes=40)
+        ad = recs("adopted")
+        ct = [t for t, i in env.cancel_log if i in {r["order_id"] for r in ad}]
+        expect("N1: post-error orders of a market retired in the same minute are found by the retired market's "
+               "reconcile and cancelled within a minute, not left until the shutdown",
+               len(recs("retire")) == 1 and len(ad) == 2 and ct and max(ct) < T0 + 1840 and env.t >= T0 + 2390
+               and not env.live_orders(), f"adopted {len(ad)}, cancelled at {[int(t - T0) for t in ct]}")
+
+        # review N2: the exchange stores the order but lists it only 25 s later
+        clean()
+
+        class LateList(FakeEnv):
+            def post(self, signed):
+                FakeEnv.post(self, signed)
+                raise TimeoutError("read timed out after the request was sent")
+
+            def open_orders(self, c):
+                return [o for o in super().open_orders(c) if self.t - self.orders[o["id"]]["t"] >= 25]
+        env = LateList(client, True, T0, {cid: spec(1)})
         s, _ = run_cfg(env, True, [cid], minutes=3)
-        expect("another open order appears on the market's tokens: cancelled at the end (one runner per account)",
-               env.orders["0x" + "22" * 32]["status"] == "CANCELED" and len(recs("stray")) == 1
-               and not env.live_orders())
+        expect("N2: post-error order listed only 25 s late: not written off as filled on the first read; adopted, "
+               "cancelled at the end, no assumed fill",
+               len(recs("adopted")) == 2 and not recs("fill") and s.session_filled() == 0 and not env.live_orders(),
+               f"adopted {len(recs('adopted'))}, fills {len(recs('fill'))}")
+
+        # review N5: the fallback mark takes our own resting remainder out of the bids
+        sm2 = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)
+        mk_ = Mkt(cid, "own", {"size": P(20)})
+        qown = Quote("ko", cid, "yes", "1", P("0.48"), P(20), P("0.5"), T0, 0, status="posted", order_id="0x1",
+                     matched=P(7))
+        mk_.quotes, mk_.current["yes"] = [qown], qown
+        sm2.set_mark(mk_, {"mid": None, "why": "book not two-sided"},
+                     {"bids": [(P("0.48"), P(13))], "asks": []}, {"bids": [], "asks": []})
+        expect("N5: one-sided book, only our own remainder (13 @ 0.48) bids for Yes: marked at 0, not at our own bid",
+               mk_.mark["yes"] == 0, str(mk_.mark))
+
+        # review N4: a second Ctrl+C during the shutdown is ignored
+        clean()
+
+        class CtrlC2(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 100 and not getattr(self, "sent", False):
+                    self.sent = True
+                    os.kill(os.getpid(), _signal.SIGINT)          # first Ctrl+C: stop
+
+            def cancel(self, ids):
+                if getattr(self, "sent", False) and not getattr(self, "sent2", False):
+                    self.sent2 = True
+                    os.kill(os.getpid(), _signal.SIGINT)          # second Ctrl+C while the orders are being cancelled
+                return super().cancel(ids)
+        before = _signal.getsignal(_signal.SIGINT)
+        env = CtrlC2(client, True, T0, {cid: spec(1)})
+        try:
+            s, r = run_cfg(env, True, [cid], minutes=30)
+            why = s.stop_reason
+        except KeyboardInterrupt:
+            r, why = None, "KeyboardInterrupt escaped the shutdown"
+        expect("N4: Ctrl+C, then Ctrl+C again during the cancels: the second is ignored, every order cancelled, exit 130, "
+               "Ctrl+C handler restored", r == 130 and getattr(env, "sent2", False) and env.posted
+               and not env.live_orders() and _signal.getsignal(_signal.SIGINT) == before, f"{why} rc {r}")
 
         # ------------------------------------------------------------------ signed-order guard
         s5 = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)
@@ -2571,8 +2682,8 @@ def cmd_selftest(a) -> int:  # noqa: C901
         # ------------------------------------------------------------------ three markets, report
         clean()
         cids3 = ["0x" + f"{i:02x}" * 32 for i in (0xb1, 0xb2, 0xb3)]
-        env = FakeEnv(client, True, T0, {c: spec(10 + i, mid=["0.30", "0.50", "0.70"][i]) for i, c in
-                                         enumerate(cids3)})
+        env = FakeEnv(client, True, T0, {c: spec(10 + i, mid=["0.30", "0.50", "0.70"][i], min_size="15")
+                                         for i, c in enumerate(cids3)})     # worst case 10.20 + 7.20 + 10.20 = 27.60
         env.fill_rules = [(cids3[0], "no", 300, 20)]
         s, _ = run_cfg(env, True, cids3, minutes=20)
         expect("three markets quoted at once, all cancelled at the end", len(s.markets) == 3 and not env.live_orders()

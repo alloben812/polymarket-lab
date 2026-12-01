@@ -1,0 +1,878 @@
+{
+  "variant": "A",
+  "start_utc": "2026-11-30T22:11:00+00:00",
+  "end_exclusive_utc": "2026-12-01T04:11:00+00:00",
+  "base_report_sha256": "b7ada2719ba0073b1b893456f4f3eed5e126fa387afa2f29813ecfa4be54219b",
+  "quote_age_spread": {
+    "models": {
+      "P": {
+        "total": {
+          "quotes": 1926,
+          "fills": 12,
+          "filled_shares": 300.0,
+          "known_reward_samples": 1899,
+          "unknown_reward_samples": 27,
+          "gross_known_reward_usd": 96.84895479843567
+        },
+        "age": {
+          "lt6h": {
+            "quotes": 1189,
+            "fills": 11,
+            "filled_shares": 280.0,
+            "known_reward_samples": 1168,
+            "unknown_reward_samples": 21,
+            "gross_known_reward_usd": 76.66380553049287
+          },
+          "6h_to_24h": {
+            "quotes": 415,
+            "fills": 1,
+            "filled_shares": 20.0,
+            "known_reward_samples": 415,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 15.768824758888389
+          },
+          "1d_to_3d": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          },
+          "ge3d": {
+            "quotes": 322,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 316,
+            "unknown_reward_samples": 6,
+            "gross_known_reward_usd": 4.416324509054689
+          },
+          "unknown": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        },
+        "spread": {
+          "within_two_bands": {
+            "quotes": 847,
+            "fills": 7,
+            "filled_shares": 170.0,
+            "known_reward_samples": 837,
+            "unknown_reward_samples": 10,
+            "gross_known_reward_usd": 9.992703314634646
+          },
+          "over_two_bands": {
+            "quotes": 1079,
+            "fills": 5,
+            "filled_shares": 130.0,
+            "known_reward_samples": 1062,
+            "unknown_reward_samples": 17,
+            "gross_known_reward_usd": 86.85625148380085
+          },
+          "unknown": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        },
+        "age_and_spread": {
+          "lt6h": {
+            "over_two_bands": {
+              "quotes": 764,
+              "fills": 4,
+              "filled_shares": 110.0,
+              "known_reward_samples": 748,
+              "unknown_reward_samples": 16,
+              "gross_known_reward_usd": 68.42683238115337
+            },
+            "within_two_bands": {
+              "quotes": 425,
+              "fills": 7,
+              "filled_shares": 170.0,
+              "known_reward_samples": 420,
+              "unknown_reward_samples": 5,
+              "gross_known_reward_usd": 8.236973149339343
+            }
+          },
+          "ge3d": {
+            "within_two_bands": {
+              "quotes": 229,
+              "fills": 0,
+              "filled_shares": 0.0,
+              "known_reward_samples": 224,
+              "unknown_reward_samples": 5,
+              "gross_known_reward_usd": 0.6961803114758731
+            },
+            "over_two_bands": {
+              "quotes": 93,
+              "fills": 0,
+              "filled_shares": 0.0,
+              "known_reward_samples": 92,
+              "unknown_reward_samples": 1,
+              "gross_known_reward_usd": 3.7201441975788123
+            }
+          },
+          "6h_to_24h": {
+            "within_two_bands": {
+              "quotes": 193,
+              "fills": 0,
+              "filled_shares": 0.0,
+              "known_reward_samples": 193,
+              "unknown_reward_samples": 0,
+              "gross_known_reward_usd": 1.0595498538194548
+            },
+            "over_two_bands": {
+              "quotes": 222,
+              "fills": 1,
+              "filled_shares": 20.0,
+              "known_reward_samples": 222,
+              "unknown_reward_samples": 0,
+              "gross_known_reward_usd": 14.70927490506894
+            }
+          }
+        }
+      },
+      "O": {
+        "total": {
+          "quotes": 2057,
+          "fills": 15,
+          "filled_shares": 360.0,
+          "known_reward_samples": 2029,
+          "unknown_reward_samples": 28,
+          "gross_known_reward_usd": 103.40889759778955
+        },
+        "age": {
+          "lt6h": {
+            "quotes": 1258,
+            "fills": 13,
+            "filled_shares": 320.0,
+            "known_reward_samples": 1237,
+            "unknown_reward_samples": 21,
+            "gross_known_reward_usd": 79.39304707999185
+          },
+          "6h_to_24h": {
+            "quotes": 472,
+            "fills": 2,
+            "filled_shares": 40.0,
+            "known_reward_samples": 471,
+            "unknown_reward_samples": 1,
+            "gross_known_reward_usd": 19.45542748411215
+          },
+          "1d_to_3d": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          },
+          "ge3d": {
+            "quotes": 327,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 321,
+            "unknown_reward_samples": 6,
+            "gross_known_reward_usd": 4.560423033685847
+          },
+          "unknown": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        },
+        "spread": {
+          "within_two_bands": {
+            "quotes": 853,
+            "fills": 9,
+            "filled_shares": 210.0,
+            "known_reward_samples": 843,
+            "unknown_reward_samples": 10,
+            "gross_known_reward_usd": 10.053551275055412
+          },
+          "over_two_bands": {
+            "quotes": 1204,
+            "fills": 6,
+            "filled_shares": 150.0,
+            "known_reward_samples": 1186,
+            "unknown_reward_samples": 18,
+            "gross_known_reward_usd": 93.35534632273401
+          },
+          "unknown": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        },
+        "age_and_spread": {
+          "lt6h": {
+            "over_two_bands": {
+              "quotes": 828,
+              "fills": 5,
+              "filled_shares": 130.0,
+              "known_reward_samples": 812,
+              "unknown_reward_samples": 16,
+              "gross_known_reward_usd": 70.98166748468067
+            },
+            "within_two_bands": {
+              "quotes": 430,
+              "fills": 8,
+              "filled_shares": 190.0,
+              "known_reward_samples": 425,
+              "unknown_reward_samples": 5,
+              "gross_known_reward_usd": 8.411379595311027
+            }
+          },
+          "ge3d": {
+            "within_two_bands": {
+              "quotes": 230,
+              "fills": 0,
+              "filled_shares": 0.0,
+              "known_reward_samples": 225,
+              "unknown_reward_samples": 5,
+              "gross_known_reward_usd": 0.7309025336980954
+            },
+            "over_two_bands": {
+              "quotes": 97,
+              "fills": 0,
+              "filled_shares": 0.0,
+              "known_reward_samples": 96,
+              "unknown_reward_samples": 1,
+              "gross_known_reward_usd": 3.829520499987748
+            }
+          },
+          "6h_to_24h": {
+            "within_two_bands": {
+              "quotes": 193,
+              "fills": 1,
+              "filled_shares": 20.0,
+              "known_reward_samples": 193,
+              "unknown_reward_samples": 0,
+              "gross_known_reward_usd": 0.9112691460462974
+            },
+            "over_two_bands": {
+              "quotes": 279,
+              "fills": 1,
+              "filled_shares": 20.0,
+              "known_reward_samples": 278,
+              "unknown_reward_samples": 1,
+              "gross_known_reward_usd": 18.544158338065863
+            }
+          }
+        }
+      }
+    },
+    "age_source": "Gamma market.createdAt at paper placement (UTC)",
+    "spread_source": "public minimum-size bid and ask in the decision source before placement",
+    "reward_basis": "observed paper minute samples, before daily payout threshold"
+  },
+  "exit_depth": {
+    "P": {
+      "as_of_ms": 1796098260000,
+      "observation_window_ms": 60000,
+      "inventory_known": true,
+      "positions": [
+        {
+          "cid": "0x69a9307cbde6d7a77991b27663d1ea499b27995ce27690d3e5c1fa856ea99e4a",
+          "cost_usd": 15.4,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098213047,
+          "first_ms": 1796098213047,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.87,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.8699999999999999,
+              "priced_gross_proceeds_usd": 17.4,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 17.4,
+          "gross_pnl_usd": 1.9999999999999982,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+          "cost_usd": 26.0,
+          "yes_shares": 0.0,
+          "no_shares": 50.0,
+          "source": "half_minute_probe",
+          "book_ms": 1796098229169,
+          "first_ms": 1796098229169,
+          "fee_rate": null,
+          "outcomes": {
+            "no": {
+              "status": "complete",
+              "requested_shares": 50.0,
+              "priced_shares": 50.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.26,
+                  "shares": 20.0
+                },
+                {
+                  "price": 0.25,
+                  "shares": 30.0
+                }
+              ],
+              "vwap": 0.254,
+              "priced_gross_proceeds_usd": 12.7,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 12.7,
+          "gross_pnl_usd": -13.3,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0xeed5013a4667c690e17cfd2101b8c42c55cd2fe2fcfa9f8bb27590293deb4a23",
+          "cost_usd": 26.0,
+          "yes_shares": 50.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098210573,
+          "first_ms": 1796098210573,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 50.0,
+              "priced_shares": 50.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.6,
+                  "shares": 50.0
+                }
+              ],
+              "vwap": 0.6,
+              "priced_gross_proceeds_usd": 30.0,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 30.0,
+          "gross_pnl_usd": 4.0,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "cost_usd": 5.8,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098210573,
+          "first_ms": 1796098210573,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.159,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.159,
+              "priced_gross_proceeds_usd": 3.18,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 3.18,
+          "gross_pnl_usd": -2.6199999999999997,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "cost_usd": 9.8,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098211179,
+          "first_ms": 1796098211179,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.47,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.4699999999999999,
+              "priced_gross_proceeds_usd": 9.399999999999999,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 9.399999999999999,
+          "gross_pnl_usd": -0.40000000000000213,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "cost_usd": 12.6,
+          "yes_shares": 0.0,
+          "no_shares": 20.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098211179,
+          "first_ms": 1796098211179,
+          "fee_rate": null,
+          "outcomes": {
+            "no": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.54,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.54,
+              "priced_gross_proceeds_usd": 10.8,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 10.8,
+          "gross_pnl_usd": -1.799999999999999,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "cost_usd": 9.0,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "half_minute_probe",
+          "book_ms": 1796098229169,
+          "first_ms": 1796098229169,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.31,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.31,
+              "priced_gross_proceeds_usd": 6.2,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 6.2,
+          "gross_pnl_usd": -2.8,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+          "cost_usd": 10.600000000000001,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098211179,
+          "first_ms": 1796098211179,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.27,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.27,
+              "priced_gross_proceeds_usd": 5.4,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 5.4,
+          "gross_pnl_usd": -5.200000000000001,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        }
+      ],
+      "fully_priced_positions": 8,
+      "gross_proceeds_usd": 95.08,
+      "gross_pnl_usd": -20.120000000000005,
+      "taker_fee_usd": null,
+      "net_proceeds_usd": null,
+      "net_pnl_usd": null
+    },
+    "O": {
+      "as_of_ms": 1796098260000,
+      "observation_window_ms": 60000,
+      "inventory_known": true,
+      "positions": [
+        {
+          "cid": "0x69a9307cbde6d7a77991b27663d1ea499b27995ce27690d3e5c1fa856ea99e4a",
+          "cost_usd": 3.5999999999999996,
+          "yes_shares": 0.0,
+          "no_shares": 20.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098213047,
+          "first_ms": 1796098213047,
+          "fee_rate": null,
+          "outcomes": {
+            "no": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.12,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.12,
+              "priced_gross_proceeds_usd": 2.4,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 2.4,
+          "gross_pnl_usd": -1.1999999999999997,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+          "cost_usd": 26.0,
+          "yes_shares": 0.0,
+          "no_shares": 50.0,
+          "source": "half_minute_probe",
+          "book_ms": 1796098229169,
+          "first_ms": 1796098229169,
+          "fee_rate": null,
+          "outcomes": {
+            "no": {
+              "status": "complete",
+              "requested_shares": 50.0,
+              "priced_shares": 50.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.26,
+                  "shares": 20.0
+                },
+                {
+                  "price": 0.25,
+                  "shares": 30.0
+                }
+              ],
+              "vwap": 0.254,
+              "priced_gross_proceeds_usd": 12.7,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 12.7,
+          "gross_pnl_usd": -13.3,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0xeed5013a4667c690e17cfd2101b8c42c55cd2fe2fcfa9f8bb27590293deb4a23",
+          "cost_usd": 26.0,
+          "yes_shares": 50.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098210573,
+          "first_ms": 1796098210573,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 50.0,
+              "priced_shares": 50.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.6,
+                  "shares": 50.0
+                }
+              ],
+              "vwap": 0.6,
+              "priced_gross_proceeds_usd": 30.0,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 30.0,
+          "gross_pnl_usd": 4.0,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "cost_usd": 5.8,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098210573,
+          "first_ms": 1796098210573,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.159,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.159,
+              "priced_gross_proceeds_usd": 3.18,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 3.18,
+          "gross_pnl_usd": -2.6199999999999997,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "cost_usd": 9.8,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098211179,
+          "first_ms": 1796098211179,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.47,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.4699999999999999,
+              "priced_gross_proceeds_usd": 9.399999999999999,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 9.399999999999999,
+          "gross_pnl_usd": -0.40000000000000213,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "cost_usd": 12.6,
+          "yes_shares": 0.0,
+          "no_shares": 20.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098211179,
+          "first_ms": 1796098211179,
+          "fee_rate": null,
+          "outcomes": {
+            "no": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.54,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.54,
+              "priced_gross_proceeds_usd": 10.8,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 10.8,
+          "gross_pnl_usd": -1.799999999999999,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "cost_usd": 9.0,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "half_minute_probe",
+          "book_ms": 1796098229169,
+          "first_ms": 1796098229169,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.31,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.31,
+              "priced_gross_proceeds_usd": 6.2,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 6.2,
+          "gross_pnl_usd": -2.8,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49",
+          "cost_usd": 6.4,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098210573,
+          "first_ms": 1796098210573,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.26,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.26,
+              "priced_gross_proceeds_usd": 5.2,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 5.2,
+          "gross_pnl_usd": -1.2000000000000002,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        },
+        {
+          "cid": "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+          "cost_usd": 10.600000000000001,
+          "yes_shares": 20.0,
+          "no_shares": 0.0,
+          "source": "minute_sweep",
+          "book_ms": 1796098211179,
+          "first_ms": 1796098211179,
+          "fee_rate": null,
+          "outcomes": {
+            "yes": {
+              "status": "complete",
+              "requested_shares": 20.0,
+              "priced_shares": 20.0,
+              "unpriced_shares": 0.0,
+              "depth_used": [
+                {
+                  "price": 0.27,
+                  "shares": 20.0
+                }
+              ],
+              "vwap": 0.27,
+              "priced_gross_proceeds_usd": 5.4,
+              "priced_taker_fee_usd": null
+            }
+          },
+          "gross_proceeds_usd": 5.4,
+          "gross_pnl_usd": -5.200000000000001,
+          "taker_fee_usd": null,
+          "net_proceeds_usd": null,
+          "net_pnl_usd": null,
+          "status": "complete"
+        }
+      ],
+      "fully_priced_positions": 9,
+      "gross_proceeds_usd": 85.28,
+      "gross_pnl_usd": -24.520000000000003,
+      "taker_fee_usd": null,
+      "net_proceeds_usd": null,
+      "net_pnl_usd": null
+    }
+  }
+}

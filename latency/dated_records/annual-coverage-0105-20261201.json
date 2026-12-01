@@ -1,0 +1,2106 @@
+{
+  "book_observation_basis": "C12 saved each YES and NO book independently within the same minute, possibly in separate batches. WS directly saved YES L2 and NO top; full NO levels were derived by a mirror.",
+  "c12": {
+    "expected_minute_files": 260,
+    "files_digest_sha256": "701108955afe4ff5d68b7798afea17e71e98eb116d2c92f2cda7d5f37b0bc01c",
+    "first_minute_utc": "2026-11-30T20:45:00.000000000Z",
+    "minute_files": 260
+  },
+  "catalog_sha256": "b284c515c029ed24825e506d04f55fec2cc0b4482b3a8621f32d7f5798dd0ef5",
+  "events": {
+    "1-searched-actor-on-google-2026-20260718202053341": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:39.184000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.025000000Z",
+          "markets": 2,
+          "paired_market_minutes": 88
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:44.383000000Z",
+          "last_first_utc": "2026-11-30T20:47:56.903000000Z",
+          "markets": 2,
+          "paired_market_minutes": 392
+        }
+      },
+      "c12_direct_market_in_both_phases": 2,
+      "family": "year_in_search",
+      "markets": 78,
+      "outcome_tokens": 156,
+      "post_ws_sources": {
+        "both_c12_and_ws": 2,
+        "neither": 31,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 45
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 47
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:22:21.821127000Z",
+        "last_first_utc": "2026-12-01T00:43:29.753861000Z",
+        "markets": 3
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 47
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 47
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "1-searched-athlete-on-google-2026-20260730195733": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "year_in_search",
+      "markets": 82,
+      "outcome_tokens": 164,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 46,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 36
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 36
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:58.796950000Z",
+        "last_first_utc": "2026-12-01T00:50:47.180793000Z",
+        "markets": 7
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 36
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 36
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "1-searched-game-on-google-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:36.239000000Z",
+          "last_first_utc": "2026-12-01T00:21:37.040000000Z",
+          "markets": 2,
+          "paired_market_minutes": 88
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:55.995000000Z",
+          "last_first_utc": "2026-11-30T20:45:57.892000000Z",
+          "markets": 2,
+          "paired_market_minutes": 399
+        }
+      },
+      "c12_direct_market_in_both_phases": 2,
+      "family": "year_in_search",
+      "markets": 99,
+      "outcome_tokens": 198,
+      "post_ws_sources": {
+        "both_c12_and_ws": 2,
+        "neither": 77,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 20
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 22
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:59.718406000Z",
+        "last_first_utc": "2026-12-01T00:29:41.238806000Z",
+        "markets": 5
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 22
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 22
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 1
+    },
+    "1-searched-movie-on-google-2026-20260730181459": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:36.660000000Z",
+          "last_first_utc": "2026-12-01T00:21:40.173000000Z",
+          "markets": 3,
+          "paired_market_minutes": 132
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:57.110000000Z",
+          "last_first_utc": "2026-11-30T20:47:58.781000000Z",
+          "markets": 3,
+          "paired_market_minutes": 593
+        }
+      },
+      "c12_direct_market_in_both_phases": 3,
+      "family": "year_in_search",
+      "markets": 46,
+      "outcome_tokens": 92,
+      "post_ws_sources": {
+        "both_c12_and_ws": 3,
+        "neither": 24,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 19
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 22
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:52.357828000Z",
+        "last_first_utc": "2026-12-01T00:25:57.059864000Z",
+        "markets": 2
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 22
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 22
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "1-searched-passing-on-google-in-the-us-2026-20260730202611087": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:33.024000000Z",
+          "last_first_utc": "2026-12-01T00:21:38.334000000Z",
+          "markets": 2,
+          "paired_market_minutes": 88
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:50.564000000Z",
+          "last_first_utc": "2026-11-30T20:45:59.415000000Z",
+          "markets": 2,
+          "paired_market_minutes": 399
+        }
+      },
+      "c12_direct_market_in_both_phases": 2,
+      "family": "year_in_search",
+      "markets": 70,
+      "outcome_tokens": 140,
+      "post_ws_sources": {
+        "both_c12_and_ws": 2,
+        "neither": 44,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 24
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 26
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:22:15.292447000Z",
+        "last_first_utc": "2026-12-01T00:24:31.624128000Z",
+        "markets": 2
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 26
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 26
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "1-searched-passings-on-google-this-year-20260717220846800": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:31.103000000Z",
+          "last_first_utc": "2026-12-01T00:21:34.360000000Z",
+          "markets": 3,
+          "paired_market_minutes": 132
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:46.993000000Z",
+          "last_first_utc": "2026-11-30T20:45:52.279000000Z",
+          "markets": 3,
+          "paired_market_minutes": 592
+        }
+      },
+      "c12_direct_market_in_both_phases": 3,
+      "family": "year_in_search",
+      "markets": 70,
+      "outcome_tokens": 140,
+      "post_ws_sources": {
+        "both_c12_and_ws": 3,
+        "neither": 45,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 22
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 25
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:24:26.358910000Z",
+        "last_first_utc": "2026-12-01T00:24:26.358910000Z",
+        "markets": 1
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 25
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 25
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "1-searched-person-on-google-in-the-us-2026-20260730192940": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:36.660000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.025000000Z",
+          "markets": 2,
+          "paired_market_minutes": 88
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:44.154000000Z",
+          "last_first_utc": "2026-11-30T20:45:57.110000000Z",
+          "markets": 2,
+          "paired_market_minutes": 394
+        }
+      },
+      "c12_direct_market_in_both_phases": 2,
+      "family": "year_in_search",
+      "markets": 103,
+      "outcome_tokens": 206,
+      "post_ws_sources": {
+        "both_c12_and_ws": 2,
+        "neither": 44,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 57
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 59
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:22:21.078180000Z",
+        "last_first_utc": "2026-12-01T00:27:36.265344000Z",
+        "markets": 3
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 59
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 59
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "1-searched-person-on-google-this-year-20260717214320563": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:28.859000000Z",
+          "last_first_utc": "2026-12-01T00:21:34.360000000Z",
+          "markets": 5,
+          "paired_market_minutes": 220
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:46.662000000Z",
+          "last_first_utc": "2026-11-30T20:45:59.236000000Z",
+          "markets": 5,
+          "paired_market_minutes": 1025
+        }
+      },
+      "c12_direct_market_in_both_phases": 5,
+      "family": "year_in_search",
+      "markets": 93,
+      "outcome_tokens": 186,
+      "post_ws_sources": {
+        "both_c12_and_ws": 5,
+        "neither": 42,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 46
+      },
+      "role": "headline",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 51
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:27:21.240231000Z",
+        "last_first_utc": "2026-12-01T00:57:31.524107000Z",
+        "markets": 4
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 51
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 51
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 3
+    },
+    "1-searched-tv-show-on-google-2026-20260730185304": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:36.660000000Z",
+          "last_first_utc": "2026-12-01T00:27:31.956000000Z",
+          "markets": 3,
+          "paired_market_minutes": 108
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:56.930000000Z",
+          "last_first_utc": "2026-11-30T20:45:58.106000000Z",
+          "markets": 2,
+          "paired_market_minutes": 400
+        }
+      },
+      "c12_direct_market_in_both_phases": 2,
+      "family": "year_in_search",
+      "markets": 83,
+      "outcome_tokens": 166,
+      "post_ws_sources": {
+        "both_c12_and_ws": 3,
+        "neither": 38,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 42
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 45
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:23:18.633086000Z",
+        "last_first_utc": "2026-12-01T00:56:07.529093000Z",
+        "markets": 5
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 45
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 45
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 1
+    },
+    "2-searched-person-on-google-this-year-20260914": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "year_in_search",
+      "markets": 93,
+      "outcome_tokens": 186,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 46,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 47
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 47
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:28:00.309404000Z",
+        "last_first_utc": "2026-12-01T00:40:08.633664000Z",
+        "markets": 3
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 47
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 47
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "2-spotify-album-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "spotify_wrapped",
+      "markets": 45,
+      "outcome_tokens": 90,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 31,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 14
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 14
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:22:12.676665000Z",
+        "last_first_utc": "2026-12-01T00:42:06.661411000Z",
+        "markets": 4
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 14
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 14
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "2-spotify-artist-2026-20260609190427525": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:41.749000000Z",
+          "last_first_utc": "2026-12-01T00:21:41.749000000Z",
+          "markets": 1,
+          "paired_market_minutes": 44
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:41.130000000Z",
+          "last_first_utc": "2026-11-30T20:45:41.130000000Z",
+          "markets": 1,
+          "paired_market_minutes": 200
+        }
+      },
+      "c12_direct_market_in_both_phases": 1,
+      "family": "spotify_wrapped",
+      "markets": 22,
+      "outcome_tokens": 44,
+      "post_ws_sources": {
+        "both_c12_and_ws": 1,
+        "neither": 12,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 9
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:05.064157000Z",
+        "markets": 10
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:31:57.782528000Z",
+        "last_first_utc": "2026-12-01T00:55:37.218815000Z",
+        "markets": 2
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 10
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 10
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "2-spotify-song-2026-20260729214346464": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:43.833000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.833000000Z",
+          "markets": 1,
+          "paired_market_minutes": 44
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:45.914000000Z",
+          "last_first_utc": "2026-11-30T20:45:45.914000000Z",
+          "markets": 1,
+          "paired_market_minutes": 196
+        }
+      },
+      "c12_direct_market_in_both_phases": 1,
+      "family": "spotify_wrapped",
+      "markets": 66,
+      "outcome_tokens": 132,
+      "post_ws_sources": {
+        "both_c12_and_ws": 1,
+        "neither": 52,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 13
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 14
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:25:19.545509000Z",
+        "last_first_utc": "2026-12-01T00:25:19.545509000Z",
+        "markets": 1
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 14
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 14
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "2-us-spotify-artist-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:29.271000000Z",
+          "last_first_utc": "2026-12-01T00:21:29.271000000Z",
+          "markets": 1,
+          "paired_market_minutes": 44
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T21:30:54.974000000Z",
+          "last_first_utc": "2026-11-30T21:30:54.974000000Z",
+          "markets": 1,
+          "paired_market_minutes": 169
+        }
+      },
+      "c12_direct_market_in_both_phases": 1,
+      "family": "spotify_wrapped",
+      "markets": 44,
+      "outcome_tokens": 88,
+      "post_ws_sources": {
+        "both_c12_and_ws": 1,
+        "neither": 31,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 12
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 13
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:28.644433000Z",
+        "last_first_utc": "2026-12-01T00:22:43.458592000Z",
+        "markets": 9
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 13
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 13
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "2-us-spotify-song-2026-20260729214033029": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:33.432000000Z",
+          "last_first_utc": "2026-12-01T00:21:35.064000000Z",
+          "markets": 2,
+          "paired_market_minutes": 88
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:50.789000000Z",
+          "last_first_utc": "2026-11-30T20:45:53.402000000Z",
+          "markets": 2,
+          "paired_market_minutes": 399
+        }
+      },
+      "c12_direct_market_in_both_phases": 2,
+      "family": "spotify_wrapped",
+      "markets": 65,
+      "outcome_tokens": 130,
+      "post_ws_sources": {
+        "both_c12_and_ws": 2,
+        "neither": 52,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 11
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:30:54.481046000Z",
+        "markets": 13
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T01:01:35.085421000Z",
+        "last_first_utc": "2026-12-01T01:01:35.085421000Z",
+        "markets": 1
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:11.947253000Z",
+        "markets": 13
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:11.947253000Z",
+        "markets": 13
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "3-spotify-artist-2026-20260609190655679": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "spotify_wrapped",
+      "markets": 22,
+      "outcome_tokens": 44,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 12,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 10
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:05.064157000Z",
+        "markets": 10
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:22:09.892703000Z",
+        "last_first_utc": "2026-12-01T00:24:06.390569000Z",
+        "markets": 2
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 10
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 10
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "google-year-in-search-2026-released-by": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:39.623000000Z",
+          "last_first_utc": "2026-12-01T00:21:42.530000000Z",
+          "markets": 3,
+          "paired_market_minutes": 132
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:43.067000000Z",
+          "last_first_utc": "2026-11-30T20:47:58.487000000Z",
+          "markets": 3,
+          "paired_market_minutes": 586
+        }
+      },
+      "c12_direct_market_in_both_phases": 3,
+      "family": "year_in_search",
+      "markets": 5,
+      "outcome_tokens": 10,
+      "post_ws_sources": {
+        "both_c12_and_ws": 3,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 2
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:08.764632000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 5
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:24:08.020118000Z",
+        "last_first_utc": "2026-12-01T00:43:19.029269000Z",
+        "markets": 2
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 5
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 5
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 1
+    },
+    "time-person-of-the-year-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:28.859000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.833000000Z",
+          "markets": 42,
+          "paired_market_minutes": 1848
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:40.309000000Z",
+          "last_first_utc": "2026-11-30T20:47:59.278000000Z",
+          "markets": 42,
+          "paired_market_minutes": 8405
+        }
+      },
+      "c12_direct_market_in_both_phases": 42,
+      "family": "time_poy",
+      "markets": 47,
+      "outcome_tokens": 94,
+      "post_ws_sources": {
+        "both_c12_and_ws": 42,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 5
+      },
+      "role": "headline",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 47
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:40.456358000Z",
+        "last_first_utc": "2026-12-01T00:46:21.814228000Z",
+        "markets": 23
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 47
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 47
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 9
+    },
+    "time-person-of-the-year-2026-released-by": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:40.571000000Z",
+          "last_first_utc": "2026-11-30T20:45:40.571000000Z",
+          "markets": 1,
+          "paired_market_minutes": 102
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "time_poy",
+      "markets": 3,
+      "outcome_tokens": 6,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 3
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:30:30.287489000Z",
+        "markets": 3
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:32:35.756384000Z",
+        "last_first_utc": "2026-12-01T00:42:09.069842000Z",
+        "markets": 2
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:21:47.174169000Z",
+        "markets": 3
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:21:47.174169000Z",
+        "markets": 3
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "time-person-of-the-year-2026-which-theme": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:28.859000000Z",
+          "last_first_utc": "2026-12-01T00:36:10.015000000Z",
+          "markets": 9,
+          "paired_market_minutes": 326
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:43.357000000Z",
+          "last_first_utc": "2026-11-30T21:01:54.360000000Z",
+          "markets": 13,
+          "paired_market_minutes": 1963
+        }
+      },
+      "c12_direct_market_in_both_phases": 9,
+      "family": "time_poy",
+      "markets": 13,
+      "outcome_tokens": 26,
+      "post_ws_sources": {
+        "both_c12_and_ws": 9,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 4
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:08.764632000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 13
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:27.913335000Z",
+        "last_first_utc": "2026-12-01T00:25:19.759410000Z",
+        "markets": 13
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 13
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 13
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 13
+    },
+    "top-5-most-searched-actors-on-google-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:30.388000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.025000000Z",
+          "markets": 6,
+          "paired_market_minutes": 264
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:40.309000000Z",
+          "last_first_utc": "2026-11-30T20:45:55.588000000Z",
+          "markets": 6,
+          "paired_market_minutes": 1181
+        }
+      },
+      "c12_direct_market_in_both_phases": 6,
+      "family": "year_in_search",
+      "markets": 6,
+      "outcome_tokens": 12,
+      "post_ws_sources": {
+        "both_c12_and_ws": 6,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 0
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:30:46.203071000Z",
+        "markets": 6
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:31:00.814455000Z",
+        "last_first_utc": "2026-12-01T00:45:48.921498000Z",
+        "markets": 2
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:03.673066000Z",
+        "markets": 6
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:03.673066000Z",
+        "markets": 6
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-5-most-searched-athletes-on-google-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:31.103000000Z",
+          "last_first_utc": "2026-12-01T00:21:42.530000000Z",
+          "markets": 14,
+          "paired_market_minutes": 616
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:43.067000000Z",
+          "last_first_utc": "2026-11-30T20:47:59.060000000Z",
+          "markets": 14,
+          "paired_market_minutes": 2756
+        }
+      },
+      "c12_direct_market_in_both_phases": 14,
+      "family": "year_in_search",
+      "markets": 14,
+      "outcome_tokens": 28,
+      "post_ws_sources": {
+        "both_c12_and_ws": 14,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 0
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:08.764632000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 14
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:39.639216000Z",
+        "last_first_utc": "2026-12-01T00:54:45.055323000Z",
+        "markets": 7
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 14
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 14
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-5-most-searched-movies-on-google-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:34.731000000Z",
+          "last_first_utc": "2026-12-01T00:21:42.131000000Z",
+          "markets": 10,
+          "paired_market_minutes": 440
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:40.309000000Z",
+          "last_first_utc": "2026-11-30T20:47:59.060000000Z",
+          "markets": 10,
+          "paired_market_minutes": 1985
+        }
+      },
+      "c12_direct_market_in_both_phases": 10,
+      "family": "year_in_search",
+      "markets": 11,
+      "outcome_tokens": 22,
+      "post_ws_sources": {
+        "both_c12_and_ws": 10,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 1
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 11
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:22:16.644478000Z",
+        "last_first_utc": "2026-12-01T00:34:15.004486000Z",
+        "markets": 5
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 11
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 11
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-5-most-searched-passings-on-google-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "year_in_search",
+      "markets": 6,
+      "outcome_tokens": 12,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 6
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:02.858237000Z",
+        "markets": 6
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:23:33.028978000Z",
+        "last_first_utc": "2026-12-01T00:44:41.783114000Z",
+        "markets": 5
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:20.346845000Z",
+        "markets": 6
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:20.346845000Z",
+        "markets": 6
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-5-most-searched-passings-on-google-in-the-us-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "year_in_search",
+      "markets": 13,
+      "outcome_tokens": 26,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 13
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 13
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:54.222511000Z",
+        "last_first_utc": "2026-12-01T00:33:09.667644000Z",
+        "markets": 9
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 13
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 13
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-5-most-searched-people-on-google-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:30.388000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.397000000Z",
+          "markets": 22,
+          "paired_market_minutes": 968
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:40.836000000Z",
+          "last_first_utc": "2026-11-30T20:47:58.487000000Z",
+          "markets": 22,
+          "paired_market_minutes": 4350
+        }
+      },
+      "c12_direct_market_in_both_phases": 22,
+      "family": "year_in_search",
+      "markets": 24,
+      "outcome_tokens": 48,
+      "post_ws_sources": {
+        "both_c12_and_ws": 22,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 2
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:05.064157000Z",
+        "markets": 24
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:35.161011000Z",
+        "last_first_utc": "2026-12-01T00:53:28.273433000Z",
+        "markets": 12
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 24
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 24
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 2
+    },
+    "top-5-most-searched-people-on-google-in-the-us-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:31.103000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.833000000Z",
+          "markets": 13,
+          "paired_market_minutes": 572
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:42.102000000Z",
+          "last_first_utc": "2026-11-30T20:47:56.903000000Z",
+          "markets": 13,
+          "paired_market_minutes": 2565
+        }
+      },
+      "c12_direct_market_in_both_phases": 13,
+      "family": "year_in_search",
+      "markets": 13,
+      "outcome_tokens": 26,
+      "post_ws_sources": {
+        "both_c12_and_ws": 13,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 0
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:08.764632000Z",
+        "last_first_utc": "2026-12-01T00:31:02.858237000Z",
+        "markets": 13
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:55.705797000Z",
+        "last_first_utc": "2026-12-01T00:54:41.931670000Z",
+        "markets": 7
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:20.346845000Z",
+        "markets": 13
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:26.401036000Z",
+        "last_first_utc": "2026-12-01T00:22:20.346845000Z",
+        "markets": 13
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-5-most-searched-tv-shows-on-google-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:31.518000000Z",
+          "last_first_utc": "2026-12-01T00:21:43.833000000Z",
+          "markets": 17,
+          "paired_market_minutes": 748
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:41.674000000Z",
+          "last_first_utc": "2026-11-30T20:47:58.487000000Z",
+          "markets": 17,
+          "paired_market_minutes": 3370
+        }
+      },
+      "c12_direct_market_in_both_phases": 17,
+      "family": "year_in_search",
+      "markets": 17,
+      "outcome_tokens": 34,
+      "post_ws_sources": {
+        "both_c12_and_ws": 17,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 0
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 17
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:24.154969000Z",
+        "last_first_utc": "2026-12-01T00:37:20.693061000Z",
+        "markets": 6
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 17
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 17
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-song-2026-20260714195249188": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:32.721000000Z",
+          "last_first_utc": "2026-12-01T00:21:39.184000000Z",
+          "markets": 2,
+          "paired_market_minutes": 88
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:49.375000000Z",
+          "last_first_utc": "2026-11-30T20:47:56.631000000Z",
+          "markets": 2,
+          "paired_market_minutes": 392
+        }
+      },
+      "c12_direct_market_in_both_phases": 2,
+      "family": "spotify_wrapped",
+      "markets": 63,
+      "outcome_tokens": 126,
+      "post_ws_sources": {
+        "both_c12_and_ws": 2,
+        "neither": 49,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 12
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:05.064157000Z",
+        "markets": 14
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:45:31.887787000Z",
+        "last_first_utc": "2026-12-01T00:48:54.482810000Z",
+        "markets": 3
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 14
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 14
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 1
+    },
+    "top-spotify-album-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "spotify_wrapped",
+      "markets": 53,
+      "outcome_tokens": 106,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 40,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 13
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:05.064157000Z",
+        "markets": 13
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": null,
+        "last_first_utc": null,
+        "markets": 0
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 13
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:22.250452000Z",
+        "markets": 13
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-spotify-artist-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "spotify_wrapped",
+      "markets": 46,
+      "outcome_tokens": 92,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 36,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 10
+      },
+      "role": "headline",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:04.566418000Z",
+        "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+        "markets": 10
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:24:26.998257000Z",
+        "last_first_utc": "2026-12-01T00:56:09.231497000Z",
+        "markets": 9
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 10
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:22.047970000Z",
+        "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+        "markets": 10
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 9
+    },
+    "top-us-artist-2026-20260714171850366": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:38.828000000Z",
+          "last_first_utc": "2026-12-01T00:21:38.828000000Z",
+          "markets": 1,
+          "paired_market_minutes": 44
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:47:56.381000000Z",
+          "last_first_utc": "2026-11-30T20:47:56.381000000Z",
+          "markets": 1,
+          "paired_market_minutes": 199
+        }
+      },
+      "c12_direct_market_in_both_phases": 1,
+      "family": "spotify_wrapped",
+      "markets": 46,
+      "outcome_tokens": 92,
+      "post_ws_sources": {
+        "both_c12_and_ws": 1,
+        "neither": 35,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 10
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:13.028338000Z",
+        "last_first_utc": "2026-12-01T00:31:07.000075000Z",
+        "markets": 11
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:37:11.422597000Z",
+        "last_first_utc": "2026-12-01T00:37:11.422597000Z",
+        "markets": 1
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:30.719300000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 11
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:30.719300000Z",
+        "last_first_utc": "2026-12-01T00:22:24.304254000Z",
+        "markets": 11
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-us-song-2026-20260714200101906": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        },
+        "before_ws": {
+          "first_utc": null,
+          "last_first_utc": null,
+          "markets": 0,
+          "paired_market_minutes": 0
+        }
+      },
+      "c12_direct_market_in_both_phases": 0,
+      "family": "spotify_wrapped",
+      "markets": 63,
+      "outcome_tokens": 126,
+      "post_ws_sources": {
+        "both_c12_and_ws": 0,
+        "neither": 50,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 13
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:06.668795000Z",
+        "last_first_utc": "2026-12-01T00:31:02.858237000Z",
+        "markets": 13
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": null,
+        "last_first_utc": null,
+        "markets": 0
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:20.346845000Z",
+        "markets": 13
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:24.125639000Z",
+        "last_first_utc": "2026-12-01T00:22:20.346845000Z",
+        "markets": 13
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "top-us-spotify-album-2026": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:35.452000000Z",
+          "last_first_utc": "2026-12-01T00:21:35.452000000Z",
+          "markets": 1,
+          "paired_market_minutes": 44
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:54.896000000Z",
+          "last_first_utc": "2026-11-30T20:45:54.896000000Z",
+          "markets": 1,
+          "paired_market_minutes": 198
+        }
+      },
+      "c12_direct_market_in_both_phases": 1,
+      "family": "spotify_wrapped",
+      "markets": 37,
+      "outcome_tokens": 74,
+      "post_ws_sources": {
+        "both_c12_and_ws": 1,
+        "neither": 31,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 5
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:13.028338000Z",
+        "last_first_utc": "2026-12-01T00:30:58.573615000Z",
+        "markets": 6
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:21:56.157618000Z",
+        "last_first_utc": "2026-12-01T01:04:30.773987000Z",
+        "markets": 4
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:21:30.719300000Z",
+        "last_first_utc": "2026-12-01T00:22:16.211879000Z",
+        "markets": 6
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:21:30.719300000Z",
+        "last_first_utc": "2026-12-01T00:22:16.211879000Z",
+        "markets": 6
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    },
+    "will-a-single-person-become-times-2026-person-of-the-year": {
+      "c12_direct_both_tokens": {
+        "after_ws": {
+          "first_utc": "2026-12-01T00:21:36.660000000Z",
+          "last_first_utc": "2026-12-01T00:21:36.660000000Z",
+          "markets": 1,
+          "paired_market_minutes": 44
+        },
+        "before_ws": {
+          "first_utc": "2026-11-30T20:45:56.930000000Z",
+          "last_first_utc": "2026-11-30T20:45:56.930000000Z",
+          "markets": 1,
+          "paired_market_minutes": 198
+        }
+      },
+      "c12_direct_market_in_both_phases": 1,
+      "family": "time_poy",
+      "markets": 1,
+      "outcome_tokens": 2,
+      "post_ws_sources": {
+        "both_c12_and_ws": 1,
+        "neither": 0,
+        "only_c12_paired": 0,
+        "only_ws_yes_depth_no_direct_full_no": 0
+      },
+      "role": "side",
+      "seeded_in_last_ws_session": {
+        "first_utc": "2026-12-01T00:30:48.275753000Z",
+        "last_first_utc": "2026-12-01T00:30:48.275753000Z",
+        "markets": 1
+      },
+      "ws_direct_no_bbo_without_size": {
+        "first_utc": "2026-12-01T00:56:50.693278000Z",
+        "last_first_utc": "2026-12-01T00:56:50.693278000Z",
+        "markets": 1
+      },
+      "ws_direct_no_top": {
+        "first_utc": "2026-12-01T00:22:05.799511000Z",
+        "last_first_utc": "2026-12-01T00:22:05.799511000Z",
+        "markets": 1
+      },
+      "ws_direct_yes_depth": {
+        "first_utc": "2026-12-01T00:22:05.799511000Z",
+        "last_first_utc": "2026-12-01T00:22:05.799511000Z",
+        "markets": 1
+      },
+      "ws_full_no_depth_markets": 0,
+      "ws_print_market_count": 0
+    }
+  },
+  "families": {
+    "spotify_wrapped": {
+      "headline": {
+        "c12_direct_both_tokens": {
+          "after_ws": {
+            "events": 0,
+            "first_utc": null,
+            "last_first_utc": null,
+            "markets": 0,
+            "paired_market_minutes": 0
+          },
+          "before_ws": {
+            "events": 0,
+            "first_utc": null,
+            "last_first_utc": null,
+            "markets": 0,
+            "paired_market_minutes": 0
+          }
+        },
+        "c12_direct_market_in_both_phases": 0,
+        "events": 1,
+        "events_with_ws_yes_seed": 1,
+        "markets": 46,
+        "outcome_tokens": 92,
+        "post_ws_sources": {
+          "both_c12_and_ws": 0,
+          "neither": 36,
+          "only_c12_paired": 0,
+          "only_ws_yes_depth_no_direct_full_no": 10
+        },
+        "seeded_in_last_ws_session": {
+          "first_utc": "2026-12-01T00:30:04.566418000Z",
+          "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+          "markets": 10
+        },
+        "ws_direct_no_bbo_without_size": {
+          "first_utc": "2026-12-01T00:24:26.998257000Z",
+          "last_first_utc": "2026-12-01T00:56:09.231497000Z",
+          "markets": 9
+        },
+        "ws_direct_no_top": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 10
+        },
+        "ws_direct_yes_depth": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 10
+        },
+        "ws_full_no_depth_markets": 0,
+        "ws_print_market_count": 9
+      },
+      "side": {
+        "c12_direct_both_tokens": {
+          "after_ws": {
+            "events": 7,
+            "first_utc": "2026-12-01T00:21:29.271000000Z",
+            "last_first_utc": "2026-12-01T00:21:43.833000000Z",
+            "markets": 9,
+            "paired_market_minutes": 396
+          },
+          "before_ws": {
+            "events": 7,
+            "first_utc": "2026-11-30T20:45:41.130000000Z",
+            "last_first_utc": "2026-11-30T21:30:54.974000000Z",
+            "markets": 9,
+            "paired_market_minutes": 1753
+          }
+        },
+        "c12_direct_market_in_both_phases": 9,
+        "events": 11,
+        "events_with_ws_yes_seed": 11,
+        "markets": 526,
+        "outcome_tokens": 1052,
+        "post_ws_sources": {
+          "both_c12_and_ws": 9,
+          "neither": 395,
+          "only_c12_paired": 0,
+          "only_ws_yes_depth_no_direct_full_no": 122
+        },
+        "seeded_in_last_ws_session": {
+          "first_utc": "2026-12-01T00:30:04.566418000Z",
+          "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+          "markets": 131
+        },
+        "ws_direct_no_bbo_without_size": {
+          "first_utc": "2026-12-01T00:21:28.644433000Z",
+          "last_first_utc": "2026-12-01T01:04:30.773987000Z",
+          "markets": 27
+        },
+        "ws_direct_no_top": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 131
+        },
+        "ws_direct_yes_depth": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 131
+        },
+        "ws_full_no_depth_markets": 0,
+        "ws_print_market_count": 1
+      }
+    },
+    "time_poy": {
+      "headline": {
+        "c12_direct_both_tokens": {
+          "after_ws": {
+            "events": 1,
+            "first_utc": "2026-12-01T00:21:28.859000000Z",
+            "last_first_utc": "2026-12-01T00:21:43.833000000Z",
+            "markets": 42,
+            "paired_market_minutes": 1848
+          },
+          "before_ws": {
+            "events": 1,
+            "first_utc": "2026-11-30T20:45:40.309000000Z",
+            "last_first_utc": "2026-11-30T20:47:59.278000000Z",
+            "markets": 42,
+            "paired_market_minutes": 8405
+          }
+        },
+        "c12_direct_market_in_both_phases": 42,
+        "events": 1,
+        "events_with_ws_yes_seed": 1,
+        "markets": 47,
+        "outcome_tokens": 94,
+        "post_ws_sources": {
+          "both_c12_and_ws": 42,
+          "neither": 0,
+          "only_c12_paired": 0,
+          "only_ws_yes_depth_no_direct_full_no": 5
+        },
+        "seeded_in_last_ws_session": {
+          "first_utc": "2026-12-01T00:30:04.566418000Z",
+          "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+          "markets": 47
+        },
+        "ws_direct_no_bbo_without_size": {
+          "first_utc": "2026-12-01T00:21:40.456358000Z",
+          "last_first_utc": "2026-12-01T00:46:21.814228000Z",
+          "markets": 23
+        },
+        "ws_direct_no_top": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 47
+        },
+        "ws_direct_yes_depth": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 47
+        },
+        "ws_full_no_depth_markets": 0,
+        "ws_print_market_count": 9
+      },
+      "side": {
+        "c12_direct_both_tokens": {
+          "after_ws": {
+            "events": 2,
+            "first_utc": "2026-12-01T00:21:28.859000000Z",
+            "last_first_utc": "2026-12-01T00:36:10.015000000Z",
+            "markets": 10,
+            "paired_market_minutes": 370
+          },
+          "before_ws": {
+            "events": 3,
+            "first_utc": "2026-11-30T20:45:40.571000000Z",
+            "last_first_utc": "2026-11-30T21:01:54.360000000Z",
+            "markets": 15,
+            "paired_market_minutes": 2263
+          }
+        },
+        "c12_direct_market_in_both_phases": 10,
+        "events": 3,
+        "events_with_ws_yes_seed": 3,
+        "markets": 17,
+        "outcome_tokens": 34,
+        "post_ws_sources": {
+          "both_c12_and_ws": 10,
+          "neither": 0,
+          "only_c12_paired": 0,
+          "only_ws_yes_depth_no_direct_full_no": 7
+        },
+        "seeded_in_last_ws_session": {
+          "first_utc": "2026-12-01T00:30:04.566418000Z",
+          "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+          "markets": 17
+        },
+        "ws_direct_no_bbo_without_size": {
+          "first_utc": "2026-12-01T00:21:27.913335000Z",
+          "last_first_utc": "2026-12-01T00:56:50.693278000Z",
+          "markets": 16
+        },
+        "ws_direct_no_top": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 17
+        },
+        "ws_direct_yes_depth": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 17
+        },
+        "ws_full_no_depth_markets": 0,
+        "ws_print_market_count": 13
+      }
+    },
+    "year_in_search": {
+      "headline": {
+        "c12_direct_both_tokens": {
+          "after_ws": {
+            "events": 1,
+            "first_utc": "2026-12-01T00:21:28.859000000Z",
+            "last_first_utc": "2026-12-01T00:21:34.360000000Z",
+            "markets": 5,
+            "paired_market_minutes": 220
+          },
+          "before_ws": {
+            "events": 1,
+            "first_utc": "2026-11-30T20:45:46.662000000Z",
+            "last_first_utc": "2026-11-30T20:45:59.236000000Z",
+            "markets": 5,
+            "paired_market_minutes": 1025
+          }
+        },
+        "c12_direct_market_in_both_phases": 5,
+        "events": 1,
+        "events_with_ws_yes_seed": 1,
+        "markets": 93,
+        "outcome_tokens": 186,
+        "post_ws_sources": {
+          "both_c12_and_ws": 5,
+          "neither": 42,
+          "only_c12_paired": 0,
+          "only_ws_yes_depth_no_direct_full_no": 46
+        },
+        "seeded_in_last_ws_session": {
+          "first_utc": "2026-12-01T00:30:04.566418000Z",
+          "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+          "markets": 51
+        },
+        "ws_direct_no_bbo_without_size": {
+          "first_utc": "2026-12-01T00:27:21.240231000Z",
+          "last_first_utc": "2026-12-01T00:57:31.524107000Z",
+          "markets": 4
+        },
+        "ws_direct_no_top": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 51
+        },
+        "ws_direct_yes_depth": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 51
+        },
+        "ws_full_no_depth_markets": 0,
+        "ws_print_market_count": 3
+      },
+      "side": {
+        "c12_direct_both_tokens": {
+          "after_ws": {
+            "events": 14,
+            "first_utc": "2026-12-01T00:21:30.388000000Z",
+            "last_first_utc": "2026-12-01T00:27:31.956000000Z",
+            "markets": 102,
+            "paired_market_minutes": 4464
+          },
+          "before_ws": {
+            "events": 14,
+            "first_utc": "2026-11-30T20:45:40.309000000Z",
+            "last_first_utc": "2026-11-30T20:47:59.060000000Z",
+            "markets": 101,
+            "paired_market_minutes": 19962
+          }
+        },
+        "c12_direct_market_in_both_phases": 101,
+        "events": 18,
+        "events_with_ws_yes_seed": 18,
+        "markets": 833,
+        "outcome_tokens": 1666,
+        "post_ws_sources": {
+          "both_c12_and_ws": 102,
+          "neither": 395,
+          "only_c12_paired": 0,
+          "only_ws_yes_depth_no_direct_full_no": 336
+        },
+        "seeded_in_last_ws_session": {
+          "first_utc": "2026-12-01T00:30:04.566418000Z",
+          "last_first_utc": "2026-12-01T00:31:11.100257000Z",
+          "markets": 438
+        },
+        "ws_direct_no_bbo_without_size": {
+          "first_utc": "2026-12-01T00:21:24.154969000Z",
+          "last_first_utc": "2026-12-01T00:56:07.529093000Z",
+          "markets": 86
+        },
+        "ws_direct_no_top": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 438
+        },
+        "ws_direct_yes_depth": {
+          "first_utc": "2026-12-01T00:21:22.047970000Z",
+          "last_first_utc": "2026-12-01T00:22:28.400053000Z",
+          "markets": 438
+        },
+        "ws_full_no_depth_markets": 0,
+        "ws_print_market_count": 5
+      }
+    }
+  },
+  "first_dedicated_ws_receive_utc": "2026-12-01T00:21:19.337411000Z",
+  "sealed_ws_files": [
+    [
+      "01796084479157989000.jsonl.zst",
+      "2beb397ebb9b07426dcaca96047176b148c17eba4c2be2ef30f46f01988ec858"
+    ],
+    [
+      "01796084700011752000.jsonl.zst",
+      "379024b595e758a778562d45dc1a229934691117a82d3219dacbc41cf572141f"
+    ],
+    [
+      "01796085000003180000.jsonl.zst",
+      "962effff3f90fdd3e40c1e12622e852b310357a944f9426686ee22a4b8713f5c"
+    ],
+    [
+      "01796085002031027000.jsonl.zst",
+      "07a5f99f2fe81b5477c4360003ac19ff1c74acda3b3e1c690271f14089fb39f2"
+    ],
+    [
+      "01796085300008299000.jsonl.zst",
+      "ff22c9530427997d7d8643fa587d9f49d948f4fe182bed6c5f30aa00d867a7d7"
+    ],
+    [
+      "01796085600006811000.jsonl.zst",
+      "2a2395f9e571405cdd880898ad85c9b04b7bcc46682ff3fb58a78589c6b31179"
+    ],
+    [
+      "01796085900016409000.jsonl.zst",
+      "5111627090ed5261e5a304c7e1ece14eba70d6321385f890525b09361c5ffeca"
+    ],
+    [
+      "01796086200016664000.jsonl.zst",
+      "26006b74b8dd6d765d6efa193a7b740d0ba369b39c2eb29af179573d6fc84447"
+    ],
+    [
+      "01796086500011679000.jsonl.zst",
+      "2187c12e4c8ad57dd29b0f39a403494f78b62ca09c691e8d68ab47baf56b1f97"
+    ],
+    [
+      "01796086800017720000.jsonl.zst",
+      "73c28a5ca2a808c34b9d361ad5c41242995d6ba9f2e0ec3928dc090880b4f541"
+    ]
+  ],
+  "source_phase": "Before/after dedicated WS's first locally received frame, not a publication time.",
+  "spotify_conditional_48h": {
+    "headline": {
+      "earliest_48h_for_all_observed_if_uninterrupted": "2026-12-03T00:31:11.100257000Z",
+      "earliest_48h_for_one_if_uninterrupted": "2026-12-03T00:30:04.566418000Z",
+      "first_seed_utc": "2026-12-01T00:30:04.566418000Z",
+      "last_first_seed_utc": "2026-12-01T00:31:11.100257000Z",
+      "markets_with_seed": 10
+    },
+    "side": {
+      "earliest_48h_for_all_observed_if_uninterrupted": "2026-12-03T00:31:11.100257000Z",
+      "earliest_48h_for_one_if_uninterrupted": "2026-12-03T00:30:04.566418000Z",
+      "first_seed_utc": "2026-12-01T00:30:04.566418000Z",
+      "last_first_seed_utc": "2026-12-01T00:31:11.100257000Z",
+      "markets_with_seed": 131
+    }
+  },
+  "stop_exclusive_utc": "2026-12-01T01:05:00.000000000Z",
+  "ws_sessions": [
+    "2026-12-01T00:21:19.157989000Z",
+    "2026-12-01T00:30:02.031027000Z"
+  ]
+}

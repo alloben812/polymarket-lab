@@ -1,0 +1,151 @@
+{
+  "cutoff_utc": "2026-12-01T18:55:00.016321000Z",
+  "event_id": "1283557",
+  "event_close_utc": "2026-12-01T18:31:53Z",
+  "gamma": {
+    "closed": {
+      "request": "/events/keyset?tag_slug=precipitation&closed=true&end_date_min=2026-10-01T00%3A00%3A00Z&limit=50&order=id&ascending=true",
+      "previously_open_utc": "2026-12-01T18:18:43.630000000Z",
+      "prior_response_sha256": "995a45ed9c3d4bc644bff238ca1acaf84f67e585d6a2de39c08a80371848e486",
+      "first_terminal_utc": "2026-12-01T18:49:04.715000000Z",
+      "response_sha256": "484da9a4184560cdfa4d3bf690308b9c1fa8a29127bf29366eda32c997e0266c",
+      "normalized_event_sha256": "2e413f2df91a5cf24cd3c5e5ef3e45b9f229a535319d8dc921f27c64da6c58fb"
+    },
+    "detail": {
+      "request": "/events/1283557",
+      "previously_open_utc": "2026-12-01T16:46:16.345000000Z",
+      "prior_response_sha256": "e1914973632c4ea0bb5a0072fa71c2bca4f369386b962349659c80c1f9d9eca1",
+      "first_terminal_utc": "2026-12-01T18:49:24.489000000Z",
+      "response_sha256": "4c3d7371c5f23c0481112591950652e4df4fc2a7c3458f9942fea2f8e256001f",
+      "normalized_event_sha256": "2e413f2df91a5cf24cd3c5e5ef3e45b9f229a535319d8dc921f27c64da6c58fb"
+    },
+    "absent_from_complete_open_page": {
+      "received_utc": "2026-12-01T18:49:02.487000000Z",
+      "events": 8,
+      "response_sha256": "98454f245b39bdebf8e0b19fed913961fdaa0d6b253025d3ded7532785ef7cbc"
+    }
+  },
+  "contracts": [
+    {
+      "market_id": "6422684",
+      "cid": "0xeab118fe82a8b1cb5e494b48a8f73f6a4dc6a90a1c722dbad5a967179f0bb568",
+      "bracket": "<30mm",
+      "winner": "No",
+      "yes_no_prices": [
+        "0",
+        "1"
+      ],
+      "closed_utc": "2026-12-01T18:31:10+00:00"
+    },
+    {
+      "market_id": "6422685",
+      "cid": "0xfedb307841f07bf427a245522b1d758ad7fc015f968a064bb49df130e97c8783",
+      "bracket": "30-40mm",
+      "winner": "No",
+      "yes_no_prices": [
+        "0",
+        "1"
+      ],
+      "closed_utc": "2026-12-01T18:31:10+00:00"
+    },
+    {
+      "market_id": "6422686",
+      "cid": "0xe8cff7f0fa3b6bd42a905bed6cd32ceac4ff60fea479b53dd04aa4324ebdead9",
+      "bracket": "40-50mm",
+      "winner": "No",
+      "yes_no_prices": [
+        "0",
+        "1"
+      ],
+      "closed_utc": "2026-12-01T18:31:10+00:00"
+    },
+    {
+      "market_id": "6422687",
+      "cid": "0x4048b6095c016d93ded2877cfbcb088370856e874111f9ba79c71152954db316",
+      "bracket": "50-60mm",
+      "winner": "Yes",
+      "yes_no_prices": [
+        "1",
+        "0"
+      ],
+      "closed_utc": "2026-12-01T18:31:58.512124+00:00"
+    },
+    {
+      "market_id": "6422688",
+      "cid": "0x955794cf47ebad08bc95695924fcae0fd07b38c1bd37a101075bcbbcc3701281",
+      "bracket": "60-75mm",
+      "winner": "No",
+      "yes_no_prices": [
+        "0",
+        "1"
+      ],
+      "closed_utc": "2026-12-01T18:31:08+00:00"
+    },
+    {
+      "market_id": "6422689",
+      "cid": "0x73b33b60b4869d588292e7fa8f02dce2ba809cca033d7cb2d5e86dcafda8df26",
+      "bracket": "75-100mm",
+      "winner": "No",
+      "yes_no_prices": [
+        "0",
+        "1"
+      ],
+      "closed_utc": "2026-12-01T18:31:10+00:00"
+    },
+    {
+      "market_id": "6422690",
+      "cid": "0x0002b6b6b307b97bf91a56b57209270db8bece06f3b86c3db50f58c8b3b0a2b0",
+      "bracket": "100mm+",
+      "winner": "No",
+      "yes_no_prices": [
+        "0",
+        "1"
+      ],
+      "closed_utc": "2026-12-01T18:31:10+00:00"
+    }
+  ],
+  "station": "Heathrow (London Airport)",
+  "unit": "mm",
+  "precision": 1,
+  "required_source": "https://www.metoffice.gov.uk/pub/data/weather/uk/climate/stationdata/heathrowdata.txt",
+  "required_stage": "first_provisional",
+  "observed_source_exhibits": 0,
+  "exact_monthly_total": null,
+  "eligible_model_entries": 0,
+  "reason": "Frozen RND2-04 has no automated London label; no timely Heathrow source exhibit.",
+  "rotation": {
+    "subscribed_london_before_after": [
+      7,
+      0
+    ],
+    "last_old_receipt": "2026-12-01T18:50:55.901216000Z",
+    "first_new_receipt": "2026-12-01T18:50:59.697669000Z",
+    "gap_ns": 3796453000,
+    "spotify": {
+      "headline": {
+        "registered": 46,
+        "ever_seeded": 10,
+        "valid": 10,
+        "first_at": "2026-12-01T18:50:59.697669000Z",
+        "all_seeded_at": "2026-12-01T18:52:05.051060000Z",
+        "first_48h": "2026-12-03T18:50:59.697669000Z",
+        "all_48h": "2026-12-03T18:52:05.051060000Z"
+      },
+      "side": {
+        "registered": 526,
+        "ever_seeded": 131,
+        "valid": 131,
+        "first_at": "2026-12-01T18:50:59.697669000Z",
+        "all_seeded_at": "2026-12-01T18:52:05.051060000Z",
+        "first_48h": "2026-12-03T18:50:59.697669000Z",
+        "all_48h": "2026-12-03T18:54:04.280892000Z"
+      }
+    }
+  },
+  "inputs_sha256": {
+    "london-gamma-pages-1849.json.gz": "9c01618cdff7dc7f1516634dfed1b46d18f11470658b1705c18000286ba0c827",
+    "catalog-20261201T002203Z.json.gz": "b284c515c029ed24825e506d04f55fec2cc0b4482b3a8621f32d7f5798dd0ef5",
+    "01796151000024540000.jsonl.zst": "42b5abaae8a53d337db5ae5f5fb592ba0aedb2e3a57e97509c7eddb4a74425b2",
+    "01796151059568750000.jsonl.zst": "980e58d466ca8f41420024649bbd659e18caaa004df2fcf963fa655a16b014e2"
+  }
+}

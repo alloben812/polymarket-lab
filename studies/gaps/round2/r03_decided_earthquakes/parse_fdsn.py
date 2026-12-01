@@ -2,8 +2,8 @@
 import sys, csv
 import xml.etree.ElementTree as ET
 NS = {"b": "http://quakeml.org/xmlns/bed/1.2"}
-SRC = "/home/user/polymarket-lab/data/r03_decided_earthquakes/fdsn_all_mags.xml"
-OUT = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
+SRC = "../../../../data/r03_decided_earthquakes/fdsn_all_mags.xml"
+OUT = "../../../../data/r03_decided_earthquakes/"
 root = ET.parse(SRC).getroot()
 ev_rows, mag_rows = [], []
 def tx(e, path):

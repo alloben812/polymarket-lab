@@ -2,8 +2,8 @@
 First value = the magnitude object of the event with the earliest creationTime in the FDSN pull (includeallmagnitudes=true);
 final value = the preferred magnitude. Events with a single magnitude object cannot show a revision (counted as no crossing)."""
 import csv, collections, statistics, json
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
-OUT = "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes/out/"
+D = "../../../../data/r03_decided_earthquakes/"
+OUT = "./out/"
 TH_LADDER = [5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0]
 TH_DAILY = [5.3, 5.5, 5.7, 5.9, 6.1]
 m = list(csv.DictReader(open(D + "magnitudes.csv")))

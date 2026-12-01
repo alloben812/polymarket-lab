@@ -5,7 +5,7 @@ sec = {}
 for i in range(1, len(T), 2): sec[T[i]] = T[i + 1].strip()
 f = lambda x, n=4: f"{x:.{n}f}"
 hit_n = round(R['K3_hit_share'] * R['N_usable']); hit_m = round(R['K3_hit_share_by_month'] * R['n_months'])
-md = open('results_template.md').read()
+md = open('results_template.md').read().replace('@@FOOTER@@', open('footer.md').read())
 rep = {
  'N_usable': R['N_usable'], 'N_events_total': R['N_events_total'], 'K1_mean_s': f(R['K1_mean_s']), 'K1_median_s': f(R['K1_median_s']), 'K1_max_s': f(R['K1_max_s']),
  'K2_wins_norm': R['K2_wins_norm'], 'K2_wins_raw': R['K2_wins_raw'], 'hit_n': hit_n, 'hit_pct': f"{100*R['K3_hit_share']:.1f}", 'spent': f"{R['spent']:.0f}", 'K4_total_net': f"{R['K4_total_net']:.2f}",

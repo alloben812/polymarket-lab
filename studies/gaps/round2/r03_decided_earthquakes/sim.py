@@ -1,10 +1,11 @@
 """Windows -> legs -> account (NOTES_IMPL.frozen.md, "Legs"). Reads labels.csv (late = 0), ex/<hour>.pkl, tapes/<cid>.json.
 Writes data/.../windows.csv (one row per labelled window) and out/ tables are made by tables.py."""
-import csv, json, os, pickle, math, collections
+import csv, json, os, pickle, math, collections, sys
 import numpy as np
 from datetime import datetime, timezone
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
-CAP, TAKER_USD, MAKER_USD, MIN_USD = 200.0, 50.0, 50.0, 5.0
+D = "../../../../data/r03_decided_earthquakes/"
+NOCAP = len(sys.argv) > 1 and sys.argv[1] == "nocap"   # information line: no capital constraint (not the verdict run)
+CAP, TAKER_USD, MAKER_USD, MIN_USD = (1e12 if NOCAP else 200.0), 50.0, 50.0, 5.0
 ASK_MAX, BID_PX = 0.985, 0.97
 ALIVE_S = 1800
 G = list(csv.DictReader(open(D + "markets_extract.csv")))
@@ -159,6 +160,6 @@ fn = list(out[0].keys())
 for o in out:
     for k in o:
         if k not in fn: fn.append(k)
-with open(D + "windows.csv", "w", newline="") as f:
+with open(D + ("windows_nocap.csv" if NOCAP else "windows.csv"), "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=fn); w.writeheader(); w.writerows(out)
 print(len(out), collections.Counter(o["book"] for o in out))

@@ -2,7 +2,7 @@
 403 -> final for the host (raises). Every request is logged to data/r03_decided_earthquakes/requests.log (host, status, bytes)."""
 import subprocess, time, json, sys, os, urllib.parse
 UA = "research-probe/1.0"
-LOG = "/home/user/polymarket-lab/data/r03_decided_earthquakes/requests.log"
+LOG = "../../../../data/r03_decided_earthquakes/requests.log"
 _last = {}
 _blocked = set()
 

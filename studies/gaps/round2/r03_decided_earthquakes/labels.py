@@ -2,8 +2,8 @@
 Run: python3 -I labels.py"""
 import csv, json, re, collections
 from datetime import datetime, timedelta, timezone
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
-OUT = "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes/out/"
+D = "../../../../data/r03_decided_earthquakes/"
+OUT = "./out/"
 UTC = timezone.utc
 DELTA = 0.2
 CAT_FROM = datetime(2026, 8, 18, tzinfo=UTC)

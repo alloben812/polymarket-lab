@@ -3,8 +3,8 @@ of every labelled window (late = 0); each step takes the hour covering most unco
 data/.../hours_plan.json and out/hours_plan.csv. Runs before any hour is fetched."""
 import csv, json, collections
 from datetime import datetime, timezone
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
-OUT = "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes/out/"
+D = "../../../../data/r03_decided_earthquakes/"
+OUT = "./out/"
 rows = [r for r in csv.DictReader(open(D + "labels.csv")) if r["late"] == "0"]
 hour = lambda r: datetime.fromisoformat(r["decision"]).astimezone(timezone.utc).strftime("%Y-%m-%dT%H")
 by = collections.defaultdict(list)

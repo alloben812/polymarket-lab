@@ -1,0 +1,170 @@
+{
+ "winners": {
+  "C": [
+   "$1.25\u2013$1.5T"
+  ],
+  "O": [
+   "$110 to $120"
+  ]
+ },
+ "closedTimes_O": [
+  "2026-11-19 18:52:44"
+ ],
+ "closedTime_min_C": "2026-11-19 23:05:46.422176+00",
+ "signal_b": {
+  "first_in_bucket_trade": "2026-11-19T08:34:50.320000+00:00",
+  "price": 110.0,
+  "first_candle_with_high_ge_110": "08:34:00",
+  "max_high_before": 105.0,
+  "trade_list_minutes": [
+   "08:34:00"
+  ],
+  "n_trades": 100,
+  "first_strictly_above_110": "2026-11-19T08:34:50.515000+00:00",
+  "next_candle_touching_bucket": "16:27:00"
+ },
+ "tape_C": {
+  "rows": 10000,
+  "oldest": "2026-11-19T20:33:43+00:00",
+  "newest": "2026-11-20T00:43:34+00:00",
+  "dup_rows": 0,
+  "sides": {
+   "SELL": 3524,
+   "BUY": 6476
+  },
+  "cids_outside_ladder": 0
+ },
+ "tape_O": {
+  "rows": 3000,
+  "oldest": "2026-11-17T21:43:08+00:00",
+  "newest": "2026-11-19T18:30:16+00:00",
+  "dup_rows": 0,
+  "sides": {
+   "SELL": 457,
+   "BUY": 2543
+  },
+  "cids_outside_ladder": 0
+ },
+ "window_b_start": "08:35:21",
+ "A": {
+  "usd": 0,
+  "fills": 0,
+  "winner_yes_buys_in_window": 3068,
+  "usd_all": 254489.09,
+  "min_price": 0.9959469271,
+  "taker_sell_no_implied_yes_le_0.97_usd": 0
+ },
+ "B": {
+  "usd": 4300.45,
+  "fills": 128,
+  "orders": 128,
+  "first": "09:21:47",
+  "last": "16:48:01",
+  "min_delay_after_signal_s": 2816.7,
+  "taker_sell_no_implied_yes_le_0.50_usd": 66.19
+ },
+ "D": 4300.45,
+ "B_by_hour": {
+  "09": 74.56,
+  "10": 28.41,
+  "11": 61.74,
+  "12": 57.4,
+  "14": 61.08,
+  "15": 331.24,
+  "16": 3686.01
+ },
+ "B_share_16h": 0.8571,
+ "B_from_16:27": 2368.41,
+ "halves": {
+  "cut_a": "22:04:06",
+  "cut_b": "13:44:02",
+  "first": 222.12,
+  "second": 4078.33
+ },
+ "top_orders_share": {
+  "1": 0.2325,
+  "3": 0.3625,
+  "10": 0.5844
+ },
+ "largest_order_usd": 1000.0,
+ "loser": {
+  "a": {
+   "n": 5862,
+   "usd": 472781.4850310729,
+   "n_lose": 0,
+   "usd_lose": 0,
+   "unknown": 0
+  },
+  "b": {
+   "n": 1041,
+   "usd": 86436.22112236376,
+   "n_lose": 66,
+   "usd_lose": 13308.545535805008,
+   "unknown": 0
+  },
+  "pooled_share_usd": 0.0238,
+  "pooled_share_count": 0.00956,
+  "b_share_usd": 0.15397,
+  "b_share_count": 0.0634
+ },
+ "opening_marker_first_winner_yes_ge_0.90": "16:49:01",
+ "loser_b_end_16:48:59": {
+  "b_share_usd": 0.31507,
+  "b": {
+   "n": 542,
+   "usd": 42239.51061875933,
+   "n_lose": 66,
+   "usd_lose": 13308.545535805008,
+   "unknown": 0
+  },
+  "pooled_share_usd": 0.02584,
+  "pooled_share_count": 0.01031,
+  "B": 4300.45
+ },
+ "loser_b_end_16:49:30": {
+  "b_share_usd": 0.22223,
+  "b": {
+   "n": 640,
+   "usd": 59886.453518336595,
+   "n_lose": 66,
+   "usd_lose": 13308.545535805008,
+   "unknown": 0
+  },
+  "pooled_share_usd": 0.02498,
+  "pooled_share_count": 0.01015,
+  "B": 4300.45
+ },
+ "loser_b_end_16:50:00": {
+  "b_share_usd": 0.21393,
+  "b": {
+   "n": 656,
+   "usd": 62211.15437834967,
+   "n_lose": 66,
+   "usd_lose": 13308.545535805008,
+   "unknown": 0
+  },
+  "pooled_share_usd": 0.02488,
+  "pooled_share_count": 0.01013,
+  "B": 4300.45
+ },
+ "pooled_if_a_window_first_5min": 0.04146,
+ "pooled_if_a_window_first_30min": 0.0238,
+ "archive_a": {
+  "best_ask_points_in_window": 13625,
+  "min_best_ask_in_window": 0.994,
+  "best_ask_at_window_start": 0.994,
+  "ltp_rows_window": 6222,
+  "tape_rows_winner_market_window": 6261
+ },
+ "B_supported_own_method": {
+  "usd": 4218.18,
+  "fills": 113
+ },
+ "B_live_own": {
+  "usd": 4300.45,
+  "fills": 128
+ },
+ "B_fills_matched_in_archive_ltp": "93/128",
+ "archive_b_ltp_rows_window": 602,
+ "tape_b_rows_winner_market_window": 802
+}

@@ -1,9 +1,9 @@
 """Pull earthquake events from gamma (public read-only): tag_slug earthquake / earthquakes, closed true and false, paged.
 Raw pages go to data/r03_decided_earthquakes/gamma/; events_all.json is the merged, de-duplicated list."""
 import sys, json
-sys.path.insert(0, "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes")
+sys.path.insert(0, ".")
 import net
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/gamma/"
+D = "../../../../data/r03_decided_earthquakes/gamma/"
 seen = {}
 for tag in ("earthquakes", "earthquake"):
     for closed in ("true", "false"):

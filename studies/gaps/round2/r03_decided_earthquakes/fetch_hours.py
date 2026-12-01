@@ -1,10 +1,10 @@
 """Fetch the planned archive hours one at a time (<= 40): download <tag>.weather.parquet (+ parts from the list API if the plain file is missing)
 and <tag>.opening_state.parquet, extract, delete the raw files at once. Stops fetching after STOP_AT (UTC clock). Log: data/.../fetch_hours.log"""
 import sys, os, json, subprocess, shutil, time
-sys.path.insert(0, "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes")
+sys.path.insert(0, ".")
 import net
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
-HERE = "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes/"
+D = "../../../../data/r03_decided_earthquakes/"
+HERE = "./"
 BASE = "https://huggingface.co/datasets/chitoyuuri/polymarket-l2-v3-1-archive/resolve/main/v3.1/"
 LIST = "https://huggingface.co/api/datasets/chitoyuuri/polymarket-l2-v3-1-archive/tree/main/v3.1/"
 STOP_AT = sys.argv[1] if len(sys.argv) > 1 else "2026-12-01T01:50"

@@ -1,8 +1,8 @@
 """Deciding numbers and tables from windows.csv / labels.csv -> out/*.csv and out/numbers.json"""
 import csv, json, math, collections
 import numpy as np, pandas as pd
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
-OUT = "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes/out/"
+D = "../../../../data/r03_decided_earthquakes/"
+OUT = "./out/"
 MONTHS = 105 / 30.44
 lab = pd.read_csv(D + "labels.csv"); W = pd.read_csv(D + "windows.csv")
 for c in ("tk_net", "mk_net", "mk_net_r09", "mk_fill", "mk_fill_r09", "depth_usd", "tk_cost", "tk_shares", "best_ask", "best_bid", "mk_bid_ahead", "mk_size", "tape_elig_cum"):
@@ -33,11 +33,28 @@ def block(df, name):
     return d
 variants = {"book": B, "book_live": B[B.alive == 1], "book_live_checked": B[(B.alive == 1) & (B.checked == 1)]}
 num["variants"] = {k: block(v, k) for k, v in variants.items()}
-num["by_class"] = {c: block(B[B.cl == c], c) for c in ("T", "N", "D")}
+def block_c(c):
+    d = block(B[B.cl == c], c); n = int((W.cl == c).sum()); d["n_windows_total"] = n
+    d["D1_per_month_scaled"] = d["net"] / MONTHS * (n / max(1, d["n_windows"])); return d
+num["by_class"] = {c: block_c(c) for c in ("T", "N", "D")}
 num["T_only"] = block(B[B.cl == "T"], "T")
 # T-only scaled uses T windows total
 Tn = int((W.cl == "T").sum())
 num["T_only"]["D1_per_month_scaled"] = num["T_only"]["net"] / MONTHS * (Tn / max(1, len(B[B.cl == "T"])))
+# information lines: no capital constraint; upper bound for windows without an hour file
+import os
+if os.path.exists(D + "windows_nocap.csv"):
+    Wn = pd.read_csv(D + "windows_nocap.csv")
+    for c in ("tk_net", "mk_net", "mk_net_r09", "mk_fill", "mk_fill_r09", "tk_shares"): Wn[c] = pd.to_numeric(Wn[c], errors="coerce")
+    Wn["net"] = Wn.tk_net.fillna(0) + Wn.mk_net.fillna(0); Bn = Wn[Wn.book == "ok"]
+    num["info_nocap"] = dict(net=float(Bn.net.sum()), tk_net=float(Bn.tk_net.sum()), mk_net=float(Bn.mk_net.sum()), mk_net_r09=float(Bn.mk_net_r09.sum()), mk_fill_shares=float(Bn.mk_fill.sum()),
+                             mk_filled_windows=int((Bn.mk_fill > 0).sum()), tk_filled_windows=int((Bn.tk_shares > 0).sum()), D1_per_month_unscaled=float(Bn.net.sum() / MONTHS),
+                             D1_per_month_scaled=float(Bn.net.sum() / MONTHS * len(Wn) / len(Bn)))
+# largest net one window can earn: taker USD 50 at 0.985 with fee, plus a filled maker bid of USD 50 at 0.97
+ptk = 50 / 0.985 * (1 - 0.985) - 50 / 0.985 * 0.01 * 0.985 * 0.015; pmk = 50 / 0.97 * 0.03
+num["max_net_per_window"] = ptk + pmk
+nmiss = int((W.book != "ok").sum())
+num["upper_bound_D1_missing_hours"] = (float(B.net.sum()) + nmiss * (ptk + pmk)) / MONTHS
 # halves (by decision time)
 Bs = B.sort_values("decision"); h = math.ceil(len(Bs) / 2)
 num["halves"] = {"first": block(Bs.iloc[:h], "h1"), "second": block(Bs.iloc[h:], "h2")}

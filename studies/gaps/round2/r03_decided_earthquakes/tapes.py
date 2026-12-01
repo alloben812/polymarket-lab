@@ -2,10 +2,10 @@
 the earliest decision time of the market's windows minus 1 h. Only side, price, size, timestamp, token_id, outcome_index are kept (no wallet or
 profile fields). Writes data/.../tapes/<cid>.json"""
 import sys, os, json, csv
-sys.path.insert(0, "/home/user/polymarket-lab/studies/gaps/round2/r03_decided_earthquakes")
+sys.path.insert(0, ".")
 import net
 from datetime import datetime
-D = "/home/user/polymarket-lab/data/r03_decided_earthquakes/"
+D = "../../../../data/r03_decided_earthquakes/"
 os.makedirs(D + "tapes", exist_ok=True)
 rows = [r for r in csv.DictReader(open(D + "labels.csv")) if r["late"] == "0"]
 need = {}

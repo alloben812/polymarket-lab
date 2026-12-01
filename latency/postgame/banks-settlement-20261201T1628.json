@@ -1,0 +1,99 @@
+{
+  "cutoff_exclusive": "2026-12-01T16:28:00.000000000Z",
+  "cid": "0xebf51a0417a53d93934e8984ed71442c7450ba1c42e9bc2c166f43cc671623c5",
+  "market": "itf-banks1-longpr1-2026-12-01",
+  "outcomes": [
+    "Amarni Banks",
+    "Marylee Longpre"
+  ],
+  "winner": "Amarni Banks",
+  "winning_token": "37530504735442235959084685569582289900987700815644551735287737883046308131069",
+  "gamma_close_utc": "2026-12-01T16:24:58.326000000Z",
+  "ws_venue_utc": "2026-12-01T16:25:54.089000000Z",
+  "ws_received_utc": "2026-12-01T16:25:54.035818000Z",
+  "gamma_received_utc": "2026-12-01T16:27:38.364000000Z",
+  "paper_settled_utc": "2026-12-01T16:27:38.813910000Z",
+  "prior_receipt": "banks-eight-20261201T1436.json",
+  "prior_sha256": "d5883cbcacaa34e9a11b304b9e913c4f132d0808882d51e190a3fe400c80e9a8",
+  "primary_rows": {
+    "contract": [
+      "01796094840399520000.jsonl.zst",
+      335
+    ],
+    "wire": [
+      "01796142330005494000.jsonl.zst",
+      42200
+    ],
+    "gamma": [
+      "01796142450045925000.jsonl.zst",
+      13390
+    ],
+    "settlement": [
+      "01796142450045925000.jsonl.zst",
+      13391
+    ]
+  },
+  "segment_sha256": {
+    "01796094840399520000.jsonl.zst": "7611d0b40009ef0cdda05752efe10ff37c59d2f4bd81ee80ca28c20249c48f7e",
+    "01796142330005494000.jsonl.zst": "bbb56c9c88a1b2576a79dc9a119c212feeca84f15f076123265fe7ed037858a7",
+    "01796142450045925000.jsonl.zst": "7d458f9d7d639df314233bdbb70199f02357eb357eab76f7bdb080534158d97e"
+  },
+  "accounts": {
+    "1000|0.995|conservative": {
+      "shares": "50.25",
+      "cost_usd": "49.99875",
+      "payout_usd": "50.25",
+      "net_usd": "0.25125",
+      "prior_settlements_with_known_shares": 5
+    },
+    "1000|0.995|estimated_cancels": {
+      "shares": "50.25",
+      "cost_usd": "49.99875",
+      "payout_usd": "50.25",
+      "net_usd": "0.25125",
+      "prior_settlements_with_known_shares": 5
+    },
+    "1000|0.990|conservative": {
+      "shares": "50.50",
+      "cost_usd": "49.99500",
+      "payout_usd": "50.50",
+      "net_usd": "0.50500",
+      "prior_settlements_with_known_shares": 0
+    },
+    "1000|0.990|estimated_cancels": {
+      "shares": "50.50",
+      "cost_usd": "49.99500",
+      "payout_usd": "50.50",
+      "net_usd": "0.50500",
+      "prior_settlements_with_known_shares": 1
+    },
+    "5000|0.995|conservative": {
+      "shares": "50.25",
+      "cost_usd": "49.99875",
+      "payout_usd": "50.25",
+      "net_usd": "0.25125",
+      "prior_settlements_with_known_shares": 11
+    },
+    "5000|0.995|estimated_cancels": {
+      "shares": "50.25",
+      "cost_usd": "49.99875",
+      "payout_usd": "50.25",
+      "net_usd": "0.25125",
+      "prior_settlements_with_known_shares": 12
+    },
+    "5000|0.990|conservative": {
+      "shares": "50.50",
+      "cost_usd": "49.99500",
+      "payout_usd": "50.50",
+      "net_usd": "0.50500",
+      "prior_settlements_with_known_shares": 4
+    },
+    "5000|0.990|estimated_cancels": {
+      "shares": "50.50",
+      "cost_usd": "49.99500",
+      "payout_usd": "50.50",
+      "net_usd": "0.50500",
+      "prior_settlements_with_known_shares": 5
+    }
+  }
+}

@@ -178,7 +178,7 @@ def gamma(row):
     return {
         **select(
             row,
-            "conditionId slug question volume24hr volume24hrClob rewardsMinSize rewardsMaxSpread active closed acceptingOrders enableOrderBook secondsDelay gameStartTime orderMinSize orderPriceMinTickSize sportsMarketType endDate category subcategory",
+            "conditionId slug question volume24hr volume24hrClob rewardsMinSize rewardsMaxSpread active closed acceptingOrders enableOrderBook secondsDelay gameStartTime orderMinSize orderPriceMinTickSize sportsMarketType createdAt feesEnabled feeSchedule endDate category subcategory",
         ),
         "tokens": tokens,
         "outcomes": names,

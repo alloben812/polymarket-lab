@@ -152,6 +152,7 @@ def _depth(row, yes, no):
     abb, aba = _qualified(bids, asks, size)
     if abb is None or aba is None:
         return "missing_size_qualified_side"
+    row["public_spread_micros"] = aba - abb
     obs = _score(bids, asks, abb, aba, size, v, None, None)
     row["observed_competitor"] = obs["competitor"]
     mid = (abb + aba) / 2

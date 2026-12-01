@@ -1,0 +1,2517 @@
+#!/usr/bin/env python3
+"""Liquidity-rewards measurement with minimum two-sided post-only BUY quotes on Polymarket.
+
+Official Python SDK only (polymarket-client==0.20.1, enforced through smoke.py). Dry-run by default: quotes are
+planned and signed locally, nothing authenticated is sent. Real orders only with --live, on the owner's word.
+
+What it measures (pilot/EXP-REWARDS.md): (1) is the listed daily reward paid to a small account that keeps a minimum
+two-sided quote inside the reward band; (2) how the credited reward compares with the formula's estimate; (3) how
+often such quotes are filled and what a fill costs.
+
+Subcommands
+  run       --config experiments/rewards/<name>.json [--live] [--max-minutes N]
+            For each market of the config (at most 3, by condition id): checks it from public data (reward list and
+            daily rate, minimum size and caps, end date >= 7 days away, not sports / esports / daily temperature,
+            two-sided book with adjusted spread <= 2 x band). Then keeps one post-only GTD BUY bid on the Yes token and
+            one on the No token, each at half the reward band from the adjusted midpoint (rounded away from it to the
+            tick), minimum size; re-quotes when the midpoint moved more than `requote_ticks` ticks, when an order left
+            the band or before its GTD life ends, never more often than once in 30 s per market. A side that was
+            filled (even partly) is never quoted again in this session. Everything is cancelled at the end time, at a
+            stop condition and on exit; a cancel counts only when the exchange confirms it.
+  report    [files...] [--dry-run] [--live]   formula estimate per market and UTC day; with --live and the
+            operator's key also what the venue credited for those days (authenticated reads only, no orders).
+  selftest  offline: throwaway key, fake clock and fake exchange, every cap and refusal.
+
+Hard caps (constants below; no flag or config key changes them):
+  only post-only BUY limit orders, GTD, signed expiration <= now + 15 min (effective life ~13 min); never a SELL,
+  never a taker order; per order price x size <= 30 pUSD; per market resting <= 55 pUSD; all markets resting
+  <= 150 pUSD; filled notional per session <= 100 pUSD, enforced as filled + all resting + new order <= 100 (so it
+  holds even if every resting order fills); loss stop 30 pUSD (filled positions marked every cycle at the adjusted
+  midpoint, or at the token's best bid / 0 when there is no midpoint; retired markets with a position keep being
+  read): cancel everything and exit; <= 2,000 order placements per UTC day (all live sessions); session
+  <= 50 hours; <= 3 markets; one live session at a time (own lock + the shared exp_bids.py live lock).
+  Stops besides the caps: STOP file, geoblock check failing (before the first order and every 30 min), repeated
+  API errors (post errors included), a clock jump or a paused loop, local clock > 30 s off the exchange clock (GET
+  /time at start and every 30 min), a held position without a book read for 5 min, a pUSD balance below the
+  worst-case resting notional. SIGTERM / SIGHUP shut down like Ctrl+C (everything cancelled).
+
+Records: out/exp-rewards-<name>-<YYYYMMDD>.jsonl (live) or .dryrun.jsonl: every placement, order, cancel and fill
+with times; once a minute per market the book around the quotes, the adjusted midpoint, the program's own score
+estimate by the formula and the others' in-band score. Never a key, an API secret or a wallet address.
+
+Docs used (saved copies in data/pm_docs/, read 2026-12-01): programs_liquidity-rewards.md (scoring, epoch, 1-USD
+minimum, earnings endpoints), trading_place-orders.md (GTD expires one minute before the stated expiration;
+expiration >= now + 3 min; post-only), trading_manage-orders.md, market-data_market-details.md (reward settings).
+Score as implemented by the lab: studies/gaps/rewards_yield_map/s4_build.py and
+studies/gaps/weather_rewards_quoting/protocol.md section 4.3.
+"""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import glob
+import json
+import os
+import re
+import sys
+import time
+import uuid
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # smoke.py, exp_bids.py sit next to this file
+import smoke  # noqa: E402
+import exp_bids  # noqa: E402
+from smoke import Refusal  # noqa: E402
+from exp_bids import ADDRESS_RE, D, _dec, day_of, order_closed, read_records, tilde, utc  # noqa: E402
+
+# ----------------------------------------------------------------------------- hard caps
+MAX_ORDER_NOTIONAL = Decimal("30")        # price * size of one order, pUSD
+MAX_MARKET_RESTING = Decimal("55")        # all resting orders of one market, pUSD
+MAX_TOTAL_RESTING = Decimal("150")        # all resting orders of the session, pUSD
+MAX_SESSION_FILLED = Decimal("100")       # filled notional per session (filled + resting + new <= this)
+LOSS_STOP = Decimal("30")                 # unrealised loss of filled positions at the mark -> stop
+MAX_DAY_PLACEMENTS = 2000                 # order placements per UTC day, all live sessions
+MAX_SESSION_S = 50 * 3600                 # session length
+MAX_MARKETS = 3
+MIN_DAYS_TO_END = 7                       # market end date at least this far away
+MIN_REQUOTE_S = 30                        # at most one placement action per market per 30 s
+GTD_SECURITY_S = 60                       # docs: GTD orders expire 60 s before the stated expiration
+SDK_MIN_EXPIRATION_S = 180                # docs + SDK: expiration >= now + 3 min
+SIGNED_LIFE_S = 840                       # signed expiration = now + 14 min (effective ~13 min by the docs)
+MAX_SIGNED_LIFE_S = 900                   # final guard: an order dies by itself within 15 min even if the
+                                          # 60-s rule does not hold
+REFRESH_AGE_S = 660                       # re-quote an order this old (before its GTD end)
+CYCLE_S = 10                              # main loop period
+RECORD_EVERY_S = 60                       # book / score record per market
+CLOCK_JUMP_S = 5                          # wall clock vs monotonic clock disagreement -> stop
+MAX_LOOP_GAP_S = 90                       # loop paused longer than this (sleep, freeze) -> stop
+MAX_CONSEC_API_ERRORS = 10                # consecutive failed exchange calls -> stop
+MAX_API_ERRORS_10MIN = 30                 # failed exchange calls in 10 minutes -> stop
+GEO_EVERY_S = 1800                        # geoblock re-check in a live session
+BALANCE_EVERY_S = 300                     # balance check in a live session
+REVALIDATE_EVERY_S = 1800                 # reward list / end date / category re-check per market
+CANCEL_RETRY_S = 5
+MAX_SERVER_OFFSET_S = 30                  # |local clock - exchange clock (GET /time)| above this: refuse / stop
+SERVER_TIME_EVERY_S = 1800                # server clock re-check in a live session
+MAX_MARK_AGE_S = 300                      # a held position without a fresh book this long -> stop (loss stop blind)
+CANCEL_RETRIES = 6
+BAND_INNER = (Decimal("0.10"), Decimal("0.90"))   # docs: single-sided scoring only for a midpoint in [0.10, 0.90]
+SCORE_C = Decimal(3)                      # docs: scaling factor c = 3.0
+CONFIG_KEYS = {"name", "note", "end_utc", "min_daily_rate", "requote_ticks", "markets"}
+MARKET_KEYS = {"condition_id", "label"}
+SPORTS_TAGS = {"sports", "nba", "nfl", "nhl", "mlb", "soccer", "football", "basketball", "baseball", "hockey",
+               "tennis", "ufc", "mma", "boxing", "cricket", "golf", "f1", "formula-1", "rugby", "cycling", "ncaa",
+               "cfb", "cbb", "epl", "la-liga", "serie-a", "bundesliga", "ligue-1", "champions-league", "wnba",
+               "olympics", "darts", "snooker", "table-tennis", "volleyball", "handball", "motorsport", "nascar",
+               "games"}
+ESPORTS_TAGS = {"esports", "e-sports", "counter-strike", "cs2", "csgo", "league-of-legends", "lol", "dota",
+                "dota-2", "dota2", "valorant", "overwatch", "rocket-league", "call-of-duty", "starcraft",
+                "rainbow-six", "mobile-legends", "honor-of-kings", "pubg", "fortnite"}
+TEMPERATURE_TAGS = {"temperature", "daily-temperature", "highest-temperature", "lowest-temperature"}
+CATEGORY_WORDS = re.compile(r"\b(temperature|°[cf]|esports?|counter-strike|cs2|dota|valorant|league of legends|"
+                            r"vs\.?|o/u|spread:|moneyline|nba|wnba|nfl|nhl|mlb|mls|ncaa|ufc|premier league|"
+                            r"la liga|serie a|bundesliga|ligue 1|champions league|europa league|world cup|"
+                            r"super bowl|stanley cup|world series|grand prix|wimbledon|us open|french open|"
+                            r"australian open|ballon d'or|nba finals|playoffs?|march madness)\b", re.IGNORECASE)
+PLACEHOLDER_RE = re.compile(r"placeholder|replace", re.IGNORECASE)
+CID_RE = re.compile(r"0x[0-9a-fA-F]{64}")
+
+CLOB_TIME_URL = "https://clob.polymarket.com/time"
+HERE = Path(__file__).resolve().parent
+OUT_DIR = HERE / "out"                                   # selftest points these to a temp dir
+STOP_FILE = Path("~/.polymarket-pilot/STOP").expanduser()
+LOCK_FILE = Path("~/.polymarket-pilot/exp_rewards.live.lock").expanduser()
+BIDS_LOCK_FILE = Path("~/.polymarket-pilot/exp_bids.live.lock").expanduser()   # held by every live runner
+
+out: smoke.Out
+
+
+def scrub(text) -> str:
+    """Text bound for a record or the log: known secrets redacted and no 40-hex address left."""
+    return ADDRESS_RE.sub("<address>", out._redact(str(text)))  # noqa: SLF001
+
+
+def acquire_lock(path: Path, held_by: str):
+    """Exclusive lock held for the life of the process (released on exit, crash or kill)."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    f = open(path, "a")
+    try:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        f.close()
+        raise Refusal(f"{held_by} (lock {tilde(path)}); one live session at a time") from None
+    return f
+
+
+class ExpOut(smoke.Out):
+    def __init__(self) -> None:
+        super().__init__()
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d")
+        self.log_path = smoke.OUT / f"exp-rewards-{stamp}.log"
+
+    def __call__(self, text: str = "") -> None:
+        """As smoke.Out, but a closed terminal (SIGHUP, EIO on print) never stops the shutdown: the log still gets it."""
+        try:
+            super().__call__(text)
+        except OSError:
+            ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            with open(self.log_path, "a", encoding="utf-8") as f:
+                for line in self._redact(str(text)).splitlines() or [""]:
+                    f.write(f"{ts} {line}\n")
+
+
+def floor_tick(x: Decimal, tick: Decimal) -> Decimal:
+    return (x / tick).to_integral_value(rounding=ROUND_FLOOR) * tick
+
+
+def ceil_tick(x: Decimal, tick: Decimal) -> Decimal:
+    return (x / tick).to_integral_value(rounding=ROUND_CEILING) * tick
+
+
+def parse_utc(s) -> float:
+    if not isinstance(s, str) or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z", s):
+        raise Refusal("config: end_utc must look like 2026-12-03T12:00:00Z (UTC)")
+    try:
+        return datetime.strptime(s.replace("Z", "+0000") if s.count(":") == 2 else s.replace("Z", ":00+0000"),
+                                 "%Y-%m-%dT%H:%M:%S%z").timestamp()
+    except ValueError as e:
+        raise Refusal(f"config: end_utc is not a valid time: {s!r}") from e
+
+
+# ----------------------------------------------------------------------------- config
+@dataclass
+class Config:
+    name: str
+    end_ts: float
+    min_daily_rate: Decimal
+    requote_ticks: int
+    markets: list[dict]
+
+
+def parse_config(obj: dict) -> Config:
+    if not isinstance(obj, dict):
+        raise Refusal("config: top level must be a JSON object")
+    extra = set(obj) - CONFIG_KEYS
+    if extra:
+        raise Refusal(f"config: unknown keys {sorted(extra)} (caps cannot be set in a config)")
+    name = obj.get("name")
+    if not isinstance(name, str) or not name or not name.replace("-", "").replace("_", "").isalnum() or len(name) > 40:
+        raise Refusal("config: name must be 1-40 letters, digits, '-' or '_'")
+    end_ts = parse_utc(obj.get("end_utc"))
+    rate = _dec(obj.get("min_daily_rate"), "min_daily_rate", 2)
+    if rate < 1:
+        raise Refusal("config: min_daily_rate must be at least 1 pUSD a day")
+    rq = obj.get("requote_ticks")
+    if isinstance(rq, bool) or not isinstance(rq, int) or not (1 <= rq <= 20):
+        raise Refusal("config: requote_ticks must be an integer 1-20")
+    mk = obj.get("markets")
+    if not isinstance(mk, list) or not mk:
+        raise Refusal("config: markets must be a non-empty list")
+    if len(mk) > MAX_MARKETS:
+        raise Refusal(f"config: {len(mk)} markets > cap {MAX_MARKETS}")
+    markets = []
+    for i, m in enumerate(mk):
+        if not isinstance(m, dict):
+            raise Refusal(f"config: market {i} must be an object")
+        extra = set(m) - MARKET_KEYS
+        if extra:
+            raise Refusal(f"config: market {i}: unknown keys {sorted(extra)}")
+        cid = m.get("condition_id")
+        if isinstance(cid, str) and PLACEHOLDER_RE.search(cid):
+            raise Refusal(f"config: market {i}: condition_id is a placeholder ({cid!r}); put a real condition id "
+                          f"(0x + 64 hex) of a market you checked")
+        if not isinstance(cid, str) or not CID_RE.fullmatch(cid):
+            raise Refusal(f"config: market {i}: condition_id must be 0x followed by 64 hex characters")
+        label = m.get("label", f"m{i}")
+        if not isinstance(label, str) or len(label) > 40:
+            raise Refusal(f"config: market {i}: label must be a short string")
+        markets.append({"condition_id": cid.lower(), "label": label})
+    if len({m["condition_id"] for m in markets}) != len(markets):
+        raise Refusal("config: the same condition_id is listed twice")
+    return Config(name, end_ts, rate, rq, markets)
+
+
+def load_config(path: str) -> Config:
+    p = Path(path)
+    if not p.exists():
+        raise Refusal(f"config not found: {p.name}")
+    try:
+        obj = json.loads(p.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise Refusal(f"config {p.name} is not valid JSON: {e}") from e
+    return parse_config(obj)
+
+
+# ----------------------------------------------------------------------------- score (pure)
+def _w(v: Decimal, s: Decimal) -> Decimal:
+    """Docs eq. 1: S(v, s) = ((v - s) / v)^2 (in-game multiplier b = 1 outside games; sports are refused)."""
+    return ((v - s) / v) ** 2
+
+
+def q_min(q1: Decimal, q2: Decimal, mid: Decimal) -> Decimal:
+    """Docs eq. 4: two-sided boost; single side counts / c only for a midpoint in [0.10, 0.90]."""
+    if BAND_INNER[0] <= mid <= BAND_INNER[1]:
+        return max(min(q1, q2), max(q1, q2) / SCORE_C)
+    return min(q1, q2)
+
+
+def comp_bound(q1: Decimal, q2: Decimal, mid: Decimal) -> tuple[Decimal, Decimal]:
+    """Others' summed Q_min: (conservative bound C over any split between makers, one-maker value C')."""
+    lo, hi = min(q1, q2), max(q1, q2)
+    if BAND_INNER[0] <= mid <= BAND_INNER[1]:
+        return lo + (hi - lo) / SCORE_C, max(lo, hi / SCORE_C)
+    return lo, lo
+
+
+def levels(side) -> dict:
+    agg = defaultdict(Decimal)
+    for p, s in side:
+        agg[D(p)] += D(s)
+    return agg
+
+
+def analyze(yes_book: dict, no_book: dict, own_live: dict, quotes_live: dict, size: Decimal, msz: Decimal,
+            v: Decimal, tick: Decimal) -> dict:
+    """Everything one cycle needs from the two books.
+
+    yes_book / no_book: {"bids": [(price, size)], "asks": [...]} as read. own_live: {"yes": price, "no": price} of our
+    orders resting on the exchange (live mode; subtracted from the Yes book: our No bid at q sits there as an ask at
+    1 - q). quotes_live: our quotes counted as live for the score (live: resting; dry-run: virtual). Placement uses the
+    book without our orders (lab rule); the score uses the adjusted midpoint including our quotes (lab rule)."""
+    bids, asks = levels(yes_book.get("bids", ())), levels(yes_book.get("asks", ()))
+    if own_live.get("yes") is not None and own_live["yes"] in bids:
+        bids[own_live["yes"]] = max(Decimal(0), bids[own_live["yes"]] - size)
+    if own_live.get("no") is not None and (1 - own_live["no"]) in asks:
+        asks[1 - own_live["no"]] = max(Decimal(0), asks[1 - own_live["no"]] - size)
+    r = {"ok": False, "why": "", "raw_bid": None, "raw_ask": None, "adj_bid": None, "adj_ask": None, "mid": None,
+         "yes_target": None, "no_target": None, "no_best_ask": None}
+    rb = [p for p, s in bids.items() if s > 0]
+    ra = [p for p, s in asks.items() if s > 0]
+    ab = [p for p, s in bids.items() if s >= msz]
+    aa = [p for p, s in asks.items() if s >= msz]
+    r["raw_bid"], r["raw_ask"] = (max(rb) if rb else None), (min(ra) if ra else None)
+    r["adj_bid"], r["adj_ask"] = (max(ab) if ab else None), (min(aa) if aa else None)
+    nb_asks = [D(p) for p, s in no_book.get("asks", ()) if D(s) > 0]
+    r["no_best_ask"] = min(nb_asks) if nb_asks else None
+    if r["raw_bid"] is None or r["raw_ask"] is None:
+        r["why"] = "book not two-sided"
+    elif r["adj_bid"] is None or r["adj_ask"] is None:
+        r["why"] = f"no level of at least the minimum size {msz} on one side: adjusted midpoint undefined"
+    elif r["adj_ask"] <= r["adj_bid"]:
+        r["why"] = "adjusted book crossed"
+    elif r["adj_ask"] - r["adj_bid"] > 2 * v:
+        r["why"] = (f"adjusted spread {r['adj_ask'] - r['adj_bid']} > 2 x band {2 * v}: midpoint would be set by "
+                    f"stray orders")
+    else:
+        mid = (r["adj_bid"] + r["adj_ask"]) / 2
+        r["mid"] = mid
+        yt = floor_tick(mid - v / 2, tick)
+        ask_eq = ceil_tick(mid + v / 2, tick)
+        nt = 1 - ask_eq
+        if yt < tick or nt < tick:
+            r["why"] = f"half-band price below one tick (Yes {yt}, No {nt})"
+        elif mid - yt >= v or ask_eq - mid >= v:
+            r["why"] = "half-band price rounded to the tick falls outside the band"
+        elif yt >= r["raw_ask"]:
+            r["why"] = f"Yes bid {yt} would cross the best Yes ask {r['raw_ask']}"
+        elif nt >= 1 - r["raw_bid"] or (r["no_best_ask"] is not None and nt >= r["no_best_ask"]):
+            r["why"] = f"No bid {nt} would cross the best No ask"
+        else:
+            r["ok"], r["yes_target"], r["no_target"] = True, yt, nt
+    # score at this instant (our quotes as live now), lab rule: midpoint with our quotes included
+    qy, qn = quotes_live.get("yes"), quotes_live.get("no")
+    amb, ama = r["adj_bid"], r["adj_ask"]
+    if qy is not None:
+        amb = qy if amb is None else max(amb, qy)
+    if qn is not None:
+        ama = (1 - qn) if ama is None else min(ama, 1 - qn)
+    sc = {"score_mid": None, "q1_ours": 0.0, "q2_ours": 0.0, "qmin_ours": 0.0, "q1_others": 0.0, "q2_others": 0.0,
+          "c_others": 0.0, "c1_others": 0.0, "share": 0.0, "share_one_maker": 0.0}
+    if amb is not None and ama is not None and ama > amb:
+        ms = (amb + ama) / 2
+        q1c = sum((s * _w(v, ms - p) for p, s in bids.items() if s >= msz and 0 <= ms - p < v), Decimal(0))
+        q2c = sum((s * _w(v, p - ms) for p, s in asks.items() if s >= msz and 0 <= p - ms < v), Decimal(0))
+        q1u = size * _w(v, ms - qy) if qy is not None and 0 <= ms - qy < v and qy < ama else Decimal(0)
+        q2u = size * _w(v, (1 - qn) - ms) if qn is not None and 0 <= (1 - qn) - ms < v and (1 - qn) > amb \
+            else Decimal(0)
+        qu = q_min(q1u, q2u, ms)
+        c, c1 = comp_bound(q1c, q2c, ms)
+        sc.update(score_mid=ms, q1_ours=float(q1u), q2_ours=float(q2u), qmin_ours=float(qu), q1_others=float(q1c),
+                  q2_others=float(q2c), c_others=float(c), c1_others=float(c1),
+                  share=float(qu / (qu + c)) if qu > 0 else 0.0, share_one_maker=float(qu / (qu + c1)) if qu > 0 else 0.0)
+    r.update(sc)
+    return r
+
+
+def book_near(book: dict, lo: Decimal, hi: Decimal, n: int = 6) -> dict:
+    """Levels of a book between lo and hi (for the minute record)."""
+    b = sorted(((D(p), D(s)) for p, s in book.get("bids", ()) if lo <= D(p) <= hi), reverse=True)[:n]
+    a = sorted((D(p), D(s)) for p, s in book.get("asks", ()) if lo <= D(p) <= hi)[:n]
+    return {"bids": [[str(p), str(s)] for p, s in b], "asks": [[str(p), str(s)] for p, s in a]}
+
+
+# ----------------------------------------------------------------------------- market checks (public data)
+def category_refusal(g: dict) -> str:
+    """'' when the market is none of sports / esports / daily temperature, else the reason."""
+    tags = {str(t).lower() for t in g.get("tags") or () if str(t).strip()}
+    text = f"{g.get('question') or ''} {g.get('slug') or ''}"
+    if not tags:
+        return "market has no tags in public data: cannot be classified (sports / esports / temperature)"
+    if g.get("sports_market_type") or g.get("game_start_time"):
+        return "sports market (sports market type or game start time set)"
+    if tags & ESPORTS_TAGS:
+        return f"esports market (tags {sorted(tags & ESPORTS_TAGS)})"
+    if tags & SPORTS_TAGS:
+        return f"sports market (tags {sorted(tags & SPORTS_TAGS)})"
+    if tags & TEMPERATURE_TAGS or re.search(r"temperature|°\s?[cf]\b", text, re.IGNORECASE):
+        return "temperature market"
+    m = CATEGORY_WORDS.search(text)
+    if m:
+        return f"looks like sports / esports / temperature ('{m.group(0)}' in the question or slug)"
+    return ""
+
+
+def plan_market(env, cid: str, cfg: Config, now: float, books: bool = True) -> dict:
+    """All public checks for one market; returns its plan or raises Refusal with the reason. books=False (the
+    periodic re-check inside a session) skips the book checks, which every cycle makes anyway."""
+    rw = env.reward_info(cid)
+    if rw is None:
+        raise Refusal("not on the reward list")
+    if rw["rate"] < cfg.min_daily_rate:
+        raise Refusal(f"daily reward rate {rw['rate']} < configured minimum {cfg.min_daily_rate}")
+    if not rw.get("min_size") or rw["min_size"] <= 0 or not rw.get("max_spread") or rw["max_spread"] <= 0:
+        raise Refusal("reward minimum size or band missing")
+    g = env.gamma_info(cid)
+    if g is None:
+        raise Refusal("market not found in public market data")
+    if g.get("closed") or not g.get("accepting"):
+        raise Refusal("market closed or not accepting orders")
+    if g.get("end_ts") is None:
+        raise Refusal("market has no end date: cannot check the 7-day rule")
+    if g["end_ts"] < now + MIN_DAYS_TO_END * 86400:
+        raise Refusal(f"market ends {utc(g['end_ts'])}, within {MIN_DAYS_TO_END} days")
+    why = category_refusal(g)
+    if why:
+        raise Refusal(why)
+    yes_tok, no_tok = g["yes_token"], g["no_token"]
+    if not yes_tok or not no_tok or yes_tok == no_tok:
+        raise Refusal("market tokens unknown")
+    if not books:
+        return {"cid": cid, "rate": rw["rate"]}
+    yb, nb = env.book(yes_tok), env.book(no_tok)
+    tick = D(yb["tick"])
+    size = max(D(rw["min_size"]), D(yb.get("min_size") or 0))
+    v = D(rw["max_spread"]) / 100
+    a = analyze(yb, nb, {}, {}, size, D(rw["min_size"]), v, tick)
+    if not a["ok"]:
+        raise Refusal(a["why"])
+    ny, nn = a["yes_target"] * size, a["no_target"] * size
+    if max(ny, nn) > MAX_ORDER_NOTIONAL:      # tested alone (asymmetric prices, pair < 55); check_caps repeats it
+        raise Refusal(f"minimum size {size} at {a['yes_target']} / {a['no_target']} gives {max(ny, nn)} pUSD > "
+                      f"per-order cap {MAX_ORDER_NOTIONAL}")
+    if ny + nn > MAX_MARKET_RESTING:
+        raise Refusal(f"two orders {ny} + {nn} pUSD > per-market cap {MAX_MARKET_RESTING}")
+    return {"cid": cid, "rate": rw["rate"], "min_size": D(rw["min_size"]), "size": size, "v": v, "tick": tick,
+            "yes_token": yes_tok, "no_token": no_tok, "question": g.get("question") or "", "end_ts": g["end_ts"],
+            "planned": ny + nn, "analysis": a}
+
+
+# ----------------------------------------------------------------------------- exchange adapter
+class RealEnv(exp_bids.RealEnv):
+    """SDK SecureClient (offline client in dry-run, live client with --live). post / cancel / order_state /
+    open_orders / balance come from exp_bids.RealEnv (cancel counts only ids the exchange confirms; a definite 4xx
+    on post is a rejection, everything else an unknown outcome)."""
+
+    def mono(self) -> float:
+        return time.monotonic()
+
+    def reward_info(self, cid: str) -> dict | None:
+        today = datetime.now(timezone.utc).date()
+        for r in self.c.list_market_rewards(condition_id=cid).iter_items():
+            if str(r.condition_id).lower() != cid:
+                continue
+            rate = Decimal(0)
+            for c in r.rewards_config:
+                start = c.start_date.date()
+                end = c.end_date.date() if c.end_date is not None else None
+                if start <= today and (end is None or today <= end):
+                    rate += D(c.rate_per_day)
+            return {"rate": rate, "min_size": D(r.rewards_min_size or 0), "max_spread": D(r.rewards_max_spread or 0),
+                    "tokens": [(str(t.asset_id), t.outcome) for t in r.tokens]}
+        return None
+
+    def gamma_info(self, cid: str) -> dict | None:
+        for m in self.c.list_markets(condition_ids=[cid], include_tag=True, page_size=5).iter_items():
+            if str(m.condition_id or "").lower() != cid:
+                continue
+            ed = m.state.end_date
+            return {"question": m.question, "slug": m.slug, "closed": bool(m.state.closed),
+                    "accepting": bool(m.state.accepting_orders), "end_ts": ed.timestamp() if ed else None,
+                    "sports_market_type": m.sports.sports_market_type, "game_start_time": m.sports.game_start_time,
+                    "tags": [t.slug or "" for t in m.tags] + ([m.category] if m.category else []),
+                    "yes_token": str(m.outcomes.yes.token_id or ""), "no_token": str(m.outcomes.no.token_id or "")}
+        return None
+
+    def book(self, token: str) -> dict:
+        b = self.c.get_order_book(asset_id=token)
+        return {"bids": [(D(x.price), D(x.size)) for x in b.bids], "asks": [(D(x.price), D(x.size)) for x in b.asks],
+                "tick": D(b.tick_size), "min_size": D(b.min_order_size or smoke.DEFAULT_MIN_SIZE)}
+
+    def server_offset(self) -> float:
+        """Local clock minus the exchange clock, seconds (public GET /time of the CLOB, 1 s resolution)."""
+        import httpx
+        t0 = time.time()
+        r = httpx.get(CLOB_TIME_URL, timeout=10, headers={"User-Agent": "research-probe/1.0"})
+        t1 = time.time()
+        r.raise_for_status()
+        j = r.json()
+        server = float(j.get("time") if isinstance(j, dict) else j)
+        return (t0 + t1) / 2 - server
+
+    def earnings(self, day: str) -> dict:
+        """What the venue credited this account for one UTC day (authenticated reads). Addresses are dropped.
+
+        per_market comes from list_user_earnings_for_day, which in SDK 0.20.1 has no `sponsored` flag and by the other
+        window's notes (latency/rewards/earnings_api.md) returns NATIVE rewards only; total is read with
+        sponsored=True (native + sponsored). The report labels the columns accordingly."""
+        per_market = defaultdict(Decimal)
+        for e in self.c.list_user_earnings_for_day(date=day).iter_items():
+            per_market[str(e.condition_id).lower()] += D(e.earnings) * D(e.asset_rate or 1)
+        total = Decimal(0)
+        for t in self.c.get_total_earnings_for_user_for_day(date=day, sponsored=True):
+            total += D(t.earnings) * D(t.asset_rate or 1)
+        return {"per_market": dict(per_market), "total": total}
+
+
+# ----------------------------------------------------------------------------- session engine
+@dataclass
+class Quote:
+    key: str
+    cid: str
+    side: str                      # "yes" or "no": a BUY of that token
+    token: str
+    price: Decimal
+    size: Decimal
+    mid_at_place: Decimal
+    placed_at: float
+    expiration: int
+    status: str = "planned"        # dry-run / posted / post-error / rejected
+    order_id: str | None = None
+    closed: bool = False           # exchange state terminal (or virtual close in dry-run)
+    cancelled: bool = False        # exchange confirmed the cancel
+    matched: Decimal = Decimal(0)  # shares filled (as read from the exchange)
+    absent: bool = False           # post-error and not in open orders: counted as fully filled
+    last_state: str = ""
+
+    @property
+    def notional(self) -> Decimal:
+        return self.price * self.size
+
+    @property
+    def live(self) -> bool:
+        return self.status in ("dry-run", "posted", "post-error") and not self.closed and not self.absent
+
+    def filled_cost(self) -> Decimal:
+        if self.absent:
+            return self.notional
+        return self.matched * self.price
+
+
+@dataclass
+class Mkt:
+    cid: str
+    label: str
+    plan: dict
+    quotes: list = field(default_factory=list)             # every quote ever placed in this market
+    current: dict = field(default_factory=lambda: {"yes": None, "no": None})
+    filled: dict = field(default_factory=lambda: {"yes": False, "no": False})
+    last_action: float = -1e18
+    last_record: float = -1e18
+    last_revalidate: float = 0.0
+    last_mid: Decimal | None = None
+    mark: dict | None = None       # {"yes": price, "no": price} the loss stop values positions at (see set_mark)
+    mark_how: str = ""
+    mark_t: float | None = None
+    retired: str = ""
+    pulled: str = ""
+
+    def resting(self) -> Decimal:
+        return sum((q.notional for q in self.quotes if q.live), Decimal(0))
+
+    def token(self, side: str) -> str:
+        return self.plan["yes_token"] if side == "yes" else self.plan["no_token"]
+
+    def has_position(self) -> bool:
+        return any(q.matched > 0 or q.absent for q in self.quotes)
+
+
+class Session:
+    def __init__(self, cfg: Config, env, live: bool, plans: list[dict], end_ts: float):
+        self.cfg, self.env, self.live = cfg, env, live
+        self.session = uuid.uuid4().hex[:12]
+        self.markets = [Mkt(p["cid"], p["label"], p) for p in plans]
+        self.start = env.now()
+        self.end_ts = min(end_ts, self.start + MAX_SESSION_S)
+        self.stopping = False
+        self.stop_reason = ""
+        self.geo_at = None
+        self.balance_at = None
+        self.last_wall = self.last_mono = None
+        self.api_fail_consec = 0
+        self.api_fail_times: list[float] = []
+        self.day_counts: dict[str, int] = {}
+        self.cycles = 0
+        self.time_at = None
+        for m in self.markets:
+            m.last_revalidate = self.start
+            mid0 = (m.plan.get("analysis") or {}).get("mid")
+            if mid0 is not None:
+                m.mark, m.mark_how, m.mark_t = {"yes": mid0, "no": 1 - mid0}, "midpoint at the start check", self.start
+
+    # -- plumbing
+    def path(self, ts: float) -> Path:
+        suffix = ".jsonl" if self.live else ".dryrun.jsonl"
+        return OUT_DIR / f"exp-rewards-{self.cfg.name}-{day_of(ts).replace('-', '')}{suffix}"
+
+    def rec(self, kind: str, **kw) -> dict:
+        t = self.env.now()
+        line = {"type": kind, "exp": self.cfg.name, "session": self.session,
+                "mode": "live" if self.live else "dry-run", "t": round(t, 3), "utc": utc(t), "day": day_of(t)}
+        for k, v in kw.items():
+            line[k] = str(v) if isinstance(v, Decimal) else v
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        with open(self.path(t), "a", encoding="utf-8") as f:
+            f.write(scrub(json.dumps(line, sort_keys=True)) + "\n")
+            if self.live and kind in ("placed", "order", "fill"):
+                f.flush()
+                os.fsync(f.fileno())
+        return line
+
+    def api_failed(self, e: BaseException, what: str = "API error") -> None:
+        """Count one failed exchange call (both counters) and stop at either threshold. Every failure path uses it:
+        api(), post errors, the periodic market re-check."""
+        now = self.env.now()
+        self.api_fail_consec += 1
+        self.api_fail_times = [t for t in self.api_fail_times if t > now - 600] + [now]
+        out(f"    {what}: {scrub(type(e).__name__ + ': ' + str(e))[:200]}")
+        if self.api_fail_consec >= MAX_CONSEC_API_ERRORS:
+            self.begin_stop(f"{self.api_fail_consec} exchange calls failed in a row")
+        elif len(self.api_fail_times) >= MAX_API_ERRORS_10MIN:
+            self.begin_stop(f"{len(self.api_fail_times)} exchange calls failed in 10 minutes")
+
+    def api(self, fn, *args):
+        """One exchange call; failures are counted (repeated failures stop the session) and re-raised."""
+        try:
+            r = fn(*args)
+        except Refusal:
+            raise
+        except Exception as e:  # noqa: BLE001
+            self.api_failed(e)
+            raise
+        self.api_fail_consec = 0
+        return r
+
+    def day_placements(self, day: str) -> int:
+        """Placements on a UTC day: live = every live exp-rewards file (all sessions; one live session at a time,
+        so files are read once per day and counted in memory after that); dry-run = this session only."""
+        if day not in self.day_counts:
+            n = 0
+            if self.live:
+                for p in glob.glob(str(OUT_DIR / "exp-rewards-*.jsonl")):
+                    if p.endswith(".dryrun.jsonl"):
+                        continue
+                    n += sum(1 for r in read_records([p]) if r.get("type") == "placed" and r.get("day") == day)
+            self.day_counts[day] = n
+        return self.day_counts[day]
+
+    def all_quotes(self):
+        return [q for m in self.markets for q in m.quotes]
+
+    def total_resting(self) -> Decimal:
+        return sum((m.resting() for m in self.markets), Decimal(0))
+
+    def session_filled(self) -> Decimal:
+        return sum((q.filled_cost() for q in self.all_quotes()), Decimal(0))
+
+    def set_mark(self, m: Mkt, a: dict, yb: dict, nb: dict) -> None:
+        """Prices the loss stop values this market's positions at, from the books just read.
+
+        Adjusted midpoint defined (two-sided book, size-adjusted spread <= 2 x band): Yes at the midpoint, No at
+        1 - midpoint. Otherwise (one side of the book gone, as in a crash, or a spread too wide for a midpoint): each
+        token at its own best bid (what selling would get), 0 when it has none. Never the last known midpoint.
+        Our own live BUY on a token is taken out of that token's bids."""
+        now = self.env.now()
+        if a["mid"] is not None:
+            m.mark, m.mark_how = {"yes": a["mid"], "no": 1 - a["mid"]}, "adjusted midpoint"
+        else:
+            mk = {}
+            for side, book in (("yes", yb), ("no", nb)):
+                bids = levels(book.get("bids", ()))
+                q = m.current.get(side)
+                if q is not None and q.live and q.order_id and q.price in bids:
+                    bids[q.price] = max(Decimal(0), bids[q.price] - (q.size - q.matched))
+                live_bids = [p for p, z in bids.items() if z > 0]
+                mk[side] = max(live_bids) if live_bids else Decimal(0)
+            m.mark, m.mark_how = mk, f"best bid of each token ({a['why'] or 'no midpoint'})"
+        m.mark_t = now
+
+    def positions(self) -> dict:
+        """Per market and side: shares, cost, mark (set_mark: adjusted midpoint, else the token's best bid or 0),
+        value. A market never marked counts at 0."""
+        res = {}
+        for m in self.markets:
+            for side in ("yes", "no"):
+                qs = [q for q in m.quotes if q.side == side and (q.matched > 0 or q.absent)]
+                if not qs:
+                    continue
+                sh = sum((q.size if q.absent else q.matched for q in qs), Decimal(0))
+                cost = sum((q.filled_cost() for q in qs), Decimal(0))
+                mark = Decimal(0) if m.mark is None else m.mark[side]
+                res[(m.cid, side)] = {"label": m.label, "shares": sh, "cost": cost, "mark": mark, "value": sh * mark,
+                                      "mark_how": m.mark_how or "never marked: 0"}
+        return res
+
+    def unrealised(self) -> Decimal:
+        return sum((p["value"] - p["cost"] for p in self.positions().values()), Decimal(0))
+
+    # -- caps
+    def check_caps(self, m: Mkt, notional: Decimal) -> None:
+        """Every cap that applies before one order is sent. Raises Refusal."""
+        now = self.env.now()
+        if self.stopping:
+            raise Refusal(f"session is stopping ({self.stop_reason})")
+        if STOP_FILE.exists():
+            raise Refusal(f"STOP file present ({tilde(STOP_FILE)}): no new orders")
+        if now >= self.end_ts:
+            raise Refusal("session end time reached")
+        # Redundant with end_ts = min(end_ts, start + MAX_SESSION_S) in __init__ (that line is the one that holds and
+        # is tested); kept as a second guard. Do not remove __init__'s cap thinking this one covers it.
+        if now - self.start > MAX_SESSION_S:
+            raise Refusal(f"session longer than {MAX_SESSION_S // 3600} h")
+        if notional > MAX_ORDER_NOTIONAL:
+            raise Refusal(f"order notional {notional} > per-order cap {MAX_ORDER_NOTIONAL}")
+        if m.resting() + notional > MAX_MARKET_RESTING:
+            raise Refusal(f"market resting {m.resting()} + {notional} > per-market cap {MAX_MARKET_RESTING}")
+        tr = self.total_resting()
+        if tr + notional > MAX_TOTAL_RESTING:
+            raise Refusal(f"all markets resting {tr} + {notional} > cap {MAX_TOTAL_RESTING}")
+        f = self.session_filled()
+        if f + tr + notional > MAX_SESSION_FILLED:
+            raise Refusal(f"session filled {f} + resting {tr} + {notional} > filled cap {MAX_SESSION_FILLED} "
+                          f"(would be exceeded if everything resting filled)")
+        n = self.day_placements(day_of(now))
+        if n + 1 > MAX_DAY_PLACEMENTS:
+            raise Refusal(f"{n} placements already today (UTC); cap {MAX_DAY_PLACEMENTS}")
+
+    def guard_signed(self, signed, token: str, planned: Decimal, expiration: int, now: float) -> Decimal:
+        """Final check on the signed order itself: BUY, spend <= min(cap, planned), post-only, GTD, token, life."""
+        spend = smoke.guard_signed_buy(signed, min(MAX_ORDER_NOTIONAL, planned))
+        if not signed.post_only:
+            raise Refusal("internal: signed order is not post-only; not posted")
+        if str(signed.token_id) != str(token):
+            raise Refusal("internal: signed order token differs from the planned token; not posted")
+        # order_type is checked too, but the expiration equality below is what actually rejects a GTC order (expiration
+        # 0); both stay. Do not remove the equality check thinking this one covers it.
+        if int(signed.expiration) <= 0 or str(signed.order_type) != "GTD":
+            raise Refusal("internal: signed order is not GTD; not posted")
+        if int(signed.expiration) != int(expiration):
+            raise Refusal("internal: signed expiration differs from the planned one; not posted")
+        if int(signed.expiration) > now + MAX_SIGNED_LIFE_S:
+            raise Refusal(f"internal: signed expiration more than {MAX_SIGNED_LIFE_S} s ahead; not posted")
+        return spend
+
+    # -- orders
+    def place(self, m: Mkt, side: str, price: Decimal, mid: Decimal) -> Quote | None:
+        env = self.env
+        size = m.plan["size"]
+        notional = price * size
+        now = env.now()
+        q = Quote(uuid.uuid4().hex[:16], m.cid, side, m.token(side), price, size, mid, now, 0)
+        try:
+            self.check_caps(m, notional)
+        except Refusal as e:
+            out(f"    {m.label} {side}: not placed: {e}")
+            self.rec("skip", cid=m.cid, side=side, price=price, size=size, reason=scrub(e))
+            if "STOP" in str(e) or "today" in str(e) or "end time" in str(e):
+                self.begin_stop(str(e))
+            elif "filled cap" in str(e) and self.session_filled() + notional > MAX_SESSION_FILLED:
+                self.begin_stop(f"session filled cap reached: filled {self.session_filled()} pUSD")
+            return None
+        if self.live and self.geo_at is None:
+            smoke.geoblock_or_refuse()                     # raises Refusal: the whole session stops
+            self.geo_at = now
+        expiration = int(now) + SIGNED_LIFE_S
+        q.expiration = expiration
+        try:
+            signed = env.sign(q.token, price, size, expiration)
+        except Exception as e:  # noqa: BLE001  (SDK input checks: tick, size)
+            out(f"    {m.label} {side}: SDK refused to build the order: {scrub(e)}")
+            self.rec("skip", cid=m.cid, side=side, price=price, size=size,
+                     reason=scrub(f"SDK refused: {type(e).__name__}: {e}"))
+            return None
+        self.guard_signed(signed, q.token, notional, expiration, now)       # Refusal stops the session
+        day = day_of(now)
+        self.rec("placed", key=q.key, cid=m.cid, label=m.label, side=side, token=q.token, price=price, size=size,
+                 notional=notional, mid=mid, expiration=expiration)          # BEFORE posting: worst-case accounting
+        self.day_counts[day] = self.day_placements(day) + 1
+        m.quotes.append(q)
+        m.current[side] = q
+        if not self.live:
+            q.status = "dry-run"
+            out(f"    DRY {m.label}: BUY {size} {side.upper()} @ {price} = {notional} pUSD (adj. mid {mid}), "
+                f"exp {utc(expiration)}; NOT posted")
+            self.rec("order", key=q.key, cid=m.cid, side=side, status="dry-run")
+            return q
+        try:
+            r = env.post(signed)
+        except Exception as e:  # noqa: BLE001  network error / 5xx / 429: the order may or may not rest
+            q.status = "post-error"
+            out(f"    POST ERROR {m.label} {side}: {scrub(type(e).__name__ + ': ' + str(e))[:200]}; counted as "
+                f"resting until found in open orders, as fully filled if absent")
+            self.rec("order", key=q.key, cid=m.cid, side=side, status="post-error",
+                     reason=scrub(f"{type(e).__name__}: {e}"))
+            self.api_failed(e, "post error counted")
+            return q
+        if r["ok"]:
+            q.status, q.order_id = "posted", r["order_id"]
+            out(f"    POSTED {m.label}: BUY {size} {side.upper()} @ {price} = {notional} pUSD id {q.order_id} "
+                f"(adj. mid {mid}), GTD {utc(expiration)}")
+            self.rec("order", key=q.key, cid=m.cid, side=side, status="posted", order_id=q.order_id,
+                     exchange_status=str(r.get("status")))
+        else:
+            q.status, q.closed = "rejected", True
+            reason = scrub(f"{r.get('code')}: {r.get('message')}")
+            out(f"    REJECTED {m.label} {side}: {reason}")
+            self.rec("order", key=q.key, cid=m.cid, side=side, status="rejected", reason=reason)
+            m.current[side] = None
+            self.api_fail_times = [t for t in self.api_fail_times if t > now - 600] + [now]   # repeated rejections
+            if len(self.api_fail_times) >= MAX_API_ERRORS_10MIN:                               # stop like API errors
+                self.begin_stop(f"{len(self.api_fail_times)} exchange calls failed or were rejected in 10 minutes")
+        return q
+
+    def note_fill(self, m: Mkt, q: Quote, matched: Decimal, how: str) -> None:
+        if matched > q.matched:
+            delta = matched - q.matched
+            q.matched = matched
+            out(f"    FILL {m.label} {q.side.upper()}: {delta} sh @ {q.price} (total {q.matched} of {q.size}); "
+                f"this side is not quoted again in this session")
+            self.rec("fill", key=q.key, cid=m.cid, side=q.side, price=q.price, shares=delta, total=q.matched,
+                     cost=delta * q.price, order_id=q.order_id, how=how, mid=m.last_mid)
+        if q.matched > 0 and not m.filled[q.side]:
+            m.filled[q.side] = True
+
+    def refresh_state(self, m: Mkt, q: Quote) -> None:
+        st = self.api(self.env.order_state, q.order_id)
+        q.last_state = str(st["status"])
+        q.closed = order_closed(st["status"])
+        self.note_fill(m, q, D(st["size_matched"]), "state")
+
+    def close_quotes(self, m: Mkt, qs: list, when: str) -> list:
+        """Cancel quotes not known closed, then read each one's state. Returns the ones still live or unknown."""
+        todo = [q for q in qs if q.live]
+        if not todo:
+            return []
+        if not self.live:
+            for q in todo:
+                q.closed = q.cancelled = True
+                self.rec("cancel", key=q.key, cid=m.cid, side=q.side, when=when, confirmed=True, state="dry-run")
+                if m.current.get(q.side) is q:
+                    m.current[q.side] = None
+            return []
+        ids = [q.order_id for q in todo if q.order_id]
+        done = set()
+        if ids:
+            try:
+                done = set(self.api(self.env.cancel, ids))
+            except Exception:  # noqa: BLE001
+                done = set()
+        left = []
+        for q in todo:
+            if q.order_id is None:          # post-error: not cancellable by id; found or written off in reconcile
+                left.append(q)
+                continue
+            if q.order_id in done:
+                q.cancelled = True
+            try:
+                self.refresh_state(m, q)
+                state = f"state {q.last_state}, matched {q.matched}"
+            except Exception as e:  # noqa: BLE001
+                state = scrub(f"state read failed ({type(e).__name__})")
+            self.rec("cancel", key=q.key, cid=m.cid, side=q.side, when=when, confirmed=q.order_id in done,
+                     state=q.last_state, matched=q.matched, closed=q.closed)
+            out(f"    {when}: cancel {m.label} {q.side.upper()} @ {q.price}: "
+                f"{'confirmed' if q.order_id in done else 'NOT confirmed'}; {state}; "
+                f"{'closed' if q.closed else 'STILL LIVE or unknown: counted as resting'}")
+            if q.closed and m.current.get(q.side) is q:
+                m.current[q.side] = None
+            if not q.closed:
+                left.append(q)
+        return left
+
+    def reconcile(self, m: Mkt, final: bool = False) -> None:
+        """Post-error quotes (may rest without an id) and, at the end, every open order on this market's tokens.
+
+        Found post-error order (same token, price, size) -> its id is taken. Not found -> counted as fully filled
+        (a full fill also removes it from the list) and that side is never quoted again. At the end, any other open
+        order on the market's tokens is cancelled (one runner per account)."""
+        unknown = [q for q in m.quotes if q.status == "post-error" and not q.absent and not q.order_id]
+        if not self.live or (not unknown and not final):
+            return
+        try:
+            found = self.api(self.env.open_orders, m.cid)
+        except Exception:  # noqa: BLE001
+            out(f"    {m.label}: open orders unreadable; {len(unknown)} order(s) with unknown outcome stay counted")
+            return
+        known = {q.order_id for q in m.quotes if q.order_id}
+        toks = {m.plan["yes_token"], m.plan["no_token"]}
+        stray = []
+        for o in found:
+            if o["token"] not in toks or o["id"] in known:
+                continue
+            q = next((x for x in unknown if not x.order_id and x.token == o["token"] and x.price == D(o["price"])
+                      and x.size == D(o["size"])), None)
+            if q is None:
+                stray.append(o)
+                continue
+            q.order_id, q.status = o["id"], "posted"
+            known.add(o["id"])
+            out(f"    {m.label} {q.side.upper()}: post-error order found resting, id taken")
+            self.rec("adopted", key=q.key, cid=m.cid, side=q.side, order_id=q.order_id)
+        for q in unknown:
+            if not q.order_id:
+                q.absent = True
+                m.filled[q.side] = True
+                if m.current.get(q.side) is q:
+                    m.current[q.side] = None
+                out(f"    {m.label} {q.side.upper()}: post-error order not in open orders: counted as fully filled, "
+                    f"side not quoted again")
+                self.rec("fill", key=q.key, cid=m.cid, side=q.side, price=q.price, shares=q.size, total=q.size,
+                         cost=q.notional, order_id=None, how="assumed (post error, not in open orders)",
+                         mid=m.last_mid)
+        if final and stray:
+            ids = [o["id"] for o in stray]
+            try:
+                done = set(self.api(self.env.cancel, ids))
+            except Exception:  # noqa: BLE001
+                done = set()
+            for o in stray:
+                out(f"    {m.label}: other open order on this market's tokens (BUY {o['size']} @ {o['price']}): "
+                    f"cancel {'confirmed' if o['id'] in done else 'NOT confirmed: cancel it on polymarket.com'}")
+                self.rec("stray", cid=m.cid, order_id=o["id"], confirmed=o["id"] in done)
+
+    # -- cycle
+    def cycle_market(self, m: Mkt) -> None:
+        env, p = self.env, m.plan
+        now = env.now()
+        if m.retired:
+            self.close_quotes(m, m.quotes, "retired")
+            if m.has_position():                       # the loss stop keeps watching what is held
+                self.mark_from_books(m)
+            return
+        # 1. state of resting quotes (fills), post-error reconciliation
+        for q in [x for x in m.quotes if x.live and x.order_id and self.live]:
+            try:
+                self.refresh_state(m, q)
+            except Exception:  # noqa: BLE001
+                continue
+            if q.closed and m.current.get(q.side) is q:
+                m.current[q.side] = None
+            if q.matched > 0 and not q.closed:
+                self.close_quotes(m, [q], "after fill")
+        self.reconcile(m)
+        if self.stopping:
+            return
+        # 2. periodic re-check of the market's public facts
+        if now - m.last_revalidate >= REVALIDATE_EVERY_S:
+            m.last_revalidate = now
+            try:
+                fresh = plan_market(env, m.cid, self.cfg, now, books=False)
+                if fresh["rate"] != p["rate"]:
+                    out(f"  {m.label}: daily rate now {fresh['rate']} (was {p['rate']})")
+                    p["rate"] = fresh["rate"]
+            except Refusal as e:
+                m.retired = scrub(e)
+                out(f"  {m.label}: no longer qualifies ({m.retired}); its quotes are cancelled, no new ones")
+                self.rec("retire", cid=m.cid, reason=m.retired)
+                self.close_quotes(m, m.quotes, "retired")
+                if m.has_position():
+                    self.mark_from_books(m)
+                return
+            except Exception as e:  # noqa: BLE001
+                self.api_failed(e, f"{m.label}: re-check failed")
+                out(f"  {m.label}: re-check failed ({scrub(type(e).__name__)}); tried again next cycle")
+                m.last_revalidate = now - REVALIDATE_EVERY_S + 60
+        # 3. books and analysis
+        try:
+            yb = self.api(env.book, p["yes_token"])
+            nb = self.api(env.book, p["no_token"])
+        except Exception:  # noqa: BLE001
+            return
+        own = {}
+        if self.live:
+            for side in ("yes", "no"):
+                q = m.current.get(side)
+                if q is not None and q.live and q.order_id:
+                    own[side] = q.price
+        ql = {s: q.price for s in ("yes", "no") if (q := m.current.get(s)) is not None and q.live}
+        a = analyze(yb, nb, own, ql, p["size"], p["min_size"], p["v"], D(yb.get("tick") or p["tick"]))
+        if a["mid"] is not None:
+            m.last_mid = a["mid"]
+        elif a["raw_bid"] is not None and a["raw_ask"] is not None:
+            m.last_mid = (a["raw_bid"] + a["raw_ask"]) / 2
+        self.set_mark(m, a, yb, nb)                    # loss-stop marks: never the stale last_mid
+        # 4. minute record: book around the quotes, adjusted midpoint, our score estimate, others' score
+        if now - m.last_record >= RECORD_EVERY_S:
+            m.last_record = now
+            v = p["v"]
+            centre = a["score_mid"] if a["score_mid"] is not None else (m.last_mid or Decimal("0.5"))
+            est = p["rate"] / 1440 * Decimal(str(a["share"]))
+            self.rec("book", cid=m.cid, label=m.label, rate=p["rate"], band=v, min_size=p["min_size"],
+                     size=p["size"], raw_bid=a["raw_bid"], raw_ask=a["raw_ask"], adj_bid=a["adj_bid"],
+                     adj_ask=a["adj_ask"], adj_mid=a["mid"], score_mid=a["score_mid"], no_best_ask=a["no_best_ask"],
+                     quotable=a["ok"], why=a["why"], yes_quote=ql.get("yes"), no_quote=ql.get("no"),
+                     filled_yes=m.filled["yes"], filled_no=m.filled["no"],
+                     q1_ours=a["q1_ours"], q2_ours=a["q2_ours"], qmin_ours=a["qmin_ours"],
+                     q1_others=a["q1_others"], q2_others=a["q2_others"], c_others=a["c_others"],
+                     c1_others=a["c1_others"], share=a["share"], share_one_maker=a["share_one_maker"],
+                     est_minute=est.quantize(Decimal("0.000001")),
+                     book=book_near(yb, centre - 2 * v, centre + 2 * v))
+        # 5. quoting
+        if not a["ok"]:
+            if any(q is not None and q.live for q in m.current.values()):
+                out(f"  {m.label}: not quotable now ({a['why']}); quotes pulled")
+                self.close_quotes(m, [q for q in m.current.values() if q is not None], "pull")
+            if m.pulled != a["why"]:
+                m.pulled = a["why"]
+                self.rec("pull", cid=m.cid, reason=a["why"])
+            return
+        m.pulled = ""
+        tick = D(yb.get("tick") or p["tick"])
+        need = {}
+        for side in ("yes", "no"):
+            if m.filled[side]:
+                continue
+            q = m.current.get(side)
+            target = a["yes_target"] if side == "yes" else a["no_target"]
+            if q is None or not q.live:
+                need[side] = "no quote"
+                continue
+            dist = (a["mid"] - q.price) if side == "yes" else ((1 - q.price) - a["mid"])
+            if abs(a["mid"] - q.mid_at_place) > self.cfg.requote_ticks * tick:
+                need[side] = f"midpoint moved {q.mid_at_place} -> {a['mid']}"
+            elif not (0 <= dist < p["v"]):
+                need[side] = f"left the band (distance {dist})"
+            elif now - q.placed_at >= REFRESH_AGE_S:
+                need[side] = "GTD life ending"
+            elif q.price != target and q.status == "post-error":
+                need[side] = "post-error order at an old price"
+        if not need or now - m.last_action < MIN_REQUOTE_S:
+            return
+        m.last_action = now
+        for side, why in need.items():
+            q = m.current.get(side)
+            if q is not None and q.live:
+                left = self.close_quotes(m, [q], f"re-quote ({why})")
+                if left or m.filled[side]:
+                    continue                # not confirmed closed (never two orders on one side) or just filled
+            if self.stopping:
+                return
+            target = a["yes_target"] if side == "yes" else a["no_target"]
+            self.place(m, side, target, a["mid"])
+
+    def mark_from_books(self, m: Mkt) -> None:
+        """Books of a market that is no longer quoted but holds a position: refresh its loss-stop marks."""
+        p = m.plan
+        try:
+            yb = self.api(self.env.book, p["yes_token"])
+            nb = self.api(self.env.book, p["no_token"])
+        except Exception:  # noqa: BLE001
+            return
+        a = analyze(yb, nb, {}, {}, p["size"], p["min_size"], p["v"], D(yb.get("tick") or p["tick"]))
+        if a["mid"] is not None:
+            m.last_mid = a["mid"]
+        self.set_mark(m, a, yb, nb)
+
+    def check_marks(self) -> None:
+        """Loss stop (every cycle) and its blind spot: a held position whose books could not be read for too long."""
+        loss = -self.unrealised()
+        if loss >= LOSS_STOP:
+            self.begin_stop(f"loss stop: filled positions at the mark are {loss:.2f} pUSD below cost (cap {LOSS_STOP})")
+            return
+        now = self.env.now()
+        for m in self.markets:
+            if m.has_position() and (m.mark_t is None or now - m.mark_t > MAX_MARK_AGE_S):
+                self.begin_stop(f"{m.label}: position held but no book read for more than {MAX_MARK_AGE_S} s "
+                                f"(the loss stop cannot value it)")
+                return
+
+    def check_server_clock(self, force: bool = False) -> None:
+        """|local - exchange clock| <= MAX_SERVER_OFFSET_S (the GTD life is signed by the local clock). Live only.
+        At start (force): unreadable or too far -> Refusal. In the session: too far -> stop; unreadable -> counted
+        as an API error and retried next cycle."""
+        now = self.env.now()
+        if not self.live or (not force and self.time_at is not None and now - self.time_at < SERVER_TIME_EVERY_S):
+            return
+        try:
+            off = float(self.env.server_offset())
+        except Exception as e:  # noqa: BLE001
+            if force:
+                raise Refusal(f"exchange clock unreadable ({scrub(type(e).__name__)}): the 15-minute order life "
+                              f"cannot be checked") from None
+            self.api_failed(e, "server clock check failed")
+            return
+        self.time_at = now
+        self.rec("clock", offset_s=round(off, 3))
+        if abs(off) > MAX_SERVER_OFFSET_S:
+            why = (f"local clock is {off:+.0f} s off the exchange clock (limit {MAX_SERVER_OFFSET_S} s): orders "
+                   f"could live longer than 15 minutes; fix the system clock")
+            if force:
+                raise Refusal(why)
+            self.begin_stop(why)
+
+    def check_clock(self) -> None:
+        now, mono = self.env.now(), self.env.mono()
+        if self.last_wall is not None:
+            dw, dm = now - self.last_wall, mono - self.last_mono
+            if abs(dw - dm) > CLOCK_JUMP_S:
+                self.begin_stop(f"clock jumped by {dw - dm:+.1f} s")
+            elif dm > MAX_LOOP_GAP_S:
+                self.begin_stop(f"loop paused {dm:.0f} s (sleep or freeze)")
+        self.last_wall, self.last_mono = now, mono
+
+    def required_balance(self) -> Decimal:
+        planned = Decimal(0)
+        for m in self.markets:
+            if m.retired:
+                continue
+            a = m.plan["analysis"]
+            for side, price in (("yes", a["yes_target"]), ("no", a["no_target"])):
+                if not m.filled[side] and price is not None:
+                    planned += price * m.plan["size"]
+        return max(self.total_resting(), planned)
+
+    def periodic_checks(self) -> None:
+        now = self.env.now()
+        if not self.live:
+            return
+        if self.geo_at is not None and now - self.geo_at >= GEO_EVERY_S:
+            try:
+                smoke.geoblock_or_refuse()
+                self.geo_at = now
+            except Refusal as e:
+                self.begin_stop(f"geoblock check failed: {e}")
+                return
+        if self.balance_at is None or now - self.balance_at >= BALANCE_EVERY_S:
+            self.balance_at = now
+            try:
+                bal = self.api(self.env.balance)
+            except Exception:  # noqa: BLE001
+                return
+            need = self.required_balance()
+            if bal < need:
+                self.begin_stop(f"pUSD balance {bal} < worst-case resting notional {need}")
+
+    def run(self) -> int:
+        self.check_server_clock(force=True)            # Refusal before the first order
+        out(f"  session {self.session}: {len(self.markets)} market(s), until {utc(self.end_ts)}")
+        self.rec("session-start", end_utc=utc(self.end_ts), markets=[
+            {"cid": m.cid, "label": m.label, "rate": str(m.plan["rate"]), "band": str(m.plan["v"]),
+             "min_size": str(m.plan["min_size"]), "size": str(m.plan["size"]), "end_utc": utc(m.plan["end_ts"])}
+            for m in self.markets])
+        while not self.stopping:
+            self.cycles += 1
+            self.check_clock()
+            if not self.stopping and STOP_FILE.exists():
+                self.begin_stop(f"STOP file {tilde(STOP_FILE)}")
+            if not self.stopping and self.env.now() >= self.end_ts:
+                self.begin_stop("configured end time reached")
+            if not self.stopping:
+                self.check_server_clock()
+            if not self.stopping:
+                self.periodic_checks()
+            for m in self.markets:
+                if self.stopping:
+                    break
+                self.cycle_market(m)
+                if not self.stopping:
+                    self.check_marks()
+            if self.stopping:
+                break
+            self.env.sleep(CYCLE_S)
+        self.shutdown()
+        return 0
+
+    def begin_stop(self, why: str) -> None:
+        if self.stopping:
+            return
+        self.stopping, self.stop_reason = True, why
+        out(f"  STOPPING: {why}. No new orders; every resting order is cancelled.")
+        self.rec("stop", reason=scrub(why))
+
+    def shutdown(self) -> None:
+        """Cancel everything with confirmation (retried), find unknown orders, report the filled positions."""
+        if not self.stopping:
+            self.begin_stop("session end")
+        for attempt in range(CANCEL_RETRIES):
+            left = []
+            for m in self.markets:
+                # reconcile FIRST in every attempt: a post-error order found resting gets its id here and is then
+                # cancelled by close_quotes in the same attempt (an order adopted after the last cancel would stay
+                # live, unattended, until GTD); other open orders on the market's tokens are cancelled here too
+                self.reconcile(m, final=True)
+                left += self.close_quotes(m, m.quotes, "stop" if attempt == 0 else f"stop retry {attempt}")
+            if not left:
+                break
+            self.env.sleep(CANCEL_RETRY_S)
+        left = [q for q in self.all_quotes() if q.live]
+        if left:
+            out(f"  {len(left)} order(s) NOT confirmed closed: they expire by GTD by "
+                f"{utc(max(q.expiration for q in left))} at the latest; check open orders on polymarket.com")
+        pos = self.positions()
+        rows = [{"cid": cid, "label": p["label"], "side": side, "shares": str(p["shares"]), "cost": str(p["cost"]),
+                 "mark": str(p["mark"]), "mark_how": p["mark_how"], "value": str(p["value"]),
+                 "pnl_at_mid": str(p["value"] - p["cost"])}
+                for (cid, side), p in pos.items()]
+        self.rec("session-end", reason=scrub(self.stop_reason), positions=rows,
+                 filled_cost=self.session_filled(), unrealised=self.unrealised(),
+                 placements=sum(1 for q in self.all_quotes()), still_live=[q.key for q in left])
+        out(f"  session {self.session} done ({self.stop_reason}); placements {len(self.all_quotes())}, "
+            f"filled cost {self.session_filled()} pUSD, value at mid - cost {self.unrealised():.2f} pUSD")
+        for r in rows:
+            out(f"    position {r['label']} {r['side'].upper()}: {r['shares']} sh, cost {r['cost']}, mark {r['mark']}"
+                f" -> {r['pnl_at_mid']} pUSD (not sold by this program)")
+        out(f"  records in {tilde(OUT_DIR)}")
+
+
+# ----------------------------------------------------------------------------- run command
+def cmd_run(a) -> int:
+    locks = []
+    try:
+        return _cmd_run(a, locks)
+    finally:
+        for lk in locks:
+            lk.close()                       # releases the live locks (process exit does too)
+
+
+def _cmd_run(a, locks: list) -> int:
+    cfg = load_config(a.config)
+    now = time.time() if getattr(a, "_env", None) is None else a._env.now()
+    end_ts = cfg.end_ts
+    if end_ts <= now + 60:
+        raise Refusal(f"config end_utc {utc(end_ts)} is not in the future")
+    if end_ts > now + MAX_SESSION_S:
+        raise Refusal(f"config end_utc {utc(end_ts)} is more than {MAX_SESSION_S // 3600} h away (session cap)")
+    if a.max_minutes is not None:
+        if a.max_minutes < 1:
+            raise Refusal("--max-minutes must be at least 1")
+        end_ts = min(end_ts, now + 60 * a.max_minutes)
+    out(f"  experiment {cfg.name}: {len(cfg.markets)} market(s), until {utc(end_ts)}, min daily rate "
+        f"{cfg.min_daily_rate}, re-quote after {cfg.requote_ticks} tick(s)")
+    if STOP_FILE.exists():
+        raise Refusal(f"STOP file present ({tilde(STOP_FILE)}); remove it to start")
+    wallet = smoke.wallet_env()
+    env = getattr(a, "_env", None)
+    client = None
+    if a.live:
+        locks.append(acquire_lock(LOCK_FILE, "another live exp_rewards.py session is running"))
+        locks.append(acquire_lock(BIDS_LOCK_FILE, "another live runner (exp_bids / exp_fav / exp_release) is running"))
+        if env is None:
+            key = smoke.load_private_key()
+            smoke.geoblock_or_refuse()
+            client = smoke.live_client(key, wallet)
+    elif env is None:
+        try:
+            key = smoke.load_private_key()
+            out("  dry-run: your key file is used only to sign locally; nothing is sent")
+        except Refusal:
+            from eth_account import Account
+            key = "0x" + Account.create().key.hex().removeprefix("0x")
+            out.add_secret(key)
+            out("  dry-run: no usable key file, signing with a throwaway in-memory key")
+        try:
+            smoke.geoblock_or_refuse()
+        except Refusal as e:
+            out(f"  dry-run: geoblock would refuse a live run here ({e})")
+        client = smoke.offline_client(key, wallet)
+    if client is not None:
+        out.add_secret(str(client.wallet))
+        out.add_secret(str(client.signer))
+        out(f"  wallet type {client.wallet_type} (addresses are not printed)")
+        env = RealEnv(client, a.live)
+    try:
+        if a.live:
+            open_found = []
+            for mk in cfg.markets:
+                open_found += env.open_orders(mk["condition_id"])
+            if open_found:
+                raise Refusal(f"{len(open_found)} open order(s) of this account already rest in the configured "
+                              f"markets; cancel them on polymarket.com first")
+        plans, total = [], Decimal(0)
+        for mk in cfg.markets:
+            cid = mk["condition_id"]
+            try:
+                p = plan_market(env, cid, cfg, env.now())
+            except Refusal as e:
+                out(f"  market {mk['label']} ({cid[:12]}...): REFUSED: {e}")
+                _rec_check(cfg, a.live, mk, "refused", scrub(e))
+                continue
+            except Exception as e:  # noqa: BLE001
+                out(f"  market {mk['label']}: check failed ({scrub(type(e).__name__)}): not quoted")
+                _rec_check(cfg, a.live, mk, "refused", scrub(f"check failed: {type(e).__name__}"))
+                continue
+            room = min(MAX_TOTAL_RESTING, MAX_SESSION_FILLED)
+            if total + p["planned"] > room:
+                why = (f"its {p['planned']} pUSD would put the planned resting {total + p['planned']} over "
+                       f"{room} pUSD (resting cap {MAX_TOTAL_RESTING}; filled cap {MAX_SESSION_FILLED} counts "
+                       f"resting orders as if filled)")
+                out(f"  market {mk['label']}: REFUSED: {why}")
+                _rec_check(cfg, a.live, mk, "refused", why)
+                continue
+            total += p["planned"]
+            p["label"] = mk["label"]
+            plans.append(p)
+            an = p["analysis"]
+            out(f"  market {mk['label']}: OK: rate {p['rate']}/day, band {p['v']}, min size {p['min_size']}, "
+                f"adj. mid {an['mid']}, plan BUY {p['size']} YES @ {an['yes_target']} + NO @ {an['no_target']} "
+                f"= {p['planned']} pUSD; ends {utc(p['end_ts'])}")
+            _rec_check(cfg, a.live, mk, "accepted", "", rate=str(p["rate"]), band=str(p["v"]),
+                       size=str(p["size"]), planned=str(p["planned"]))
+        if not plans:
+            raise Refusal("no market passed the checks; nothing to quote")
+        if total > MAX_TOTAL_RESTING:
+            raise Refusal(f"internal: planned resting {total} > cap {MAX_TOTAL_RESTING}")
+        if a.live:
+            bal = env.balance()
+            out(f"  pUSD balance {bal}; worst-case resting {total}")
+            if bal < total:
+                raise Refusal(f"balance {bal} pUSD < worst-case resting notional {total}; not starting")
+        s = Session(cfg, env, a.live, plans, end_ts)
+        a._session = s
+        restore = install_stop_signals()
+        try:
+            return s.run()
+        except KeyboardInterrupt:
+            s.begin_stop("interrupted (Ctrl+C, SIGTERM or SIGHUP)")
+            s.shutdown()
+            return 130
+        except BaseException as e:
+            s.begin_stop(f"error: {type(e).__name__}: {e}")
+            s.shutdown()
+            raise
+    finally:
+        if "restore" in locals():
+            restore()
+        if client is not None:
+            client.close()
+
+
+def install_stop_signals():
+    """SIGTERM (kill) and SIGHUP (terminal closed) end the session like Ctrl+C: everything is cancelled before exit.
+    The first such signal raises KeyboardInterrupt; further ones are ignored so they cannot cut the shutdown short.
+    Returns a function that restores the previous handlers. Main thread only (signal module rule)."""
+    import signal
+    import threading
+    if threading.current_thread() is not threading.main_thread():
+        return lambda: None
+    sigs = [signal.SIGTERM] + ([signal.SIGHUP] if hasattr(signal, "SIGHUP") else [])
+    old = {sg: signal.getsignal(sg) for sg in sigs}
+
+    def handler(signum, frame):
+        for sg in sigs:
+            signal.signal(sg, signal.SIG_IGN)
+        out(f"  signal {signal.Signals(signum).name}: stopping, every resting order is cancelled")
+        raise KeyboardInterrupt
+
+    for sg in sigs:
+        signal.signal(sg, handler)
+
+    def restore():
+        for sg, h in old.items():
+            signal.signal(sg, h)
+    return restore
+
+
+def _rec_check(cfg: Config, live: bool, mk: dict, verdict: str, reason: str, **kw) -> None:
+    t = time.time()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    p = OUT_DIR / f"exp-rewards-{cfg.name}-{day_of(t).replace('-', '')}{'.jsonl' if live else '.dryrun.jsonl'}"
+    line = {"type": "market-check", "exp": cfg.name, "mode": "live" if live else "dry-run", "t": round(t, 3),
+            "utc": utc(t), "day": day_of(t), "cid": mk["condition_id"], "label": mk["label"], "verdict": verdict,
+            "reason": reason, **kw}
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(scrub(json.dumps(line, sort_keys=True)) + "\n")
+
+
+# ----------------------------------------------------------------------------- report
+def cmd_report(a) -> int:
+    if a.files:
+        paths = a.files
+    else:
+        pat = "exp-rewards-*.dryrun.jsonl" if a.dry_run else "exp-rewards-*.jsonl"
+        paths = sorted(p for p in glob.glob(str(OUT_DIR / pat)) if a.dry_run == p.endswith(".dryrun.jsonl"))
+    if not paths:
+        out("  no record files found")
+        return 0
+    rows = read_records(paths)
+    est = defaultdict(lambda: defaultdict(Decimal))
+    labels = {}
+    for r in rows:
+        k = (r.get("day"), r.get("cid"))
+        if r.get("type") == "book":
+            labels[r["cid"]] = r.get("label") or r["cid"][:10]
+            s = est[k]
+            s["minutes"] += 1
+            s["est"] += D(r.get("est_minute") or 0)
+            if r.get("yes_quote") is not None and r.get("no_quote") is not None:
+                s["both_live"] += 1
+            if D(r.get("est_minute") or 0) > 0:
+                s["scoring"] += 1
+        elif r.get("type") == "placed":
+            est[k]["placed"] += 1
+        elif r.get("type") == "fill":
+            est[k]["fills"] += 1
+            est[k]["fill_shares"] += D(r.get("shares") or 0)
+            est[k]["fill_cost"] += D(r.get("cost") or 0)
+    ends = [r for r in rows if r.get("type") == "session-end"]
+    stops = [r.get("reason") for r in rows if r.get("type") == "stop"]
+    credited, totals = {}, {}
+    if a.live:
+        env = getattr(a, "_env", None)
+        client = None
+        if env is None:
+            key = smoke.load_private_key()
+            client = smoke.live_client(key, smoke.wallet_env())
+            out.add_secret(str(client.wallet))
+            out.add_secret(str(client.signer))
+            env = RealEnv(client, True)
+        try:
+            for day in sorted({d for d, _ in est if d}):
+                try:
+                    e = env.earnings(day)
+                except Exception as ex:  # noqa: BLE001
+                    out(f"  {day}: earnings read failed ({scrub(type(ex).__name__)})")
+                    continue
+                totals[day] = e["total"]
+                for cid, v in e["per_market"].items():
+                    credited[(day, cid)] = v
+        finally:
+            if client is not None:
+                client.close()
+    today = day_of(time.time())
+    out(f"  files {len(paths)}; sessions ended {len(ends)}; stops: {stops or '-'}")
+    out("\nPer market and UTC day (estimate = sum over recorded minutes of rate/1440 x our share by the formula,")
+    out("bound C for the others, all reward configs in force; a minute without a record counts 0;")
+    out("credited = venue per-market earnings x asset rate, NATIVE rewards only (the per-market endpoint has no")
+    out("sponsored flag): in a sponsored market it can look low; compare the day totals below, which include both):")
+    out(f"  {'day':10} {'market':22} {'min':>5} {'both':>5} {'score':>5} {'placed':>6} {'fills':>5} "
+        f"{'fill cost':>9} {'estimate':>9} {'cred.nat':>9}")
+    for (day, cid), s in sorted(est.items(), key=lambda x: (x[0][0] or "", x[0][1] or "")):
+        if not cid:
+            continue
+        cr = credited.get((day, cid))
+        crs = "n/a" if not a.live else (f"{cr:.4f}" if cr is not None else "0/none")
+        flag = " (day not over)" if day == today else ""
+        out(f"  {day:10} {labels.get(cid, cid[:10])[:22]:22} {int(s['minutes']):>5} {int(s['both_live']):>5} "
+            f"{int(s['scoring']):>5} {int(s['placed']):>6} {int(s['fills']):>5} {s['fill_cost']:>9.2f} "
+            f"{s['est']:>9.4f} {crs:>9}{flag}")
+    if a.live:
+        out("\nVenue daily totals (all markets of the account, native + sponsored) vs the estimate summed over markets:")
+        for day, t in sorted(totals.items()):
+            day_est = sum((s["est"] for (d, _), s in est.items() if d == day), Decimal(0))
+            out(f"  {day}: credited {t:.4f}  estimate {day_est:.4f}  (payout minimum 1 USD per the docs)")
+        other = {k: v for k, v in credited.items() if k not in est}
+        if other:
+            out(f"  credited in markets this program did not quote: {len(other)} row(s), "
+                f"{sum(other.values()):.4f} in total (other activity of the account)")
+    return 0
+
+
+# ----------------------------------------------------------------------------- selftest
+class FakeEnv:
+    """Fake clock and exchange. Books follow a scripted Yes midpoint; our resting orders appear in both books
+    (mirrored); fills, cancel failures, post errors and API errors are scripted per test."""
+
+    def __init__(self, client, live: bool, t0: float, markets: dict, balance="500"):
+        self.c, self.live, self.t, self.m = client, live, t0, 1000.0
+        self.mk = markets                      # cid -> spec dict
+        self.bal = D(balance)
+        self.posted, self.cancel_log, self.state_reads = [], [], 0
+        self.orders = {}                       # id -> dict(token, price, size, exp, t, status, matched)
+        self.fill_rules = []                   # (cid, side, after_s, shares)
+        self.cancel_fails = False
+        self.book_fails = False
+        self.oo_fails = False                  # open_orders raises
+        self.offset = 0.0                      # local - server clock, seconds
+        self.calls = 0
+        for cid, s in markets.items():
+            _register(client, (s["yes"], s["no"]), cid)
+
+    # clock
+    def now(self):
+        return self.t
+
+    def mono(self):
+        return self.m
+
+    def sleep(self, s):
+        s = max(s, 0.001)
+        self.t += s
+        self.m += s
+        self.tick()
+
+    def tick(self):
+        """Apply scripted fills to live orders."""
+        for oid, o in self.orders.items():
+            if o["status"] != "LIVE":
+                continue
+            for cid, side, after, shares in self.fill_rules:
+                s = self.mk[cid]
+                if o["token"] == s[side] and self.t >= o["t"] + after and o["matched"] < min(shares, o["size"]):
+                    o["matched"] = min(D(shares), o["size"])
+                    if o["matched"] >= o["size"]:
+                        o["status"] = "MATCHED"
+
+    # public data
+    def spec_of(self, token):
+        for cid, s in self.mk.items():
+            if token in (s["yes"], s["no"]):
+                return cid, s
+        raise KeyError(token)
+
+    def reward_info(self, cid):
+        s = self.mk.get(cid)
+        if s is None or not s.get("listed", True) or (s.get("listed_fn") and not s["listed_fn"](self.t)):
+            return None
+        return {"rate": D(s.get("rate", "50")), "min_size": D(s.get("min_size", "20")),
+                "max_spread": D(s.get("max_spread", "3.5")), "tokens": [(s["yes"], "Yes"), (s["no"], "No")]}
+
+    def gamma_info(self, cid):
+        s = self.mk.get(cid)
+        if s is None:
+            return None
+        return {"question": s.get("question", "Will X happen by 2027?"), "slug": s.get("slug", "will-x-happen"),
+                "closed": False, "accepting": True, "end_ts": self.t + s.get("end_days", 60) * 86400,
+                "sports_market_type": s.get("smt"), "game_start_time": None, "tags": s.get("tags", ["politics"]),
+                "yes_token": s["yes"], "no_token": s["no"]}
+
+    def mid_of(self, s):
+        f = s.get("mid_fn")
+        return D(f(self.t)) if f else D(s.get("mid", "0.50"))
+
+    def book(self, token):
+        self.calls += 1
+        if self.book_fails:
+            raise ConnectionError("simulated book failure")
+        cid, s = self.spec_of(token)
+        mid, hs = self.mid_of(s), D(s.get("half_spread", "0.01"))
+        tick = Decimal("0.01")
+        shape = s["shape_fn"](self.t) if s.get("shape_fn") else "normal"
+        if s.get("one_sided"):
+            bids, asks = [(floor_tick(mid - hs, tick), D(200))], []
+        elif shape == "asks_only":                      # crash: Yes bids gone, asks left at the midpoint
+            bids, asks = [], [(mid, D(200))]
+        else:
+            bids = [(floor_tick(mid - hs, tick), D(s.get("lvl", 200))), (floor_tick(mid - hs, tick) - tick * 3, D(300))]
+            asks = [(ceil_tick(mid + hs, tick), D(s.get("lvl", 200))), (ceil_tick(mid + hs, tick) + tick * 3, D(300))]
+        bids, asks = [tuple(x) for x in bids], [tuple(x) for x in asks]
+        for o in self.orders.values():                  # our resting orders in the Yes book (mirrored for No)
+            if o["status"] != "LIVE":
+                continue
+            if o["token"] == s["yes"]:
+                bids.append((o["price"], o["size"] - o["matched"]))
+            elif o["token"] == s["no"]:
+                asks.append((1 - o["price"], o["size"] - o["matched"]))
+        if token == s["yes"]:
+            return {"bids": bids, "asks": asks, "tick": tick, "min_size": D(5)}
+        return {"bids": [(1 - p, z) for p, z in asks], "asks": [(1 - p, z) for p, z in bids], "tick": tick,
+                "min_size": D(5)}
+
+    # orders
+    def sign(self, token, price, size, expiration):
+        return self.c.create_limit_order(asset_id=token, price=price, size=size, side="BUY", post_only=True,
+                                         expiration=expiration)
+
+    def post(self, signed):
+        if not self.live:
+            raise Refusal("internal: post called in dry-run")
+        oid = "0x" + uuid.uuid4().hex * 2
+        n_live = sum(1 for o in self.orders.values() if o["status"] == "LIVE" and o["token"] == str(signed.token_id))
+        self.max_live_per_token = max(getattr(self, "max_live_per_token", 0), n_live + 1)
+        size = Decimal(signed.taker_amount) / smoke.USDC_UNIT
+        price = (Decimal(signed.maker_amount) / Decimal(signed.taker_amount)).quantize(Decimal("0.0001"))
+        self.orders[oid] = {"token": str(signed.token_id), "price": price, "size": size,
+                            "exp": int(signed.expiration), "t": self.t, "status": "LIVE", "matched": Decimal(0)}
+        self.posted.append((oid, str(signed.token_id), price, size, int(signed.expiration), self.t, signed.side,
+                            bool(signed.post_only)))
+        return {"ok": True, "order_id": oid, "status": "live"}
+
+    def cancel(self, ids):
+        self.cancel_log.extend((self.t, i) for i in ids)
+        if self.cancel_fails:
+            return []
+        done = []
+        for i in ids:
+            o = self.orders.get(i)
+            if o and o["status"] == "LIVE":
+                o["status"] = "CANCELED"
+                done.append(i)
+        return done
+
+    def order_state(self, oid):
+        self.state_reads += 1
+        o = self.orders[oid]
+        return {"status": o["status"], "size_matched": o["matched"]}
+
+    def server_offset(self):
+        return self.offset
+
+    def open_orders(self, cid):
+        if self.oo_fails:
+            raise ConnectionError("simulated open-orders failure")
+        s = self.mk[cid]
+        return [{"id": i, "token": o["token"], "price": o["price"], "size": o["size"], "status": "LIVE"}
+                for i, o in self.orders.items() if o["status"] == "LIVE" and o["token"] in (s["yes"], s["no"])]
+
+    def balance(self):
+        return self.bal
+
+    def live_orders(self):
+        return [o for o in self.orders.values() if o["status"] == "LIVE"]
+
+
+def _register(client, tokens, cond):
+    from polymarket._internal.actions.orders.market_data import MarketInfo, PlatformFeeInfo
+    ctx = client._ctx  # noqa: SLF001
+    info = MarketInfo(fee_info=PlatformFeeInfo(rate=Decimal("0.05"), exponent=Decimal(1)), neg_risk=False,
+                      tick_size=Decimal("0.01"), token_ids=frozenset(tokens))
+    for t in tokens:
+        ctx.order_metadata._conditions.set(t, cond)  # noqa: SLF001
+    ctx.order_metadata._markets.set(cond, info)  # noqa: SLF001
+
+
+def cmd_selftest(a) -> int:  # noqa: C901
+    import contextlib
+    import io
+    import tempfile
+    import urllib.request
+
+    global OUT_DIR, STOP_FILE, LOCK_FILE, BIDS_LOCK_FILE
+    for var in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"):
+        os.environ[var] = "http://127.0.0.1:9"
+    os.environ.pop("NO_PROXY", None)
+    os.environ.pop("no_proxy", None)
+    from eth_account import Account
+
+    ok = True
+    n_checks = [0]
+
+    def check(name, fn, expect_refusal):
+        nonlocal ok
+        n_checks[0] += 1
+        try:
+            r = fn()
+            passed = not expect_refusal
+            out(f"  [{'PASS' if passed else 'FAIL'}] {name}: returned {str(r)[:160]}")
+        except Refusal as e:
+            passed = expect_refusal
+            out(f"  [{'PASS' if passed else 'FAIL'}] {name}: refused: {str(e)[:200]}")
+        ok &= passed
+
+    def check_msg(name, fn, part):
+        nonlocal ok
+        n_checks[0] += 1
+        try:
+            r = fn()
+            out(f"  [FAIL] {name}: returned {r}")
+            ok = False
+        except Refusal as e:
+            passed = part in str(e)
+            out(f"  [{'PASS' if passed else 'FAIL'}] {name}: refused: {str(e)[:200]}")
+            ok &= passed
+
+    def expect(name, cond, detail=""):
+        nonlocal ok
+        n_checks[0] += 1
+        out(f"  [{'PASS' if cond else 'FAIL'}] {name}{': ' + str(detail)[:220] if detail else ''}")
+        ok &= bool(cond)
+
+    tmp = Path(tempfile.mkdtemp(prefix="pm-rewards-selftest-"))
+    os.chmod(tmp, 0o700)
+    saved = (OUT_DIR, STOP_FILE, LOCK_FILE, BIDS_LOCK_FILE)
+    OUT_DIR, STOP_FILE = tmp / "out", tmp / "STOP"
+    LOCK_FILE, BIDS_LOCK_FILE = tmp / "locks" / "exp_rewards.live.lock", tmp / "locks" / "exp_bids.live.lock"
+    old_key = os.environ.get("PM_KEY_FILE")
+    os.environ["PM_KEY_FILE"] = str(tmp / "missing-key")
+    acct = Account.create()
+    key = "0x" + acct.key.hex().removeprefix("0x")
+    out.add_secret(key)
+    real_urlopen = urllib.request.urlopen
+    client = None
+    T0 = 1_800_000_000.0
+    out("selftest: throwaway key, fake clock, fake exchange; records in a temp dir")
+    try:
+        # ------------------------------------------------------------------ config
+        ex = HERE / "experiments" / "rewards" / "rewards-example.json"
+        check("shipped example config refused while its condition ids are placeholders",
+              lambda: load_config(str(ex)), True)
+        exobj = json.loads(ex.read_text())
+        real_ids = ["0x" + f"{i + 1:02x}" * 32 for i in range(4)]
+
+        def cfg_obj(**over):
+            c = json.loads(json.dumps(exobj))
+            for i, m in enumerate(c["markets"]):
+                m["condition_id"] = real_ids[i]
+            c["end_utc"] = utc(T0 + 24 * 3600)
+            c.update(over)
+            return c
+        check("example with real-looking ids parses", lambda: (lambda c: f"{c.name}, {len(c.markets)} markets")(
+            parse_config(cfg_obj())), False)
+        check("unknown config key max_order_notional refused", lambda: parse_config(cfg_obj(max_order_notional=100)),
+              True)
+        check("4 markets > cap 3 refused", lambda: parse_config(cfg_obj(markets=[
+            {"condition_id": c, "label": f"m{i}"} for i, c in enumerate(real_ids)])), True)
+        check("same condition id twice refused", lambda: parse_config(cfg_obj(markets=[
+            {"condition_id": real_ids[0]}, {"condition_id": real_ids[0]}])), True)
+        check("malformed condition id refused", lambda: parse_config(cfg_obj(markets=[{"condition_id": "0x1234"}])),
+              True)
+        check("unknown market key (side) refused", lambda: parse_config(cfg_obj(markets=[
+            {"condition_id": real_ids[0], "side": "SELL"}])), True)
+        check("min_daily_rate 0.5 refused", lambda: parse_config(cfg_obj(min_daily_rate=0.5)), True)
+        check("requote_ticks 0 refused", lambda: parse_config(cfg_obj(requote_ticks=0)), True)
+        check("end_utc not a UTC time refused", lambda: parse_config(cfg_obj(end_utc="tomorrow")), True)
+
+        def parse_flags(argv):
+            try:
+                with contextlib.redirect_stderr(io.StringIO()):
+                    build_parser().parse_args(argv)
+                return "parsed"
+            except SystemExit:
+                raise Refusal("argparse rejected the flag") from None
+        check("flag --max-notional does not exist", lambda: parse_flags(["run", "--config", "x", "--max-notional",
+                                                                         "100"]), True)
+        check("flag --side does not exist", lambda: parse_flags(["run", "--config", "x", "--side", "SELL"]), True)
+
+        # ------------------------------------------------------------------ score formula
+        v = Decimal("0.03")
+        q1 = 100 * _w(v, Decimal("0.01")) + 200 * _w(v, Decimal("0.02")) + 100 * _w(v, Decimal("0.01"))
+        expect("score: docs worked example Q_one = (2/3)^2*100 + (1/3)^2*200 + (2/3)^2*100 = 111.11",
+               abs(q1 - Decimal("111.1111")) < Decimal("0.001"), f"{q1:.4f}")
+        expect("score: Q_min single side counts / 3 for a midpoint in [0.10, 0.90], not outside",
+               q_min(Decimal(9), Decimal(0), Decimal("0.5")) == 3 and q_min(Decimal(9), Decimal(0), Decimal("0.95")) == 0)
+        c, c1 = comp_bound(Decimal(30), Decimal(0), Decimal("0.5"))
+        expect("score: others' bound C = min + |diff|/3 = 10, one-maker C' = max(min, max/3) = 10",
+               c == 10 and c1 == 10, f"{c} {c1}")
+        bk = {"bids": [(Decimal("0.49"), Decimal(100)), (Decimal("0.45"), Decimal(5))],
+              "asks": [(Decimal("0.51"), Decimal(100))]}
+        nbk = {"bids": [(Decimal("0.49"), Decimal(100))], "asks": [(Decimal("0.51"), Decimal(100))]}
+        an = analyze(bk, nbk, {}, {}, Decimal(20), Decimal(20), Decimal("0.035"), Decimal("0.01"))
+        expect("placement: adj. mid 0.50, band 3.5c -> Yes bid 0.48, No bid 0.48 (Yes ask 0.52), rounded away",
+               an["ok"] and an["mid"] == Decimal("0.50") and an["yes_target"] == Decimal("0.48")
+               and an["no_target"] == Decimal("0.48"), f"{an['mid']} {an['yes_target']} {an['no_target']}")
+        an2 = analyze(bk, nbk, {}, {"yes": Decimal("0.48"), "no": Decimal("0.48")}, Decimal(20), Decimal(20),
+                      Decimal("0.035"), Decimal("0.01"))
+        w_ = (Decimal("0.035") - Decimal("0.02")) / Decimal("0.035")
+        expect("score: our two quotes at 2c: Q_min = 20 x (1.5/3.5)^2 = 3.67; others C from 100 @ 1c each side",
+               abs(Decimal(str(an2["qmin_ours"])) - 20 * w_ ** 2) < Decimal("0.001") and an2["c_others"] > 0
+               and 0 < an2["share"] < 1, f"qmin {an2['qmin_ours']:.4f} C {an2['c_others']:.2f} share {an2['share']:.4f}")
+        an3 = analyze({"bids": [(Decimal("0.49"), Decimal(100))], "asks": [(Decimal("0.51"), Decimal(100)),
+                                                                           (Decimal("0.52"), Decimal(20))]},
+                      nbk, {"no": Decimal("0.48")}, {}, Decimal(20), Decimal(20), Decimal("0.035"), Decimal("0.01"))
+        expect("own order subtracted: our No bid 0.48 (= Yes ask 0.52, size 20) is not counted as others' depth",
+               an3["q2_others"] == an["q2_others"], f"{an3['q2_others']} vs {an['q2_others']}")
+        # review minor 2: crossing refusals. Adjusted 0.44 / 0.51 (mid 0.475, Yes target 0.45) with a small Yes ask
+        # (5 < min size 20) at 0.45: the Yes bid would cross it.
+        P = Decimal
+        anx = analyze({"bids": [(P("0.44"), P(100))], "asks": [(P("0.45"), P(5)), (P("0.51"), P(100))]},
+                      {"bids": [], "asks": [(P("0.56"), P(100))]}, {}, {}, P(20), P(20), P("0.035"), P("0.01"))
+        expect("crossing: Yes bid 0.45 at a small Yes ask 0.45 -> refused (Yes cross check)",
+               not anx["ok"] and "Yes bid" in anx["why"] and "cross" in anx["why"], anx["why"])
+        # Adjusted 0.49 / 0.56 (mid 0.525, No target 0.45) with a small Yes bid 0.55 (= No ask 0.45)
+        anx = analyze({"bids": [(P("0.55"), P(5)), (P("0.49"), P(100))], "asks": [(P("0.56"), P(100))]},
+                      {"bids": [], "asks": [(P("0.44"), P(100))]}, {}, {}, P(20), P(20), P("0.035"), P("0.01"))
+        expect("crossing: No bid 0.45 at a small Yes bid 0.55 (No ask 0.45) -> refused (No cross check, Yes book)",
+               not anx["ok"] and "No bid" in anx["why"], anx["why"])
+        anx = analyze({"bids": [(P("0.49"), P(100))], "asks": [(P("0.56"), P(100))]},
+                      {"bids": [], "asks": [(P("0.45"), P(3))]}, {}, {}, P(20), P(20), P("0.035"), P("0.01"))
+        expect("crossing: No bid 0.45 at a small ask 0.45 in the No book -> refused (No cross check, No book)",
+               not anx["ok"] and "No bid" in anx["why"], anx["why"])
+
+        # ------------------------------------------------------------------ market checks
+        client = smoke.offline_client(key, None)
+        addrs = [str(client.wallet).lower(), str(client.signer).lower()]
+        out.add_secret(str(client.wallet))
+        out.add_secret(str(client.signer))
+        cfg = parse_config(cfg_obj())
+
+        def tok(i, side):
+            return str(10 ** 30 * (3 if side == "yes" else 4) + i)
+
+        def spec(i, **kw):
+            d = {"yes": tok(i, "yes"), "no": tok(i, "no"), "rate": "50", "min_size": "20", "max_spread": "3.5"}
+            d.update(kw)
+            return d
+
+        def pm(**kw):
+            cid = "0x" + "77" * 32
+            env = FakeEnv(client, False, T0, {cid: spec(90, **kw)})
+            return plan_market(env, cid, cfg, T0)
+        check("market accepted: rate 50, min size 20, mid 0.50", lambda: pm()["planned"], False)
+        check("market not on the reward list refused", lambda: pm(listed=False), True)
+        check("rate 10 < configured minimum 20 refused", lambda: pm(rate="10"), True)
+        check("min size 70 x 0.48 = 33.60 > per-order cap 30 refused", lambda: pm(min_size="70"), True)
+        check("min size 60 at mid 0.50: 2 x 28.80 = 57.60 > per-market cap 55 refused", lambda: pm(min_size="60"), True)
+        check_msg("min size 42 at mid 0.75: Yes 42 x 0.73 = 30.66 > per-order cap 30, pair 40.32 < 55 -> refused by "
+                  "the per-order check alone", lambda: pm(min_size="42", mid="0.75"), "per-order cap")
+        check_msg("market with no tags in public data refused (cannot be classified)", lambda: pm(tags=[]),
+                  "no tags")
+        check("sports future with non-sports tags: 'NBA Finals' in the question refused",
+              lambda: pm(question="Will the Lakers win the 2027 NBA Finals?", tags=["culture"]), True)
+        check("sports future: 'La Liga' in the question refused",
+              lambda: pm(question="Will Real Madrid win La Liga 2026-27?", tags=["europe"]), True)
+        check("min size 57 at mid 0.50: 2 x 27.36 = 54.72 accepted", lambda: pm(min_size="57")["planned"], False)
+        check("market ending in 6 days refused", lambda: pm(end_days=6), True)
+        check("sports market type set refused", lambda: pm(smt="moneyline"), True)
+        check("esports tag refused", lambda: pm(tags=["esports", "dota-2"]), True)
+        check("daily temperature market refused", lambda: pm(question="Highest temperature in Seoul on Dec 3?",
+                                                          tags=["weather"]), True)
+        check("other weather market (not temperature) accepted", lambda: pm(question="Will NYC get 10 inches of snow "
+                                                                            "in January?", tags=["weather"])["planned"],
+              False)
+        check("one-sided book refused", lambda: pm(one_sided=True), True)
+        check("adjusted spread 0.10 > 2 x band 0.07 refused (stray-order midpoint)", lambda: pm(half_spread="0.05"),
+              True)
+        check("touch levels below the minimum size: adjusted spread from deeper levels 0.08 > 0.07 -> refused",
+              lambda: pm(lvl=10), True)
+        check("no level of minimum size at all: adjusted midpoint undefined -> refused",
+              lambda: pm(min_size="400"), True)
+
+        # total resting cap over markets
+        cids = ["0x" + f"{i:02x}" * 32 for i in (0xa1, 0xa2, 0xa3)]
+        big = {c: spec(i, min_size="47") for i, c in enumerate(cids)}
+        env = FakeEnv(client, False, T0, big)
+        cfg3 = parse_config(cfg_obj(markets=[{"condition_id": c, "label": f"big{i}"} for i, c in enumerate(cids)]))
+        a3 = argparse.Namespace(config=None, live=False, max_minutes=3, _env=env)
+        tmpcfg = tmp / "cfg3.json"
+        tmpcfg.write_text(json.dumps(cfg_obj(markets=[{"condition_id": c, "label": f"big{i}"}
+                                                      for i, c in enumerate(cids)])))
+        a3.config = str(tmpcfg)
+        cmd_run(a3)
+        s3 = a3._session
+        expect("3 markets of 45.12 pUSD planned: third refused (planned resting would pass 100, the filled cap), "
+               "two quoted", len(s3.markets) == 2 and s3.total_resting() <= MAX_SESSION_FILLED,
+               f"markets {len(s3.markets)}, resting {s3.total_resting()}")
+        del cfg3
+
+        def run_cfg(env, live, markets, minutes=None, end_h=24, **over):
+            c = cfg_obj(markets=[{"condition_id": c, "label": f"mk{i}"} for i, c in enumerate(markets)],
+                        end_utc=utc(env.now() + end_h * 3600), **over)
+            f = tmp / f"cfg-{uuid.uuid4().hex[:6]}.json"
+            f.write_text(json.dumps(c))
+            ns = argparse.Namespace(config=str(f), live=live, max_minutes=minutes, _env=env)
+            r = cmd_run(ns)
+            return getattr(ns, "_session", None), r
+
+        def clean():
+            for f in OUT_DIR.glob("*"):
+                f.unlink()
+
+        def recs(kind=None):
+            rows = read_records(sorted(OUT_DIR.glob("*.jsonl")))
+            return [r for r in rows if kind is None or r.get("type") == kind]
+
+        cid = "0x" + "ab" * 32
+        cid2 = "0x" + "cd" * 32
+        check("end_utc more than 50 h away refused",
+              lambda: run_cfg(FakeEnv(client, False, T0, {cid: spec(1)}), False, [cid], end_h=51), True)
+
+        # ------------------------------------------------------------------ dry-run session
+        clean()
+        env = FakeEnv(client, False, T0, {cid: spec(1, mid_fn=lambda t: "0.50" if t < T0 + 300 else "0.56")})
+        s, _ = run_cfg(env, False, [cid], minutes=10)
+        placed = recs("placed")
+        books = recs("book")
+        expect("dry-run: nothing posted; both sides planned at 0.48 / 0.48 first",
+               not env.posted and len(placed) >= 2 and {(r["side"], r["price"]) for r in placed[:2]} ==
+               {("yes", "0.48"), ("no", "0.48")}, json.dumps([(r["side"], r["price"]) for r in placed[:4]]))
+        expect("dry-run: re-quoted after the midpoint moved 0.50 -> 0.56 (Yes 0.54, No 0.42)",
+               any(r["side"] == "yes" and r["price"] == "0.54" for r in placed)
+               and any(r["side"] == "no" and r["price"] == "0.42" for r in placed),
+               json.dumps([(r["side"], r["price"]) for r in placed]))
+        expect("dry-run: one book/score record per minute with estimate, others' score and the book",
+               9 <= len(books) <= 11 and all("est_minute" in r and "c_others" in r and r["book"]["bids"] for r in books)
+               and D(books[1]["est_minute"]) > 0, f"{len(books)} records, est {books[1].get('est_minute')}")
+        expect("dry-run: session ends at the end time with every quote cancelled",
+               s.stop_reason == "configured end time reached" and not any(q.live for q in s.all_quotes()))
+
+        # ------------------------------------------------------------------ live session basics
+        urllib.request.urlopen = lambda *x, **k: _Resp(b'{"blocked": false, "country": "RS"}')
+        clean()
+        env = FakeEnv(client, True, T0, {cid: spec(1, mid_fn=lambda t: "0.50" if (t - T0) % 40 < 20 else "0.53")})
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        expect("live (fake): every order is a post-only BUY", env.posted and all(p[6] == "BUY" and p[7]
+                                                                                   for p in env.posted))
+        expect("live (fake): GTD expiration = placement + 840 s (<= 15 min)",
+               all(p[4] - int(p[5]) == SIGNED_LIFE_S for p in env.posted),
+               str(sorted({p[4] - int(p[5]) for p in env.posted})))
+        times = defaultdict(list)
+        for p in env.posted:
+            times[p[1]].append(p[5])
+        gaps = [b - a for ts in times.values() for a, b in zip(ts, ts[1:])]
+        expect("live (fake): midpoint flips every 20 s -> re-quotes, never sooner than 30 s per market",
+               gaps and min(gaps) >= MIN_REQUOTE_S and len(env.posted) > 4, f"{len(env.posted)} posts, min gap "
+               f"{min(gaps) if gaps else None}")
+        expect("live (fake): never two live orders on one token (cancel confirmed before the new one); none left",
+               env.max_live_per_token == 1 and s.total_resting() == 0 and not env.live_orders(),
+               f"max live per token {env.max_live_per_token}")
+        clean()
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=40)
+        per_tok = defaultdict(list)
+        for p in env.posted:
+            per_tok[p[1]].append(p[5])
+        expect("live (fake): steady midpoint -> each order refreshed after 660 s, before its GTD end",
+               all(len(v_) >= 3 and all(660 <= b - a <= 700 for a, b in zip(v_, v_[1:])) for v_ in per_tok.values()),
+               str({k[-3:]: [int(b - a) for a, b in zip(v_, v_[1:])] for k, v_ in per_tok.items()}))
+
+        # ------------------------------------------------------------------ fills
+        clean()
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        env.fill_rules = [(cid, "yes", 120, 20)]
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        yes_posts = [p for p in env.posted if p[1] == tok(1, "yes")]
+        no_posts = [p for p in env.posted if p[1] == tok(1, "no")]
+        fills = recs("fill")
+        end = recs("session-end")[-1]
+        expect("fill on Yes: recorded with time and cost; Yes never quoted again; No still quoted",
+               len(yes_posts) == 1 and len(no_posts) >= 2 and len(fills) == 1 and fills[0]["side"] == "yes"
+               and D(fills[0]["cost"]) == Decimal("9.60"), f"yes posts {len(yes_posts)} no posts {len(no_posts)}")
+        expect("fill: position reported at the end, not sold (no SELL ever signed)",
+               end["positions"] and end["positions"][0]["side"] == "yes" and end["positions"][0]["shares"] == "20"
+               and all(p[6] == "BUY" for p in env.posted), json.dumps(end["positions"]))
+        clean()
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        env.fill_rules = [(cid, "no", 100, 7)]
+        s, _ = run_cfg(env, True, [cid], minutes=20)
+        no_posts = [p for p in env.posted if p[1] == tok(1, "no")]
+        no_ids = [p[0] for p in no_posts]
+        expect("partial fill (7 of 20) on No: remainder cancelled at once, No side not re-armed",
+               len(no_posts) == 1 and any(i == no_ids[0] for _, i in env.cancel_log)
+               and env.orders[no_ids[0]]["status"] == "CANCELED"
+               and min(t for t, i in env.cancel_log if i == no_ids[0]) <= T0 + 100 + 2 * CYCLE_S,
+               f"no posts {len(no_posts)}")
+
+        # loss stop
+        clean()
+        lcid = "0x" + "ef" * 32
+        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="57", mid_fn=lambda t: "0.50" if t < T0 + 200
+                                                     else "0.10")})
+        env.fill_rules = [(lcid, "yes", 50, 57)]
+        s, _ = run_cfg(env, True, [lcid], minutes=60)
+        expect("loss stop: Yes 57 sh @ 0.48 (27.36) marked at mid 0.10 -> loss 21.66 < 30: no stop yet",
+               "loss stop" not in s.stop_reason, s.stop_reason)
+        clean()
+        lcid2 = "0x" + "e1" * 32
+
+        def drop(t):
+            return "0.50" if t < T0 + 200 else "0.05"
+        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="47", mid_fn=drop),
+                                         lcid2: spec(3, min_size="47", mid_fn=drop)})
+        env.fill_rules = [(lcid, "yes", 50, 47), (lcid2, "yes", 50, 47)]
+        s, _ = run_cfg(env, True, [lcid, lcid2], minutes=60)
+        expect("loss stop: Yes filled in 2 markets (2 x 22.56), midpoint falls to 0.05 -> loss 40.42 >= 30: "
+               "cancel all and exit", "loss stop" in s.stop_reason and not env.live_orders()
+               and env.t < T0 + 300, f"{s.stop_reason} at +{env.t - T0:.0f} s")
+        # review M2 / S2: same fills, then the Yes books lose their bids (asks only at 0.03): no midpoint
+        clean()
+
+        def crash_mid(t):
+            return "0.50" if t < T0 + 200 else "0.03"
+
+        def crash_shape(t):
+            return "normal" if t < T0 + 200 else "asks_only"
+        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="47", mid_fn=crash_mid, shape_fn=crash_shape),
+                                         lcid2: spec(3, min_size="47", mid_fn=crash_mid, shape_fn=crash_shape)})
+        env.fill_rules = [(lcid, "yes", 50, 47), (lcid2, "yes", 50, 47)]
+        s, _ = run_cfg(env, True, [lcid, lcid2], minutes=60)
+        end = recs("session-end")[-1]
+        expect("S2: Yes books become asks-only at 0.03 -> marked at the Yes best bid (none: 0), not the old "
+               "midpoint 0.50 -> loss stop, everything cancelled",
+               "loss stop" in s.stop_reason and not env.live_orders() and env.t < T0 + 260
+               and all("best bid" in r["mark_how"] and r["mark"] == "0" for r in end["positions"]),
+               f"{s.stop_reason} at +{env.t - T0:.0f} s; {[r['mark_how'] for r in end['positions']]}")
+        # S3: same fills, both markets retired at the 30-min re-check (off the reward list), then price falls
+        clean()
+
+        def late_drop(t):
+            return "0.50" if t < T0 + 1900 else "0.05"
+        env = FakeEnv(client, True, T0, {lcid: spec(2, min_size="47", mid_fn=late_drop,
+                                                    listed_fn=lambda t: t < T0 + 1700),
+                                         lcid2: spec(3, min_size="47", mid_fn=late_drop,
+                                                     listed_fn=lambda t: t < T0 + 1700)})
+        env.fill_rules = [(lcid, "yes", 50, 47), (lcid2, "yes", 50, 47)]
+        s, _ = run_cfg(env, True, [lcid, lcid2], minutes=60)
+        expect("S3: both markets retired at the re-check, then the midpoint falls to 0.05 -> retired markets' books "
+               "still read for the held positions -> loss stop (40.42 >= 30)",
+               len(recs("retire")) == 2 and "loss stop" in s.stop_reason and T0 + 1900 <= env.t < T0 + 1960
+               and not env.live_orders(), f"retired {len(recs('retire'))}; {s.stop_reason} at +{env.t - T0:.0f} s")
+        # held position with no fresh mark for > MAX_MARK_AGE_S -> stop
+        sm = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)
+        mm = Mkt(cid, "held", {"size": Decimal(20)})
+        mm.quotes = [Quote("km", cid, "yes", "1", Decimal("0.48"), Decimal(20), Decimal("0.5"), T0, 0,
+                           status="posted", closed=True, matched=Decimal(20))]
+        mm.mark, mm.mark_how, mm.mark_t = {"yes": Decimal("0.5"), "no": Decimal("0.5")}, "adjusted midpoint", T0
+        sm.markets = [mm]
+        sm.env.t = T0 + MAX_MARK_AGE_S
+        sm.check_marks()
+        ok_before = not sm.stopping
+        sm.env.t = T0 + MAX_MARK_AGE_S + 1
+        sm.check_marks()
+        expect(f"held position: mark {MAX_MARK_AGE_S} s old -> no stop; older -> stop (loss stop cannot value it)",
+               ok_before and sm.stopping and "no book read" in sm.stop_reason, sm.stop_reason)
+
+        # filled cap: filled + resting + new <= 100
+        m_ = Mkt(cid, "x", {"size": Decimal(20), "yes_token": "1", "no_token": "2"})
+        s_ = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)
+        s_.markets = [m_]
+        q_ = Quote("k", cid, "yes", "1", Decimal("0.45"), Decimal(200), Decimal("0.5"), T0, 0, status="posted",
+                   closed=True, matched=Decimal(200))
+        m_.quotes.append(q_)
+        check("filled cap: filled 90 + new 10.00 = 100 accepted", lambda: s_.check_caps(m_, Decimal("10")), False)
+        check("filled cap: filled 90 + new 10.01 > 100 refused", lambda: s_.check_caps(m_, Decimal("10.01")), True)
+        q_.matched = Decimal(100)
+        m_.quotes.append(Quote("k2", cid, "no", "2", Decimal("0.50"), Decimal(60), Decimal("0.5"), T0, 0,
+                               status="posted"))
+        check_msg("filled cap: filled 45 + resting 30 + new 25.01 > 100 refused (resting counted as if filled)",
+                  lambda: s_.check_caps(Mkt("c9", "r", {}), Decimal("25.01")), "filled cap")
+        check_msg("per-order cap: 30.01 refused", lambda: s_.check_caps(Mkt("c9", "r", {}), Decimal("30.01")),
+                  "per-order cap")
+        check_msg("per-market cap: resting 30 + 25.01 > 55 refused", lambda: s_.check_caps(m_, Decimal("25.01")),
+                  "per-market cap")
+        q_.matched = Decimal(0)
+        m2_ = Mkt(cid2, "y", {"size": Decimal(20)})
+        m2_.quotes = [Quote("k3", cid2, "yes", "3", Decimal("0.50"), Decimal(54), Decimal("0.5"), T0, 0,
+                            status="posted"),
+                      Quote("k4", cid2, "no", "4", Decimal("0.50"), Decimal(54), Decimal("0.5"), T0, 0,
+                            status="posted")]
+        m3_ = Mkt("c3", "z", {"size": Decimal(20)})
+        m3_.quotes = [Quote("k5", "c3", "yes", "5", Decimal("0.50"), Decimal(100), Decimal("0.5"), T0, 0,
+                            status="dry-run")]
+        s_.markets = [m_, m2_, m3_]
+        check_msg("total cap: resting 30 + 54 + 50 + new 30 = 164 > 150 refused",
+                  lambda: s_.check_caps(Mkt("c4", "w", {}), Decimal("30")), "all markets resting")
+        s_.markets = [m_]
+        STOP_FILE.write_text("")
+        check("STOP file -> order refused", lambda: s_.check_caps(Mkt("c5", "v", {}), Decimal("1")), True)
+        STOP_FILE.unlink()
+        s_.env.t = T0 + 3601
+        check("end time passed -> order refused", lambda: s_.check_caps(Mkt("c6", "u", {}), Decimal("1")), True)
+
+        # daily placement cap from earlier files
+        clean()
+        d0 = day_of(T0)
+        with open(OUT_DIR / f"exp-rewards-old-{d0.replace('-', '')}.jsonl", "w") as f:
+            for i in range(MAX_DAY_PLACEMENTS):
+                f.write(json.dumps({"type": "placed", "day": d0, "key": f"k{i}"}) + "\n")
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=5)
+        expect("2,000 placements already today (live files) -> nothing posted, session stops",
+               not env.posted and "placements already today" in s.stop_reason, s.stop_reason)
+        clean()
+        s_.day_counts = {d0: MAX_DAY_PLACEMENTS - 1}
+        s_.env.t, s_.markets = T0, []
+        check("1,999 placements today -> one more accepted",
+              lambda: s_.check_caps(Mkt("c7", "t", {}), Decimal("1")), False)
+        s_.day_counts = {d0: MAX_DAY_PLACEMENTS}
+        check("2,000 placements today -> refused", lambda: s_.check_caps(Mkt("c8", "s", {}), Decimal("1")), True)
+
+        # session length: constant cap on the engine itself
+        s4 = Session(cfg, FakeEnv(client, False, T0, {}), False, [], T0 + 10 * 86400)
+        expect("session end is capped at start + 50 h whatever end time is passed",
+               s4.end_ts == T0 + MAX_SESSION_S, utc(s4.end_ts))
+
+        # ------------------------------------------------------------------ stop conditions
+        clean()
+
+        class StopMid(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 200 and not STOP_FILE.exists():
+                    STOP_FILE.write_text("")
+        env = StopMid(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        STOP_FILE.unlink()
+        expect("STOP file mid-session: all resting orders cancelled at once, no order after it, exit",
+               "STOP" in s.stop_reason and not env.live_orders() and all(p[5] < T0 + 200 for p in env.posted)
+               and max(t for t, _ in env.cancel_log) < T0 + 200 + CYCLE_S + 1, s.stop_reason)
+        STOP_FILE.write_text("")
+        check("STOP file present at start -> refused",
+              lambda: run_cfg(FakeEnv(client, True, T0, {cid: spec(1)}), True, [cid], minutes=5), True)
+        STOP_FILE.unlink()
+
+        clean()
+        urllib.request.urlopen = lambda *x, **k: _Resp(b'{"blocked": true, "country": "US"}')
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        check("geoblock blocked -> session refused before the first post",
+              lambda: run_cfg(env, True, [cid], minutes=5), True)
+        expect("  ... nothing posted", not env.posted)
+        urllib.request.urlopen = real_urlopen                 # network dead in the selftest: check fails
+        check("geoblock unreachable -> refused", smoke.geoblock_or_refuse, True)
+        clean()
+
+        class GeoLater(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + GEO_EVERY_S - 30:
+                    urllib.request.urlopen = lambda *x, **k: _Resp(b'{"blocked": true, "country": "US"}')
+        urllib.request.urlopen = lambda *x, **k: _Resp(b'{"blocked": false, "country": "RS"}')
+        env = GeoLater(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=60)
+        expect("geoblock turns blocked mid-session (30-min re-check) -> stop, everything cancelled",
+               "geoblock" in s.stop_reason and not env.live_orders(), s.stop_reason)
+        urllib.request.urlopen = lambda *x, **k: _Resp(b'{"blocked": false, "country": "RS"}')
+
+        clean()
+
+        class ApiDown(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 150:
+                    self.book_fails = True
+        env = ApiDown(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        expect("repeated API errors (book reads fail) -> stop, orders cancelled",
+               "exchange calls failed" in s.stop_reason and not env.live_orders(), s.stop_reason)
+        clean()
+
+        class AllDown(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 150:
+                    self.book_fails = True
+                    self.cancel_fails = True
+
+            def order_state(self, oid):
+                if self.t >= T0 + 150:
+                    raise ConnectionError("simulated")
+                return super().order_state(oid)
+        env = AllDown(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        expect("every exchange call failing -> stop after 10 in a row; orders reported not confirmed closed",
+               "failed in a row" in s.stop_reason and len(env.live_orders()) == 2, s.stop_reason)
+
+        clean()
+
+        class Jump(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if T0 + 120 <= self.t < T0 + 131:
+                    self.t += 3600                    # wall clock jumps, monotonic does not
+        env = Jump(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=600)
+        expect("clock jump of +3600 s -> stop, orders cancelled", "clock jumped" in s.stop_reason
+               and not env.live_orders(), s.stop_reason)
+        clean()
+
+        class Pause(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if T0 + 120 <= self.t < T0 + 131:
+                    self.t += 600
+                    self.m += 600                     # machine asleep: both clocks move
+        env = Pause(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=600)
+        expect("loop paused 600 s (sleep) -> stop", "paused" in s.stop_reason and not env.live_orders(),
+               s.stop_reason)
+
+        clean()
+        env = FakeEnv(client, True, T0, {cid: spec(1)}, balance="19.00")
+        check("balance 19.00 < worst-case resting 19.20 -> refused at start",
+              lambda: run_cfg(env, True, [cid], minutes=5), True)
+        clean()
+
+        class BalDrop(FakeEnv):
+            def balance(self):
+                return D("500") if self.t < T0 + 200 else D("5")
+        env = BalDrop(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        expect("balance falls below the resting notional mid-session -> stop", "balance" in s.stop_reason
+               and not env.live_orders(), s.stop_reason)
+
+        # review minor 1: local vs exchange clock
+        clean()
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        env.offset = 600.0
+        check_msg("local clock 600 s off the exchange clock -> refused before the first order",
+                  lambda: run_cfg(env, True, [cid], minutes=5), "exchange clock")
+        expect("  ... nothing posted", not env.posted)
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        env.offset = -30.0
+        s, _ = run_cfg(env, True, [cid], minutes=3)
+        expect("clock offset -30 s (at the limit) accepted", env.posted and "clock" not in s.stop_reason,
+               s.stop_reason)
+
+        class TimeDown(FakeEnv):
+            def server_offset(self):
+                raise ConnectionError("simulated")
+        env = TimeDown(client, True, T0, {cid: spec(1)})
+        check_msg("exchange clock unreadable at the start -> refused", lambda: run_cfg(env, True, [cid], minutes=5),
+                  "clock unreadable")
+        clean()
+
+        class Drift(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 100:
+                    self.offset = 45.0
+        env = Drift(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=60)
+        expect("clock offset grows to +45 s mid-session -> stop at the 30-min re-check, everything cancelled",
+               "exchange clock" in s.stop_reason and not env.live_orders()
+               and T0 + SERVER_TIME_EVERY_S <= env.t < T0 + SERVER_TIME_EVERY_S + 60, s.stop_reason)
+
+        # review minor 7: SIGTERM (kill) and SIGHUP (terminal closed) shut down like Ctrl+C
+        import signal as _signal
+        for sig in (_signal.SIGTERM, _signal.SIGHUP):
+            clean()
+
+            class Killed(FakeEnv):
+                def sleep(self, s, _sig=sig):
+                    super().sleep(s)
+                    if self.t >= T0 + 100 and not getattr(self, "sent", False):
+                        self.sent = True
+                        os.kill(os.getpid(), _sig)
+            before = _signal.getsignal(sig)
+            env = Killed(client, True, T0, {cid: spec(1)})
+            s, r = run_cfg(env, True, [cid], minutes=30)
+            expect(f"{_signal.Signals(sig).name} mid-session -> shutdown: every order cancelled, exit code 130, "
+                   f"handler restored", r == 130 and env.posted and not env.live_orders()
+                   and "SIGTERM" in s.stop_reason and _signal.getsignal(sig) == before, f"{s.stop_reason} rc {r}")
+
+        # cancel never confirmed: no second order on the side, stays counted as resting
+        clean()
+
+        class CancelNoop(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 100:
+                    self.cancel_fails = True
+        env = CancelNoop(client, True, T0, {cid: spec(1, mid_fn=lambda t: "0.50" if t < T0 + 150 else "0.56")})
+        s, _ = run_cfg(env, True, [cid], minutes=10)
+        expect("cancel never confirmed after a midpoint move: no new order placed (never 2 per side), "
+               "reported STILL LIVE, counted as resting",
+               len(env.posted) == 2 and len(env.live_orders()) == 2 and s.total_resting() == Decimal("19.20"),
+               f"posts {len(env.posted)}, live {len(env.live_orders())}, resting {s.total_resting()}")
+
+        # post errors: adopted when found, written off as filled when absent; 4xx rejected
+        clean()
+
+        class PostErrRests(FakeEnv):
+            def post(self, signed):
+                FakeEnv.post(self, signed)                 # the exchange got it
+                raise TimeoutError("read timed out after the request was sent")
+        env = PostErrRests(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=3)
+        expect("post error, order rests: found in open orders, id taken, cancelled at the end",
+               len(recs("adopted")) == 2 and not env.live_orders() and not recs("fill"),
+               f"adopted {len(recs('adopted'))}")
+        clean()
+
+        class PostErrGone(FakeEnv):
+            def post(self, signed):
+                raise TimeoutError("read timed out")
+        env = PostErrGone(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=5)
+        f_ = recs("fill")
+        expect("post error, order absent: counted as fully filled (worst case), side never re-armed",
+               len(f_) == 2 and all("assumed" in r["how"] for r in f_) and s.session_filled() == Decimal("19.20"),
+               f"fills {len(f_)}, filled {s.session_filled()}")
+        expect("post errors feed the 10-minute error window like other API errors (review minor 5)",
+               len(s.api_fail_times) == 2, f"{len(s.api_fail_times)} in the window")
+        clean()
+
+        # review M1 / S1: post times out after the exchange stored the order; open_orders (and books) fail until
+        # the session stops on 10 errors in a row; the API is back during the shutdown retries
+        class S1(PostErrRests):
+            def __init__(self, *x, **k):
+                super().__init__(*x, **k)
+                self.down = False
+
+            def sleep(self, s):
+                super().sleep(s)
+                if s == CANCEL_RETRY_S:
+                    self.down, self.book_fails, self.oo_fails = False, False, False   # API back during shutdown
+                elif self.t >= T0 + 5 and not self.down and self.t < T0 + 100:
+                    self.down, self.book_fails, self.oo_fails = True, True, True
+        env = S1(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        ad = recs("adopted")
+        expect("S1: post errors, open orders unreadable until the stop (10 in a row); adopted in the shutdown "
+               "retries AND cancelled: no live order after exit",
+               "in a row" in s.stop_reason and len(ad) == 2 and not env.live_orders()
+               and all(q.cancelled for q in s.all_quotes()),
+               f"{s.stop_reason}; adopted {len(ad)}, live after exit {len(env.live_orders())}")
+        clean()
+
+        class S1b(PostErrRests):                        # open orders unreadable until a STOP file; then fine
+            def open_orders(self, c):
+                if T0 + 1 <= self.t < T0 + 100:          # the live start check at T0 still works
+                    raise ConnectionError("simulated")
+                return super().open_orders(c)
+
+            def sleep(self, s):
+                super().sleep(s)
+                if self.t >= T0 + 100 and not STOP_FILE.exists():
+                    STOP_FILE.write_text("")
+        env = S1b(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=30)
+        STOP_FILE.unlink()
+        expect("S1b: post-error orders first found by the final reconcile are cancelled before exit",
+               "STOP" in s.stop_reason and len(recs("adopted")) == 2 and not env.live_orders(),
+               f"live after exit {len(env.live_orders())}")
+        clean()
+        from polymarket.errors import RequestRejectedError
+
+        class _PostStub:
+            def post_order(self, signed):
+                raise RequestRejectedError(f"order crosses book (maker {client.wallet})", status=400,
+                                           code="INVALID_ORDER")
+
+        class Rej(FakeEnv):
+            def post(self, signed):
+                return RealEnv(_PostStub(), True).post(signed)
+        env = Rej(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=2)
+        o_ = [r for r in recs("order") if r["status"] == "rejected"]
+        expect("HTTP 400 rejection: recorded rejected, not counted, wallet redacted in the record",
+               o_ and s.session_filled() == 0 and s.total_resting() == 0
+               and all(x[2:] not in json.dumps(o_).lower() for x in addrs), o_[0]["reason"] if o_ else "")
+
+        clean()
+        env = Rej(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=20)
+        expect("rejections repeated (30 in 10 min) -> stop like API errors, long before the end time",
+               "rejected in 10 minutes" in s.stop_reason and env.t < T0 + 600, f"{s.stop_reason} at +{env.t - T0:.0f} s")
+        clean()
+
+        class Stray(FakeEnv):
+            def sleep(self, s):
+                super().sleep(s)
+                if T0 + 60 <= self.t < T0 + 61:
+                    self.orders["0x" + "22" * 32] = {"token": tok(1, "no"), "price": D("0.20"), "size": D(20),
+                                                     "exp": 0, "t": self.t, "status": "LIVE", "matched": D(0)}
+        env = Stray(client, True, T0, {cid: spec(1)})
+        s, _ = run_cfg(env, True, [cid], minutes=3)
+        expect("another open order appears on the market's tokens: cancelled at the end (one runner per account)",
+               env.orders["0x" + "22" * 32]["status"] == "CANCELED" and len(recs("stray")) == 1
+               and not env.live_orders())
+
+        # ------------------------------------------------------------------ signed-order guard
+        s5 = Session(cfg, FakeEnv(client, True, T0, {}), True, [], T0 + 3600)
+        t_ = tok(1, "yes")
+        _register(client, (t_, tok(1, "no")), "0x" + "99" * 32)
+        now_ = int(time.time())
+        exp_ = now_ + SIGNED_LIFE_S
+
+        def mk(**kw):
+            d = dict(asset_id=t_, price=Decimal("0.48"), size=Decimal(20), side="BUY", post_only=True,
+                     expiration=exp_)
+            d.update(kw)
+            if d.get("expiration") is None:
+                d.pop("expiration")
+            return client.create_limit_order(**d)
+        good = mk()
+        check("signed BUY 20 @ 0.48 passes the final guard", lambda: s5.guard_signed(good, t_, Decimal("9.60"), exp_,
+                                                                                     now_), False)
+        check("signed SELL blocked", lambda: s5.guard_signed(mk(side="SELL"), t_, Decimal("9.60"), exp_, now_), True)
+        check("signed order without post-only blocked",
+              lambda: s5.guard_signed(mk(post_only=False), t_, Decimal("9.60"), exp_, now_), True)
+        check("signed GTC (no expiration) blocked",
+              lambda: s5.guard_signed(mk(expiration=None), t_, Decimal("9.60"), exp_, now_), True)
+        check("signed order for another token blocked",
+              lambda: s5.guard_signed(good, tok(1, "no"), Decimal("9.60"), exp_, now_), True)
+        check("signed order larger than planned blocked",
+              lambda: s5.guard_signed(good, t_, Decimal("9.00"), exp_, now_), True)
+        big_ = mk(price=Decimal("0.70"), size=Decimal(50))
+        check("signed BUY 50 @ 0.70 = 35 > 30 blocked", lambda: s5.guard_signed(big_, t_, Decimal("35"), exp_, now_),
+              True)
+        far = mk(expiration=now_ + MAX_SIGNED_LIFE_S + 1)
+        check("signed expiration 901 s ahead blocked (order must die within 15 min)",
+              lambda: s5.guard_signed(far, t_, Decimal("9.60"), now_ + MAX_SIGNED_LIFE_S + 1, now_), True)
+
+        # ------------------------------------------------------------------ locks and live refusals
+        h1 = acquire_lock(LOCK_FILE, "another live exp_rewards.py session is running")
+        check("second live exp_rewards session refused while the first holds the lock",
+              lambda: run_cfg(FakeEnv(client, True, T0, {cid: spec(1)}), True, [cid], minutes=2), True)
+        h1.close()
+        h2 = acquire_lock(BIDS_LOCK_FILE, "x")
+        check("live start refused while exp_bids / exp_fav / exp_release holds the shared live lock",
+              lambda: run_cfg(FakeEnv(client, True, T0, {cid: spec(1)}), True, [cid], minutes=2), True)
+        h2.close()
+        check("locks free again afterwards", lambda: (lambda h: (h.close(), "acquired")[1])(
+            acquire_lock(LOCK_FILE, "x")), False)
+        clean()
+        env = FakeEnv(client, True, T0, {cid: spec(1)})
+        env.orders["0x" + "11" * 32] = {"token": tok(1, "yes"), "price": D("0.30"), "size": D(20), "exp": 0, "t": T0,
+                                        "status": "LIVE", "matched": D(0)}
+        check("live start refused when this account already has open orders in a configured market",
+              lambda: run_cfg(env, True, [cid], minutes=2), True)
+        rt = tmp / "cfg-realtime.json"
+        rt.write_text(json.dumps(cfg_obj(end_utc=utc(time.time() + 7200))))
+        check_msg("--live without a key file refused (real exchange path)",
+                  lambda: cmd_run(argparse.Namespace(config=str(rt), live=True, max_minutes=1)), "key file")
+
+        # ------------------------------------------------------------------ three markets, report
+        clean()
+        cids3 = ["0x" + f"{i:02x}" * 32 for i in (0xb1, 0xb2, 0xb3)]
+        env = FakeEnv(client, True, T0, {c: spec(10 + i, mid=["0.30", "0.50", "0.70"][i]) for i, c in
+                                         enumerate(cids3)})
+        env.fill_rules = [(cids3[0], "no", 300, 20)]
+        s, _ = run_cfg(env, True, cids3, minutes=20)
+        expect("three markets quoted at once, all cancelled at the end", len(s.markets) == 3 and not env.live_orders()
+               and len({p[1] for p in env.posted}) == 6)
+        text = "".join(p.read_text() for p in OUT_DIR.glob("*.jsonl")).lower()
+        expect("records hold no key and no wallet/signer address, no 40-hex string",
+               key[2:] not in text and not any(x[2:] in text for x in addrs) and not ADDRESS_RE.search(text))
+
+        class EarnEnv:
+            def earnings(self, day):
+                return {"per_market": {cids3[1]: Decimal("0.42")}, "total": Decimal("0.42")}
+        mark = out.log_path.stat().st_size
+        check("report --live (fake earnings) runs: estimate and credited side by side",
+              lambda: cmd_report(argparse.Namespace(files=[], dry_run=False, live=True, _env=EarnEnv())), False)
+        with open(out.log_path, encoding="utf-8") as f:
+            f.seek(mark)
+            rep = f.read()
+        expect("  ... report shows the credited 0.4200 next to the estimate for that market",
+               "0.4200" in rep and "credited" in rep)
+        check("report on dry-run records runs", lambda: cmd_report(argparse.Namespace(files=[], dry_run=True,
+                                                                                      live=False)), False)
+
+        # earnings parsing through the real adapter and SDK models (no network)
+        from polymarket.models.clob.rewards import TotalUserEarning, UserEarning
+
+        class _Pg:
+            def __init__(self, items): self.items = items
+            def iter_items(self): return iter(self.items)
+
+        class _EarnStub:
+            def list_user_earnings_for_day(self, date):
+                return _Pg([UserEarning.model_validate({"asset_address": "0x" + "5a" * 20, "asset_rate": 1,
+                                                        "condition_id": cids3[1], "date": f"{date}T00:00:00Z",
+                                                        "earnings": 1.25, "maker_address": "0x" + "6b" * 20})])
+
+            def get_total_earnings_for_user_for_day(self, date, sponsored):
+                return (TotalUserEarning.model_validate({"asset_address": "0x" + "5a" * 20, "asset_rate": 1,
+                                                         "date": f"{date}T00:00:00Z", "earnings": 1.25,
+                                                         "maker_address": "0x" + "6b" * 20}),)
+        e_ = RealEnv(_EarnStub(), True).earnings("2026-12-01")
+        # public-data adapters on the SDK's own models, fed with response shapes saved by the lab
+        # (data/rewards_yield_map/reward_markets_2026-11-30T204919Z.json row, data/whiskas/book_up.json; trimmed)
+        from polymarket.models.clob.order_book import OrderBook
+        from polymarket.models.clob.rewards import MarketReward
+        from polymarket.models.gamma.market import Market
+        rcid = "0x" + "b7" * 32
+        rw_row = {"condition_id": rcid, "question": "Will RSA-2048 be factored by December 31, 2027?",
+                  "market_slug": "will-rsa-2048-be-factored-by-december-31-2027",
+                  "rewards_config": [{"asset_address": "0x" + "27" * 20, "start_date": "2026-11-30",
+                                      "end_date": "2500-12-31", "rate_per_day": 1000, "total_rewards": 0, "id": 1},
+                                     {"asset_address": "0x" + "27" * 20, "start_date": "2026-10-01",
+                                      "end_date": "2026-10-31", "rate_per_day": 50, "total_rewards": 0, "id": 2}],
+                  "rewards_max_spread": 4.5, "rewards_min_size": 50,
+                  "tokens": [{"token_id": "783845", "outcome": "Yes", "price": 0.105},
+                             {"token_id": "113270", "outcome": "No", "price": 0.895}]}
+        gm_row = {"id": "7468166", "conditionId": rcid, "question": rw_row["question"], "slug": rw_row["market_slug"],
+                  "endDate": "2028-01-01T04:59:00Z", "closed": False, "active": True, "acceptingOrders": True,
+                  "enableOrderBook": True, "outcomes": "[\"Yes\", \"No\"]",
+                  "clobTokenIds": "[\"783845\", \"113270\"]", "tags": [{"id": "1", "slug": "tech", "label": "Tech"}]}
+        bk_row = {"market": rcid, "asset_id": "783845", "timestamp": "1795790550673", "hash": "5a36",
+                  "bids": [{"price": "0.10", "size": "800"}, {"price": "0.09", "size": "120"}],
+                  "asks": [{"price": "0.11", "size": "900"}], "min_order_size": "5", "neg_risk": False,
+                  "tick_size": "0.01", "last_trade_price": "0.105"}
+
+        class _PubStub:
+            def list_market_rewards(self, condition_id): return _Pg([MarketReward.model_validate(rw_row)])
+            def list_markets(self, **kw): return _Pg([Market.parse_response(gm_row)])
+            def get_order_book(self, asset_id): return OrderBook.model_validate(bk_row)
+        pe = RealEnv(_PubStub(), False)
+        ri, gi, bi = pe.reward_info(rcid), pe.gamma_info(rcid), pe.book("783845")
+        expect("public adapters on SDK models: rate = configs in force today only (1000), band 4.5 c, min size 50",
+               ri["rate"] == 1000 and ri["max_spread"] == Decimal("4.5") and ri["min_size"] == 50, str(ri)[:160])
+        expect("public adapters: gamma end date, tokens, tags; book levels, tick, minimum size",
+               gi["end_ts"] == datetime(2028, 1, 1, 4, 59, tzinfo=timezone.utc).timestamp()
+               and (gi["yes_token"], gi["no_token"]) == ("783845", "113270") and "tech" in gi["tags"]
+               and not category_refusal(gi) and bi["tick"] == Decimal("0.01") and bi["min_size"] == 5
+               and (Decimal("0.10"), Decimal("800")) in bi["bids"], f"{gi['tags']} {bi['tick']}")
+        expect("earnings adapter: per-market and total parsed from SDK models; no address kept",
+               e_["per_market"] == {cids3[1]: Decimal("1.25")} and e_["total"] == Decimal("1.25")
+               and "5a5a" not in json.dumps({k: str(v) for k, v in e_["per_market"].items()}), str(e_))
+        expect("scrub removes a bare 40-hex address and a 0x one; a 64-hex condition id is kept",
+               (lambda t: "<address>" in t and "6b6b6b" not in t and cids3[1] in t)(
+                   scrub(f"a {'6b' * 20} b 0x{'7c' * 20} c {cids3[1]}")))
+        log = out.log_path.read_text().lower()
+        expect("private key absent from the log", key[2:] not in log)
+    finally:
+        urllib.request.urlopen = real_urlopen
+        OUT_DIR, STOP_FILE, LOCK_FILE, BIDS_LOCK_FILE = saved
+        if old_key is None:
+            os.environ.pop("PM_KEY_FILE", None)
+        else:
+            os.environ["PM_KEY_FILE"] = old_key
+        if client is not None:
+            client.close()
+        for f in sorted(tmp.rglob("*"), reverse=True):
+            f.unlink() if f.is_file() else f.rmdir()
+        tmp.rmdir()
+    out(f"selftest: {n_checks[0]} checks; {'ALL PASS' if ok else 'FAILURES'}")
+    return 0 if ok else 1
+
+
+class _Resp:
+    def __init__(self, body): self.body = body
+    def read(self): return self.body
+    def __enter__(self): return self
+    def __exit__(self, *x): return False
+
+
+# ----------------------------------------------------------------------------- main
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = p.add_subparsers(dest="command", required=True)
+    r = sub.add_parser("run", help="run the measurement (dry-run unless --live)")
+    r.add_argument("--config", required=True, help="experiments/rewards/<name>.json")
+    r.add_argument("--live", action="store_true", help="post real orders (default: dry-run)")
+    r.add_argument("--max-minutes", type=int, default=None,
+                   help="end earlier than the config's end_utc (can only shorten the session)")
+    rp = sub.add_parser("report", help="estimate per market and UTC day; with --live also the credited reward")
+    rp.add_argument("files", nargs="*", help="JSONL files (default: all live exp-rewards files in out/)")
+    rp.add_argument("--dry-run", action="store_true", help="summarise dry-run files instead")
+    rp.add_argument("--live", action="store_true", help="read the credited reward with the operator's key")
+    sub.add_parser("selftest", help="offline checks of every cap and refusal")
+    return p
+
+
+def main(argv=None) -> int:
+    global out
+    out = ExpOut()
+    smoke.out = out
+    exp_bids.out = out                     # exp_bids.RealEnv.cancel and exp_bids.scrub print through it
+    a = build_parser().parse_args(argv)
+    live = getattr(a, "live", False)
+    out(f"=== exp_rewards.py {a.command} {'LIVE' if live else ('dry-run' if a.command == 'run' else '')} "
+        f"{datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC")
+    try:
+        return {"run": cmd_run, "report": cmd_report, "selftest": cmd_selftest}[a.command](a)
+    except Refusal as e:
+        out(f"REFUSED: {scrub(e)}")
+        return 2
+    except Exception as e:  # noqa: BLE001
+        out(f"ERROR: {type(e).__name__}: {scrub(e)}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -18,7 +18,7 @@ LAST = "01796125988699431000.jsonl.zst"
 CATALOG = "01796094840399520000.jsonl.zst"
 
 
-def wire_windows(paths):
+def wire_windows(paths, expected_windows=2):
     last_wire = None
     last_connected_ns = None
     controls = []
@@ -57,21 +57,29 @@ def wire_windows(paths):
                 windows[-1]["first_data"] = ref
             if kind in WIRE:
                 last_wire = stamp, ref
-    if controls or len(windows) != 2 or "first_data" not in windows[-1]:
+    if controls or len(windows) != expected_windows or "first_data" not in windows[-1]:
         raise ValueError("incomplete episode")
     return windows, last_connected_ns
 
 
-def report(root=ROOT):
+def report(
+    root=ROOT,
+    *,
+    first=FIRST,
+    last=LAST,
+    end=END,
+    expected_windows=2,
+    metadata_rows=(3, 180, 196),
+):
     paths = [
         p
         for p in sorted((root / "segments").glob("*.jsonl.zst"))
-        if FIRST <= p.name <= LAST
+        if first <= p.name <= last
     ]
-    windows, resumed_ns = wire_windows(paths)
+    windows, resumed_ns = wire_windows(paths, expected_windows)
     audit = gap_audit(paths)
     segments = [control["segment"] for w in windows for control in w["controls"]]
-    catalog, fingerprints = read_evidence(root, [(CATALOG, i) for i in (3, 180, 196)])
+    catalog, fingerprints = read_evidence(root, [(CATALOG, i) for i in metadata_rows])
     metadata = {m["condition_id"]: m for m in catalog.values()}
     fingerprints.update({p.name: sha256(p.read_bytes()).hexdigest() for p in paths})
     cells = {
@@ -91,7 +99,7 @@ def report(root=ROOT):
     uri = (root / "paper.sqlite").resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
         db.execute("begin")
-        if db.execute("select max(through) from segments").fetchone()[0] < END:
+        if db.execute("select max(through) from segments").fetchone()[0] < end:
             raise ValueError("paper cutoff is not indexed")
         for seg in segments:
             markets = set()
@@ -146,12 +154,12 @@ def report(root=ROOT):
         for cid, position in confirmed.items():
             position["official_paper_settlements_before_cutoff"] = db.execute(
                 "select count(*) from audit where cid=? and kind='settled' and at_ns<?",
-                (cid, END),
+                (cid, end),
             ).fetchone()[0]
         for cell, kind, raw in db.execute(
             """select cell,kind,body from audit where at_ns>? and at_ns<?
                and kind in ('placed','not_placed') order by seq""",
-            (resumed_ns, END),
+            (resumed_ns, end),
         ):
             if kind == "placed":
                 cells[cell]["later_placements"] += 1
@@ -160,7 +168,7 @@ def report(root=ROOT):
     for cell in cells.values():
         cell["max_extra_cost_usd"] = str(cell["max_extra_cost_usd"])
     return dict(
-        cutoff_exclusive=utc(END),
+        cutoff_exclusive=utc(end),
         windows=windows,
         bounded_wire_audit=audit,
         files_sha256=fingerprints,

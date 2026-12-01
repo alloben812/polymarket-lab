@@ -20,7 +20,7 @@ END = START + 180
 PRIOR = Path(__file__).with_name("weather-0640-20261201.json")
 
 
-def settlement(cid):
+def settlement(cid, cutoff=END):
     # The event-level detail history is append-only. Freeze the as-of bound.
     with closing(readonly(ROOT / "settlement-history.sqlite")) as cx:
         when, upstream, sha, compressed = cx.execute(
@@ -28,7 +28,7 @@ def settlement(cid):
                FROM observations o JOIN states s ON o.state_sha256=s.sha256
                WHERE event_id=? AND received_ms<=?
                ORDER BY received_ms DESC,response_sha256 DESC LIMIT 1""",
-            ("1283558", END * 1000),
+            ("1283558", cutoff * 1000),
         ).fetchone()
     raw = zlib.decompress(compressed)
     if sha256(raw).hexdigest() != sha:

@@ -1,0 +1,1252 @@
+{
+  "airport_update": {
+    "airport_readings": [
+      {
+        "issued_utc": "2026-12-01T02:21:00.000Z",
+        "precip_inches": "6.01",
+        "product_id": "202612010221-KSEW-CDUS46-CLISEA",
+        "text_sha256": "03dfb80678f7786fa0087f835be5d19adb86e8f425b9c1bb1b1c30d1690504e9"
+      },
+      {
+        "issued_utc": "2026-12-01T09:26:00.000Z",
+        "precip_inches": "6.07",
+        "product_id": "202612010926-KSEW-CDUS46-CLISEA",
+        "text_sha256": "52e4c122f8a94fc994b651465be5be3f74a0a33d7bd659d8319fd288690c180d"
+      }
+    ],
+    "first_causal_tick_ns": 1796118180000000000,
+    "newly_crossed_thresholds": [],
+    "polls": [
+      {
+        "body_sha256": "0426b546cafbc87933b45302be418c03466d50aaae085832e6d08fa52c557a6b",
+        "count": 9,
+        "membership_sha256": "69a71767d77280f079354b626af8050497ceaa7de8006c68d4b9b1b1498687e4",
+        "received_ns": 1796116918659727000,
+        "sent_ns": 1796116916305645000,
+        "target_sha256": null
+      },
+      {
+        "body_sha256": "7d29b50be9b638239cb71965c29323f4df6b9b7467f952ff05e9309f4251e28f",
+        "count": 10,
+        "membership_sha256": "8491fe8b74989f9f088bece83378517c67c2e7af6828a952b69f7f69f82967b5",
+        "received_ns": 1796118122473415000,
+        "sent_ns": 1796118119126252000,
+        "target_sha256": "52e4c122f8a94fc994b651465be5be3f74a0a33d7bd659d8319fd288690c180d"
+      }
+    ],
+    "product": {
+      "correction": false,
+      "decision_protocol_utc": "2026-12-01T09:36:00.000Z",
+      "expected_station": "SEATTLE-TACOMA WA AIRPORT",
+      "first_id_seen_utc": "2026-12-01T09:42:02.473Z",
+      "first_poll_received_utc": "2026-12-01T09:42:02.473Z",
+      "first_poll_sent_utc": "2026-12-01T09:41:59.126Z",
+      "first_poll_server_generated_utc": "2026-12-01T09:42:00.000Z",
+      "first_seen_utc": "2026-12-01T09:42:02.473Z",
+      "first_text_seen_utc": "2026-12-01T09:42:02.473Z",
+      "issued_utc": "2026-12-01T09:26:00.000Z",
+      "kind": "CLI",
+      "last_negative_snapshot_utc": "2026-12-01T09:21:56.305Z",
+      "november": true,
+      "official_finalization_confirmed": false,
+      "period": "NOVEMBER 30 2026",
+      "pil": "CLISEA",
+      "precip_inches": "6.07",
+      "previous_poll_received_utc": "2026-12-01T09:21:58.659Z",
+      "previous_poll_sent_utc": "2026-12-01T09:21:56.305Z",
+      "previous_poll_server_generated_utc": "2026-12-01T09:21:57.000Z",
+      "product_id": "202612010926-KSEW-CDUS46-CLISEA",
+      "station": "SEATTLE-TACOMA WA AIRPORT",
+      "station_checked": true,
+      "station_relationship": "separate airport control, unverified for contract",
+      "station_rule": "Seattle City Area",
+      "text_sha256": "52e4c122f8a94fc994b651465be5be3f74a0a33d7bd659d8319fd288690c180d",
+      "value_status": "numeric"
+    },
+    "receipt_difference_ns": 776405547000,
+    "tick_minimum_5s_ask": [
+      "0.108",
+      "109.16"
+    ],
+    "tick_six_cent_shares": "0",
+    "ws_segments": [
+      {
+        "end_ns": 1796118300024915000,
+        "file": "01796118000005178000.jsonl.zst",
+        "first_ns": 1796118000005178000,
+        "session": 1796113934900789000,
+        "sha256": "cbba7629be8f0adeed06f20baeb58a2eef5513ca770358d9a90f121d20e6ce19"
+      }
+    ]
+  },
+  "all_finite_thresholds": [
+    "3.05",
+    "4.55",
+    "5.05",
+    "5.80",
+    "6.80",
+    "7.80"
+  ],
+  "anchor_books": {
+    "airport_first_causal_tick": {
+      "latest_direct_bbo": [
+        1796118179669091000,
+        1796118179669,
+        "0.004",
+        "0.108"
+      ],
+      "latest_direct_no": {
+        "ask": [
+          "0.108",
+          "109.16"
+        ],
+        "bid": [
+          "0.004",
+          "7.99"
+        ],
+        "matches_derived_top_and_sizes": true,
+        "received_ns": 1796118179669100000,
+        "same_venue_time": true,
+        "venue_ms": 1796118179669
+      },
+      "mirror_ask": [
+        "0.108",
+        "109.16"
+      ],
+      "recv_ns": 1796118180000000000
+    },
+    "airport_received": {
+      "latest_direct_bbo": [
+        1796118114988763000,
+        1796118114746,
+        "0.002",
+        "0.109"
+      ],
+      "latest_direct_no": {
+        "ask": [
+          "0.06",
+          "20.01"
+        ],
+        "bid": [
+          "0.01",
+          "1"
+        ],
+        "matches_derived_top_and_sizes": false,
+        "received_ns": 1796117537451877000,
+        "same_venue_time": false,
+        "venue_ms": 1796117537452
+      },
+      "mirror_ask": [
+        "0.109",
+        "104.16"
+      ],
+      "recv_ns": 1796118122473415000
+    },
+    "issue_plus_ten_minutes": {
+      "latest_direct_bbo": [
+        1796117715780895000,
+        1796117715770,
+        "0.002",
+        "0.06"
+      ],
+      "latest_direct_no": {
+        "ask": [
+          "0.06",
+          "20.01"
+        ],
+        "bid": [
+          "0.01",
+          "1"
+        ],
+        "matches_derived_top_and_sizes": false,
+        "received_ns": 1796117537451877000,
+        "same_venue_time": false,
+        "venue_ms": 1796117537452
+      },
+      "mirror_ask": [
+        "0.06",
+        "20.01"
+      ],
+      "recv_ns": 1796117760000000000
+    },
+    "issued": {
+      "latest_direct_bbo": [
+        1796116414801375000,
+        1796116414527,
+        "0.06",
+        "0.12"
+      ],
+      "latest_direct_no": {
+        "ask": [
+          "0.13",
+          "41"
+        ],
+        "bid": [
+          "0.06",
+          "181.18"
+        ],
+        "matches_derived_top_and_sizes": false,
+        "received_ns": 1796116404672949000,
+        "same_venue_time": false,
+        "venue_ms": 1796116404278
+      },
+      "mirror_ask": [
+        "0.12",
+        "5"
+      ],
+      "recv_ns": 1796117160000000000
+    },
+    "received": {
+      "latest_direct_bbo": [
+        1796117331839172000,
+        1796117331851,
+        "0.06",
+        "0.12"
+      ],
+      "latest_direct_no": {
+        "ask": [
+          "0.12",
+          "25"
+        ],
+        "bid": [
+          "0.06",
+          "186.71"
+        ],
+        "matches_derived_top_and_sizes": false,
+        "received_ns": 1796117331841868000,
+        "same_venue_time": false,
+        "venue_ms": 1796117331851
+      },
+      "mirror_ask": [
+        "0.12",
+        "45.01"
+      ],
+      "recv_ns": 1796117346067868000
+    }
+  },
+  "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+  "direct_no_bbo_changes_at_six_cents": [
+    [
+      false,
+      1796117331839172000,
+      [
+        "0.06",
+        "0.12"
+      ]
+    ],
+    [
+      true,
+      1796117463568995000,
+      [
+        "0",
+        "0.06"
+      ]
+    ],
+    [
+      false,
+      1796117817123867000,
+      [
+        "0.002",
+        "0.1"
+      ]
+    ]
+  ],
+  "direct_no_sized_snapshots_during_offer": [
+    {
+      "recv_ns": 1796117526517546000,
+      "type": "m",
+      "values": [
+        null,
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117526503
+    },
+    {
+      "recv_ns": 1796117526572390000,
+      "type": "m",
+      "values": [
+        [
+          "0.01",
+          "10"
+        ],
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117526566
+    },
+    {
+      "recv_ns": 1796117526913376000,
+      "type": "m",
+      "values": [
+        [
+          "0.01",
+          "6"
+        ],
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117526916
+    },
+    {
+      "recv_ns": 1796117526977511000,
+      "type": "m",
+      "values": [
+        [
+          "0.01",
+          "10"
+        ],
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117526975
+    },
+    {
+      "recv_ns": 1796117527954325000,
+      "type": "m",
+      "values": [
+        [
+          "0.01",
+          "6"
+        ],
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117527949
+    },
+    {
+      "recv_ns": 1796117528023734000,
+      "type": "m",
+      "values": [
+        [
+          "0.01",
+          "86"
+        ],
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117528023
+    },
+    {
+      "recv_ns": 1796117528042755000,
+      "type": "m",
+      "values": [
+        null,
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117528043
+    },
+    {
+      "recv_ns": 1796117537451877000,
+      "type": "m",
+      "values": [
+        [
+          "0.01",
+          "1"
+        ],
+        [
+          "0.06",
+          "20.01"
+        ]
+      ],
+      "venue_ms": 1796117537452
+    }
+  ],
+  "gamma": {
+    "event_closed": false,
+    "market_closed": false,
+    "open_legs": 7,
+    "outcome": null,
+    "received_ms": 1796114120500,
+    "response_sha256": "0489ab81d4b92e9e8ef532e043f4af9840be6f8e9e678b220f6584025ff05223",
+    "state_sha256": "9b1dd43f3f15c220f0f8450c7c331a8d7c46f12db0f874e5e756850764539d7a"
+  },
+  "minute_grid_second_best_shares_and_six_cent_shares": [
+    [
+      1796117100,
+      "0.12",
+      "25",
+      "0"
+    ],
+    [
+      1796117160,
+      "0.12",
+      "5",
+      "0"
+    ],
+    [
+      1796117220,
+      "0.12",
+      "5",
+      "0"
+    ],
+    [
+      1796117280,
+      "0.12",
+      "5",
+      "0"
+    ],
+    [
+      1796117340,
+      "0.12",
+      "25",
+      "0"
+    ],
+    [
+      1796117400,
+      "0.1",
+      "109.16",
+      "0"
+    ],
+    [
+      1796117460,
+      "0.1",
+      "109.16",
+      "0"
+    ],
+    [
+      1796117520,
+      "0.06",
+      "20.01",
+      "20.01"
+    ],
+    [
+      1796117580,
+      "0.06",
+      "20.01",
+      "20.01"
+    ],
+    [
+      1796117640,
+      "0.06",
+      "20.01",
+      "20.01"
+    ],
+    [
+      1796117700,
+      "0.06",
+      "20.01",
+      "20.01"
+    ],
+    [
+      1796117760,
+      "0.06",
+      "20.01",
+      "20.01"
+    ],
+    [
+      1796117820,
+      "0.1",
+      "109.16",
+      "0"
+    ],
+    [
+      1796117880,
+      "0.1",
+      "109.16",
+      "0"
+    ],
+    [
+      1796117940,
+      "0.1",
+      "109.16",
+      "0"
+    ]
+  ],
+  "mirror_changes_ns_size": [
+    [
+      1796117094005020000,
+      "0"
+    ],
+    [
+      1796117379959992000,
+      null
+    ],
+    [
+      1796117379960081000,
+      "0"
+    ],
+    [
+      1796117463568997000,
+      "20.01"
+    ],
+    [
+      1796117817124410000,
+      "0"
+    ]
+  ],
+  "newly_crossed_wfo_thresholds": [],
+  "observed_ns": 353555413000,
+  "offer_end_exclusive_ns": 1796117817124410000,
+  "offer_notional_before_fees": "1.2006",
+  "offer_start_ns": 1796117463568997000,
+  "offered_shares": "20.01",
+  "period": [
+    1796117100,
+    1796118000
+  ],
+  "poll_receipts": [
+    {
+      "body_sha256": "ba0c73f7a50f33f9edf41e11a2fa9ca28e5df97840b3fbe81571cbe6fc4d7a3f",
+      "count": 9,
+      "membership_sha256": "4023ec773511582ee02b6e3986c67d8e64a8461e349fd21f5634d8e8b4419ad9",
+      "received_ns": 1796117045020515000,
+      "sent_ns": 1796117043950987000,
+      "target_sha256": null
+    },
+    {
+      "body_sha256": "205bad58b2946eaffde2debceef54114d6851e7e8c975d97d4e68f5717996d51",
+      "count": 10,
+      "membership_sha256": "31a930282db541b481b781c3c5fa10b6840d9f9f14da6eb30e0a3b7215d89504",
+      "received_ns": 1796117346067868000,
+      "sent_ns": 1796117345297686000,
+      "target_sha256": "8ba93e7d30d4feacbf363b9d1d83304680e509f73066d9c6312c450124523eca"
+    }
+  ],
+  "prior_budget": {
+    "fee_usd": "0.271653",
+    "legs": [
+      [
+        "0.44",
+        "15.000000"
+      ],
+      [
+        "0.45",
+        "40.000000"
+      ],
+      [
+        "0.46",
+        "54.626841"
+      ]
+    ],
+    "net_if_no_loses_usd": "-50.000000",
+    "net_if_no_wins_usd": "59.626841",
+    "shares": "109.626841",
+    "spend_before_fee_usd": "49.728347",
+    "total_usd": "50.000000"
+  },
+  "prior_sha256": "859b504d0ac689a3013f804c3abd510187ae84808ec296a40d41d42a2664ec17",
+  "product": {
+    "correction": false,
+    "decision_protocol_utc": "2026-12-01T09:36:00.000Z",
+    "expected_station": "SEATTLE WA WFO",
+    "first_id_seen_utc": "2026-12-01T09:29:06.067Z",
+    "first_poll_received_utc": "2026-12-01T09:29:06.067Z",
+    "first_poll_sent_utc": "2026-12-01T09:29:05.297Z",
+    "first_poll_server_generated_utc": "2026-12-01T09:29:05.000Z",
+    "first_seen_utc": "2026-12-01T09:29:06.067Z",
+    "first_text_seen_utc": "2026-12-01T09:29:06.067Z",
+    "issued_utc": "2026-12-01T09:26:00.000Z",
+    "kind": "CLI",
+    "last_negative_snapshot_utc": "2026-12-01T09:24:03.950Z",
+    "november": true,
+    "official_finalization_confirmed": false,
+    "period": "NOVEMBER 30 2026",
+    "pil": "CLISEW",
+    "precip_inches": "5.32",
+    "previous_poll_received_utc": "2026-12-01T09:24:05.020Z",
+    "previous_poll_sent_utc": "2026-12-01T09:24:03.950Z",
+    "previous_poll_server_generated_utc": "2026-12-01T09:24:04.000Z",
+    "product_id": "202612010926-KSEW-CDUS46-CLISEW",
+    "station": "SEATTLE WA WFO",
+    "station_checked": true,
+    "station_relationship": "candidate station; official Seattle City Area mapping unverified",
+    "station_rule": "Seattle City Area",
+    "text_sha256": "8ba93e7d30d4feacbf363b9d1d83304680e509f73066d9c6312c450124523eca",
+    "value_status": "numeric"
+  },
+  "public_minutes": [
+    {
+      "book_faults": {},
+      "book_file_sha256": "73e212b70a90db3a0adfd7333693c56a810e56d110e1ff247e13512276ba734f",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.12",
+        "best_ask_shares": "5",
+        "received_ms": 1796117125887
+      },
+      "minute": 29935285,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796117099,
+        1796117253
+      ],
+      "trade_file_sealed_ms": 1796117257971,
+      "trade_file_sha256": "2cfbdba2607a3e2ae1f9710f0e7a9f7e6760560c0c5b32f1bdca242db7d05dac"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "e2299be97ff6250f3c692dfb2a2e05c3ef0bbfcae3a580ea70ee1f60ab42aa3e",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.12",
+        "best_ask_shares": "5",
+        "received_ms": 1796117187730
+      },
+      "minute": 29935286,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796117159,
+        1796117253
+      ],
+      "trade_file_sealed_ms": 1796117332369,
+      "trade_file_sha256": "f28cae789c79b995742479477a673be2514864aafa98aa1ef0f7a993c31ca505"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "5729134b7b50b8f467e26cfa6e04691b72f5121ca96a9998a3f2e6a695bda63f",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.12",
+        "best_ask_shares": "25.01",
+        "received_ms": 1796117237016
+      },
+      "minute": 29935287,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796117219,
+        1796117561
+      ],
+      "trade_file_sealed_ms": 1796117582228,
+      "trade_file_sha256": "db2c4e40ae53ede5e6faee2a5074d9b57475baf3491af04c030ab9fb7cb14111"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "c7699d693ed9a10c179636b03a5ade783d74cc2ac7b7c2bab6ad3e49a2590567",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.12",
+        "best_ask_shares": "25",
+        "received_ms": 1796117303697
+      },
+      "minute": 29935288,
+      "pair_trades": 1,
+      "trade_bracket_seconds": [
+        1796117279,
+        1796117561
+      ],
+      "trade_file_sealed_ms": 1796117581819,
+      "trade_file_sha256": "27262ab506821ccb6ac09546813750d882ebabedbcde4e63d2abea075182789c"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "a26ff639c832e64c8c4381e083bff9a441751a7a66395361b133d4b11f60955e",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.12",
+        "best_ask_shares": "45.01",
+        "received_ms": 1796117375804
+      },
+      "minute": 29935289,
+      "pair_trades": 1,
+      "trade_bracket_seconds": [
+        1796117339,
+        1796117561
+      ],
+      "trade_file_sealed_ms": 1796117581431,
+      "trade_file_sha256": "c5da9b384b8d24b8ce34e42180b9d6f9d0509ee9a9ffb7d18268273b60c5e0eb"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "89566a9b575f1c4731dfd49576aa197437186ad561eb7acc815676f410a42bd9",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.1",
+        "best_ask_shares": "109.16",
+        "received_ms": 1796117419043
+      },
+      "minute": 29935290,
+      "pair_trades": 3,
+      "trade_bracket_seconds": [
+        1796117399,
+        1796117561
+      ],
+      "trade_file_sealed_ms": 1796117581078,
+      "trade_file_sha256": "8388e1c67807e4a22a3f203731aa4b3bc377b323b18cb33d97e6abe37e256864"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "4477a68f7e7070d83878ab057fc72d0c80a391e9d23c2c20d1ea1d79c29f6461",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.06",
+        "best_ask_shares": "20.01",
+        "received_ms": 1796117490053
+      },
+      "minute": 29935291,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796117459,
+        1796117561
+      ],
+      "trade_file_sealed_ms": 1796117640862,
+      "trade_file_sha256": "995e06209551568463d8b3db76cb08513080f56912228e6aacfe7f643293760b"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "eda5b10cf08113b35211e0ff5307b324bbbb57be2c88d3e1efa5b281752937b8",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.06",
+        "best_ask_shares": "20.01",
+        "received_ms": 1796117559108
+      },
+      "minute": 29935292,
+      "pair_trades": 8,
+      "trade_bracket_seconds": [
+        1796117519,
+        1796117865
+      ],
+      "trade_file_sealed_ms": 1796117871452,
+      "trade_file_sha256": "dea05d3a3b6a5dc026dc5fca5b76f14f9692bd36476e8fb97ebf61bc31e6203b"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "8734342b2dc976df314d3677cd64d7ed03cca83a6feeb2ab0cfacfc652c070fa",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.06",
+        "best_ask_shares": "20.01",
+        "received_ms": 1796117621018
+      },
+      "minute": 29935293,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796117579,
+        1796117865
+      ],
+      "trade_file_sealed_ms": 1796117870709,
+      "trade_file_sha256": "7223818a91400792a6dec0236abc0a20a9c866bbad7c64a4bf509cb72150ecb4"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "f08fdf167d717b25b4b7683ea4e8ada4b03bc9b6118f7e1251e18e7c05a09e88",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.06",
+        "best_ask_shares": "20.01",
+        "received_ms": 1796117664558
+      },
+      "minute": 29935294,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796117639,
+        1796117865
+      ],
+      "trade_file_sealed_ms": 1796117870709,
+      "trade_file_sha256": "92d9f8c65ba79a8ed6daff1fc43c5d6dc9086066d2789c80202e10ee622af9b6"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "9861fc54caf9862909903f52d5d655fb062ec11b9ae528dcb9fdeb4d6fece0ee",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.06",
+        "best_ask_shares": "20.01",
+        "received_ms": 1796117727461
+      },
+      "minute": 29935295,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796117699,
+        1796117865
+      ],
+      "trade_file_sealed_ms": 1796117870434,
+      "trade_file_sha256": "822501fd470faf0a94095fad07546a7c5fa96af3a11bccbb693282203a468e23"
+    },
+    {
+      "book_file_sha256": "d3adf8da3323e60306360cf61f6ecc1eb0391d0b13c7925a96244ea8dd8ef818",
+      "coverage": "token_pair_unverified",
+      "minute": 29935296,
+      "pair_trades": null,
+      "reported_condition_count": 0,
+      "token_outcomes_routed": [],
+      "trade_bracket_seconds": [
+        1796117759,
+        1796117865
+      ],
+      "trade_file_sha256": "92cb141d255173efbf1ba3e5f6484393bff86d9c6180cf3f8a028f0f041740cc",
+      "unresolved_other_rows": 7
+    },
+    {
+      "book_file_sha256": "e23335cc8f27df93fd186c0587189db211f6bdd4244fe6cba4ce2e5e669d77c9",
+      "coverage": "token_pair_unverified",
+      "minute": 29935297,
+      "pair_trades": null,
+      "reported_condition_count": 0,
+      "token_outcomes_routed": [],
+      "trade_bracket_seconds": [
+        1796117819,
+        1796118167
+      ],
+      "trade_file_sha256": "0f73369d083a621a2ef872fad9afa142652a4993cbe742b25705be7002e40e6b",
+      "unresolved_other_rows": 10
+    },
+    {
+      "book_file_sha256": "1e253d188aba018ade7a3964847f95d1b89ad7a00a6c027cc69a69d23179f13c",
+      "coverage": "token_pair_unverified",
+      "minute": 29935298,
+      "pair_trades": null,
+      "reported_condition_count": 0,
+      "token_outcomes_routed": [],
+      "trade_bracket_seconds": [
+        1796117879,
+        1796118167
+      ],
+      "trade_file_sha256": "a08acee4a6ca424f4b1103c2aa45175dc32f61fbe15ea8788588a99e1fb50d64",
+      "unresolved_other_rows": 4
+    },
+    {
+      "book_file_sha256": "e2cbf9f3dd1af818818310caf124e918382a9628c3248ec1e1c70a9734382ca8",
+      "coverage": "token_pair_unverified",
+      "minute": 29935299,
+      "pair_trades": null,
+      "reported_condition_count": 0,
+      "token_outcomes_routed": [],
+      "trade_bracket_seconds": [
+        1796117939,
+        1796118167
+      ],
+      "trade_file_sha256": "6a313934cbedb1d8f613c88264f10eb04ecbf353cc51c00c82dedbb367596bde",
+      "unresolved_other_rows": 4
+    }
+  ],
+  "public_pair_trades": [
+    {
+      "outcome": "YES",
+      "price": 0.94,
+      "second": 1796117333,
+      "shares": 1.1702,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.9721553714,
+      "second": 1796117381,
+      "shares": 1028.5392,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117442,
+      "shares": 6.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117442,
+      "shares": 20.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117414,
+      "shares": 211.64,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117538,
+      "shares": 20.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 26.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 10.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 20.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 46.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 20.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117526,
+      "shares": 10.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117526,
+      "shares": 12.99,
+      "side": "BUY"
+    }
+  ],
+  "public_pair_trades_fully_inside_offer": [
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117538,
+      "shares": 20.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 26.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 10.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 20.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 46.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117528,
+      "shares": 20.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117526,
+      "shares": 10.0,
+      "side": "BUY"
+    },
+    {
+      "outcome": "YES",
+      "price": 0.99,
+      "second": 1796117526,
+      "shares": 12.99,
+      "side": "BUY"
+    }
+  ],
+  "public_pair_trades_in_boundary_seconds": [],
+  "source_registry_sha256": "428d1378e3c5a02a5ea01382c98696123722ed94e638eba13c769c7571258b27",
+  "station_readings": {
+    "CLISEA": [
+      {
+        "issued_utc": "2026-11-30T09:26:00.000Z",
+        "precip_inches": "5.63",
+        "product_id": "202611300926-KSEW-CDUS46-CLISEA",
+        "text_sha256": "e9ae8a4d40634142006fa191dac8dab161245c570147725489d02da63d0c94db"
+      },
+      {
+        "issued_utc": "2026-12-01T02:21:00.000Z",
+        "precip_inches": "6.01",
+        "product_id": "202612010221-KSEW-CDUS46-CLISEA",
+        "text_sha256": "03dfb80678f7786fa0087f835be5d19adb86e8f425b9c1bb1b1c30d1690504e9"
+      }
+    ],
+    "CLISEW": [
+      {
+        "issued_utc": "2026-12-01T02:21:00.000Z",
+        "precip_inches": "5.28",
+        "product_id": "202612010221-KSEW-CDUS46-CLISEW",
+        "text_sha256": "e8c3a45a12680a843e88564180138edd837c69c5e64e4c4edb572432026dd268"
+      },
+      {
+        "issued_utc": "2026-12-01T09:26:00.000Z",
+        "precip_inches": "5.32",
+        "product_id": "202612010926-KSEW-CDUS46-CLISEW",
+        "text_sha256": "8ba93e7d30d4feacbf363b9d1d83304680e509f73066d9c6312c450124523eca"
+      }
+    ]
+  },
+  "token_pair": {
+    "2882360066836761196989569942316667046020676802223122007709265590523434406413": "YES",
+    "71436554573447760225030674058911702445843897018294025768960515196515348578858": "NO"
+  },
+  "ws_depth_gaps": [],
+  "ws_pair_trades": [
+    [
+      1796117331850348000,
+      1796117331868,
+      "YES",
+      "BUY",
+      "0.94",
+      "1.1702"
+    ],
+    [
+      1796117380033718000,
+      1796117379897,
+      "YES",
+      "BUY",
+      "0.97",
+      "1028.5392"
+    ],
+    [
+      1796117413020328000,
+      1796117413021,
+      "YES",
+      "BUY",
+      "0.99",
+      "211.64"
+    ],
+    [
+      1796117442103750000,
+      1796117442105,
+      "YES",
+      "BUY",
+      "0.99",
+      "20"
+    ],
+    [
+      1796117442162553000,
+      1796117442163,
+      "YES",
+      "BUY",
+      "0.99",
+      "6"
+    ],
+    [
+      1796117526525599000,
+      1796117526525,
+      "YES",
+      "BUY",
+      "0.99",
+      "12.99"
+    ],
+    [
+      1796117526596011000,
+      1796117526587,
+      "YES",
+      "BUY",
+      "0.99",
+      "10"
+    ],
+    [
+      1796117526935378000,
+      1796117526935,
+      "YES",
+      "BUY",
+      "0.99",
+      "20"
+    ],
+    [
+      1796117526990249000,
+      1796117526995,
+      "YES",
+      "BUY",
+      "0.99",
+      "46"
+    ],
+    [
+      1796117527975802000,
+      1796117527975,
+      "YES",
+      "BUY",
+      "0.99",
+      "20"
+    ],
+    [
+      1796117528042801000,
+      1796117528044,
+      "YES",
+      "BUY",
+      "0.99",
+      "10"
+    ],
+    [
+      1796117528058368000,
+      1796117528060,
+      "YES",
+      "BUY",
+      "0.99",
+      "26"
+    ],
+    [
+      1796117537481312000,
+      1796117537480,
+      "YES",
+      "BUY",
+      "0.99",
+      "20"
+    ]
+  ],
+  "ws_pair_trades_during_offer": [
+    [
+      1796117526525599000,
+      1796117526525,
+      "YES",
+      "BUY",
+      "0.99",
+      "12.99"
+    ],
+    [
+      1796117526596011000,
+      1796117526587,
+      "YES",
+      "BUY",
+      "0.99",
+      "10"
+    ],
+    [
+      1796117526935378000,
+      1796117526935,
+      "YES",
+      "BUY",
+      "0.99",
+      "20"
+    ],
+    [
+      1796117526990249000,
+      1796117526995,
+      "YES",
+      "BUY",
+      "0.99",
+      "46"
+    ],
+    [
+      1796117527975802000,
+      1796117527975,
+      "YES",
+      "BUY",
+      "0.99",
+      "20"
+    ],
+    [
+      1796117528042801000,
+      1796117528044,
+      "YES",
+      "BUY",
+      "0.99",
+      "10"
+    ],
+    [
+      1796117528058368000,
+      1796117528060,
+      "YES",
+      "BUY",
+      "0.99",
+      "26"
+    ],
+    [
+      1796117537481312000,
+      1796117537480,
+      "YES",
+      "BUY",
+      "0.99",
+      "20"
+    ]
+  ],
+  "ws_segments": [
+    {
+      "end_ns": 1796117100009740000,
+      "file": "01796116800010661000.jsonl.zst",
+      "first_ns": 1796116800010661000,
+      "session": 1796113934900789000,
+      "sha256": "3c54bab46b825e9276b6ed769ffadb53c6d2435f01068557f6fc28134f3c3c2f"
+    },
+    {
+      "end_ns": 1796117400023457000,
+      "file": "01796117100008642000.jsonl.zst",
+      "first_ns": 1796117100008642000,
+      "session": 1796113934900789000,
+      "sha256": "0a1f7a2c0baf1968a0c2c21c98ea4f61cf313030e15bb28379165361747bb2bd"
+    },
+    {
+      "end_ns": 1796117700000433000,
+      "file": "01796117400023036000.jsonl.zst",
+      "first_ns": 1796117400023036000,
+      "session": 1796113934900789000,
+      "sha256": "784f8081147bff7f5351e9768569d857b086c1a3a41d5b3eb87b831d2bdc8f25"
+    },
+    {
+      "end_ns": 1796118000005637000,
+      "file": "01796117700000405000.jsonl.zst",
+      "first_ns": 1796117700000405000,
+      "session": 1796113934900789000,
+      "sha256": "f7da0ba3d251a100e8f1d4c8eb6e8583546e15b9b39f7a8d6b9fc608a09f45d4"
+    }
+  ]
+}

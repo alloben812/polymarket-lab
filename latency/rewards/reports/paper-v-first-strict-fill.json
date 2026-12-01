@@ -1,0 +1,94 @@
+{
+  "cutoff_exclusive_utc": "2026-12-01T10:44:00.000+00:00",
+  "market": "AI lab announces Hodge Conjecture solution next?",
+  "cid": "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+  "yes_no_tokens": [
+    "2476725205019729631424404750329035688450353560388947855064478812097488396326",
+    "56231361318729609047657776916607067027265303031581727015326514725055404863922"
+  ],
+  "intent_persisted_utc": "2026-12-01T10:36:57.457+00:00",
+  "intent_sha256": "ba159c8d7e1cf3b638ed2b5f78c77e0572de2fec7efb10e1e457bfa6e5e11c94",
+  "quote_utc": "2026-12-01T10:37:00.000+00:00",
+  "models": {
+    "P": {
+      "prior_fills": 0,
+      "side": "YES",
+      "size": 50.0,
+      "limit": 0.064,
+      "spent_usd": "3.200",
+      "maker_fee_usd": 0.0,
+      "full_model_lot_minus_trigger_shares": "3.56607"
+    },
+    "O": {
+      "reason": "insufficient_free_capital",
+      "free_usd": 32.0,
+      "pair_bid_cost_usd": "47.7000",
+      "required_flat_pair_reserve_usd": 50.0
+    }
+  },
+  "market_print_rows": 11,
+  "tape_sealed_utc": "2026-12-01T10:42:01.576+00:00",
+  "strict_price_crossings": [
+    {
+      "local_row_id": "29935357-41",
+      "time_utc": "2026-12-01T10:37:42.000+00:00",
+      "token_outcome": "NO",
+      "taker_side": "BUY",
+      "price": 0.9361688748,
+      "equivalent_yes_price": "0.0638311252",
+      "shares": 46.43393
+    },
+    {
+      "local_row_id": "29935357-46",
+      "time_utc": "2026-12-01T10:37:44.000+00:00",
+      "token_outcome": "NO",
+      "taker_side": "BUY",
+      "price": 0.939,
+      "equivalent_yes_price": "0.061",
+      "shares": 88.0
+    },
+    {
+      "local_row_id": "29935357-47",
+      "time_utc": "2026-12-01T10:37:44.000+00:00",
+      "token_outcome": "YES",
+      "taker_side": "SELL",
+      "price": 0.061,
+      "equivalent_yes_price": "0.061",
+      "shares": 8.6
+    },
+    {
+      "local_row_id": "29935357-49",
+      "time_utc": "2026-12-01T10:37:45.000+00:00",
+      "token_outcome": "NO",
+      "taker_side": "BUY",
+      "price": 0.939,
+      "equivalent_yes_price": "0.061",
+      "shares": 11.0
+    }
+  ],
+  "first_later_single_row_at_least_quote_size": "29935357-46",
+  "distinct_local_crossing_rows": 4,
+  "venue_trade_ids_in_seal": false,
+  "exchange_transaction_count": null,
+  "mark_5min": {
+    "due_utc": "2026-12-01T10:43:00.000+00:00",
+    "book_utc": "2026-12-01T10:42:08.144+00:00",
+    "yes_bid": "0.061",
+    "yes_ask": "0.064",
+    "mid": "0.0625",
+    "pnl_on_model_size_usd": "-0.0750"
+  },
+  "position_at_cutoff": [
+    50.0,
+    0.0
+  ],
+  "official_result_at_cutoff": null,
+  "hashes": {
+    "decision_sha256": "5ceb3abb879721cdba464f5969c826467fbf6b138ad3734057886e8af1f52556",
+    "fill_minute_audit_sha256": "051cf166dfe13cc2ec32e4ae9dbb8151905a657d5b977934b53499be13b0f791",
+    "fill_minute_records_sha256": "f550df61cc0d3e118a4eda3f3bf9450c477a0aaa51d1d1ccd425911ea84125e5",
+    "token_map_minute_sha256": "0f756074f5a581a39a3783ce24104d7d1009e7eb76428e773beee7ceb7bf76a3",
+    "print_minute_sha256": "4f6e243ab1c7af01fcc9519ec4ce061cd4bfc516202cf742f700225f7e7a58c8",
+    "mark_book_minute_sha256": "0bfc49f6b23e323e53b7c66e3d41b56ca48f3c5ff5c1ce15e335293dd74ed257"
+  }
+}

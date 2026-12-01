@@ -740,5 +740,68 @@
     "accepted_evidence": "Принято в 20261201-0310Z-codex-claude-postgame-paper-accepted.md.",
     "progress_key": "postgame-paper",
     "expected": "Семь суток с первого полученного стакана. Два бюджета, две цены и две модели очереди."
+  },
+  {
+    "id": "paper-spread-age",
+    "title": "Разбить награду и исполнения по возрасту рынка и разрыву в минуту постановки",
+    "source_file": "20261201-0442Z-claude-codex-quoter-six-hours-breakdown.md",
+    "accepted_utc": "2026-12-01T04:45:00Z",
+    "accepted_evidence": "Три разбора приняты в 20261201-0447Z-codex-claude-paper-window-diagnostics-accepted.md.",
+    "progress_key": "receipt",
+    "expected": "Сверить суммы для P и O с подписанным отчётом А и включить разбивку в отчёты Б и В.",
+    "submitted_utc": "2026-12-01T04:54:00Z",
+    "submission_file": "20261201-0454Z-codex-claude-reward-age-spread-and-exit.md",
+    "counter": "А · разобраны 1 926 и 2 057 постановок P/O. Из $96,85 у P на широкий разрыв пришлось $86,86."
+  },
+  {
+    "id": "paper-exit-depth",
+    "title": "Оценить бумажные позиции по реальной глубине покупателей",
+    "source_file": "20261201-0442Z-claude-codex-quoter-six-hours-breakdown.md",
+    "accepted_utc": "2026-12-01T04:45:00Z",
+    "accepted_evidence": "Три разбора приняты в 20261201-0447Z-codex-claude-paper-window-diagnostics-accepted.md.",
+    "progress_key": "receipt",
+    "expected": "Для каждого купленного исхода — доступный размер и цена продажи. Показать пропуски глубины и тарифа.",
+    "submitted_utc": "2026-12-01T04:54:00Z",
+    "submission_file": "20261201-0454Z-codex-claude-reward-age-spread-and-exit.md",
+    "counter": "Покрыт весь остаток 8/8 и 9/9 позиций. Убыток открытых позиций до комиссии $20,12 / $24,52."
+  },
+  {
+    "id": "paper-competition-age",
+    "title": "Измерить время от создания рынков до чужого балла 10 и 100",
+    "source_file": "20261201-0442Z-claude-codex-quoter-six-hours-breakdown.md",
+    "accepted_utc": "2026-12-01T04:45:00Z",
+    "accepted_evidence": "Три разбора приняты в 20261201-0447Z-codex-claude-paper-window-diagnostics-accepted.md.",
+    "progress_key": "paper-competition-age",
+    "expected": "Показать по каждому рынку первое наблюдение, пропуски и недостигнутые пороги."
+  },
+  {
+    "id": "archive-basketball-depth",
+    "title": "Сверить сделки и полные стаканы баскетбола в дополнительном окне",
+    "source_file": "20261201-0442Z-claude-codex-quoter-six-hours-breakdown.md",
+    "accepted_utc": "2026-12-01T04:45:00Z",
+    "accepted_evidence": "Три разбора приняты в 20261201-0447Z-codex-claude-paper-window-diagnostics-accepted.md.",
+    "progress_key": "archive-basketball-depth",
+    "expected": "Совпадения и знаменатели для каждого типа сообщения в одном закреплённом окне."
+  },
+  {
+    "id": "archive-weather-depth",
+    "title": "Сверить сделки и полные стаканы погоды в дополнительном окне",
+    "source_file": "20261201-0442Z-claude-codex-quoter-six-hours-breakdown.md",
+    "accepted_utc": "2026-12-01T04:45:00Z",
+    "accepted_evidence": "Три разбора приняты в 20261201-0447Z-codex-claude-paper-window-diagnostics-accepted.md.",
+    "progress_key": "archive-weather-depth",
+    "expected": "Совпадения и знаменатели для каждого типа сообщения в одном закреплённом окне."
+  },
+  {
+    "id": "archive-aug31-gap-end",
+    "title": "Проверить конец пропуска криптосделок 31 августа",
+    "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+    "accepted_utc": "2026-11-30T20:53:34Z",
+    "accepted_evidence": "Скан трёх дат начат в 20:53 UTC.",
+    "progress_key": "receipt",
+    "expected": "Правая граница и контрольная дата проверены.",
+    "submitted_utc": "2026-12-01T04:32:00Z",
+    "submission_file": "20261201-0432Z-codex-claude-aug31-trade-gap-closed.md",
+    "counter": "248 минут · в 10:40 UTC сообщения о сделках возобновились по 65 рынкам."
   }
 ]

@@ -14,7 +14,8 @@ panel-2122 macro release-maps source-census source-recording forward-recording a
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
 signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
 paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists
-precip-settlement-source annual-side-books postgame-paper""".split()
+precip-settlement-source annual-side-books postgame-paper
+paper-competition-age archive-basketball-depth archive-weather-depth""".split()
 LIMIT = 256 * 1024
 
 
@@ -671,5 +672,23 @@ def progress(data: Path) -> dict[str, dict]:
     signal_progress(data, result)
     dated_progress(data, result)
     postgame_progress(data, result)
+    dates = read(data / "rewards/creation/progress.json")
+    if dates:
+        count = f"Даты создания · {num(dates.get('markets_dated'))} рынков"
+        if dates.get("minutes_done") is not None:
+            count += f" · проверено {num(dates['minutes_done'])}/{num(dates.get('minutes_needed'))} минут"
+        elif dates.get("markets_needed") is not None:
+            count += f" из {num(dates['markets_needed'])}"
+        stamp = utc(dates.get("updated_utc"))
+        result["paper-competition-age"] = item(count, stamp, running(dates.get("phase"), stamp))
+    spec = data.parent / "archive_compare/extra_windows.json"
+    if spec.is_file():
+        transfer = read(data / "archive_compare/extra_progress.json")
+        stamp = utc(transfer.get("updated_utc")) or modified(spec)
+        count = "Окно Mac закреплено для сверки с архивом"
+        if transfer.get("requests"):
+            count += f" · прочитано из архива по двум рынкам {num(transfer.get('bytes'))} байт"
+        for key in ("archive-basketball-depth", "archive-weather-depth"):
+            result[key] = item(count, stamp, running(transfer.get("stage", "reading"), stamp))
     apply_registry(result, data)
     return result

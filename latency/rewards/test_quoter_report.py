@@ -5,6 +5,7 @@ import json
 import pytest
 
 from .quoter_engine import MINUTE, initial_state, step, summary
+from .quoter_account import report
 from .quoter_report import build_report, render_markdown
 from .quoter_store import database, pack, put
 
@@ -64,6 +65,60 @@ def minute(db, state, tick, events, *, public=True):
         ),
     )
     put(db, "account", state)
+
+
+def test_empty_decisions_and_missing_accounting_are_independent(tmp_path):
+    db = database(tmp_path / "paper.db")
+    state = initial_state()
+    offers = [row()]
+    for i, (reason, roster, rows) in enumerate(
+        [
+            ("sealed", ["a"], offers),
+            ("sealed", ["a"], []),
+            ("sealed", [], []),
+            ("missed_live_deadline", [], []),
+            ("sealed", ["a"], [dict(row(), eligible=False)]),
+            ("unconfirmed_before_boundary", ["a"], []),
+            ("missing_recent_book", ["a"], []),
+            ("sealed", ["a"], offers),
+        ]
+    ):
+        tick = T + i
+        if i < 7:
+            minute(db, state, tick, [ev("refresh", tick, markets=rows)])
+        payload = dict(
+            source_minute=tick - 2 if i != 6 else None, roster=roster, rows=rows
+        )
+        db.execute(
+            "INSERT OR REPLACE INTO decisions VALUES (?,?,?,?)",
+            (tick, tick * MINUTE - 50, reason, pack(payload)),
+        )
+    base = dict(campaign_start=T, variant="B")
+    raw = report(db, T, T + 9, **base)["period_detail"]
+    updated = report(db, T, T + 9, **base, rewards_root=tmp_path)["period_detail"]
+    assert "decision_diagnostics" not in raw
+    diagnostics = updated["decision_diagnostics"]
+    assert sum(diagnostics["input_minutes"].values()) == 9
+    assert diagnostics["confirmed_zero_placement_minutes"] == 6
+    assert diagnostics["missing_accounting_minutes"] == 2
+    by_time = {r["minute"]: r for r in diagnostics["exceptions"]}
+    assert T not in by_time  # both models placed, despite zero fills
+    assert [by_time[T + i]["state"] for i in range(1, 9)] == [
+        "no_rows",
+        "empty_roster",
+        "missed_cutoff",
+        "no_eligible_rows",
+        "unconfirmed_before_boundary",
+        "missing_recent_book",
+        "eligible_rows",
+        "missing_decision",
+    ]
+    assert by_time[T + 1]["placements"] == {"P": 0, "O": 0}
+    assert by_time[T + 1]["source_minute"] == T - 1
+    assert by_time[T + 4]["row_count"] == 1 and by_time[T + 4]["eligible_count"] == 0
+    assert by_time[T + 7]["placements"] is None and by_time[T + 8]["placements"] is None
+    assert "нет квитанции" in render_markdown(updated)
+    assert "Решения и пропуски минутного учёта" not in render_markdown(raw)
 
 
 def test_threshold_carries_across_period_not_utc_midnight_or_markets(tmp_path):

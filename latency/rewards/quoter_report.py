@@ -366,6 +366,123 @@ def fmt(value, digits=2):
     return "н/д" if value is None else f"{value:.{digits}f}"
 
 
+DECISION_STATES = {
+    "missing_decision": "нет записи решения",
+    "missed_cutoff": "пропущен срок постановки",
+    "unconfirmed_before_boundary": "запись до границы не подтверждена",
+    "missing_recent_book": "нет свежего снимка",
+    "empty_roster": "пустая часовая корзина",
+    "no_rows": "корзина есть, строк стакана нет",
+    "no_eligible_rows": "строки есть, ни одна не прошла отбор",
+    "eligible_rows": "есть подходящие строки",
+    "unknown_inputs": "состав входных данных неизвестен",
+}
+
+
+def decision_diagnostics(db, start, end, placements):
+    """Diagnose recorded intents independently of placement receipts and fills."""
+    decisions = {
+        t: (observed, reason, raw)
+        for t, observed, reason, raw in db.execute(
+            "SELECT minute,observed_ms,reason,payload FROM decisions "
+            "WHERE minute>=? AND minute<? ORDER BY minute",
+            (start, end),
+        )
+    }
+    states = Counter()
+    missing_receipts = zero_placements = 0
+    exceptions = []
+    for t in range(start, end):
+        source = roster_size = rows = eligible = recorded_reason = None
+        state = "missing_decision"
+        if t in decisions:
+            observed, recorded_reason, raw = decisions[t]
+            decision = unpack(raw)
+            source = decision.get("source_minute")
+            roster = decision.get("roster")
+            inputs = decision.get("rows")
+            if roster is not None:
+                roster_size = len(roster)
+            if inputs is not None:
+                rows = len(inputs)
+                eligible = sum(bool(r.get("eligible", True)) for r in inputs)
+            if recorded_reason == "missed_live_deadline" or observed >= t * MINUTE:
+                state = "missed_cutoff"
+            elif recorded_reason in {
+                "unconfirmed_before_boundary",
+                "missing_recent_book",
+            }:
+                state = recorded_reason
+            elif recorded_reason != "sealed":
+                state = "unknown_inputs"
+            elif roster_size is None or rows is None:
+                state = "unknown_inputs"
+            elif not roster_size:
+                state = "empty_roster"
+            elif not rows:
+                state = "no_rows"
+            else:
+                state = "eligible_rows" if eligible else "no_eligible_rows"
+        states[state] += 1
+        quotes = placements.get(t)
+        both_zero = quotes is not None and quotes["P"] == quotes["O"] == 0
+        missing_receipts += quotes is None
+        zero_placements += both_zero
+        if state != "eligible_rows" or both_zero or quotes is None:
+            exceptions.append(
+                dict(
+                    minute=t,
+                    source_minute=source,
+                    state=state,
+                    recorded_reason=recorded_reason,
+                    roster_count=roster_size,
+                    row_count=rows,
+                    eligible_count=eligible,
+                    placements=quotes,
+                )
+            )
+    return dict(
+        input_minutes=dict(states),
+        missing_accounting_minutes=missing_receipts,
+        confirmed_zero_placement_minutes=zero_placements,
+        exceptions=exceptions,
+    )
+
+
+def render_decision_diagnostics(d):
+    lines = [
+        "",
+        "### Решения и пропуски минутного учёта",
+        "",
+        f"В обеих моделях подтверждено минут без постановок — {d['confirmed_zero_placement_minutes']}. "
+        f"Минут без квитанции учёта — {d['missing_accounting_minutes']}. "
+        "Постановки здесь считаются по журналу заявок. Исполнения приведены отдельно в итогах периода.",
+    ]
+    if d["exceptions"]:
+        lines.extend(
+            [
+                "",
+                "| Минута UTC | Исходный снимок UTC | Состояние решения | Рынков в корзине / строк / пригодных | Постановки P / O |",
+                "|---|---|---|---:|---:|",
+            ]
+        )
+    for row in d["exceptions"]:
+        source = row["source_minute"]
+        quotes = row["placements"]
+        counts = " / ".join(
+            fmt(row[k], 0) for k in ("roster_count", "row_count", "eligible_count")
+        )
+        quote_text = (
+            "нет квитанции" if quotes is None else f"{quotes['P']} / {quotes['O']}"
+        )
+        lines.append(
+            f"| {stamp(row['minute'] * MINUTE)[:16]} | {stamp(source * MINUTE)[:16] if source is not None else 'н/д'} | "
+            f"{DECISION_STATES[row['state']]} | {counts} | "
+            f"{quote_text} |"
+        )
+    return lines
+
+
 def render_managed_quotes(data):
     lines = [
         "",
@@ -570,6 +687,8 @@ def render_markdown(data):
                 f"{fmt(None if max_age is None else max_age / 1000, 1)} | {fmt(v['mean_per_share'], 5)} | "
                 f"{fmt(v['pnl_usd'], 4)} | {fmt(v['losses_usd'], 4)} |"
             )
+    if "decision_diagnostics" in data:
+        lines.extend(render_decision_diagnostics(data["decision_diagnostics"]))
     lines.extend(render_managed_quotes(data))
     if "band_replay" in data:
         replay = data["band_replay"]

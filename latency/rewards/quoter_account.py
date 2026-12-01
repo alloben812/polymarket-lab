@@ -276,6 +276,7 @@ def report(
         raise ValueError("reporting window still open")
     totals = Counter()
     market_rows = {}
+    placements = {}
     for tick, raw, audit in db.execute(
         "SELECT minute,records,audit FROM accounted WHERE minute>=? AND minute<? ORDER BY minute",
         (start, end),
@@ -284,10 +285,14 @@ def report(
         a = unpack(audit)
         totals["minutes_with_prints"] += a["public_prints_available"]
         totals["boundary_prints_ignored"] += a["boundary_prints_ignored"]
+        if rewards_root is not None:
+            placements[tick] = {"P": 0, "O": 0}
         for r in unpack(raw):
             key = (r["model"], r["cid"])
             s = market_rows.setdefault(key, Counter())
             s[r["kind"]] += 1
+            if rewards_root is not None and r["kind"] == "quote":
+                placements[tick][r["model"]] += 1
             if r["kind"] == "sample":
                 if r["reward_usd"] is not None:
                     s["gross_model_reward_usd"] += r["reward_usd"]
@@ -346,7 +351,11 @@ def report(
         if rewards_root is not None:
             from .age_spread import breakdown
             from .exit_depth import report_exit_depth
+            from .quoter_report import decision_diagnostics
 
+            detail["decision_diagnostics"] = decision_diagnostics(
+                db, start, end, placements
+            )
             detail["quote_age_spread"] = breakdown(db, start, end, root=rewards_root)
             detail["exit_depth"] = report_exit_depth(
                 rewards_root, detail["models"], end
@@ -367,7 +376,7 @@ def write_reports(db, home, plan, universe_db=None, *, rewards_root=None):
         prior = read(path, {})
         current_report = "competition_observed_minutes" in prior.get("universe", {})
         if rewards_root is not None:
-            current_report = current_report and "exit_depth" in prior.get(
+            current_report = current_report and "decision_diagnostics" in prior.get(
                 "period_detail", {}
             )
         if (

@@ -27,6 +27,7 @@ from websockets.sync.client import connect
 from latency.disk_policy import RECORDER_STOP
 from latency.market_capture import ReceiptConnection, WS, safe_events
 from latency.sources.watcher import PROTECTED
+from latency.forward_paper import ticket_closure
 from latency.forward_paper.binance_clock import (
     Calibration,
     TRANSPORT,
@@ -230,6 +231,7 @@ class Run:
         self.candidates = deque()
         self.btc = BtcEngine(self.second, self.candidates.append)
         self.engine = Engine(DATA / "decisions.sqlite", self.decision)
+        ticket_closure.apply(self.engine.db)
 
     def emit(self, kind, at=None, **fields):
         self.count[kind] += 1
@@ -623,7 +625,7 @@ class Run:
                                 lead=lead,
                                 cid=m["condition_id"],
                             )
-                        elif lead != 1:
+                        elif lead not in (1, ticket_closure.LEAD):
                             target = self.engine.offer(
                                 self.staged(m, td), pair, td, delta_s=2.0
                             )
@@ -731,7 +733,9 @@ class Run:
                     minute_codec=self.j.codec,
                     feeds=self.status,
                     counters=dict(self.count),
-                    closed_ticket_leads=sorted(CLOSED_TICKET_LEADS),
+                    closed_ticket_leads=sorted(
+                        CLOSED_TICKET_LEADS | {ticket_closure.LEAD}
+                    ),
                     universe=self.coverage,
                     subscribed=len(self.tokens),
                     total_disk=used,
@@ -922,7 +926,11 @@ def main():
     elif a.action == "watch":
         watch()
     else:
-        print((DATA / "status.json").read_text())
+        state = json.loads((DATA / "status.json").read_bytes())
+        state["closed_ticket_leads"] = ticket_closure.effective_leads(
+            state.get("closed_ticket_leads", []), DATA / "decisions.sqlite"
+        )
+        print(json.dumps(state, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 
 from latency.tape_sweep.fetch import status as tape_status
 from latency import panel_feed
+from latency.forward_paper.ticket_closure import effective_leads
 from latency.panel_progress import season_selection_counts, two_day_replay_counts
 
 HERE = Path(__file__).resolve().parent
@@ -435,6 +436,9 @@ def snapshot():
         pass
     stamp = paper.get("feeds", {}).get("market", 0) / 1000
     state = paper.get("state")
+    closed = effective_leads(
+        paper.get("closed_ticket_leads", []), forward / "decisions.sqlite"
+    )
     btc_total = counters.get("binance", 0)
     late = f"{counters.get('binance_late', 0) / btc_total:.2%}" if btc_total else "—"
     add(
@@ -444,8 +448,12 @@ def snapshot():
         f"{n(paper.get('subscribed'))} токенов · {n(counters.get('market'))} кадров рынка",
         f"Бумажных исполнений в учёте — {n(fills)}. После запуска поздно пришло {late} сделок BTCUSDT. "
         + (
-            "Стратегии 1 и 2 закрыты. По дневным крипторынкам идёт предварительный сбор."
-            if paper.get("closed_ticket_leads") == [1, 2]
+            "Все три правила закрыты для новых билетов. Запись рыночных данных ведётся отдельно."
+            if closed == [1, 2, 3]
+            else "Стратегии 1 и 2 закрыты. По дневным крипторынкам идёт предварительный сбор."
+            if closed == [1, 2]
+            else "Статус закрытия билетов временно недоступен."
+            if closed is None
             else "Кадры считаются с последнего запуска."
         ),
         stamp,
@@ -633,6 +641,20 @@ def snapshot():
     stale = read(stale_path)
     revised_path = lead_dir / "semantic-2051/status.json"
     revised = read(revised_path)
+    replay_detail = (
+        f"Обработка UTC — {revised.get('hour') or revised.get('day') or '—'} · "
+        f"запросов за текущий запуск — {n(revised.get('requests'))}."
+    )
+    if revised.get("stage") == "complete":
+        verdict = read(revised_path.with_name("result.json"))
+        bbo = verdict.get("prefix_bbo", {})
+        if bbo and verdict.get("observed_fourth_loss"):
+            replay_detail = (
+                f"Совпадение лучших цен до четвёртой убыточной покупки — "
+                f"{n(bbo.get('matched', 0))}/{n(sum(bbo.values()))}. "
+                f"Порог — 97%. Неизмеримых опросов до этой покупки — "
+                f"{n(verdict.get('unmeasured_polls_through_observed_cutoff'))}."
+            )
     extras = [
         (
             "3.5б",
@@ -659,8 +681,7 @@ def snapshot():
             revised_path,
             revised,
             two_day_replay_counts(revised_path.parent),
-            f"Обработка UTC — {revised.get('hour') or revised.get('day') or '—'} · "
-            f"запросов за текущий запуск — {n(revised.get('requests'))}.",
+            replay_detail,
         ),
     ]
     for plan, title, job, path, state, numbers, detail in extras:

@@ -15,6 +15,7 @@ from latency.disk_policy import RECORDER_STOP
 from latency.forward_paper.legacy import bytes_used
 from latency.run import DATA, load_json, write_json
 from latency.tape_sweep.fetch import exclusion_until, retry_after
+from .settlement_history import record as record_settlement
 
 ROOT = DATA / "dated-records"
 HOST = "gamma-api.polymarket.com"
@@ -177,6 +178,7 @@ class Gamma:
             pagination=obj.get("pagination"),
             next_cursor=obj.get("next_cursor"),
         )
+        record_settlement(self.root, page)
         write_json(dest, page)
         self.proof.append(
             selected(page, ("request", "received_ms", "response_sha256", "bytes"))

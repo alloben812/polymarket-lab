@@ -1,0 +1,291 @@
+{
+  "start_utc": "2026-12-01T00:21:19.337411000Z",
+  "maximum_no_price": "0.985",
+  "segments": 146,
+  "sessions": 6,
+  "first_file": "01796084479157989000.jsonl.zst",
+  "last_file": "01796126400011580000.jsonl.zst",
+  "sha256_ordered_filename_and_content_digests": "8ede74610939b0bb82d4607753f37eb4502dff7c65f6a990cdf4fc489c47340b",
+  "frozen_inputs_sha256": {
+    "precipitation_window_20261201.json": "18d54a39dc2857ba09a0c420c57fd59eee117c41c82cf54662cee5dee13ad600",
+    "nyc-five-closures-inputs-1209.json.gz": "d167592cdaec44a84e0914232b2d4aa9b86976115401c0b4c110322c2f41fc8a"
+  },
+  "markets": {
+    "0x7d42c4becab19b41f419263bfa0ba0231c24426d731e050f23bbdf41856cc58f": {
+      "basket": "<2\"",
+      "closed_utc": "2026-12-01T12:04:52.401170000Z",
+      "observed_minima": {
+        "direct_sized_no_ask": {
+          "price": "0.999",
+          "shares": "256",
+          "first_seen": "2026-12-01T00:21:19.337411000Z"
+        },
+        "derived_sized_no_ask": {
+          "price": "0.999",
+          "shares": "256",
+          "first_seen": "2026-12-01T00:21:19.337411000Z"
+        },
+        "direct_no_bbo_without_size": {
+          "price": "0.999",
+          "shares": null,
+          "first_seen": "2026-12-01T05:13:14.587843000Z"
+        }
+      },
+      "counts": {
+        "direct_sized_no_ask": 23,
+        "canonical_snapshots": 23,
+        "canonical_delta_messages": 5396,
+        "canonical_checkpoints": 140,
+        "direct_no_bbo_without_size": 23
+      },
+      "unknown_ns": 90449061995,
+      "unknown_intervals": 6,
+      "longest_unknown_periods": [
+        {
+          "start": "2026-12-01T11:51:56.041956001Z",
+          "end": "2026-12-01T11:52:51.266732000Z"
+        },
+        {
+          "start": "2026-12-01T11:51:08.699281001Z",
+          "end": "2026-12-01T11:51:34.663769000Z"
+        },
+        {
+          "start": "2026-12-01T08:32:11.411293001Z",
+          "end": "2026-12-01T08:32:15.059069000Z"
+        },
+        {
+          "start": "2026-12-01T05:00:53.565319001Z",
+          "end": "2026-12-01T05:00:57.164029000Z"
+        },
+        {
+          "start": "2026-12-01T00:30:00.207425001Z",
+          "end": "2026-12-01T00:30:02.220723000Z"
+        },
+        {
+          "start": "2026-12-01T10:03:19.285625000Z",
+          "end": "2026-12-01T10:03:19.285639000Z"
+        }
+      ],
+      "utc_grid_ticks": 703,
+      "unknown_ticks": [
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "fully_observed_five_second_windows": 701,
+      "incomplete_five_second_windows": [
+        "2026-12-01T05:01:00.000000000Z",
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "minutes_touched_by_unknown": 6,
+      "observed_max_eligible_shares": "0"
+    },
+    "0x8a342eba5908eed9e80c2b7788dc36647940f6ab724b6d4b776bd553de6ae59b": {
+      "basket": "2-3\"",
+      "closed_utc": "2026-12-01T12:04:52.404227000Z",
+      "observed_minima": {
+        "direct_sized_no_ask": {
+          "price": "0.999",
+          "shares": "155.99",
+          "first_seen": "2026-12-01T00:21:19.337411000Z"
+        },
+        "derived_sized_no_ask": {
+          "price": "0.998",
+          "shares": "137.82",
+          "first_seen": "2026-12-01T08:48:37.577944000Z"
+        },
+        "direct_no_bbo_without_size": {
+          "price": "0.998",
+          "shares": null,
+          "first_seen": "2026-12-01T08:48:37.577904000Z"
+        }
+      },
+      "counts": {
+        "canonical_snapshots": 23,
+        "direct_sized_no_ask": 23,
+        "canonical_delta_messages": 5537,
+        "canonical_checkpoints": 140,
+        "direct_no_bbo_without_size": 35
+      },
+      "unknown_ns": 90449067995,
+      "unknown_intervals": 6,
+      "longest_unknown_periods": [
+        {
+          "start": "2026-12-01T11:51:56.041956001Z",
+          "end": "2026-12-01T11:52:51.266732000Z"
+        },
+        {
+          "start": "2026-12-01T11:51:08.699281001Z",
+          "end": "2026-12-01T11:51:34.663769000Z"
+        },
+        {
+          "start": "2026-12-01T08:32:11.411293001Z",
+          "end": "2026-12-01T08:32:15.059069000Z"
+        },
+        {
+          "start": "2026-12-01T05:00:53.565319001Z",
+          "end": "2026-12-01T05:00:57.164029000Z"
+        },
+        {
+          "start": "2026-12-01T00:30:00.207425001Z",
+          "end": "2026-12-01T00:30:02.220723000Z"
+        },
+        {
+          "start": "2026-12-01T10:03:19.779426000Z",
+          "end": "2026-12-01T10:03:19.779446000Z"
+        }
+      ],
+      "utc_grid_ticks": 703,
+      "unknown_ticks": [
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "fully_observed_five_second_windows": 701,
+      "incomplete_five_second_windows": [
+        "2026-12-01T05:01:00.000000000Z",
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "minutes_touched_by_unknown": 6,
+      "observed_max_eligible_shares": "0"
+    },
+    "0x0c1f61f45b2aa41343889eb2f9b234583099125e98f4961fa1995cdcfd234f82": {
+      "basket": "3-3.5\"",
+      "closed_utc": "2026-12-01T12:04:52.407273000Z",
+      "observed_minima": {
+        "direct_sized_no_ask": {
+          "price": "0.995",
+          "shares": "34.66",
+          "first_seen": "2026-12-01T00:21:19.337411000Z"
+        },
+        "derived_sized_no_ask": {
+          "price": "0.995",
+          "shares": "34.66",
+          "first_seen": "2026-12-01T00:21:19.337411000Z"
+        },
+        "direct_no_bbo_without_size": {
+          "price": "0.995",
+          "shares": null,
+          "first_seen": "2026-12-01T05:13:14.574584000Z"
+        }
+      },
+      "counts": {
+        "direct_sized_no_ask": 26,
+        "canonical_snapshots": 26,
+        "canonical_delta_messages": 8478,
+        "canonical_checkpoints": 140,
+        "direct_no_bbo_without_size": 27
+      },
+      "unknown_ns": 90450650995,
+      "unknown_intervals": 8,
+      "longest_unknown_periods": [
+        {
+          "start": "2026-12-01T11:51:56.041956001Z",
+          "end": "2026-12-01T11:52:51.266732000Z"
+        },
+        {
+          "start": "2026-12-01T11:51:08.699281001Z",
+          "end": "2026-12-01T11:51:34.663769000Z"
+        },
+        {
+          "start": "2026-12-01T08:32:11.411293001Z",
+          "end": "2026-12-01T08:32:15.059069000Z"
+        },
+        {
+          "start": "2026-12-01T05:00:53.565319001Z",
+          "end": "2026-12-01T05:00:57.164029000Z"
+        },
+        {
+          "start": "2026-12-01T00:30:00.207425001Z",
+          "end": "2026-12-01T00:30:02.220723000Z"
+        },
+        {
+          "start": "2026-12-01T10:03:19.788701000Z",
+          "end": "2026-12-01T10:03:19.790220000Z"
+        },
+        {
+          "start": "2026-12-01T05:13:14.849062000Z",
+          "end": "2026-12-01T05:13:14.849142000Z"
+        },
+        {
+          "start": "2026-12-01T05:13:14.669569000Z",
+          "end": "2026-12-01T05:13:14.669573000Z"
+        }
+      ],
+      "utc_grid_ticks": 703,
+      "unknown_ticks": [
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "fully_observed_five_second_windows": 701,
+      "incomplete_five_second_windows": [
+        "2026-12-01T05:01:00.000000000Z",
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "minutes_touched_by_unknown": 7,
+      "observed_max_eligible_shares": "0"
+    },
+    "0xa497de1a7b89bb3bc9f2f0f61111eaba0f315b2e3ef12934c421b4618bcff4f5": {
+      "basket": "3.5-4.25\"",
+      "closed_utc": "2026-12-01T12:04:52.410565000Z",
+      "observed_minima": {
+        "direct_sized_no_ask": {
+          "price": "0.997",
+          "shares": "30",
+          "first_seen": "2026-12-01T00:21:19.337411000Z"
+        },
+        "derived_sized_no_ask": {
+          "price": "0.997",
+          "shares": "30",
+          "first_seen": "2026-12-01T00:21:19.337411000Z"
+        },
+        "direct_no_bbo_without_size": {
+          "price": "0.998",
+          "shares": null,
+          "first_seen": "2026-12-01T05:13:14.717853000Z"
+        }
+      },
+      "counts": {
+        "direct_sized_no_ask": 24,
+        "canonical_snapshots": 24,
+        "canonical_delta_messages": 6464,
+        "canonical_checkpoints": 140,
+        "direct_no_bbo_without_size": 25
+      },
+      "unknown_ns": 90449119995,
+      "unknown_intervals": 6,
+      "longest_unknown_periods": [
+        {
+          "start": "2026-12-01T11:51:56.041956001Z",
+          "end": "2026-12-01T11:52:51.266732000Z"
+        },
+        {
+          "start": "2026-12-01T11:51:08.699281001Z",
+          "end": "2026-12-01T11:51:34.663769000Z"
+        },
+        {
+          "start": "2026-12-01T08:32:11.411293001Z",
+          "end": "2026-12-01T08:32:15.059069000Z"
+        },
+        {
+          "start": "2026-12-01T05:00:53.565319001Z",
+          "end": "2026-12-01T05:00:57.164029000Z"
+        },
+        {
+          "start": "2026-12-01T00:30:00.207425001Z",
+          "end": "2026-12-01T00:30:02.220723000Z"
+        },
+        {
+          "start": "2026-12-01T10:03:19.737001000Z",
+          "end": "2026-12-01T10:03:19.737073000Z"
+        }
+      ],
+      "utc_grid_ticks": 703,
+      "unknown_ticks": [
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "fully_observed_five_second_windows": 701,
+      "incomplete_five_second_windows": [
+        "2026-12-01T05:01:00.000000000Z",
+        "2026-12-01T11:52:00.000000000Z"
+      ],
+      "minutes_touched_by_unknown": 6,
+      "observed_max_eligible_shares": "0"
+    }
+  }
+}

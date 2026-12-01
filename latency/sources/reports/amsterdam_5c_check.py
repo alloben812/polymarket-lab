@@ -1,5 +1,6 @@
 """Verify the EHAM temperature crossing and observed direct books around its receipt."""
 
+import argparse
 from datetime import datetime
 import json
 from zoneinfo import ZoneInfo
@@ -9,18 +10,23 @@ from latency.sources.analyze import read_feed
 from .ankara_1c_check import digest, inspect
 from .beijing_8c_check import ROOT, utc
 
-CHUNKS = ("1796121590533", "1796122221021", "1796122852552")
+CHUNKS = {
+    5: ("1796121590533", "1796122221021", "1796122852552"),
+    6: ("1796123482908", "1796124114224", "1796124760732"),
+}
 EVENT = "highest-temperature-in-amsterdam-on-december-1-2026"
-SLUG = EVENT + "-5c"
+ASK_WITHDRAWAL_6C = 1796124160369
 
 
-def receipt():
-    readings = list(read_feed(ROOT / CHUNKS[1] / "metar.jsonl.gz"))
+def receipt(threshold=5):
+    chunks = CHUNKS[threshold]
+    slug = f"{EVENT}-{threshold}c"
+    readings = list(read_feed(ROOT / chunks[1] / "metar.jsonl.gz"))
     (f,) = [r["f"] for r in readings if r["t"] == "fact" and r["f"]["event"] == EVENT]
     before, nominal, at = (f[k] for k in ("previous_ms", "source_ms", "received_ms"))
     if not before < nominal < at or (f["prior_daily_high"], f["source_value"]) != (
-        5,
-        6,
+        threshold,
+        threshold + 1,
     ):
         raise ValueError("station clocks or daily maximum differ")
     anchors = {
@@ -29,10 +35,16 @@ def receipt():
         "received": at,
         "plus_60s": at + 60000,
     }
+    if threshold == 6:
+        anchors["before_no_ask_withdrawal"] = ASK_WITHDRAWAL_6C - 1
+        anchors["no_ask_withdrawal"] = ASK_WITHDRAWAL_6C
     segments, identities = {}, []
-    for name in CHUNKS:
+    for name in chunks:
         m, segments[name] = inspect(
-            name, anchors if name == CHUNKS[1] else {}, SLUG, include_quotes=True
+            name,
+            anchors if name == chunks[1] else {},
+            slug,
+            include_quotes=threshold == 5 or name == chunks[1],
         )
         identities.append(
             {
@@ -51,6 +63,14 @@ def receipt():
                 )
             }
         )
+    if threshold == 6:
+        no_quotes = segments[chunks[1]]["bbo_changes"]["No"]
+        if (
+            no_quotes[-1][0] != ASK_WITHDRAWAL_6C
+            or no_quotes[-1][2][1] is not None
+            or no_quotes[-2][2][1] is None
+        ):
+            raise ValueError("last NO ask withdrawal differs from the sealed book")
     market = identities[1]
     local = datetime.fromtimestamp(nominal / 1000, ZoneInfo(market["zone"]))
     if not (
@@ -58,7 +78,7 @@ def receipt():
         and market["station"] == "EHAM"
         and str(local.date()) == market["local_day"]
         and market["op"] == "exact"
-        and market["threshold"] == 5
+        and market["threshold"] == threshold
         and f["independent"]
         and f["final"]
         and f["source"] == market["source"]
@@ -70,18 +90,21 @@ def receipt():
     reports = sorted(
         p
         for p in (ROOT / "reduced").glob("*.json")
-        if p.stem.isdigit() and p.stem <= CHUNKS[-1]
+        if p.stem.isdigit() and p.stem <= chunks[-1]
     )
-    (reduced,) = [
+    city_facts = [
         r
         for p in reports
         for r in json.loads(p.read_bytes())["facts"]
         if r["event"] == EVENT
     ]
+    (reduced,) = [
+        r
+        for r in city_facts
+        if r["moment"] == f["moment"] and r["condition_id"] == f["condition_id"]
+    ]
     if any(reduced.get(k) != v for k, v in f.items()):
-        raise ValueError(
-            "first city fact in reductions differs from captured METAR fact"
-        )
+        raise ValueError("city fact in reductions differs from captured METAR fact")
     results = {
         k: reduced[k]
         for k in (
@@ -98,10 +121,10 @@ def receipt():
         for r in readings
         if r["t"] == "poll" and before <= r["ms"] <= at
     ]
-    spans = [(segments[s]["first_frame"], segments[s]["last_frame"]) for s in CHUNKS]
+    spans = [(segments[s]["first_frame"], segments[s]["last_frame"]) for s in chunks]
     if not (
-        spans[0][1]
-        < before
+        spans[0][1] < before < nominal
+        and spans[0][1]
         < spans[1][0]
         < nominal
         < at
@@ -112,8 +135,13 @@ def receipt():
         raise ValueError(
             "unexpected capture coverage around the previous reading or reaction minute"
         )
-    clock_files = [ROOT.parent / "mac-clock" / f"{i}.json" for i in (2993537, 2993538)]
+    first_clock = before // 600_000
+    clock_files = [
+        ROOT.parent / "mac-clock" / f"{i}.json" for i in (first_clock, first_clock + 1)
+    ]
     clock = [json.loads(p.read_bytes()) for p in clock_files]
+    if not clock[0]["end_ms"] <= before < at <= clock[-1]["end_ms"]:
+        raise ValueError("clock checks do not bracket station observations")
     return dict(
         market=market,
         source_fact=f,
@@ -122,7 +150,7 @@ def receipt():
         prior_read_to_receipt_ms=at - before,
         general_metar_polls=polls,
         closed_reductions=len(reports),
-        registered_source_moments_in_city_day=1,
+        registered_source_moments_in_city_day=len({r["moment"] for r in city_facts}),
         first_reaction=results,
         gap_between_chunks_ms=[
             later[0] - earlier[1] for earlier, later in zip(spans, spans[1:])
@@ -142,4 +170,10 @@ def receipt():
 
 
 if __name__ == "__main__":
-    print(json.dumps(receipt(), default=str, indent=2, sort_keys=True))
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--threshold", type=int, choices=sorted(CHUNKS), default=5)
+    print(
+        json.dumps(
+            receipt(cli.parse_args().threshold), default=str, indent=2, sort_keys=True
+        )
+    )

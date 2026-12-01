@@ -56,6 +56,7 @@ tape_floor = {rd: None for rd in ("T1", "T2")}
 lab_sentence = (f"{LAB}. Reading {DEC} decides (the 5 s match check passes: {MC['matched_ts5']} of {MC['api_trades']} = {100 * MC['share_ts5']:.1f}%). "
                 f"{len(QUAL)} of 32 grid cells reach the label's conditions (yield >= 0.10% a day, >= 30 orders with a fill, both halves above 0), the best at {HB[1]} USD, {HB[2]} USD per order, level {lv(HB[3])}: "
                 f"{f3(HB[0]['D3'])} USD a day, {f3(HB[0]['yield_pct'])}% a day on the account size, {HB[0]['with_fill']} filled orders. "
+                f"The cell whose live-equivalent capital need is below its account size (Table 11) is 5000 USD, 50 USD per order, level 0.995: {f3(cell(DEC,'5000',50,9950)['D3'])} USD a day, {f3(cell(DEC,'5000',50,9950)['yield_pct'])}% a day, {cell(DEC,'5000',50,9950)['with_fill']} filled orders; the 1,000 USD cells would be capital-bound live. "
                 f"This is the label of a rule applied to the best of 32 cells on a sample of 125 hours; it is not a verdict on the registry entry, whose KILL stands.")
 w("# R3-02 addendum 1: the same resting bid for larger accounts, yield on capital: results")
 w("")
@@ -151,13 +152,14 @@ for a in GRID:
         w(f"| {a} | {lv(p)} | {f3(c['D3_S'])} | {f4(100 * c['D3_S'] / c['yield_base'])} | {f3(c['D3_F'])} | {f4(100 * c['D3_F'] / c['yield_base'])} | {f3(c['D3'])} |")
 w("")
 # family table
+NALIVE = {"soccer-top-ml": 207, "soccer-other-ml": 3840, "soccer-intl-ml": 89, "tennis-ml": 585, "esports-cs2-ml": 132, "esports-dota2-ml": 31, "nba-ml": 16, "cfb-ml": 50, "nfl-ml": 7}
 FAMS = ["soccer-top-ml", "soccer-other-ml", "soccer-intl-ml", "tennis-ml", "esports-cs2-ml", "esports-dota2-ml", "nba-ml", "cfb-ml", "nfl-ml"]
 w("## Table 6. Yield by family (reading " + DEC + "; USD a day of the family inside the cell; yield % a day on the account size)")
 w("")
 w("Cells shown: 1,000 / 5,000 account at 50 USD and 0.995, and 5,000 / 20,000 at 200 USD and 0.995 (the qualifying ones); every cell is in `out/family_part_yield.csv`. Soccer-intl is in Part F.")
 w("")
 sel = [("1000", 50, 9950), ("5000", 50, 9950), ("5000", 200, 9950), ("20000", 200, 9950)]
-w("| family | alive events (S/F as in the main run) | " + " | ".join(f"{a}/{B}/{lv(p)} USD a day (yield %)" for a, B, p in sel) + " |")
+w("| family | alive events | " + " | ".join(f"{a}/{B}/{lv(p)} USD a day (yield %)" for a, B, p in sel) + " |")
 w("|---|---|" + "---|" * len(sel))
 for fam in FAMS:
     row = []
@@ -165,7 +167,7 @@ for fam in FAMS:
         c = cell(DEC, a, B, p)
         v = c["fam"].get(fam, 0.0)
         row.append(f"{f3(v)} ({f4(100 * v / c['yield_base'])})")
-    w(f"| {fam} | - | " + " | ".join(row) + " |")
+    w(f"| {fam} | {NALIVE[fam]} | " + " | ".join(row) + " |")
 with open(OUT + "family_part_yield.csv", "w", newline="") as fh:
     ww = csv.writer(fh)
     ww.writerow(["reading", "account", "size", "level", "family", "usd_a_day", "yield_pct_a_day"])
@@ -265,7 +267,10 @@ q2 = cell(DEC, "20000", 200, 9950)
 u = cell("T2", "unlimited", 50, 9950)
 w("## What would make this untrustworthy")
 w("")
-w(f"1. **Capital competition is not modelled across hours, and it matters most for the small accounts.** The 125 sampled hours are merged chronologically, so the account in the sample meets its next batch of orders only when the previous batch has long returned. A live day has about 36 candidate hours (12.9 of Part S and 23.3 of Part F) whose orders would compete for the same money. The live-equivalent average capital of the 50 USD, 0.995 flow is {fi(q1['avg_capital_day_equiv'])} USD at the 1,000 USD account (Table 11: it is above the account), {fi(q0['avg_capital_day_equiv'])} USD at the 5,000 USD account and {fi(u['avg_capital_day_equiv'])} USD with no limit, against a sample peak of {fi(u['peak'])} USD. The 1,000 USD cells would be capital-bound live and their yield of {f3(q1['yield_pct'])}% a day is an overstatement; the 5,000 USD cell is the first whose need is below its size on average (peak need is higher). The yield of the unlimited account divides a scaled daily result by a sample peak, so it is not comparable with the others.")
+qc = [(a_, B_, p_, cell(DEC, a_, B_, p_)["avg_capital_day_equiv"]) for (a_, B_, p_) in QUAL]
+over = [f"{a_}/{B_}/{lv(p_)} ({fi(n)} USD)" for a_, B_, p_, n in qc if n > float(a_)]
+under = [f"{a_}/{B_}/{lv(p_)} ({fi(n)} USD)" for a_, B_, p_, n in qc if n <= float(a_)]
+w(f"1. **Capital competition is not modelled across hours, and it matters for most qualifying cells.** The 125 sampled hours are merged chronologically, so the account in the sample meets its next batch of orders only when the previous batch has long returned. A live day has about 36 candidate hours (12.9 of Part S and 23.3 of Part F) whose orders would compete for the same money. Table 11 gives the average capital the same flow would tie in a live day. Qualifying cells whose average need is above the account (they would be capital-bound live, so their yield is an overstatement): {', '.join(over) if over else 'none'}. Qualifying cells whose average need is below the account size (peak need is higher): {', '.join(under) if under else 'none'}. The yield of the unlimited account divides a scaled daily result by a sample peak ({fi(u['peak'])} USD at 50 USD and 0.995), so it is not comparable with the others.")
 w(f"2. **Reading T2 is a floor for large accounts, with a gap I cannot close without fetching.** Only 638 tapes are on disk, all for orders that a 200 USD or 50 USD account took in the main run. At 5,000 USD and 50 USD per order {q0['no_tape']} of {q0['taken']} taken orders have no tape: their fills are archive prints inside the hour (a floor) while their capital is locked to the long end (a ceiling on skipped orders). Both effects lower the number; the T1 and T2 labels agree, which is why the label does not rest on this, but the size of T2 is not a measurement for these cells. Compared with T1 the yield at 5,000 USD / 50 USD / 0.995 is {f3(cell('T1', '5000', 50, 9950)['yield_pct'])}% against {f3(q0['yield_pct'])}%.")
 w("3. **The 5 s match check passes by a clock offset, not by new evidence about completeness.** At 5 s the archive and the API hold the same trades (1,043 prints against 1,051 API trades on the 20 markets; the audit found a steady offset of about 2 s). The pass is real under the addendum's rule; it does not say the API tape after the hour is complete (the tapes were fetched back from the hour start, not checked after it). Trades within 5 s after the end of an hour may be duplicates of archive prints inside the hour; Table 11 counts the filled orders that depend on them.")
 qf = [cell(DEC, a, B, p)["with_fill"] for (a, B, p) in QUAL]

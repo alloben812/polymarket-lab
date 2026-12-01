@@ -1,12 +1,14 @@
 # R3-02 addendum 1: the same resting bid for larger accounts, yield on capital: results
 
-**Label: WORTH A PAPER RUN. Reading T2 decides (the 5 s match check passes: 971 of 1051 = 92.4%). 6 of 32 grid cells reach the label's conditions (yield >= 0.10% a day, >= 30 orders with a fill, both halves above 0), the best at 1000 USD, 50 USD per order, level 0.995: 3.541 USD a day, 0.354% a day on the account size, 49 filled orders. This is the label of a rule applied to the best of 32 cells on a sample of 125 hours; it is not a verdict on the registry entry, whose KILL stands.**
+**Label: WORTH A PAPER RUN. Reading T2 decides (the 5 s match check passes: 971 of 1051 = 92.4%). 6 of 32 grid cells reach the label's conditions (yield >= 0.10% a day, >= 30 orders with a fill, both halves above 0), the best at 1000 USD, 50 USD per order, level 0.995: 3.541 USD a day, 0.354% a day on the account size, 49 filled orders. The cell whose live-equivalent capital need is below its account size (Table 11) is 5000 USD, 50 USD per order, level 0.995: 6.671 USD a day, 0.133% a day, 103 filled orders; the 1,000 USD cells would be capital-bound live. This is the label of a rule applied to the best of 32 cells on a sample of 125 hours; it is not a verdict on the registry entry, whose KILL stands.**
 
-Executor of addendum 1. Started 2026-12-01 02:51:56 UTC; finished tbd (`date -u`). Frozen files, sha256 at the start and at the end (identical):
+Executor of addendum 1. Started 2026-12-01 02:51:56 UTC; finished 2026-12-01 02:59:09 UTC (`date -u`). Frozen files, sha256 at the start and at the end (identical):
 
 ```
-
-
+start 82dec01001e30372f09a79f2f27fe7e95da88add9d6c64f8dc5b01279d9ac842  addendum_1.md
+start cd01a3dd5b14c4b7dac770ce2bb0ba01555b06828aa6f9e29a8725979e2fd31f  protocol.md
+end   82dec01001e30372f09a79f2f27fe7e95da88add9d6c64f8dc5b01279d9ac842  addendum_1.md
+end   cd01a3dd5b14c4b7dac770ce2bb0ba01555b06828aa6f9e29a8725979e2fd31f  protocol.md
 ```
 
 Everything is computed from the main run's files on disk (stage-1 event records, 37 + 601 data-API tapes); nothing was fetched. `NOTES_ADD1.md` was frozen (`NOTES_ADD1.frozen.md`) before any number for an account above 200 USD; deviations are in the last section.
@@ -166,17 +168,17 @@ Each part's net is scaled with its own factor (S 0.15157, F 0.58227 USD a day pe
 
 Cells shown: 1,000 / 5,000 account at 50 USD and 0.995, and 5,000 / 20,000 at 200 USD and 0.995 (the qualifying ones); every cell is in `out/family_part_yield.csv`. Soccer-intl is in Part F.
 
-| family | alive events (S/F as in the main run) | 1000/50/0.995 USD a day (yield %) | 5000/50/0.995 USD a day (yield %) | 5000/200/0.995 USD a day (yield %) | 20000/200/0.995 USD a day (yield %) |
+| family | alive events | 1000/50/0.995 USD a day (yield %) | 5000/50/0.995 USD a day (yield %) | 5000/200/0.995 USD a day (yield %) | 20000/200/0.995 USD a day (yield %) |
 |---|---|---|---|---|---|
-| soccer-top-ml | - | 0.114 (0.0114) | 0.310 (0.0062) | 0.569 (0.0114) | 1.128 (0.0056) |
-| soccer-other-ml | - | 0.576 (0.0576) | 1.566 (0.0313) | 1.687 (0.0337) | 4.353 (0.0218) |
-| soccer-intl-ml | - | 0.065 (0.0065) | 0.211 (0.0042) | 0.065 (0.0013) | 0.650 (0.0032) |
-| tennis-ml | - | 1.711 (0.1711) | 3.028 (0.0606) | 6.397 (0.1279) | 10.967 (0.0548) |
-| esports-cs2-ml | - | 0.197 (0.0197) | 0.343 (0.0069) | 0.392 (0.0078) | 0.833 (0.0042) |
-| esports-dota2-ml | - | 0.293 (0.0293) | 0.293 (0.0059) | 1.170 (0.0234) | 1.170 (0.0059) |
-| nba-ml | - | 0.439 (0.0439) | 0.585 (0.0117) | 1.756 (0.0351) | 2.341 (0.0117) |
-| cfb-ml | - | 0.146 (0.0146) | 0.190 (0.0038) | 0.585 (0.0117) | 0.629 (0.0031) |
-| nfl-ml | - | 0.000 (0.0000) | 0.146 (0.0029) | 0.000 (0.0000) | 0.585 (0.0029) |
+| soccer-top-ml | 207 | 0.114 (0.0114) | 0.310 (0.0062) | 0.569 (0.0114) | 1.128 (0.0056) |
+| soccer-other-ml | 3840 | 0.576 (0.0576) | 1.566 (0.0313) | 1.687 (0.0337) | 4.353 (0.0218) |
+| soccer-intl-ml | 89 | 0.065 (0.0065) | 0.211 (0.0042) | 0.065 (0.0013) | 0.650 (0.0032) |
+| tennis-ml | 585 | 1.711 (0.1711) | 3.028 (0.0606) | 6.397 (0.1279) | 10.967 (0.0548) |
+| esports-cs2-ml | 132 | 0.197 (0.0197) | 0.343 (0.0069) | 0.392 (0.0078) | 0.833 (0.0042) |
+| esports-dota2-ml | 31 | 0.293 (0.0293) | 0.293 (0.0059) | 1.170 (0.0234) | 1.170 (0.0059) |
+| nba-ml | 16 | 0.439 (0.0439) | 0.585 (0.0117) | 1.756 (0.0351) | 2.341 (0.0117) |
+| cfb-ml | 50 | 0.146 (0.0146) | 0.190 (0.0038) | 0.585 (0.0117) | 0.629 (0.0031) |
+| nfl-ml | 7 | 0.000 (0.0000) | 0.146 (0.0029) | 0.000 (0.0000) | 0.585 (0.0029) |
 
 ## Table 7. Left-open events against start-observed events (reading T2)
 
@@ -381,7 +383,7 @@ The same live-equivalent capital under T1 (information):
 
 ## What would make this untrustworthy
 
-1. **Capital competition is not modelled across hours, and it matters most for the small accounts.** The 125 sampled hours are merged chronologically, so the account in the sample meets its next batch of orders only when the previous batch has long returned. A live day has about 36 candidate hours (12.9 of Part S and 23.3 of Part F) whose orders would compete for the same money. The live-equivalent average capital of the 50 USD, 0.995 flow is 1626 USD at the 1,000 USD account (Table 11: it is above the account), 3429 USD at the 5,000 USD account and 3573 USD with no limit, against a sample peak of 8100 USD. The 1,000 USD cells would be capital-bound live and their yield of 0.354% a day is an overstatement; the 5,000 USD cell is the first whose need is below its size on average (peak need is higher). The yield of the unlimited account divides a scaled daily result by a sample peak, so it is not comparable with the others.
+1. **Capital competition is not modelled across hours, and it matters for most qualifying cells.** The 125 sampled hours are merged chronologically, so the account in the sample meets its next batch of orders only when the previous batch has long returned. A live day has about 36 candidate hours (12.9 of Part S and 23.3 of Part F) whose orders would compete for the same money. Table 11 gives the average capital the same flow would tie in a live day. Qualifying cells whose average need is above the account (they would be capital-bound live, so their yield is an overstatement): 1000/50/0.995 (1626 USD), 1000/50/0.997 (1590 USD), 5000/200/0.995 (7323 USD), 5000/200/0.997 (7281 USD). Qualifying cells whose average need is below the account size (peak need is higher): 5000/50/0.995 (3429 USD), 20000/200/0.995 (13557 USD). The yield of the unlimited account divides a scaled daily result by a sample peak (8100 USD at 50 USD and 0.995), so it is not comparable with the others.
 2. **Reading T2 is a floor for large accounts, with a gap I cannot close without fetching.** Only 638 tapes are on disk, all for orders that a 200 USD or 50 USD account took in the main run. At 5,000 USD and 50 USD per order 2905 of 4642 taken orders have no tape: their fills are archive prints inside the hour (a floor) while their capital is locked to the long end (a ceiling on skipped orders). Both effects lower the number; the T1 and T2 labels agree, which is why the label does not rest on this, but the size of T2 is not a measurement for these cells. Compared with T1 the yield at 5,000 USD / 50 USD / 0.995 is 0.119% against 0.133%.
 3. **The 5 s match check passes by a clock offset, not by new evidence about completeness.** At 5 s the archive and the API hold the same trades (1,043 prints against 1,051 API trades on the 20 markets; the audit found a steady offset of about 2 s). The pass is real under the addendum's rule; it does not say the API tape after the hour is complete (the tapes were fetched back from the hour start, not checked after it). Trades within 5 s after the end of an hour may be duplicates of archive prints inside the hour; Table 11 counts the filled orders that depend on them.
 4. **Few fills, a selection among 32 cells, and the 0.995 level carries the label.** The qualifying cells have 45 to 103 filled orders; the best-yield cell is picked after the fact. At 0.990 the grid cells have 9 to 29 filled orders (all below 30), so the level that the main run called p* does not qualify, and its top 3 games carry 0.17 to 0.59 of the net. The bootstrap over games is wide (Table 10), but its 5th percentile is above 0 in every qualifying cell; the top 3 games carry 0.07 of the net at the 5,000 USD / 50 USD / 0.995 cell, so that cell is not a one-game result.

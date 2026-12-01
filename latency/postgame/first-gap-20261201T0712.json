@@ -1,0 +1,201 @@
+{
+  "as_of_exclusive_utc": "2026-12-01T07:25:00.000000000Z",
+  "full_segment_audit": {
+    "segments": 504,
+    "global_gaps": 2,
+    "suspect_count": 0,
+    "suspect_gaps": [],
+    "last_wire_ns": 1796109899998016000
+  },
+  "interruption": {
+    "last_wire_utc": "2026-12-01T07:12:31.391007000Z",
+    "last_wire_kind": "price_change",
+    "last_wire_row": 1046,
+    "marked_utc": "2026-12-01T07:12:32.447328000Z",
+    "detected_utc": "2026-12-01T07:12:32.447306000Z",
+    "marked_row": 1047,
+    "reason": "receipt_clock_or_silence",
+    "connected_utc": "2026-12-01T07:12:37.142998000Z",
+    "connected_row": 1,
+    "first_data_utc": "2026-12-01T07:12:37.142998000Z",
+    "first_data_kind": "book",
+    "first_data_row": 2,
+    "elapsed_seconds": "5.751991",
+    "previous_archive": "01796109150000587000.jsonl.zst",
+    "next_archive": "01796109157029585000.jsonl.zst",
+    "archive_sha256": {
+      "01796109150000587000.jsonl.zst": "62528cf2b9fdec8b1d481f366988ee52a4287c5d0de000c594733d1bc0466aa5",
+      "01796109157029585000.jsonl.zst": "a9c22c40728e101cb7341883661e72cd534238da2edde7d942c9e4df7eb00bb7"
+    }
+  },
+  "affected_markets_receiving_gap": 96,
+  "per_scenario_order_effects": {
+    "1000|0.995|conservative": {
+      "censored": 12,
+      "already_filled_closed": 1
+    },
+    "1000|0.995|estimated_cancels": {
+      "censored": 12,
+      "already_filled_closed": 1
+    },
+    "1000|0.990|conservative": {
+      "censored": 13,
+      "already_filled_closed": 0
+    },
+    "1000|0.990|estimated_cancels": {
+      "censored": 13,
+      "already_filled_closed": 0
+    },
+    "5000|0.995|conservative": {
+      "censored": 12,
+      "already_filled_closed": 1
+    },
+    "5000|0.995|estimated_cancels": {
+      "censored": 12,
+      "already_filled_closed": 1
+    },
+    "5000|0.990|conservative": {
+      "censored": 13,
+      "already_filled_closed": 0
+    },
+    "5000|0.990|estimated_cancels": {
+      "censored": 13,
+      "already_filled_closed": 0
+    }
+  },
+  "previous_known_filled_positions": [
+    {
+      "cid": "0x7980b7344972401acd20bcb63122183b48d0128b03d4e65725c4b714a20a1c03",
+      "outcome": "Dmitrii Shirokii",
+      "paper_limit": "0.995",
+      "placed_shares": "50.25",
+      "confirmed_before_gap_shares": "50.25",
+      "known_open_cost_usd": "49.99875",
+      "possible_extra_fill_shares": "0",
+      "possible_extra_cost_usd": "0.000",
+      "gap_effect": "order_end",
+      "gap_effect_reason": "fully_filled_before_gap",
+      "unused_reserve_released_usd": "0.00125",
+      "officially_settled_at_cutoff": false,
+      "confirmed_trade_rows": [
+        {
+          "utc": "2026-12-01T06:39:02.378596000Z",
+          "market_sell_price": "0.992",
+          "market_sell_shares": "40.92",
+          "paper_shares": "40.92",
+          "segment": "01796107140967767000.jsonl.zst",
+          "row": 1130,
+          "tx": "93d4e61daf5a75bcd1006c915ef138c98faf32ec14e4f2952af4fde15aa80972"
+        },
+        {
+          "utc": "2026-12-01T06:39:06.556427000Z",
+          "market_sell_price": "0.99",
+          "market_sell_shares": "581.37",
+          "paper_shares": "9.33",
+          "segment": "01796107140967767000.jsonl.zst",
+          "row": 1871,
+          "tx": "d2d42934aad263b1472f933726c80cebd1b708b2bd3f375004bf968bce56ac98"
+        }
+      ],
+      "observed_reseeding": {
+        "70856802457217778641141625958337802820125140783259777280412682712664535295166": {
+          "row": 189,
+          "received_utc": "2026-12-01T07:12:39.450025000Z"
+        },
+        "69364422259073803068407636494611407292234276299244778992286785803547920382257": {
+          "row": 234,
+          "received_utc": "2026-12-01T07:12:39.450025000Z"
+        }
+      },
+      "fill_and_metadata_sha256": {
+        "01796107140967767000.jsonl.zst": "000c5ec357de26f5b6d2a6b74174b955a8a26e6e770b83010ab7c0272c67053e",
+        "01796106840000608000.jsonl.zst": "bf7cbe75f5264e07842a347076698175e3dd1c23ee2e223171df4a59d38e325d"
+      }
+    },
+    {
+      "cid": "0xc2beda833be0466b263cb5c4875385674216af7753073fe1d1f7b2bdca15fc04",
+      "outcome": "Essa Qabazard",
+      "paper_limit": "0.995",
+      "placed_shares": "50.25",
+      "confirmed_before_gap_shares": "49.19",
+      "known_open_cost_usd": "48.94405",
+      "possible_extra_fill_shares": "1.06",
+      "possible_extra_cost_usd": "1.05470",
+      "gap_effect": "censored",
+      "gap_effect_reason": "receipt_clock_or_silence",
+      "unused_reserve_released_usd": null,
+      "officially_settled_at_cutoff": false,
+      "confirmed_trade_rows": [
+        {
+          "utc": "2026-12-01T06:41:31.839686000Z",
+          "market_sell_price": "0.992",
+          "market_sell_shares": "0.24",
+          "paper_shares": "0.24",
+          "segment": "01796107290000841000.jsonl.zst",
+          "row": 485,
+          "tx": "ea08413be584c34c06e711047c5783a1d169f7e61defd247bf2e28ab205464f3"
+        },
+        {
+          "utc": "2026-12-01T06:43:07.634792000Z",
+          "market_sell_price": "0.992",
+          "market_sell_shares": "4.55",
+          "paper_shares": "4.55",
+          "segment": "01796107380037511000.jsonl.zst",
+          "row": 2928,
+          "tx": "3a0e6b9b86a87e7e2f874818a7981e77259c55d84a85f3e81edeb51becacd15a"
+        },
+        {
+          "utc": "2026-12-01T07:02:11.256974000Z",
+          "market_sell_price": "0.991",
+          "market_sell_shares": "13.5",
+          "paper_shares": "13.5",
+          "segment": "01796108520196736000.jsonl.zst",
+          "row": 2572,
+          "tx": "972838574a52c3146791a2b8b704092901fe960601446fd8c73fdaae2ec8b970"
+        },
+        {
+          "utc": "2026-12-01T07:10:48.453686000Z",
+          "market_sell_price": "0.991",
+          "market_sell_shares": "30.9",
+          "paper_shares": "30.9",
+          "segment": "01796109030092768000.jsonl.zst",
+          "row": 12883,
+          "tx": "98709c29e678605bad2a77dc835ea90a45a7146b28521b485bb6efdd68295417"
+        }
+      ],
+      "observed_reseeding": {
+        "10428354162811879063340743574087672922261488654944097719021391540338829748410": {
+          "row": 193,
+          "received_utc": "2026-12-01T07:12:39.450025000Z"
+        },
+        "93467726966693391365946043826627446129703315645022252317741912526069750588767": {
+          "row": 212,
+          "received_utc": "2026-12-01T07:12:39.450025000Z"
+        }
+      },
+      "fill_and_metadata_sha256": {
+        "01796107290000841000.jsonl.zst": "e13509a979d88146713f25f7c222159fdbc504fa5bf660fc39eb14dce688c68b",
+        "01796107380037511000.jsonl.zst": "5839be4cd7b5d6a4b96fac01bc9975260659a8b3d408c6a9489694be112a0f5b",
+        "01796108520196736000.jsonl.zst": "52b0c6015d2c919dd79e90d597babf3d6760c0e87b93b52e4f933ad92383fe0c",
+        "01796109030092768000.jsonl.zst": "3fb41fd86d7b345918ff64372ce1b5f274ea7bcacb48aafb4188f0781894884e",
+        "01796105850013653000.jsonl.zst": "8402bf92883d733f92cc7b19428c0856607d361455a978e4c42f6c2aa566cc92"
+      }
+    }
+  ],
+  "after_reconnect": {
+    "distinct_markets_with_new_placement": 1,
+    "placements_per_scenario": {
+      "1000|0.995|conservative": 1,
+      "1000|0.995|estimated_cancels": 1,
+      "1000|0.990|conservative": 1,
+      "1000|0.990|estimated_cancels": 1,
+      "5000|0.995|conservative": 1,
+      "5000|0.995|estimated_cancels": 1,
+      "5000|0.990|conservative": 1,
+      "5000|0.990|estimated_cancels": 1
+    },
+    "first_new_placement_utc": "2026-12-01T07:19:26.562820000Z",
+    "first_new_placement_cid": "0x73ee560c5ca2aee5dc42b62212a49f65d601d7d59c4eec7f926f6e2282e53e2f",
+    "first_new_placement_segment": "01796109540034657000.jsonl.zst"
+  }
+}

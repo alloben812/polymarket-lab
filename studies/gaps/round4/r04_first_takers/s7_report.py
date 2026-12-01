@@ -40,6 +40,22 @@ w("")
 w(f"Top events in D1: top 1 {t1['top1']:.1%}, top 3 {t1['top3']:.1%}, top 10 {t1['top10']:.1%} of {t1['n']} events with a first buy; "
   f"largest day {N['D1_largest_day']} carries {N['D1_largest_day_share']:.1%} of D1 (top 3 days {N['D1_top1_top3_day_share'][1]:.1%}).\n")
 
+SENS = pd.read_csv(f"{S}/out/sensitivities.csv").set_index("name")
+SRC = pd.read_csv(f"{S}/out/mark_sources.csv").set_index("src24")
+def sv(name, col): return float(SENS.loc[name, col])
+w("In words: first buyers of new markets are not absent (D1 is far above 50 USD a day) and they were not clearly paid or clearly fleeced at the +24 h mark: "
+  f"D2 = {N['D2']:+.4f} per USD with a 5th-95th percentile interval over events of {N['D2_boot_p5']:+.4f} / {N['D2_boot_p95']:+.4f}, which reaches neither -0.05 nor +0.05 and contains zero, so the protocol's answer is NEUTRAL, not SELLERS or BUYERS. "
+  f"The same reading for taker sells (no verdict): D3 = {N['D3']:+.4f}, {N['D3_boot_p5']:+.4f} / {N['D3_boot_p95']:+.4f}. "
+  f"Scope: births of {N['birth_window_days']:.2f} days (20 Nov 00:00 to 23 Nov 20:00 UTC) out of the 10-day sweep period, because the extraction stopped at its time limit after {N['hours_processed']} of 240 hours; sports files were not read.\n")
+w("Chronological halves of the birth window (buys, D2 and its 5th/95th percentile): "
+  f"first half {sv('first half of the birth window','D2'):+.4f} ({sv('first half of the birth window','D2_p5'):+.4f} / {sv('first half of the birth window','D2_p95'):+.4f}, buy USD {sv('first half of the birth window','buy_usd'):,.0f}); "
+  f"second half {sv('second half of the birth window','D2'):+.4f} ({sv('second half of the birth window','D2_p5'):+.4f} / {sv('second half of the birth window','D2_p95'):+.4f}, buy USD {sv('second half of the birth window','buy_usd'):,.0f}). "
+  f"Halves of D3: {sv('first half of the birth window','D3'):+.4f} and {sv('second half of the birth window','D3'):+.4f}. D1 by half (USD a day): {sv('first half of the birth window','D1'):,.1f} (first half) and {sv('second half of the birth window','D1'):,.1f} (second half; the day divisor is the whole window, so the two add to D1).\n")
+w("Sensitivities that change the reading (all in the first table below, none decides): "
+  f"live book marks only D2 {sv('live book marks only (src24=book)','D2'):+.4f} ({sv('live book marks only (src24=book)','D2_p5'):+.4f} / {sv('live book marks only (src24=book)','D2_p95'):+.4f}) and D3 {sv('live book marks only (src24=book)','D3'):+.4f} ({sv('live book marks only (src24=book)','D3_p5'):+.4f} / {sv('live book marks only (src24=book)','D3_p95'):+.4f}); "
+  f"without the three largest events D2 {sv('without the three largest events','D2'):+.4f} ({sv('without the three largest events','D2_p5'):+.4f} / {sv('without the three largest events','D2_p95'):+.4f}); "
+  f"with esports added D2 {sv('with esports added','D2'):+.4f} ({sv('with esports added','D2_p5'):+.4f} / {sv('with esports added','D2_p95'):+.4f}). "
+  "Under the protocol's own set none of these crosses the verdict thresholds for D2 except the esports addition (the protocol excludes sports), which would have read SELLERS on D2 alone; esports is treated as sports here (NOTES_IMPL.md section 2), a choice made before any number.\n")
 w("## What was measured\n")
 w(f"Hours processed {N['hours_processed']} ({N['first_hour']} to {N['last_hour']}); the birth window is {hh(A['H0'])} to {hh(A['WEND'])} UTC ({N['birth_window_days']:.3f} days): the end is 30 h before the last processed hour so that the first six hours and the +24 h mark lie inside the record. "
   f"Hours of the sweep period not processed (time budget): {meta['not_processed']}. Fetch failures: {meta['fetch_failed']}.\n")
@@ -63,10 +79,10 @@ w("- Price history instead of prints: not used. Every value is built from `last_
 w("- Frozen recordings: the yield map's minute gate (replay best against feed best) was not rebuilt per minute. Used instead: the mark must be a two-sided adjusted midpoint (otherwise it is flagged 'last_valid'), prints are checked against their replayed pre-print book, and the sensitivity 'live book marks only' reports D2 and D3 on marks that are live two-sided books at +24 h. The share of births with a depth point and two-sided at 1 h is in Table 5.")
 w(f"- Augmented negative-risk 'Other': {N['birth_accounting']['aug_other_births_deciding']} deciding births carry the flag; the sensitivity row 'without augmented Other markets' shows the same numbers with them removed.")
 w(f"- One event or one day carrying the total: top event {t1['top1']:.1%}, top 3 {t1['top3']:.1%}, top 10 {t1['top10']:.1%}; largest day {N['D1_largest_day_share']:.1%}; sensitivities without the largest event and without the three largest events are in the first table; chronological halves of the birth window are there too.")
-w("- Marks from a last print instead of a book: counted by USD in the 'Source of the +24 h mark' table (kinds: book, settled, last_valid, last_print, missing); sensitivities drop settled marks, drop last_valid/last_print marks, and use live book marks only.")
+w(f"- Marks from a last print instead of a book: by USD of first trades (classes L+S, buys and sells) the +24 h mark is a live book midpoint for {SRC.loc['book','share_usd']:.1%}, a settlement value for {SRC.loc['settled','share_usd']:.1%} (markets that closed before +24 h, mostly daily crypto hit-price series), the last valid midpoint after the print for {SRC.loc['last_valid','share_usd']:.1%}, a stale last print for {SRC.loc['last_print','share_usd']:.1%}, missing for 0%. Sensitivities drop settled marks, drop last_valid/last_print marks, and use live book marks only.")
 w("- Replay fidelity: only the stored token's rows are applied (rows of the other token in the same market are skipped; counts in `data/.../hours/*.done.json`, not in git); the book starts empty at the first record of the market; displayed size, not hidden size; the minimum size for the adjusted midpoint is 5 shares for every market.")
 w("- Birth time: createdAt of the public market record; deciding births need the first recorded row within one hour after createdAt (and not earlier than 5 min before). Esports and short-crypto-slug markets have no createdAt here: their age runs from the first recorded row, so their first-trade windows are by construction anchored to the first print/book row (reported apart).")
-w("- A weather-type market that closes before +24 h is marked at settlement (kind 'settled'): that part of D2/D3 is the realised outcome, not a market price; its share of USD is in the source table and the sensitivity 'without marks settled before +24 h' removes it.")
+w("- A market that closes before +24 h (mostly the daily crypto hit-price series) is marked at settlement (kind 'settled'): that part of D2/D3 is the realised outcome, not a market price; its share of USD is in the source table and the sensitivity 'without marks settled before +24 h' removes it.")
 w("")
 w("## Ideas, not tested\n")
 w(open(f"{S}/ideas.txt").read())

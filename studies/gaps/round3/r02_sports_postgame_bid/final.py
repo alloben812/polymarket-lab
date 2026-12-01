@@ -12,7 +12,7 @@ PS = lib.PS
 BS = (50, 200)
 CAP = 200.0
 U = pd.read_parquet(D + "universe_all.parquet").set_index("cid")
-CAND_S = sorted(json.load(open("/home/user/polymarket-lab/data/soccer_follow_books/planned_hours.json"))["candidates"])
+CAND_S = sorted(json.load(open(os.path.dirname(os.path.abspath(__file__)) + "/../../../../data/soccer_follow_books/planned_hours.json"))["candidates"])
 CAND_F = sorted(json.load(open(D + "candidate_hours_F.json")))
 def hday(a, b):
     f = lambda t: pd.Timestamp(t.replace("T", " ") + ":00", tz="UTC")

@@ -14,7 +14,7 @@ BS = (50, 200)
 CAP = 200.0
 SIX_H = lib.SIX_H
 U = pd.read_parquet(D + "universe_all.parquet").set_index("cid")
-CAND_S = sorted(json.load(open("/home/user/polymarket-lab/data/soccer_follow_books/planned_hours.json"))["candidates"])
+CAND_S = sorted(json.load(open(HERE + "/../../../../data/soccer_follow_books/planned_hours.json"))["candidates"])
 CAND_F = sorted(json.load(open(D + "candidate_hours_F.json")))
 
 

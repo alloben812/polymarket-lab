@@ -136,11 +136,21 @@ def agg_block(d, cls_births):
         r["sell_cov_" + nm_] = s.loc[ms_, "usd"].sum() / s.usd.sum() if s.usd.sum() else np.nan
     return r
 rows = []
-for cls in ["L", "S", "esports", "short_crypto"]:
+for cls in ["L", "S", "esports"]:
     nb = int(births[births["cls"] == cls].shape[0])
     for lo, hi, lab in ((0, 1, "0-1 h"), (1, 6, "1-6 h"), (6, 24, "6-24 h")):
         d = P[(P.cls == cls) & (P.age_h >= lo) & (P.age_h < hi)]
         r = {"class": cls, "age": lab}; r.update(agg_block(d, nb)); rows.append(r)
+scj = json.load(open(f"{D}/short_crypto_agg.json"))
+nb_sc = int(births[births["cls"] == "short_crypto"].shape[0])
+for lab in ("0-1 h", "1-6 h", "6-24 h"):
+    b = scj.get(f"{lab}|buy", {"prints": 0, "usd": 0, "usd_m24": 0, "v24": 0, "usd_out": 0, "vout": 0}); sl = scj.get(f"{lab}|sell", {"prints": 0, "usd": 0, "usd_m24": 0, "v24": 0, "usd_out": 0, "vout": 0})
+    f = lambda a, k1, k2: (a[k1] / a[k2]) if a[k2] else np.nan
+    rows.append({"class": "short_crypto", "age": lab, "births": nb_sc, "prints": b["prints"] + sl["prints"], "buy_usd": b["usd"], "sell_usd": sl["usd"],
+                 "buy_res_24h": f(b, "v24", "usd_m24"), "sell_res_24h": f(sl, "v24", "usd_m24"), "buy_res_7d": f(b, "vout", "usd_out"), "sell_res_7d": f(sl, "vout", "usd_out"),
+                 "buy_res_outcome": f(b, "vout", "usd_out"), "sell_res_outcome": f(sl, "vout", "usd_out"),
+                 "buy_cov_24h": f(b, "usd_m24", "usd"), "sell_cov_24h": f(sl, "usd_m24", "usd"), "buy_cov_7d": f(b, "usd_out", "usd"), "sell_cov_7d": f(sl, "usd_out", "usd"),
+                 "buy_cov_outcome": f(b, "usd_out", "usd"), "sell_cov_outcome": f(sl, "usd_out", "usd")})
 T1 = pd.DataFrame(rows)
 T1.to_csv(f"{OUT}/table1_class_age.csv", index=False)
 table_md(T1[["class", "age", "births", "prints", "buy_usd", "sell_usd", "buy_res_24h", "sell_res_24h", "buy_res_7d", "sell_res_7d", "buy_res_outcome", "sell_res_outcome"]],
@@ -228,6 +238,7 @@ for h in sorted(os.path.basename(f)[:13] for f in glob.glob(f"{HR}/*.done.json")
     dep.append(t.filter(pc.is_in(t["cid"], value_set=pa.array(births.index.tolist()))))
 Dp = pa.concat_tables(dep).to_pandas()
 Dp = Dp.drop_duplicates("cid", keep="first").merge(births[["cls"]], left_on="cid", right_index=True)
+Dp = Dp[Dp["cls"].isin(["L", "S", "esports"])]
 rows = []
 for cls, d in Dp.groupby("cls"):
     ok = d[d["ok"] == 1]

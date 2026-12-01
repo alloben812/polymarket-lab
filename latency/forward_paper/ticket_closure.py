@@ -7,6 +7,8 @@ from pathlib import Path
 import sqlite3
 import time
 
+from .rules import CLOSED_TICKET_LEADS
+
 
 LEDGER = Path(__file__).resolve().parents[1] / "data/forward-paper/decisions.sqlite"
 LEAD = 3
@@ -67,6 +69,12 @@ def status(db):
                 "SELECT count(*) FROM paper_pending WHERE " + LEAD3.format(id="key")
             ).fetchone()[0],
         )
+
+
+def heartbeat_leads(heartbeat, ledger):
+    # The worker publishes a shortened heartbeat while queued for disk or a release.
+    fallback = CLOSED_TICKET_LEADS if heartbeat.get("state") in {"protected", "disk"} else ()
+    return effective_leads(heartbeat.get("closed_ticket_leads", fallback), ledger)
 
 
 def effective_leads(reported, ledger):

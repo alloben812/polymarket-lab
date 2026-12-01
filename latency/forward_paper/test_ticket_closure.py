@@ -31,6 +31,8 @@ def test_hot_closure_preserves_old_decisions_and_allows_settlement(tmp_path):
         ticket_closure.apply(operator)
         assert ticket_closure.status(operator) == receipt
         assert ticket_closure.effective_leads([1, 2], path) == [1, 2, 3]
+        assert ticket_closure.heartbeat_leads({"state": "protected"}, path) == [1, 2, 3]
+        assert ticket_closure.heartbeat_leads({"state": "disk"}, path) == [1, 2, 3]
         for period in ("preliminary", f"formal-{TD}"):
             fresh = dict(market(), condition_id="fresh", study_period=period)
             assert worker.offer(fresh, pair(), TD + 1) is None

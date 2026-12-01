@@ -18,7 +18,7 @@ from zoneinfo import ZoneInfo
 from latency.tape_sweep.fetch import status as tape_status
 from latency import panel_feed
 from latency.dated_records.quota import status as dated_quota_status
-from latency.forward_paper.ticket_closure import effective_leads
+from latency.forward_paper.ticket_closure import heartbeat_leads
 from latency.panel_progress import season_selection_counts, two_day_replay_counts
 
 HERE = Path(__file__).resolve().parent
@@ -437,9 +437,7 @@ def snapshot():
         pass
     stamp = paper.get("feeds", {}).get("market", 0) / 1000
     state = paper.get("state")
-    closed = effective_leads(
-        paper.get("closed_ticket_leads", []), forward / "decisions.sqlite"
-    )
+    closed = heartbeat_leads(paper, forward / "decisions.sqlite")
     btc_total = counters.get("binance", 0)
     late = f"{counters.get('binance_late', 0) / btc_total:.2%}" if btc_total else "—"
     add(

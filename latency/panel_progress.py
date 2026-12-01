@@ -9,6 +9,7 @@ import sqlite3
 import time
 
 from latency.dated_records.quota import status as dated_quota_status
+from latency.forward_paper.ticket_closure import heartbeat_leads
 
 TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных", "сдана"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
@@ -395,7 +396,7 @@ def research_progress(data, result):
             t,
             running(paper.get("state"), t, 3),
         )
-        closed = paper.get("closed_ticket_leads", [])
+        closed = heartbeat_leads(paper, data / "forward-paper/decisions.sqlite")
         if closed:
             change = read(data / "forward-paper/2037z-handover-before.json")
             result["stop-tickets"] = item(

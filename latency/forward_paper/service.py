@@ -927,9 +927,7 @@ def main():
         watch()
     else:
         state = json.loads((DATA / "status.json").read_bytes())
-        state["closed_ticket_leads"] = ticket_closure.effective_leads(
-            state.get("closed_ticket_leads", []), DATA / "decisions.sqlite"
-        )
+        state["closed_ticket_leads"] = ticket_closure.heartbeat_leads(state, DATA / "decisions.sqlite")
         print(json.dumps(state, ensure_ascii=False))
 
 

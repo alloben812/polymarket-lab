@@ -1,0 +1,222 @@
+{
+  "all_candles": 69317,
+  "all_capture_rows": 36226493,
+  "all_source_lag_ns": {
+    "binance_rest": {
+      "count": 9984,
+      "max": 1001276500000,
+      "min": 1126825000,
+      "p50": 3220589000,
+      "p95": 502276500000
+    },
+    "binance_ws": {
+      "count": 59333,
+      "max": 12309519000,
+      "min": -85898000,
+      "p50": 136574000,
+      "p95": 1414438000
+    }
+  },
+  "b6_sha256": "79c7906ddd31a507da627d2d40515434e08ec1168e2128b812901ad883924a5c",
+  "capture_errors": {
+    "clock_over_20ms": 113,
+    "clock_unavailable": 2,
+    "invalid_or_future_candle": 510
+  },
+  "close_reasons": {
+    "arrival_not_observed": 2,
+    "bbo_pending": 18
+  },
+  "decision_kinds": {
+    "closed": 20,
+    "decision": 33803,
+    "settings": 1,
+    "submitted": 20
+  },
+  "frozen_source_sha256": {
+    "candle_metrics.py": "2fa63159e6fd1969d6c5b694cce726f352ee71f2a70462480f3e9df30f2f12bb",
+    "lockin.py": "be33425e00dfa83aab280b96285dc8a5152fe903a2c2cca8b164a84207ead8a0",
+    "reference.py": "3b3ac770fb4791f5e7cb5f3bbe6516c0dc3fb40e0a97bf7173798e65318415b3",
+    "validate.py": "7dcd996929f47a02a2d001c16d0a3591db770b8893fe11689f993771eefff9dd"
+  },
+  "intent_count": 20,
+  "intent_windows": {
+    "btc-updown-5m-1796119500": {
+      "first_required_open_s": 1796118850,
+      "intents": 10,
+      "intents_overlapping_rejected_seconds": 0,
+      "last_required_open_s": 1796119750
+    },
+    "btc-updown-5m-1796122800": {
+      "first_required_open_s": 1796122157,
+      "intents": 9,
+      "intents_overlapping_rejected_seconds": 0,
+      "last_required_open_s": 1796123058
+    },
+    "btc-updown-5m-1796124600": {
+      "first_required_open_s": 1796123957,
+      "intents": 1,
+      "intents_overlapping_rejected_seconds": 0,
+      "last_required_open_s": 1796124857
+    }
+  },
+  "intervals": [
+    {
+      "clocks": [
+        {
+          "ns": 1796071760917549000,
+          "offset_plus_uncertainty_ms": 251.96,
+          "tolerance_ns": 0,
+          "utc": "2026-11-30T20:49:20.917549000Z"
+        },
+        {
+          "ns": 1796072361302701000,
+          "offset_plus_uncertainty_ms": 234.16,
+          "tolerance_ns": 234160000,
+          "utc": "2026-11-30T20:59:21.302701000Z"
+        }
+      ],
+      "examined_bars": 601,
+      "first_rejected_open_s": 1796071760,
+      "input_sha256": {
+        "000029934529.jsonl.gz": "0d830476b7b23eb69947650c0db2a696f03527164bbdc9644b57f03ca882a1da",
+        "000029934530.jsonl.gz": "470d6d8088e850db94f9e53a60be2438a239835ddc54372284fb15930ccf6239",
+        "000029934531.jsonl.gz": "6114b12619b4ce3bf7b6c383bb36d625ba1923a5c1e3038c438d6efba0d6d07e",
+        "000029934532.jsonl.gz": "70a115196a4f9bcad5d20e8df173091d4261e005595774233d31a2ec1d90af86",
+        "000029934533.jsonl.gz": "27e16fcb27059bff9fb1525421a7d06d59835135349ca12b330571ecc5ab7760",
+        "000029934534.jsonl.gz": "f0b9c5c73d9f0a8a86ee0cffa8101465964c4daeac8ddd3d00c697a1df13b613",
+        "000029934535.jsonl.gz": "8d3a105f1883f5215b4a85787e181c498fb64c3403f4193e03c2f8ff96122253",
+        "000029934536.jsonl.gz": "497c98cf78e7f71c6f30d3a1cd19c38ac54171155031030433413e375230e9bb",
+        "000029934537.jsonl.gz": "07cffd32f52e7b9db573cfff19252152f35f5cc969b6c015275daa784d5370e4",
+        "000029934538.jsonl.gz": "a43032aa1aa7754ad4c6f2442eedbdb4d10ef3bd5772ccfcddd8b3d4278797e0",
+        "000029934539.jsonl.gz": "b5e534e05419eb538926a12bb5e5924865462bcb2b698b7f2a65cda23f15896f"
+      },
+      "journal_early_ns": [
+        29000,
+        44431000
+      ],
+      "last_rejected_open_s": 1796072360,
+      "nonpositive_prices": 0,
+      "price_usd_range": [
+        58274.0,
+        58394.18
+      ],
+      "rejected": 334,
+      "rejected_sources": {
+        "binance_ws": 334
+      },
+      "source_early_ns": [
+        58000,
+        44468000
+      ]
+    },
+    {
+      "clocks": [
+        {
+          "ns": 1796101817407862000,
+          "offset_plus_uncertainty_ms": 272.86,
+          "tolerance_ns": 0,
+          "utc": "2026-12-01T05:10:17.407862000Z"
+        },
+        {
+          "ns": 1796102418038820000,
+          "offset_plus_uncertainty_ms": 162.88,
+          "tolerance_ns": 162880000,
+          "utc": "2026-12-01T05:20:18.038820000Z"
+        }
+      ],
+      "examined_bars": 600,
+      "first_rejected_open_s": 1796101817,
+      "input_sha256": {
+        "000029935030.jsonl.gz": "6bb189e965d5b5520f640c7cbcbfb3489aad2bf9a42845cbf04548811e895c44",
+        "000029935031.jsonl.gz": "2a1ebd1976c146d5cf4caa804223c478da4710b3b859a1356aae072cd266f9fe",
+        "000029935032.jsonl.gz": "dc1e68bc71c602ecbd78c641b198bf30bde4e6271ae640e0c107ee41ae77a536",
+        "000029935033.jsonl.gz": "2ca86aa0c8ad2896944632c9d8143298a335cb6712fc27342d6ef418ac549bdd",
+        "000029935034.jsonl.gz": "ec65d1419a6f6533696526a6cf51da34d87fb954754e26da4eac384b894d7732",
+        "000029935035.jsonl.gz": "0db3dada79d69572c2e5ec030ffa91388623aa7b7eb9ffde7625db9e16bdb703",
+        "000029935036.jsonl.gz": "7198e99868f60997fd11ab7c4d1c6978c0f4a7fa7da7390be56bcda25587cd3e",
+        "000029935037.jsonl.gz": "18c651c1c5a10a54f810b76fce850e1a5d1a1e38dc3c8e450dac8aaddcac6eb8",
+        "000029935038.jsonl.gz": "34cf513e5a35faceab4667a7080315eaf990d5ad6344661e3100378ee429eab3",
+        "000029935039.jsonl.gz": "93d4d0f087f2e8d37b84b7b1298d6e7d54ed0548ab2ef7ccbd8e6028e40857e5",
+        "000029935040.jsonl.gz": "92d1a577ce46a636b6d4d46475200a23848aacc63bece910c866548df3164f45"
+      },
+      "journal_early_ns": [
+        114000,
+        85838000
+      ],
+      "last_rejected_open_s": 1796102211,
+      "nonpositive_prices": 0,
+      "price_usd_range": [
+        60500.0,
+        60619.6
+      ],
+      "rejected": 176,
+      "rejected_sources": {
+        "binance_ws": 176
+      },
+      "source_early_ns": [
+        193000,
+        85898000
+      ]
+    }
+  ],
+  "reference_gap_missing_seconds": {
+    "1796071760": 12,
+    "1796072339": 1,
+    "1796072340": 2,
+    "1796072341": 8,
+    "1796072342": 1,
+    "1796072343": 2,
+    "1796072346": 8,
+    "1796072347": 3,
+    "1796072349": 3,
+    "1796072350": 2,
+    "1796072352": 7,
+    "1796072354": 5,
+    "1796072356": 3,
+    "1796072357": 1,
+    "1796072359": 2,
+    "1796102038": 4,
+    "1796102039": 1,
+    "1796102040": 1,
+    "1796102041": 1,
+    "1796102042": 2,
+    "1796102043": 1,
+    "1796102044": 5,
+    "1796102045": 1,
+    "1796102046": 4,
+    "1796102047": 2,
+    "1796102048": 6,
+    "1796102049": 4,
+    "1796102051": 18,
+    "1796102052": 9,
+    "1796102053": 4,
+    "1796102054": 3,
+    "1796102058": 18,
+    "1796102062": 14,
+    "1796102063": 5,
+    "1796102070": 7
+  },
+  "reference_gap_skips": 170,
+  "reference_late_by_rejected_model_second": {
+    "other_model_second": 1547,
+    "rejected_row_already_seen": 22
+  },
+  "reference_late_skips": 1569,
+  "replay": {
+    "daily.json": {
+      "equal": true,
+      "live_sha256": "7d6d6d5bb42b42e420a94382ecbdd279d251d8102e44fa3f7575d79fb6c6d37c",
+      "replay_sha256": "7d6d6d5bb42b42e420a94382ecbdd279d251d8102e44fa3f7575d79fb6c6d37c"
+    },
+    "decisions.jsonl": {
+      "equal": true,
+      "live_sha256": "02782679a91365b247e9b5a1eb54f1a2569c6b360c9d312656e457adbddc3ddc",
+      "replay_sha256": "02782679a91365b247e9b5a1eb54f1a2569c6b360c9d312656e457adbddc3ddc"
+    }
+  },
+  "run": "20261130T194911Z-383d25",
+  "runtime": "c9fc535483462d9707a462d4dba4936e658bf9d5d80aec1247e8d0861b3b9e27",
+  "validated_and_sealed": false,
+  "validation_sha256": "fa6a697a9d084a91980da604ffd741696036fe633338e342dceca3b788c763af"
+}

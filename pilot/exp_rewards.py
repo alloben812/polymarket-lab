@@ -25,8 +25,12 @@ Subcommands
 Hard caps (constants below; no flag or config key changes them):
   only post-only BUY limit orders, GTD, signed expiration <= now + 15 min (effective life ~13 min); never a SELL,
   never a taker order; per order price x size <= 30 pUSD; per market resting <= 55 pUSD; all markets resting
-  <= 150 pUSD; filled notional per session <= 100 pUSD, enforced as filled + all resting + new order <= 100 (so it
-  holds even if every resting order fills); loss stop 30 pUSD (filled positions marked every cycle at the adjusted
+  <= 60 pUSD; filled notional per session <= 60 pUSD, enforced as filled + all resting + new order <= 60 (so it
+  holds even if every resting order fills); WORST-CASE LOSS <= 30 pUSD: per market and side, exposure = cost of the
+  shares bought on that side + the order resting there (unknown states count as resting and as filled) + the order
+  about to be placed there; a market's worst case = the larger side; the session's = the sum over every market
+  (retired ones included); checked for every order just before it is signed and for the whole config at the start
+  (a market whose minimum quote does not fit is not quoted); loss stop 20 pUSD (filled positions marked every cycle at the adjusted
   midpoint, or at the token's best bid / 0 when there is no midpoint; retired markets with a position keep being
   read): cancel everything and exit; <= 2,000 order placements per UTC day (all live sessions); session
   <= 50 hours; <= 3 markets; one live session at a time (own lock + the shared exp_bids.py live lock).
@@ -68,12 +72,18 @@ import exp_bids  # noqa: E402
 from smoke import Refusal  # noqa: E402
 from exp_bids import ADDRESS_RE, D, _dec, day_of, order_closed, read_records, tilde, utc  # noqa: E402
 
+VERSION = "1.1"                           # 1.0 (first build, two reviews) -> 1.1: worst-case loss cap, N1-N6
+
 # ----------------------------------------------------------------------------- hard caps
 MAX_ORDER_NOTIONAL = Decimal("30")        # price * size of one order, pUSD
 MAX_MARKET_RESTING = Decimal("55")        # all resting orders of one market, pUSD
-MAX_TOTAL_RESTING = Decimal("150")        # all resting orders of the session, pUSD
-MAX_SESSION_FILLED = Decimal("100")       # filled notional per session (filled + resting + new <= this)
-LOSS_STOP = Decimal("30")                 # unrealised loss of filled positions at the mark -> stop
+MAX_TOTAL_RESTING = Decimal("60")         # all resting orders of the session, pUSD (was 150)
+MAX_SESSION_FILLED = Decimal("60")        # filled notional per session (filled + resting + new <= this) (was 100)
+MAX_WORST_CASE_LOSS = Decimal("30")       # sum over markets of max(Yes exposure, No exposure), see worst_case()
+LOSS_STOP = Decimal("20")                 # unrealised loss of filled positions at the mark -> stop (was 30)
+ABSENT_READS = 3                          # post-error order judged absent (assumed filled) only after this many
+ABSENT_GAP_S = 30                         # open-orders reads without it, each at least this far after the last one
+STRAY_EVERY_S = 60                        # open orders of each market read at least this often (strays cancelled)
 MAX_DAY_PLACEMENTS = 2000                 # order placements per UTC day, all live sessions
 MAX_SESSION_S = 50 * 3600                 # session length
 MAX_MARKETS = 3
@@ -121,6 +131,7 @@ PLACEHOLDER_RE = re.compile(r"placeholder|replace", re.IGNORECASE)
 CID_RE = re.compile(r"0x[0-9a-fA-F]{64}")
 
 CLOB_TIME_URL = "https://clob.polymarket.com/time"
+GAMMA_MARKETS_URL = "https://gamma-api.polymarket.com/markets"   # createdAt (the SDK model drops it)
 HERE = Path(__file__).resolve().parent
 OUT_DIR = HERE / "out"                                   # selftest points these to a temp dir
 STOP_FILE = Path("~/.polymarket-pilot/STOP").expanduser()
@@ -170,6 +181,19 @@ def floor_tick(x: Decimal, tick: Decimal) -> Decimal:
 
 def ceil_tick(x: Decimal, tick: Decimal) -> Decimal:
     return (x / tick).to_integral_value(rounding=ROUND_CEILING) * tick
+
+
+def created_iso(s) -> str | None:
+    """A Gamma createdAt as an ISO UTC string, or None when absent or not a time."""
+    if not isinstance(s, str) or not s:
+        return None
+    try:
+        d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def parse_utc(s) -> float:
@@ -472,6 +496,20 @@ class RealEnv(exp_bids.RealEnv):
         server = float(j.get("time") if isinstance(j, dict) else j)
         return (t0 + t1) / 2 - server
 
+    def created_at(self, cid: str) -> str | None:
+        """createdAt of the Gamma market record (public GET /markets?condition_ids=..., docs gamma-openapi.yaml:
+        an array of Market, createdAt date-time, nullable). Record only, never a check: None when absent."""
+        import httpx
+        r = httpx.get(GAMMA_MARKETS_URL, params={"condition_ids": cid}, timeout=10,
+                      headers={"User-Agent": "research-probe/1.0"})
+        r.raise_for_status()
+        j = r.json()
+        rows = j if isinstance(j, list) else (j.get("data") or []) if isinstance(j, dict) else []
+        for row in rows:
+            if isinstance(row, dict) and str(row.get("conditionId") or "").lower() == cid:
+                return created_iso(row.get("createdAt"))
+        return None
+
     def earnings(self, day: str) -> dict:
         """What the venue credited this account for one UTC day (authenticated reads). Addresses are dropped.
 
@@ -506,6 +544,7 @@ class Quote:
     matched: Decimal = Decimal(0)  # shares filled (as read from the exchange)
     absent: bool = False           # post-error and not in open orders: counted as fully filled
     last_state: str = ""
+    absent_reads: list = field(default_factory=list)   # times of open-orders reads that did not list it (N2)
 
     @property
     def notional(self) -> Decimal:

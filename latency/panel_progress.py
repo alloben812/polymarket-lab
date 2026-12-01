@@ -621,6 +621,11 @@ def dated_progress(data, result):
             f"Проверено окон после сделок кандидатов — {num(annual.get('windows_observed'))}"
             f" · подтверждённых победителей главных рынков — {num(annual.get('winner_tokens_confirmed'))}"
         )
+        if annual.get("last_candidate_side_markets") is not None:
+            counter += (
+                f" · в последнем окне все 10 минут видны у {num(annual.get('last_candidate_full_600s'))}"
+                f" из {num(annual['last_candidate_side_markets'])} боковых рынков"
+            )
         result["annual-side-books"] = item(counter, stamp, result["dated-lists"]["state"])
 
 

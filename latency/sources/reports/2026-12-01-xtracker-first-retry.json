@@ -1,0 +1,168 @@
+{
+  "done": {
+    "end": 1796143512896,
+    "errors": []
+  },
+  "done_sha256": "2f80a13ec1cf66b6b099f428897a13026a17b2b8a30c7d46d7ba59fbd47c8133",
+  "first_resumed_response": {
+    "baseline_after_gap": true,
+    "contracts": 14,
+    "corrected": false,
+    "counter_complete": false,
+    "event": "elon-musk-of-tweets-november-24-december-1-2026",
+    "feed": "xtracker",
+    "ms": 1796143442580,
+    "t": "source_poll",
+    "total": 323
+  },
+  "gap": {
+    "feed": "xtracker",
+    "ms": 1796143438045,
+    "network_timeout": true,
+    "reason": "URLError",
+    "recovery": "single_retry_if_time",
+    "t": "gap"
+  },
+  "inferred_dispatch_window_ms": [
+    1796143441045,
+    1796143442580
+  ],
+  "marker_to_first_response_ms": 4535,
+  "marker_to_seal_ms": 74851,
+  "periods": {
+    "elon-musk-of-tweets-november-24-december-1-2026": {
+      "first_after": {
+        "baseline_after_gap": true,
+        "contracts": 14,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-24-december-1-2026",
+        "feed": "xtracker",
+        "ms": 1796143442580,
+        "t": "source_poll",
+        "total": 323
+      },
+      "interreceipt_ms": 25653,
+      "last_after": {
+        "contracts": 14,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-24-december-1-2026",
+        "feed": "xtracker",
+        "ms": 1796143510987,
+        "t": "source_poll",
+        "total": 323
+      },
+      "last_before": {
+        "contracts": 14,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-24-december-1-2026",
+        "feed": "xtracker",
+        "ms": 1796143416927,
+        "t": "source_poll",
+        "total": 323
+      },
+      "post_gap_polls": 8,
+      "prior_polls": 51
+    },
+    "elon-musk-of-tweets-november-27-december-4-2026": {
+      "first_after": {
+        "baseline_after_gap": true,
+        "contracts": 17,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-27-december-4-2026",
+        "feed": "xtracker",
+        "ms": 1796143448036,
+        "t": "source_poll",
+        "total": 231
+      },
+      "interreceipt_ms": 24240,
+      "last_after": {
+        "contracts": 17,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-27-december-4-2026",
+        "feed": "xtracker",
+        "ms": 1796143507742,
+        "t": "source_poll",
+        "total": 231
+      },
+      "last_before": {
+        "contracts": 17,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-27-december-4-2026",
+        "feed": "xtracker",
+        "ms": 1796143423796,
+        "t": "source_poll",
+        "total": 231
+      },
+      "post_gap_polls": 7,
+      "prior_polls": 51
+    },
+    "elon-musk-of-tweets-november-30-december-2-2026": {
+      "first_after": {
+        "baseline_after_gap": true,
+        "contracts": 9,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-30-december-2-2026",
+        "feed": "xtracker",
+        "ms": 1796143444675,
+        "t": "source_poll",
+        "total": 30
+      },
+      "interreceipt_ms": 24314,
+      "last_after": {
+        "contracts": 9,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-30-december-2-2026",
+        "feed": "xtracker",
+        "ms": 1796143504509,
+        "t": "source_poll",
+        "total": 30
+      },
+      "last_before": {
+        "contracts": 9,
+        "corrected": false,
+        "counter_complete": false,
+        "event": "elon-musk-of-tweets-november-30-december-2-2026",
+        "feed": "xtracker",
+        "ms": 1796143420361,
+        "t": "source_poll",
+        "total": 30
+      },
+      "post_gap_polls": 7,
+      "prior_polls": 51
+    }
+  },
+  "post_gap_polls": 22,
+  "pre_gap_polls": 153,
+  "previous_timeout_markers": [
+    [
+      1796141003275,
+      1796141604892
+    ]
+  ],
+  "reduced_facts": 0,
+  "segment": 1796142911600,
+  "source_commit": "49f8354952152a2c1bb8578768b832fcecfefb5a",
+  "source_counts": {
+    "gap": 1,
+    "source_poll": 175
+  },
+  "source_sha256": "a007b67e5eb1d70782ba74a43dfec5156cc1a7a8f92a5b6906058a8158401789",
+  "stream_sha256": {
+    "1796138468199": "906bb281dfb96050e4c84fa17f09f9ec628077f50c0436bf80c7eabf866a2190",
+    "1796139100643": "6609edb9bec28632ae81e7f365dabaedaa11b5d00cde27a42cbbffcb62b924a3",
+    "1796139732287": "8d7d2ea5ba1ccfe96916b1f00374f000ca11e2c1232f0da658651b3ac444369d",
+    "1796140373031": "f8d8d01d07c4014cdc95961a3f89cf99de7227750a9b709413b9a35620182c08",
+    "1796141003275": "766d24e9cb2ecb89795e191d91be27e268bcdc0a22909ed8ea71ec76ed7d4ea9",
+    "1796141638087": "3289ad063dfe18a19808b3de58c4974e33bf9e921a3b96cf20ba249e5d7e2ee9",
+    "1796142269085": "1349902275fb1a3427707a86fc7ae34cc09be57aa3c6cebe208093a071a0ffd4",
+    "1796142911600": "233eace6a4fc12b70c227a8ceefea10c26b0fdbe8b2a4e9cb0d50781d8a7adf8"
+  }
+}

@@ -1,0 +1,900 @@
+{
+  "start_utc": "2026-12-01T09:00:00.000+00:00",
+  "end_exclusive_utc": "2026-12-01T10:00:00.000+00:00",
+  "preceding_hour_trades": {
+    "minutes": 60,
+    "reward_market_prints": 5999,
+    "sha256_of_ordered_receipt_digests": "0027df024c9065644d4395515a0d4c13733fa5227db0da53b5f19293ccc7be45"
+  },
+  "new_hour_first_minute_trades": {
+    "minutes": 1,
+    "reward_market_prints": 140,
+    "sha256_of_ordered_receipt_digests": "2b8ea30faf4d1100741e371a5c314d6e5acb9b9e3af86ca3d8eb0e26e04da245"
+  },
+  "first_minute_probe": {
+    "status": "RemoteDisconnected",
+    "requested_markets": 19,
+    "valid_pairs": 0,
+    "sent_ms": null,
+    "received_ms": null,
+    "scheduled_ms": 1796119230000
+  },
+  "accounts": {
+    "A": {
+      "closed_hour": {
+        "decisions": 60,
+        "accounted_minutes": 60,
+        "decision_states": {
+          "sealed": 60
+        },
+        "selection_inputs": {
+          "empty_roster": 60
+        },
+        "empty_roster_minutes": 60,
+        "confirmed_zero_placement_minutes": 60,
+        "rank_minutes": {
+          "2026-12-01T09:00:00.000+00:00": 60
+        },
+        "models": {
+          "P": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          },
+          "O": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          }
+        }
+      },
+      "first_minute": {
+        "state": "sealed",
+        "observed_utc": "2026-12-01T09:59:56.927+00:00",
+        "decision_sha256": "22637aab8f7e617b138bb7b1d22ceec284e0f85be7d97b125d02beb9efa14c22",
+        "intent_sha256": null,
+        "intent_persisted_utc": null,
+        "source_minute_utc": "2026-12-01T09:58:00.000+00:00",
+        "roster_count": 10,
+        "priced_rows": 10,
+        "eligible_rows": 10,
+        "roster": [
+          "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500",
+          "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x0240b66caac6421c1777e768b0b5c44f3c000b00000000000000000000000700",
+          "0x0291ec9b9adcb34178c4c5b71e30974ea5000b00000000000000000000000500",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100",
+          "0x027da7571806cfb7f4bc5f6c6610131f64000b00000000000000000000000600",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200",
+          "0x02d841c3ca08e965abb44f51c172b441ad000b00000000000000000000000500",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000"
+        ],
+        "accounted_models": {
+          "P": {
+            "quote_reserve_by_market_usd": {
+              "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500": 20.0
+            },
+            "total_placed_reserve_usd": 20.0,
+            "end_locked_usd": 185.8,
+            "end_free_usd": 14.199999999999989,
+            "end_inventory_cost_usd": 165.8,
+            "placements": 1,
+            "fills": 0,
+            "known_reward_samples": 1,
+            "unknown_reward_samples": 0
+          },
+          "O": {
+            "quote_reserve_by_market_usd": {
+              "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500": 20.0
+            },
+            "total_placed_reserve_usd": 20.0,
+            "end_locked_usd": 192.2,
+            "end_free_usd": 7.800000000000011,
+            "end_inventory_cost_usd": 172.2,
+            "placements": 1,
+            "fills": 0,
+            "known_reward_samples": 1,
+            "unknown_reward_samples": 0
+          }
+        },
+        "source_list_complete": true,
+        "eligible_in_source": 255,
+        "source_finished_utc": "2026-12-01T09:58:47.634+00:00",
+        "source_minute_sha256": "c3a3a495c7a7f306ec14ba6c5b3d9ca6c5776a9fb8308fc4ee4957ae279a9c1a",
+        "selected_market_slugs": {
+          "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500": "highest-temperature-in-seoul-on-december-3-2026-11c",
+          "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": "will-chinas-monthly-inflation-increase-by-0pt0-in-november-20261209",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": "vote-of-confidence-in-knesset-by-december-6-2026",
+          "0x0240b66caac6421c1777e768b0b5c44f3c000b00000000000000000000000700": "highest-temperature-in-helsinki-on-december-3-2026-7c",
+          "0x0291ec9b9adcb34178c4c5b71e30974ea5000b00000000000000000000000500": "highest-temperature-in-wellington-on-december-3-2026-20c",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-20m-and-22pt5m",
+          "0x027da7571806cfb7f4bc5f6c6610131f64000b00000000000000000000000600": "highest-temperature-in-london-on-december-3-2026-11c",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-22pt5m-and-25m",
+          "0x02d841c3ca08e965abb44f51c172b441ad000b00000000000000000000000500": "highest-temperature-in-singapore-on-december-3-2026-32c",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-less-than-20m"
+        }
+      },
+      "models": {
+        "P": {
+          "closed_hour_events": {
+            "markout": 2
+          },
+          "old_fill_markouts": [
+            {
+              "fill_id": 14,
+              "due_utc": "2026-12-01T09:23:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": -4.5
+            },
+            {
+              "fill_id": 15,
+              "due_utc": "2026-12-01T09:43:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": -0.5
+            }
+          ],
+          "inventory_before_0900": {
+            "markets": 12,
+            "cost_usd": 165.8,
+            "marked_pnl_usd": -26.46,
+            "free_usd": 13.6
+          },
+          "inventory_at_0959_end": {
+            "markets": 12,
+            "cost_usd": 165.8,
+            "marked_pnl_usd": -31.0,
+            "free_usd": 34.2
+          },
+          "raw_model_reward_change_in_hour": 0.0,
+          "next_minute_additionally_reserved_at_refresh_usd": 20.0,
+          "next_minute_admission": {
+            "counts": {
+              "quoted": 1,
+              "insufficient_free_capital": 9
+            },
+            "reasons_by_market": {
+              "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500": "quoted",
+              "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": "insufficient_free_capital",
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": "insufficient_free_capital",
+              "0x0240b66caac6421c1777e768b0b5c44f3c000b00000000000000000000000700": "insufficient_free_capital",
+              "0x0291ec9b9adcb34178c4c5b71e30974ea5000b00000000000000000000000500": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": "insufficient_free_capital",
+              "0x027da7571806cfb7f4bc5f6c6610131f64000b00000000000000000000000600": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": "insufficient_free_capital",
+              "0x02d841c3ca08e965abb44f51c172b441ad000b00000000000000000000000500": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000": "insufficient_free_capital"
+            }
+          },
+          "next_minute_sweep_samples": [
+            {
+              "cid": "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500",
+              "pair_received_utc": "2026-12-01T10:00:12.215+00:00",
+              "age_ms": 17785,
+              "raw_model_reward_usd": 0.003922310957401998
+            }
+          ],
+          "next_minute_quotes": [
+            {
+              "cid": "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.41,
+                0.53
+              ]
+            }
+          ],
+          "next_minute_raw_model_sample_usd": 0.003922310957401998
+        },
+        "O": {
+          "closed_hour_events": {
+            "markout": 4
+          },
+          "old_fill_markouts": [
+            {
+              "fill_id": 18,
+              "due_utc": "2026-12-01T09:21:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": -1.1
+            },
+            {
+              "fill_id": 19,
+              "due_utc": "2026-12-01T09:23:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": -4.5
+            },
+            {
+              "fill_id": 20,
+              "due_utc": "2026-12-01T09:24:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": 1.4
+            },
+            {
+              "fill_id": 21,
+              "due_utc": "2026-12-01T09:43:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": -0.5
+            }
+          ],
+          "inventory_before_0900": {
+            "markets": 14,
+            "cost_usd": 172.2,
+            "marked_pnl_usd": -31.96,
+            "free_usd": 7.2
+          },
+          "inventory_at_0959_end": {
+            "markets": 14,
+            "cost_usd": 172.2,
+            "marked_pnl_usd": -36.6,
+            "free_usd": 27.8
+          },
+          "raw_model_reward_change_in_hour": 0.0,
+          "next_minute_additionally_reserved_at_refresh_usd": 20.0,
+          "next_minute_admission": {
+            "counts": {
+              "quoted": 1,
+              "insufficient_free_capital": 9
+            },
+            "reasons_by_market": {
+              "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500": "quoted",
+              "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": "insufficient_free_capital",
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": "insufficient_free_capital",
+              "0x0240b66caac6421c1777e768b0b5c44f3c000b00000000000000000000000700": "insufficient_free_capital",
+              "0x0291ec9b9adcb34178c4c5b71e30974ea5000b00000000000000000000000500": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": "insufficient_free_capital",
+              "0x027da7571806cfb7f4bc5f6c6610131f64000b00000000000000000000000600": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": "insufficient_free_capital",
+              "0x02d841c3ca08e965abb44f51c172b441ad000b00000000000000000000000500": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000": "insufficient_free_capital"
+            }
+          },
+          "next_minute_sweep_samples": [
+            {
+              "cid": "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500",
+              "pair_received_utc": "2026-12-01T10:00:12.215+00:00",
+              "age_ms": 17785,
+              "raw_model_reward_usd": 0.003922310957401998
+            }
+          ],
+          "next_minute_quotes": [
+            {
+              "cid": "0x02fba4f003020ab18fdd9ba9188d8851a2000b00000000000000000000000500",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.41,
+                0.53
+              ]
+            }
+          ],
+          "next_minute_raw_model_sample_usd": 0.003922310957401998
+        }
+      },
+      "unmatched_market_minutes": 0,
+      "sha256_of_ordered_closed_hour_ledger_audits": "f4c4ffa889cfa6fb017dc5b767130a0dd90e59e912a59ca95c917631e579e805"
+    },
+    "B": {
+      "closed_hour": {
+        "decisions": 60,
+        "accounted_minutes": 60,
+        "decision_states": {
+          "sealed": 60
+        },
+        "selection_inputs": {
+          "empty_roster": 60
+        },
+        "empty_roster_minutes": 60,
+        "confirmed_zero_placement_minutes": 60,
+        "rank_minutes": {
+          "2026-12-01T09:00:00.000+00:00": 60
+        },
+        "models": {
+          "P": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          },
+          "O": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          }
+        }
+      },
+      "first_minute": {
+        "state": "sealed",
+        "observed_utc": "2026-12-01T09:59:56.931+00:00",
+        "decision_sha256": "c0e3bb2548004035127ae400538512f3e4cb51f36d753b620fd2646b333cd767",
+        "intent_sha256": "cfb0b1e6c8d39e5267c6a0bf844b0143f8cffc4592788b672e16a0cb9aedc1b2",
+        "intent_persisted_utc": "2026-12-01T09:59:56.931+00:00",
+        "source_minute_utc": "2026-12-01T09:58:00.000+00:00",
+        "roster_count": 10,
+        "priced_rows": 10,
+        "eligible_rows": 10,
+        "roster": [
+          "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000",
+          "0x5a08dbcad3a3bdea6a6c40d244bd521367c9b6b2641ddfe8de60deed6a3cecaa",
+          "0x012e2c8035616787dcffc573329e29e304000000000000000000000000000000",
+          "0x018e37557428436cc737f188cfbd235a4e000000000000000000000000000000",
+          "0x01bd365e779a25e9e63fee7711464c2d20000000000000000000000000000000",
+          "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000"
+        ],
+        "accounted_models": {
+          "P": {
+            "quote_reserve_by_market_usd": {
+              "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": 20.0,
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": 20.0,
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": 20.0
+            },
+            "total_placed_reserve_usd": 60.0,
+            "end_locked_usd": 184.6,
+            "end_free_usd": 15.400000000000006,
+            "end_inventory_cost_usd": 124.60000000000001,
+            "placements": 3,
+            "fills": 0,
+            "known_reward_samples": 3,
+            "unknown_reward_samples": 0
+          },
+          "O": {
+            "quote_reserve_by_market_usd": {
+              "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": 20.0,
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": 20.0,
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": 20.0
+            },
+            "total_placed_reserve_usd": 60.0,
+            "end_locked_usd": 199.0,
+            "end_free_usd": 1.0,
+            "end_inventory_cost_usd": 139.0,
+            "placements": 3,
+            "fills": 0,
+            "known_reward_samples": 3,
+            "unknown_reward_samples": 0
+          }
+        },
+        "source_list_complete": true,
+        "eligible_in_source": 208,
+        "source_finished_utc": "2026-12-01T09:58:47.634+00:00",
+        "source_minute_sha256": "c3a3a495c7a7f306ec14ba6c5b3d9ca6c5776a9fb8308fc4ee4957ae279a9c1a",
+        "selected_market_slugs": {
+          "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": "will-chinas-monthly-inflation-increase-by-0pt0-in-november-20261209",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": "vote-of-confidence-in-knesset-by-december-6-2026",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-20m-and-22pt5m",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-between-22pt5m-and-25m",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000": "will-the-hunger-games-sunrise-on-the-reaping-3rd-weekend-box-office-be-less-than-20m",
+          "0x5a08dbcad3a3bdea6a6c40d244bd521367c9b6b2641ddfe8de60deed6a3cecaa": "will-chinas-cpi-increase-by-0pt4-over-the-12-month-period-ending-in-november-2026",
+          "0x012e2c8035616787dcffc573329e29e304000000000000000000000000000000": "usd1-delisted-by-major-exchange-by-december-31-2026",
+          "0x018e37557428436cc737f188cfbd235a4e000000000000000000000000000000": "wlfi-delisted-by-major-exchange-by-march-31-2027",
+          "0x01bd365e779a25e9e63fee7711464c2d20000000000000000000000000000000": "wlfi-delisted-by-major-exchange-by-december-31-2026",
+          "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000": "coinbase-delists-wlfi-by-march-31-2027"
+        }
+      },
+      "models": {
+        "P": {
+          "closed_hour_events": {
+            "markout": 1
+          },
+          "old_fill_markouts": [
+            {
+              "fill_id": 13,
+              "due_utc": "2026-12-01T09:23:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": -4.5
+            }
+          ],
+          "inventory_before_0900": {
+            "markets": 12,
+            "cost_usd": 124.6,
+            "marked_pnl_usd": -19.71,
+            "free_usd": 14.8
+          },
+          "inventory_at_0959_end": {
+            "markets": 12,
+            "cost_usd": 124.6,
+            "marked_pnl_usd": -34.85,
+            "free_usd": 75.4
+          },
+          "raw_model_reward_change_in_hour": 0.0,
+          "next_minute_additionally_reserved_at_refresh_usd": 60.0,
+          "next_minute_admission": {
+            "counts": {
+              "remaining_side_outside_band": 1,
+              "quoted": 3,
+              "insufficient_free_capital": 6
+            },
+            "reasons_by_market": {
+              "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000": "remaining_side_outside_band",
+              "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": "quoted",
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": "quoted",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": "quoted",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000": "insufficient_free_capital",
+              "0x5a08dbcad3a3bdea6a6c40d244bd521367c9b6b2641ddfe8de60deed6a3cecaa": "insufficient_free_capital",
+              "0x012e2c8035616787dcffc573329e29e304000000000000000000000000000000": "insufficient_free_capital",
+              "0x018e37557428436cc737f188cfbd235a4e000000000000000000000000000000": "insufficient_free_capital",
+              "0x01bd365e779a25e9e63fee7711464c2d20000000000000000000000000000000": "insufficient_free_capital"
+            }
+          },
+          "next_minute_sweep_samples": [
+            {
+              "cid": "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788",
+              "pair_received_utc": "2026-12-01T10:00:12.613+00:00",
+              "age_ms": 17387,
+              "raw_model_reward_usd": 0.03952991452991452
+            },
+            {
+              "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "pair_received_utc": "2026-12-01T10:00:12.613+00:00",
+              "age_ms": 17387,
+              "raw_model_reward_usd": 0.06944444444444445
+            },
+            {
+              "cid": "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100",
+              "pair_received_utc": "2026-12-01T10:00:12.215+00:00",
+              "age_ms": 17785,
+              "raw_model_reward_usd": 0.04236111111111111
+            }
+          ],
+          "next_minute_quotes": [
+            {
+              "cid": "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.68,
+                0.27
+              ]
+            },
+            {
+              "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.13,
+                0.79
+              ]
+            },
+            {
+              "cid": "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.49,
+                0.44
+              ]
+            }
+          ],
+          "next_minute_raw_model_sample_usd": 0.15133547008547008
+        },
+        "O": {
+          "closed_hour_events": {
+            "markout": 1
+          },
+          "old_fill_markouts": [
+            {
+              "fill_id": 15,
+              "due_utc": "2026-12-01T09:23:00.000+00:00",
+              "horizon_minutes": 120,
+              "marked_pnl_usd": -4.5
+            }
+          ],
+          "inventory_before_0900": {
+            "markets": 14,
+            "cost_usd": 139.0,
+            "marked_pnl_usd": -19.11,
+            "free_usd": 0.4
+          },
+          "inventory_at_0959_end": {
+            "markets": 14,
+            "cost_usd": 139.0,
+            "marked_pnl_usd": -33.85,
+            "free_usd": 61.0
+          },
+          "raw_model_reward_change_in_hour": 0.0,
+          "next_minute_additionally_reserved_at_refresh_usd": 60.0,
+          "next_minute_admission": {
+            "counts": {
+              "remaining_side_outside_band": 1,
+              "quoted": 3,
+              "insufficient_free_capital": 6
+            },
+            "reasons_by_market": {
+              "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000": "remaining_side_outside_band",
+              "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788": "quoted",
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": "quoted",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100": "quoted",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": "insufficient_free_capital",
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000000": "insufficient_free_capital",
+              "0x5a08dbcad3a3bdea6a6c40d244bd521367c9b6b2641ddfe8de60deed6a3cecaa": "insufficient_free_capital",
+              "0x012e2c8035616787dcffc573329e29e304000000000000000000000000000000": "insufficient_free_capital",
+              "0x018e37557428436cc737f188cfbd235a4e000000000000000000000000000000": "insufficient_free_capital",
+              "0x01bd365e779a25e9e63fee7711464c2d20000000000000000000000000000000": "insufficient_free_capital"
+            }
+          },
+          "next_minute_sweep_samples": [
+            {
+              "cid": "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788",
+              "pair_received_utc": "2026-12-01T10:00:12.613+00:00",
+              "age_ms": 17387,
+              "raw_model_reward_usd": 0.03952991452991452
+            },
+            {
+              "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "pair_received_utc": "2026-12-01T10:00:12.613+00:00",
+              "age_ms": 17387,
+              "raw_model_reward_usd": 0.06944444444444445
+            },
+            {
+              "cid": "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100",
+              "pair_received_utc": "2026-12-01T10:00:12.215+00:00",
+              "age_ms": 17785,
+              "raw_model_reward_usd": 0.04236111111111111
+            }
+          ],
+          "next_minute_quotes": [
+            {
+              "cid": "0x5977824450cb58539c60a7c681aa472ed13b5f52746826fa859ea4fe4ebbe788",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.68,
+                0.27
+              ]
+            },
+            {
+              "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.13,
+                0.79
+              ]
+            },
+            {
+              "cid": "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000100",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 20.0,
+              "prices": [
+                0.49,
+                0.44
+              ]
+            }
+          ],
+          "next_minute_raw_model_sample_usd": 0.15133547008547008
+        }
+      },
+      "unmatched_market_minutes": 0,
+      "sha256_of_ordered_closed_hour_ledger_audits": "754ed80709e06a6ae6102fa8a28e676e30ea08f2cbf78935383a8c35f032320c"
+    },
+    "V": {
+      "closed_hour": {
+        "decisions": 60,
+        "accounted_minutes": 60,
+        "decision_states": {
+          "sealed": 60
+        },
+        "selection_inputs": {
+          "empty_roster": 60
+        },
+        "empty_roster_minutes": 60,
+        "confirmed_zero_placement_minutes": 60,
+        "rank_minutes": {
+          "2026-12-01T09:00:00.000+00:00": 60
+        },
+        "models": {
+          "P": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          },
+          "O": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          }
+        },
+        "marks_on_fills_before_hour": []
+      },
+      "first_minute": {
+        "state": "sealed",
+        "observed_utc": "2026-12-01T09:59:56.935+00:00",
+        "decision_sha256": "63a084b63f4e35e70b72964c7289a3b32fb1daa195ab04eafffb9aa919a83d13",
+        "intent_sha256": "0108c10560cf59d553194ac37fe90dbf053a57da46b4e9b040a1a3210d206f95",
+        "intent_persisted_utc": "2026-12-01T09:59:56.935+00:00",
+        "source_minute_utc": "2026-12-01T09:58:00.000+00:00",
+        "roster_count": 4,
+        "priced_rows": 4,
+        "eligible_rows": 4,
+        "roster": [
+          "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+          "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15"
+        ],
+        "v_extreme_mids": 2643,
+        "v_eligible_at_selection": 20,
+        "source_finished_utc": "2026-12-01T09:58:47.634+00:00",
+        "selected_midpoints": {
+          "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1": 0.07,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 0.0915,
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 0.926,
+          "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15": 0.0855
+        },
+        "accounted_models": {
+          "P": {
+            "quote_reserve_by_market_usd": {
+              "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1": 50.0,
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 50.0,
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 50.0,
+              "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15": 50.0
+            },
+            "total_placed_reserve_usd": 200.0,
+            "end_locked_usd": 200.0,
+            "end_free_usd": 0.0,
+            "end_inventory_cost_usd": 0.0,
+            "placements": 4,
+            "fills": 0,
+            "known_reward_samples": 4,
+            "unknown_reward_samples": 0
+          },
+          "O": {
+            "quote_reserve_by_market_usd": {
+              "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1": 50.0,
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 50.0,
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 50.0
+            },
+            "total_placed_reserve_usd": 150.0,
+            "end_locked_usd": 168.0,
+            "end_free_usd": 32.0,
+            "end_inventory_cost_usd": 18.0,
+            "placements": 3,
+            "fills": 0,
+            "known_reward_samples": 3,
+            "unknown_reward_samples": 0
+          }
+        },
+        "source_list_complete": true,
+        "eligible_in_source": 20,
+        "source_minute_sha256": "c3a3a495c7a7f306ec14ba6c5b3d9ca6c5776a9fb8308fc4ee4957ae279a9c1a",
+        "selected_market_slugs": {
+          "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1": "pedro-snchez-out-as-pm-of-spain-by-december-31-2026",
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": "will-yang-mills-be-the-next-millennium-prize-problem-solved-by-ai",
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": "next-israeli-government-formed-by-june-30-2027",
+          "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15": "will-the-hodge-conjecture-be-the-next-millennium-prize-problem-solved-by-ai"
+        }
+      },
+      "models": {
+        "P": {
+          "closed_hour_events": {},
+          "old_fill_markouts": [],
+          "inventory_before_0900": {
+            "markets": 0,
+            "cost_usd": 0.0,
+            "marked_pnl_usd": 0.0,
+            "free_usd": 200.0
+          },
+          "inventory_at_0959_end": {
+            "markets": 0,
+            "cost_usd": 0.0,
+            "marked_pnl_usd": 0.0,
+            "free_usd": 200.0
+          },
+          "raw_model_reward_change_in_hour": 0.0,
+          "next_minute_additionally_reserved_at_refresh_usd": 200.0,
+          "next_minute_admission": {
+            "counts": {
+              "quoted": 4
+            },
+            "reasons_by_market": {
+              "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1": "quoted",
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": "quoted",
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": "quoted",
+              "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15": "quoted"
+            }
+          },
+          "next_minute_sweep_samples": [
+            {
+              "cid": "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+              "pair_received_utc": "2026-12-01T10:00:10.664+00:00",
+              "age_ms": 19336,
+              "raw_model_reward_usd": 0.0026240702394327645
+            },
+            {
+              "cid": "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+              "pair_received_utc": "2026-12-01T10:00:11.844+00:00",
+              "age_ms": 18156,
+              "raw_model_reward_usd": 0.0008934321633609288
+            },
+            {
+              "cid": "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "pair_received_utc": "2026-12-01T10:00:10.664+00:00",
+              "age_ms": 19336,
+              "raw_model_reward_usd": 0.0015444368032348668
+            },
+            {
+              "cid": "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+              "pair_received_utc": "2026-12-01T10:00:12.613+00:00",
+              "age_ms": 17387,
+              "raw_model_reward_usd": 0.0005600679560839495
+            }
+          ],
+          "next_minute_quotes": [
+            {
+              "cid": "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 50.0,
+              "prices": [
+                0.06,
+                0.92
+              ]
+            },
+            {
+              "cid": "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 50.0,
+              "prices": [
+                0.069,
+                0.886
+              ]
+            },
+            {
+              "cid": "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 50.0,
+              "prices": [
+                0.904,
+                0.051
+              ]
+            },
+            {
+              "cid": "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 50.0,
+              "prices": [
+                0.063,
+                0.891
+              ]
+            }
+          ],
+          "next_minute_raw_model_sample_usd": 0.005622007162112509
+        },
+        "O": {
+          "closed_hour_events": {},
+          "old_fill_markouts": [],
+          "inventory_before_0900": {
+            "markets": 1,
+            "cost_usd": 18.0,
+            "marked_pnl_usd": -7.8,
+            "free_usd": 182.0
+          },
+          "inventory_at_0959_end": {
+            "markets": 1,
+            "cost_usd": 18.0,
+            "marked_pnl_usd": -7.8,
+            "free_usd": 182.0
+          },
+          "raw_model_reward_change_in_hour": 0.0,
+          "next_minute_additionally_reserved_at_refresh_usd": 150.0,
+          "next_minute_admission": {
+            "counts": {
+              "quoted": 3,
+              "insufficient_free_capital": 1
+            },
+            "reasons_by_market": {
+              "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1": "quoted",
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": "quoted",
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": "quoted",
+              "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15": "insufficient_free_capital"
+            }
+          },
+          "next_minute_sweep_samples": [
+            {
+              "cid": "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+              "pair_received_utc": "2026-12-01T10:00:10.664+00:00",
+              "age_ms": 19336,
+              "raw_model_reward_usd": 0.0026240702394327645
+            },
+            {
+              "cid": "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+              "pair_received_utc": "2026-12-01T10:00:11.844+00:00",
+              "age_ms": 18156,
+              "raw_model_reward_usd": 0.0008934321633609288
+            },
+            {
+              "cid": "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "pair_received_utc": "2026-12-01T10:00:10.664+00:00",
+              "age_ms": 19336,
+              "raw_model_reward_usd": 0.0015444368032348668
+            }
+          ],
+          "next_minute_quotes": [
+            {
+              "cid": "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 50.0,
+              "prices": [
+                0.06,
+                0.92
+              ]
+            },
+            {
+              "cid": "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 50.0,
+              "prices": [
+                0.069,
+                0.886
+              ]
+            },
+            {
+              "cid": "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "outcome_sides": [
+                true,
+                true
+              ],
+              "size": 50.0,
+              "prices": [
+                0.904,
+                0.051
+              ]
+            }
+          ],
+          "next_minute_raw_model_sample_usd": 0.00506193920602856
+        }
+      },
+      "unmatched_market_minutes": 0,
+      "sha256_of_ordered_closed_hour_ledger_audits": "ee2a78632297a8f470af84d4a9ef444b8aa64e6be2ec8dead28dba75ef6de550"
+    }
+  },
+  "public_first_minute_sha256": "6743dae0ef9be6b328899edf9557ba472d27754a9214a0edf024025f4b014500",
+  "trade_tape_sealed_utc": {
+    "2026-12-01T09:59:00.000+00:00": "2026-12-01T10:04:57.694+00:00",
+    "2026-12-01T10:00:00.000+00:00": "2026-12-01T10:04:57.694+00:00"
+  }
+}

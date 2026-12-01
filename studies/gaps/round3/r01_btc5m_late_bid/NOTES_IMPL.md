@@ -186,3 +186,52 @@ Looked at on that hour: the parquet schema, the event types, the `side` field. N
 ## Addendum C, correction of time labels (clock from `date -u`)
 Addendum A was written at 01:25 UTC, Addendum B at about 01:28 UTC (its label "01:38" is wrong; I had not read the clock).
 Neither the labels nor anything else in them changes content. The restarted run began at 01:28 UTC.
+
+## After the restart (second executor; clock from `date -u`)
+Nothing below changes a threshold, a check, an order or a fill of the frozen notes. `NOTES_IMPL.frozen.md` is not edited
+(its content ends with Addendum A; Addenda B and C above are in NOTES_IMPL.md only and were written by the first executor).
+
+- 01:35 UTC takeover. `date -u` at the start 01:35:11; sha256 of `protocol.md` `ceec7eddcf723c4cfeac2de15c60ec16d7125ce6b332eb5a3af89d62695650fb`,
+  of `round2/COMMON.md` `127c04a62d3a02612e1f2a469841832defd7fe1bbc3c6842a8d13c495071bbe8`.
+- State found: 10 hours with an `ok` status line and a complete per-hour record in `dec/` (the record is written with
+  write-to-temp and rename, so a record is whole or absent). The 11th hour (2026-11-09T01) had a finished extract
+  (`ext/*.pkl`, written with temp and rename) but no `ok` status line, i.e. its sim step was cut by the restart; the extract was
+  deleted and the hour was downloaded and processed again from the start (reading no half-written file). The first executor's
+  `out/*` tables, `summary.json` and `analysis.pkl` (written 01:30 from the first 4 hours) are not used; `analyze.py` overwrites
+  them when the whole run is done.
+- I read `driver.py`, `fetch_hour.sh`, `hours.py`, `hour_markets.py`, `extract3.py`, `book.py`, `sim.py`, `analyze.py` against the
+  protocol and items 1-25 above before reusing them. No decision differs from the frozen notes. Things checked on the stored
+  data of the 10 finished hours and on one extract (2026-09-28T11, copied before its deletion): every placed order so far has
+  an EMPTY displayed ask side of the leader (recorded `best_ask` = 1.0 = empty, as the replay shows), the displayed bid queue Q at
+  0.990 is 3,000-200,000 shares, and the volume of SELL prints at <= 0.99 after T is a few thousand shares at most; so "no
+  fill" is what the rule gives with a queue, not a bug of the fill code (one independent look at the tape of that hour agrees:
+  the largest sum of SELL prints at <= 0.99 in [t1 - 30 s, t1 + 20 s] of a window was 2,368 shares, against queues of 20,000+).
+  The final numbers are what `analyze.py` gives; this paragraph is not a result.
+- Info-only addition to `sim.py` at 01:38 UTC, effective for hours processed after that moment (the in-flight hour at 01:38:35
+  may be either): the side check also keeps the counters `zone_*` = the same exact-match test on stored-token trades received in
+  [t1 - 30 s, t1 + 120 s] at price >= 0.98 or <= 0.02 (the trades that can fill our orders). The decision counters (`taker_*`,
+  `resting_*`) are computed by the same code as before and unchanged. The hours without the `zone_*` counters are listed in
+  results.md; the zone rate is information only and decides nothing. The previous `sim.py` is not kept in the study folder.
+  The 95% condition stays as frozen in item 17 (all stored-token trades, all processed hours).
+- Memory: a sampler logs the total RSS of driver, extract and sim every 3 s in `data/r01_btc5m_late_bid/logs/rss.log`;
+  the highest value seen is reported in results.md (limit 2.5 GB). Downloads: only hours of the sample, one at a time; the
+  first-start copies in `superseded_first_start/` stay where they are and are not read.
+- Second info-only addition to `sim.py` at 01:41 UTC: per placed order `hit_vol` = taker-side volume at or through our price in
+  [T, planned cancel) (the same trade filter as the fills; no change to fills). Present for the 21 hours processed after
+  01:41:27; `extra_tables.py` writes `out/queue_vs_hit_volume_200usd.csv` from them. Both additions were compiled and used
+  by the driver without a failed hour (0 `process_failed` lines in `logs/status.jsonl`).
+- The driver ran the remaining 28 hours plus the redone 2026-11-09T01 (29 archive hours, one at a time, 01:36-01:54 UTC);
+  `analyze.py` ran at 01:54 UTC on 39 processed hours (the 40th tag, 2026-11-30T20, is `no_binance` as decided before the
+  first download). Highest RSS of the sampled process tree (driver, extract3, sim): 2,331 MB at 01:41:33 (limit 2.5 GB).
+- Audit at 01:55-01:59 UTC: 4 archive hours were downloaded again for `audit_fills.py` (2026-08-25T06, 2026-10-22T11,
+  2026-11-01T12, 2026-11-09T16; they are the hours of the 5 filled orders; each extracted with `extract3.py`, raw hour
+  deleted right after extraction, extracts deleted after the audit). My downloads in total: 29 + 4 = 33 archive hours.
+  The audit extracts were not RSS-sampled (extract3 alone, as in the driver); the four audit extracts together were about
+  1.2 GB on disk at their peak (limit 1.5 GB of new files).
+- Cosmetic edit at 02:00 UTC: absolute repository paths in `analyze.py`, `driver.py`, `sim.py` replaced by paths relative to
+  the script; `analyze.py` re-run gave a byte-identical `summary.json`.
+- `results.md` is generated by `make_results.py` from `out/`, `analysis.pkl` and the audit outputs; `extra_tables.py` and
+  `audit_fills.py` are the two extra scripts. Requests: only `huggingface.co` (tree listing and file resolve) and its
+  redirect target `us.aws.cdn.hf.co` (archive host, on the allowed list of round2/COMMON.md); no robots.txt needed for it by
+  that list; no 403, no 429 seen in the second executor's downloads.
+- End of work: `date -u` 2026-12-01 02:03:47 UTC; sha256 of protocol.md `ceec7eddcf723c4cfeac2de15c60ec16d7125ce6b332eb5a3af89d62695650fb` and of round2/COMMON.md `127c04a62d3a02612e1f2a469841832defd7fe1bbc3c6842a8d13c495071bbe8` (both equal to the values at the start, 01:35:11). Total wall clock of the run from 01:14:51 UTC: about 50 minutes; the second executor from 01:35.

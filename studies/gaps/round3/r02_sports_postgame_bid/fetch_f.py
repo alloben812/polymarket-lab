@@ -40,7 +40,7 @@ for rank, tag in enumerate(plan, 1):
         need = [f"{tag}.opening_state.parquet"]
         for n in names:
             for s in stems:
-                if n == f"{tag}.{s}.parquet" or (n.startswith(f"{tag}.{s}.p") and n.endswith(".parquet") and "provenance" not in n and n[len(tag) + len(s) + 2:-8].isdigit()):
+                if n == f"{tag}.{s}.parquet" or (n.startswith(f"{tag}.{s}.p") and n.endswith(".parquet") and "provenance" not in n and n[len(tag) + len(s) + 3:-8].isdigit()):
                     need.append(n)
         good = bool(names)
         for n in need:

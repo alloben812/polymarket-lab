@@ -108,3 +108,32 @@ Part F archive hours were already being fetched and extracted and the universe/c
   needed); User-Agent research-probe/1.0; >= 2.05 s between requests per host across my processes (lock file); 429: pause 90 s; 403: final for the host. Every request is logged in
   `data/r02_sports_postgame_bid/requests.log` (counts in results.md). Downloads one at a time; raw hours deleted right after extraction.
 - One analysis process; the fetch driver and the tape driver run as background helpers (they hold no large data); memory kept under 2.5 GB in total.
+
+## After the restart (second executor, started 2026-12-01 01:35 UTC; written before any deciding number was computed; NOTES_IMPL.frozen.md is unchanged)
+
+State found: 40 Part F hours fetched and extracted, stage-1 events computed for all 85 Part S hours and the 40 Part F hours, 50-print taker-side check done
+(`out/check_taker_side.csv`: 14 of 14 SELL prints with a known bid sit at the bid, none at the ask; BUY prints sit at the ask or the book was untracked, so the field is
+the taker side and the eligible rule stays as in section 5), 37 data-API tapes fetched (20 validation markets first), `final.py` an unfinished draft (never run to the end; not used).
+No deciding number existed. What I changed or decided:
+
+1. **Bug found in `fetch_f.py` (a deviation of the first executor's code from section 2 of the frozen notes).** The split-part test `n[len(tag)+len(s)+2:-8].isdigit()` never matched
+   `<tag>.sports.p1.parquet`, so hours whose sports file is split were extracted without their tennis/NBA/NFL/soccer rows. Three of the 40 hours were affected
+   (2026-11-11T02, 2026-11-14T22, 2026-11-19T01). Fixed (offset +3), those three hours were fetched again in full, extracted again and their stage-1 events recomputed; the old
+   extracts and event files are kept under `data/r02_sports_postgame_bid/superseded_split_bug/` and are not used. The other 37 hours had no split parts in their listing (checked on all 40 listings).
+   All archive requests of the redo are in `requests.log`.
+2. **Stage-1 code is reused unchanged** (`events.py`, `lib.py`, `net.py`). I read it against section 3-5: replay agrees with the recorded best_bid_ask at q wherever a recorded row exists
+   (checked on all events: 4 disagreements in 2,621 comparisons, counted in results.md); one hour-extract of each part was re-run by hand for the frozen-later count (0 prints without a book-type row in 600 s: confirmed on three hours).
+3. **Stage 2 is `sim2.py` (new)**, replacing the draft `final.py`. Rules as in sections 5-6, with these completions:
+   - *Cash model of the account:* cash starts at 200; an order reserves B at t0; at the order end B - cost returns; at gamma closedTime the payout (filled shares if won, 0 if lost) returns. So free capital
+     includes realised gains and losses (the draft ignored them). An order whose end is <= t0 (market closed before the order) cannot be placed: it reserves nothing and fills nothing; counted and reported.
+   - *Data-API tape is fetched lazily:* a tape is requested only for an event that some account (any of the 8 cells) takes an order on and whose order can end after h1. The accounts are re-run after each fetch round until
+     no taken order lacks a tape (fixpoint). Events that no account takes need no tape, so no fills are needed for them; the "all placed orders" fill statistics use archive prints inside the coverage only (labelled as such).
+     The 20 validation markets are the first 20 in sha1 order of the condition id among alive events with >= 5 archive prints, recomputed on the final event set; missing tapes are fetched back to h0.
+   - *Match check:* a trade matches on archive venue `timestamp` within 2 s (not receive time), same token and price or the other token at 1 - price, size within 1e-3 relative. The side of the print is compared as well and reported (not part of the 90% rule).
+   - *Pairs rule* is applied to the API trades as well (block times are whole seconds; within 1 s).
+   - *A tape that could not be fetched or hit the 80-page cap before reaching h1* leaves the order right-censored at the data it has; counted ("partial").
+   - *D3 scaling* S: 1,218 / 85 processed hours / S days; F: 2,365 / 40 / F days (first to last candidate hour of each list), as in section 6.
+4. **Information variants** (hold 120 s and 900 s, threshold 0.970 and 0.990): stage 1 is re-run with the changed constant into separate event folders; reported: events, alive events, wrong-reading rate, and D3 at 50 USD on archive prints inside the coverage only
+   (order end censored at h1, no API tape), next to the same archive-only number for the base rule. They are not part of the verdict.
+5. **Clock:** the budget is counted from the launch of the run (01:15 UTC), the conservative reading, not from my start: fetching and computing stop at 02:55 UTC at the latest, write-up after that.
+6. Not done unless time allows (reported as not done in results.md): the account on all events including not-alive ones (information).

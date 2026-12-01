@@ -6,7 +6,7 @@ import sys, os, json, pickle, math
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, "/home/user/polymarket-lab")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..")))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pmlab import fair
 from pmlab.px import Px
@@ -158,29 +158,30 @@ for mk in MK:
     pay_ms = (rq + 60000) if rq is not None else (t1 + 600 - h0) * 1000
     W["pay_ms"] = pay_ms
 
-    # side check on all stored-token trades of the market
+    # side check on all stored-token trades of the market (After the restart: also the info-only counters "zone_*": trades received
+    # in [t1 - 30 s, t1 + 120 s] at price >= 0.98 or <= 0.02; nothing decided uses them)
     for rt, p, z, sd in zip(tc_rt, tc_p, tc_z, tc_side):
         bids, asks = Bs.at_inc(int(rt) - 1)
         bb = max(bids) if bids else None; bk = min(asks) if asks else None
+        inzone = ((t1 - 30 - h0) * 1000 <= rt <= (t1 + 120 - h0) * 1000) and (p >= 0.98 - EPS or p <= 0.02 + EPS)
         for hyp in ("taker", "resting"):
             if hyp == "taker":
                 ref = bb if sd == "SELL" else bk
             else:
                 ref = bk if sd == "SELL" else bb
-            key = f"{hyp}_{sd}"
-            c = side_cnt.setdefault(key, {"n": 0, "empty": 0, "exact": 0, "tick1": 0, "notwrong": 0})
-            c["n"] += 1
-            if ref is None:
-                c["empty"] += 1; continue
-            if abs(p - ref) < EPS:
-                c["exact"] += 1
-            if abs(p - ref) < 0.0105 + EPS:
-                c["tick1"] += 1
-            # taker hypothesis, "not on the wrong side of the other best": SELL: p <= best ask ; BUY: p >= best bid
-            if hyp == "taker":
-                other = bk if sd == "SELL" else bb
-                if other is None or (p <= other + EPS if sd == "SELL" else p >= other - EPS):
-                    c["notwrong"] += 1
+            for key in ([f"{hyp}_{sd}", f"zone_{hyp}_{sd}"] if inzone else [f"{hyp}_{sd}"]):
+                c = side_cnt.setdefault(key, {"n": 0, "empty": 0, "exact": 0, "tick1": 0, "notwrong": 0})
+                c["n"] += 1
+                if ref is None:
+                    c["empty"] += 1; continue
+                if abs(p - ref) < EPS:
+                    c["exact"] += 1
+                if abs(p - ref) < 0.0105 + EPS:
+                    c["tick1"] += 1
+                if hyp == "taker":
+                    other = bk if sd == "SELL" else bb
+                    if other is None or (p <= other + EPS if sd == "SELL" else p >= other - EPS):
+                        c["notwrong"] += 1
 
     # descriptive only (no decision uses it): rows of the OTHER token near the decided prices in the order window, in Up terms
     oth = tcm_all[tcm_all.a != a]
@@ -352,6 +353,12 @@ for mk in MK:
                             row.update(fills=fl, cancel_ms=tfull, cancel_reason="full")
                         else:
                             row.update(fills=fl, cancel_ms=int(cancel_t), cancel_reason=reason_t)
+                        # After the restart, info only: taker-side volume at or through our price in [T, planned cancel)
+                        _lo = int(np.searchsorted(tc_rt, T_ms, side="right")); _hi = int(np.searchsorted(tc_rt, cancel_t, side="left"))
+                        _pp = tc_p[_lo:_hi]
+                        _lv = pr if side == "Up" else lvl
+                        _hit = (tc_side[_lo:_hi] == want_side) & ((np.abs(_pp - _lv) < EPS) | ((_pp < pr - EPS) if side == "Up" else (_pp > lvl + EPS)))
+                        row["hit_vol"] = float(tc_z[_lo:_hi][_hit].sum())
                         if mg == 5.0:
                             fo, tfo, _ = run(True, cancel_t)
                             row["fills_opt"] = fo

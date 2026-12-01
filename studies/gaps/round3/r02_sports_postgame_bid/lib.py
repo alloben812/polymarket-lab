@@ -6,7 +6,7 @@ SIX_H = 6 * 3600000
 def load_events():
     """all stage-1 events of both parts, one per market (the earliest q within a part), plus hour summaries"""
     evs, summ = [], []
-    for f in sorted(glob.glob(D + "ev/*.pkl.gz")):
+    for f in sorted(glob.glob(D + os.environ.get("R02_EVDIR", "ev") + "/*.pkl.gz")):
         d = pickle.load(gzip.open(f, "rb"))
         summ.append(d["summary"]); evs += d["events"]
     best = {}

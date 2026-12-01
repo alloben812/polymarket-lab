@@ -7,7 +7,8 @@ sys.path.insert(0, HERE)
 from hours import ordered_tags
 D = sys.argv[1]
 RAW, EXT, DEC, LOG = (os.path.join(D, x) for x in ("raw", "ext", "dec", "logs"))
-LEAD = "/home/user/polymarket-lab/data/leads_archive_replay/lead1"
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+LEAD = os.path.join(REPO, "data", "leads_archive_replay", "lead1")
 NPZ = LEAD + "/btc1s.npz," + LEAD + "/btc1s_1130.npz"
 ST = os.path.join(LOG, "status.jsonl")
 SKIP = {"2026-11-30T20": "no Binance closes on disk after 2026-11-30 19:09:59 (NOTES_IMPL, sample section)"}

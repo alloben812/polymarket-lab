@@ -5,8 +5,9 @@ import numpy as np
 
 D, S = sys.argv[1], sys.argv[2]
 OUT = os.path.join(S, "out"); os.makedirs(OUT, exist_ok=True)
-LEAD = "/home/user/polymarket-lab/data/leads_archive_replay/lead1"
-sys.path.insert(0, "/home/user/polymarket-lab")
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
+LEAD = os.path.join(REPO, "data", "leads_archive_replay", "lead1")
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..")))
 from pmlab.stats import wilson
 
 PRICES = [0.990, 0.991, 0.995, 0.999]

@@ -12,8 +12,10 @@ SDIR = os.path.abspath(HERE + "/../../../../data/soccer_follow_books") + "/"
 H = 3600000
 GMIN = {"soccer-top-ml": 105, "soccer-other-ml": 105, "soccer-intl-ml": 105, "nba-ml": 130, "nfl-ml": 180, "cfb-ml": 180, "tennis-ml": 60, "esports-dota2-ml": 60, "esports-cs2-ml": 60}
 PS = (9900, 9950, 9970, 9990)
-HOLD_MS, ALIVE_MS, FROZEN_MS, SIX_H = 300000, 120000, 600000, 6 * 3600000
-os.makedirs(D + "ev", exist_ok=True)
+HOLD_MS, ALIVE_MS, FROZEN_MS, SIX_H = int(os.environ.get("R02_HOLD_MS", 300000)), 120000, 600000, 6 * 3600000
+THR = int(os.environ.get("R02_THR", 9800))   # information variants only; the frozen rule is 300000 / 9800
+EVDIR = os.environ.get("R02_EVDIR", "ev")
+os.makedirs(D + EVDIR, exist_ok=True)
 
 
 def zone(p):
@@ -273,8 +275,8 @@ def process_market(hd, m, info, cid):
     snaps = sorted([b for b in snaps_all if b[3] == a_star], key=lambda b: (b[0], b[2]))
     T, BB, AK, nmsg, has_open = timeline(hd, a_star, pc_a, snaps)
     BBB = np.where(AK <= 1000, 10000 - AK, 0)
-    condA = (BB >= 9800) & ~(BBB >= 9800)
-    condB = (BBB >= 9800) & ~(BB >= 9800)
+    condA = (BB >= THR) & ~(BBB >= THR)
+    condB = (BBB >= THR) & ~(BB >= THR)
     res = hd.res.get(m)
     res_rt = res[0] if res else (1 << 60)
     cands = []
@@ -419,7 +421,7 @@ def run_hour(part, tag, U):
     summ["reasons"] = dict(summ["reasons"])
     summ["no_rows_but_open"] = None
     out = dict(summary=summ, events=evs)
-    with gzip.open(D + f"ev/{part}_{tag}.pkl.gz", "wb", compresslevel=3) as fh:
+    with gzip.open(D + f"{EVDIR}/{part}_{tag}.pkl.gz", "wb", compresslevel=3) as fh:
         pickle.dump(out, fh, protocol=4)
     return summ
 
@@ -436,7 +438,7 @@ if __name__ == "__main__":
         tags = sorted(os.path.basename(f)[:-7] for f in glob.glob(D + "exF/*.pkl.gz"))
     import time
     for tag in tags:
-        if os.path.exists(D + f"ev/{part}_{tag}.pkl.gz") and "--force" not in sys.argv:
+        if os.path.exists(D + f"{EVDIR}/{part}_{tag}.pkl.gz") and "--force" not in sys.argv:
             continue
         t = time.time()
         try:

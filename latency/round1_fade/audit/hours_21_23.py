@@ -58,14 +58,16 @@ def primary(hours, field):
     }, set(matches)
 
 
-def audit():
+def audit(
+    *, through=STOP, through_sha=FINAL_PREFIX, previous=20, previous_sha=PREFIX[20]
+):
     raw = (SOURCE / "fresh_hours.txt").read_bytes()
     if sha256(raw).hexdigest() != LIST_SHA:
         raise ValueError("Frozen order changed")
     order = raw.decode().splitlines()
     hours, receipts, seen_files = [], [], set()
     prefix = sha256()
-    for position, hour in enumerate(order[:STOP], 1):
+    for position, hour in enumerate(order[:through], 1):
         raw = (DATA / "round1_fade/hours" / f"{hour}.json").read_bytes()
         doc = json.loads(raw)
         if (
@@ -76,10 +78,10 @@ def audit():
             raise ValueError(f"Unqualified frozen receipt {position}")
         h = sha256(raw)
         prefix.update(h.digest())
-        if position == 20 and prefix.hexdigest() != PREFIX[20]:
-            raise ValueError("Published 20-hour receipt differs")
+        if position == previous and prefix.hexdigest() != previous_sha:
+            raise ValueError(f"Published {previous}-hour receipt differs")
         files = set(doc["provenance"]["files"])
-        if position > 20:
+        if position > previous:
             receipts.append(
                 dict(
                     position=position,
@@ -92,15 +94,15 @@ def audit():
             )
         seen_files.update(files)
         hours.append(doc)
-    if prefix.hexdigest() != FINAL_PREFIX:
-        raise ValueError("23-hour receipt differs")
+    if prefix.hexdigest() != through_sha:
+        raise ValueError(f"{through}-hour receipt differs")
     summary = summarize(hours, order, frozen_scope=True)[0]
     holdout, source = ruling_diagnostics(hours, order)
     results = {}
     for label, field in (("out_of_sample", ""), ("original_sample", "in_sample_")):
         cumulative, _ = primary(hours, field)
-        old, old_matches = primary(hours[:20], field)
-        added, new_matches = primary(hours[20:], field)
+        old, old_matches = primary(hours[:previous], field)
+        added, new_matches = primary(hours[previous:], field)
         results[label] = dict(
             previous=old,
             added=added,

@@ -1,0 +1,500 @@
+{
+  "start_utc": "2026-12-01T06:25:00Z",
+  "end_exclusive_utc": "2026-12-01T06:40:00Z",
+  "nyc": {
+    "first_response_sha256": "010f3f8aef64110624dd37cd9834c8aca501dff625eaa60394beadc2e21c6339",
+    "current": {
+      "correction": false,
+      "decision_protocol_utc": "2026-12-01T06:40:00.000Z",
+      "expected_station": "CENTRAL PARK NY",
+      "issued_utc": "2026-12-01T06:30:00.000Z",
+      "kind": "CLI",
+      "november": true,
+      "official_finalization_confirmed": false,
+      "period": "NOVEMBER 30 2026",
+      "pil": "CLINYC",
+      "precip_inches": "5.70",
+      "product_id": "202612010630-KOKX-CDUS41-CLINYC",
+      "station": "CENTRAL PARK NY",
+      "station_checked": true,
+      "station_relationship": "same station name, finalized NOAA monthly table unverified",
+      "station_rule": "Central Park NY",
+      "value_status": "numeric",
+      "text_sha256": "8f0c1f2663000ca4a29a9e8c4ed1933c8227468b4c3b74d8feee48f2231309a6",
+      "first_seen_utc": "2026-12-01T06:37:37.773Z",
+      "first_text_seen_utc": "2026-12-01T06:37:37.773Z",
+      "first_id_seen_utc": "2026-12-01T06:37:37.773Z",
+      "first_poll_sent_utc": "2026-12-01T06:37:36.962Z",
+      "first_poll_received_utc": "2026-12-01T06:37:37.773Z",
+      "first_poll_server_generated_utc": "2026-12-01T06:37:37.000Z",
+      "previous_poll_sent_utc": "2026-12-01T06:32:36.017Z",
+      "previous_poll_received_utc": "2026-12-01T06:32:36.690Z",
+      "previous_poll_server_generated_utc": "2026-12-01T06:32:36.000Z",
+      "last_negative_snapshot_utc": "2026-12-01T06:32:36.000Z"
+    },
+    "previous_same_period": {
+      "product_id": "202611302154-KOKX-CDUS41-CLINYC",
+      "first_text_seen_utc": "2026-12-01T00:19:36.016Z",
+      "precip_inches": "5.70",
+      "text_sha256": "5f79982fb4908b3cce746d8de76c03c1fdf9690e414a0f76f8466fc7689eae0f"
+    }
+  },
+  "seattle": {
+    "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+    "subscribed_pair": {
+      "2882360066836761196989569942316667046020676802223122007709265590523434406413": "YES",
+      "71436554573447760225030674058911702445843897018294025768960515196515348578858": "NO"
+    },
+    "ws_segments": [
+      {
+        "file": "01796106000009563000.jsonl.zst",
+        "session": 1796101257065748000,
+        "sha256": "2f78fdf8d3759e6405d16ed00aad875b3e9188e63ab7ee60f3968c8e024fe4ee",
+        "first_ns": 1796106000009563000,
+        "end_ns": 1796106300024226000
+      },
+      {
+        "file": "01796106300013701000.jsonl.zst",
+        "session": 1796101257065748000,
+        "sha256": "7701ccd13b3091052b9d2714d88fa40a1965815496725db6dc1c6ad3f308a314",
+        "first_ns": 1796106300013701000,
+        "end_ns": 1796106600027116000
+      },
+      {
+        "file": "01796106600026834000.jsonl.zst",
+        "session": 1796101257065748000,
+        "sha256": "91455641a856225bee08fc6e3f097aaac4c993b987d12dc540548acd551d3b9f",
+        "first_ns": 1796106600026834000,
+        "end_ns": 1796106900037571000
+      },
+      {
+        "file": "01796106900037471000.jsonl.zst",
+        "session": 1796101257065748000,
+        "sha256": "fd7faaaa01922db6649fb79eba3a13c84deb974e7f70395e62425ed7bb589157",
+        "first_ns": 1796106900037471000,
+        "end_ns": 1796107200040831000
+      }
+    ],
+    "ws_gaps": [],
+    "mirrored_size_at_017": [
+      {
+        "recv_ns": 1796106300013701000,
+        "size": "0"
+      },
+      {
+        "recv_ns": 1796106633751654000,
+        "size": null
+      },
+      {
+        "recv_ns": 1796106633752067000,
+        "size": "0"
+      },
+      {
+        "recv_ns": 1796106642139138000,
+        "size": "13.73"
+      },
+      {
+        "recv_ns": 1796106652384259000,
+        "size": null
+      },
+      {
+        "recv_ns": 1796106652384261000,
+        "size": "13.73"
+      }
+    ],
+    "direct_no_ws": [
+      {
+        "type": "m",
+        "recv_ns": 1796106633752195000,
+        "venue_ms": 1796106633842,
+        "values": [
+          [
+            "0.08",
+            "201.5"
+          ],
+          [
+            "0.4",
+            "29.76"
+          ]
+        ]
+      },
+      {
+        "type": "b",
+        "recv_ns": 1796106642139136000,
+        "venue_ms": 1796106642229,
+        "values": [
+          "0.08",
+          "0.17"
+        ]
+      },
+      {
+        "type": "b",
+        "recv_ns": 1796106652384257000,
+        "venue_ms": 1796106652477,
+        "values": [
+          "0.06",
+          "0.17"
+        ]
+      },
+      {
+        "type": "m",
+        "recv_ns": 1796106652390024000,
+        "venue_ms": 1796106652471,
+        "values": [
+          [
+            "0.06",
+            "68"
+          ],
+          [
+            "0.17",
+            "13.73"
+          ]
+        ]
+      },
+      {
+        "type": "b",
+        "recv_ns": 1796107135638274000,
+        "venue_ms": 1796107135654,
+        "values": [
+          "0.05",
+          "0.17"
+        ]
+      }
+    ],
+    "ws_trades_both_tokens": [
+      {
+        "recv_ns": 1796106633847141000,
+        "venue_ms": 1796106633874,
+        "outcome": "YES",
+        "side": "BUY",
+        "price": "0.89",
+        "shares": "499.57"
+      },
+      {
+        "recv_ns": 1796106652408503000,
+        "venue_ms": 1796106652500,
+        "outcome": "YES",
+        "side": "BUY",
+        "price": "0.92",
+        "shares": "92"
+      }
+    ],
+    "direct_minute_books": [
+      {
+        "minute": 29935105,
+        "sha256": "ce27efe28e0defc4fc5a7b09c3a1fe9237fa47892c3906b07957d2004c7b44ea",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106323118,
+          "best_ask": "0.44",
+          "best_ask_shares": "29.76"
+        }
+      },
+      {
+        "minute": 29935106,
+        "sha256": "75da13ee346af4e05f1d378855d8d28f7e0d3aee50b3988232e24b0abbae3bef",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106370526,
+          "best_ask": "0.44",
+          "best_ask_shares": "29.76"
+        }
+      },
+      {
+        "minute": 29935107,
+        "sha256": "8a75495fe1bb9442b52cdd2a380a52bdcc91b2d662435426a237da2cfbe93518",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106435404,
+          "best_ask": "0.42",
+          "best_ask_shares": "29.76"
+        }
+      },
+      {
+        "minute": 29935108,
+        "sha256": "bbbbff6164b0ff350e029b4d3a0f6acc8c8ad66d41668ca44189585258b00884",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106517442,
+          "best_ask": "0.42",
+          "best_ask_shares": "29.76"
+        }
+      },
+      {
+        "minute": 29935109,
+        "sha256": "98f89968bf80f55e896c5bf762c55a8054ab25614a351dc5bde82f13bbda444b",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106554523,
+          "best_ask": "0.4",
+          "best_ask_shares": "29.76"
+        }
+      },
+      {
+        "minute": 29935110,
+        "sha256": "4349ab00524038e8d15406ea6ab9f7487c8097ea96c208e93393cd307c7be883",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106615522,
+          "best_ask": "0.4",
+          "best_ask_shares": "29.76"
+        }
+      },
+      {
+        "minute": 29935111,
+        "sha256": "62e259b1c5ccf66cda3aeda8d202e46c9b516fdc2b39b9bbf0915381fb69f1f8",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106693375,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935112,
+        "sha256": "e152cfe800f853520f3ae932a0aba82d6c572b81396d087c94f7f4de79240706",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106739710,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935113,
+        "sha256": "2250b2334e6dbe1da580dca329dd27c89bd0b3f67bccf1f79b3d343a695d51b6",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106802301,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935114,
+        "sha256": "216a632bd197b314b5bedb1376509ba54093f8382d23df215e76987ebdd5fdfd",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106863728,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935115,
+        "sha256": "1506a8db69a99a056f8598b92f02124e477ed5edf1084359c8d733a4467d6375",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106932051,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935116,
+        "sha256": "b0cf6d56ac914c58cbc5b9755185b7169dee3a0809199798b65d31e82e7d7f22",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796106977978,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935117,
+        "sha256": "3b0babf1394581aa82890a7bed622bd330e1e1fe6d0406966f1f1a0ce13767d8",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796107036307,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935118,
+        "sha256": "85a42c17b0dc4ac05069c2a38a4e0ef82866628809b01f8f54599cec245345c0",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796107098130,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      },
+      {
+        "minute": 29935119,
+        "sha256": "c9e4bf323102ab957cd2e65c44f1e6fda32a68314c0230b8514d662636bb8381",
+        "sides": [
+          "NO",
+          "YES"
+        ],
+        "faults": {},
+        "no": {
+          "received_ms": 1796107169350,
+          "best_ask": "0.17",
+          "best_ask_shares": "13.73"
+        }
+      }
+    ],
+    "complete_trade_minutes_asof_cutoff": [
+      {
+        "minute": 29935105,
+        "sha256": "d0ba34bf3b8c51e48e781f72f00365c1487d3d21ccff8d952e8c98bf1d5ab0a6",
+        "count": 0
+      },
+      {
+        "minute": 29935106,
+        "sha256": "c82337aee85112edf1c6502d545b44ecd7bff73c41f1bcb6ab72b3155a96b569",
+        "count": 0
+      },
+      {
+        "minute": 29935107,
+        "sha256": "3efee8c97ced79b29c2351a67924ea4e63e650839f4e7db94151924efedb9e60",
+        "count": 0
+      },
+      {
+        "minute": 29935108,
+        "sha256": "0a4fa0a07941457c8f739ef9b8ff8953f94cdc9f4e7f30cbd9f10532b68fa5fb",
+        "count": 0
+      },
+      {
+        "minute": 29935109,
+        "sha256": "6c7eaedb022dc362f41dd70d112e252712780fc1d4c88169435b3360e2318d63",
+        "count": 0
+      },
+      {
+        "minute": 29935110,
+        "sha256": "f325102f65586a73bce1834ef57351e52003b4985a7ab1cbc7a91ee027c7bf08",
+        "count": 2
+      },
+      {
+        "minute": 29935111,
+        "sha256": "ddf7c040c58ad8ce19650989b9820cfc615af47b9dc44435b8b59599a87fc981",
+        "count": 0
+      },
+      {
+        "minute": 29935112,
+        "sha256": "7d002c90c551a79f29b199505a202d60ac63271716b580fd67f28d739e872422",
+        "count": 0
+      },
+      {
+        "minute": 29935113,
+        "sha256": "451a61f797fd0e126cf94601860b6e32a0f0efcf0efadb1d7091b2c92ba93ca7",
+        "count": 0
+      },
+      {
+        "minute": 29935114,
+        "sha256": "78514851243eb239c776b83a444d1628940b56cb663c9c2ca8e06f31a01569aa",
+        "count": 0
+      },
+      {
+        "minute": 29935115,
+        "sha256": "1ad60dc616054264705884d0831ad892c11b32cf04ec9640e6f5bcaabec6ada7",
+        "count": 0
+      },
+      {
+        "minute": 29935116,
+        "sha256": "c91d150da775e7cf42903ee334e17b9bff82658d66faed5c764cf9f412ba37a1",
+        "count": 0
+      }
+    ],
+    "unpublished_trade_minutes_asof_cutoff": [
+      29935117,
+      29935118,
+      29935119
+    ],
+    "public_trades_in_complete_minutes": [
+      {
+        "second": 1796106653,
+        "outcome": "YES",
+        "side": "BUY",
+        "price": 0.9242391304,
+        "shares": 92.0
+      },
+      {
+        "second": 1796106635,
+        "outcome": "YES",
+        "side": "BUY",
+        "price": 0.8922515363,
+        "shares": 499.57
+      }
+    ],
+    "initial_paper_budget": {
+      "legs": [
+        [
+          "0.44",
+          "15.000000"
+        ],
+        [
+          "0.45",
+          "40.000000"
+        ],
+        [
+          "0.46",
+          "54.626841"
+        ]
+      ],
+      "shares": "109.626841",
+      "spend_before_fee_usd": "49.728347",
+      "fee_usd": "0.271653",
+      "total_usd": "50.000000",
+      "net_if_no_wins_usd": "59.626841",
+      "net_if_no_loses_usd": "-50.000000"
+    }
+  }
+}

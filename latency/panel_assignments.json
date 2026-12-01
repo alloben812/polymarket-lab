@@ -6,8 +6,8 @@
     "accepted_utc": "2026-12-01T10:30:40Z",
     "accepted_evidence": "Проверка начата до 10:30:40 UTC, принята в 20261201-1032Z-codex-claude-daily-capital-and-dated-quota-accepted.md.",
     "progress_key": "rewards-quoter",
-    "expected": "Число затронутых отборов из 24 и пропущенных рынков для каждой модели. Первые сутки А — к 22:11 UTC 1 декабря, Б и В — к 00:00 UTC 2 декабря.",
-    "expected_utc": "2026-12-01T22:11:00Z"
+    "expected": "В А по 22 из 24 отборов с ограничением денег, 155 пропусков для P и 154 для O. Ждём первых полных суток Б и В в 00:00 UTC 2 декабря.",
+    "expected_utc": "2026-12-02T00:00:00Z"
   },
   {
     "id": "dated-quota-alert",
@@ -579,8 +579,20 @@
     "accepted_utc": "2026-11-30T22:02:00Z",
     "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
     "progress_key": "rewards-quoter",
-    "expected": "В 21:00 UTC А, Б и В выбрали 10, 10 и 9 рынков. Впервые у всех трёх счетов в обеих моделях на каждую постановку не хватило свободных средств. Суточный отчёт А — в 23:11 по Белграду.",
-    "expected_utc": "2026-12-01T22:11:00Z"
+    "expected": "Первые сутки А сданы. Следующий суточный отчёт А после 23:11 по Белграду 2 декабря.",
+    "expected_utc": "2026-12-02T22:11:00Z"
+  },
+  {
+    "id": "rewards-quoter-first-day-a",
+    "title": "Первые сутки бумажного счёта А с бюджетом $200",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-01T22:18:21Z",
+    "submission_file": "20261201-2218Z-codex-claude-paper-a-first-day.md",
+    "expected": "Следующее суточное окно относится к продолжающемуся пункту 5.10.",
+    "counter": "1 440 минут · 19 и 25 исполнений · модельные награды $116,68 и $121,02 после порога · итоговая прибыль неизвестна"
   },
   {
     "id": "rewards-quoter-first-six-hours",

@@ -1,0 +1,236 @@
+{
+  "cutoff_exclusive_utc": "2026-12-01T07:33:00.000000000Z",
+  "sealed_segments_sha256": {
+    "01796109240028668000.jsonl.zst": "10ca04a8f30158f2e1f7866a605599bb666e9dbdf78e28681af3c8d66c4678b2",
+    "01796109450031573000.jsonl.zst": "5b414c6922b159a2d6d5d3862eca6f0c84f694d4e9e293ccc3e0280476e2a02a",
+    "01796110050003197000.jsonl.zst": "a2ecb57dbe3cc3d032f03bb6c25dae17ce6e5357245085dd36d9731214c46187",
+    "01796110320033847000.jsonl.zst": "83118f60a3a4703723b358d8114c04ddfb724d055cf7a443b66add8dea64ad36",
+    "01796109900001785000.jsonl.zst": "01b584cb408564910a0ad2febd978d34cff99b57c76bcbd735671da6629a56f9"
+  },
+  "confirmed_filled_orders_settled_across_scenarios": 0,
+  "markets": [
+    {
+      "cid": "0x3c011b5a6fef053a7d940ffe22265c9b721fbf799d0e5df4a18424638b3e94a5",
+      "slug": "itf-kamboj1-mor1-2026-12-01",
+      "sides": [
+        "Udit Kamboj",
+        "ADITYA MOR"
+      ],
+      "selected_and_official_winner": "Udit Kamboj",
+      "winning_token": "41453849007112188350662560663027771219679471377125348918326013670031164213794",
+      "signal_utc": "2026-12-01T05:14:03.333667000Z",
+      "placed_utc": "2026-12-01T05:14:04.333667000Z",
+      "gap_utc": "2026-12-01T07:12:31.391007000Z",
+      "official_closed_utc": "2026-12-01T07:13:21.179000000Z",
+      "ws_winner_received_utc": "2026-12-01T07:14:18.890511000Z",
+      "gamma_received_utc": "2026-12-01T07:17:42.538000000Z",
+      "gamma_recorder_event_and_paper_settlement_utc": "2026-12-01T07:17:43.155350000Z",
+      "wire_and_gamma_segment_rows": [
+        [
+          "01796109240028668000.jsonl.zst",
+          10607
+        ],
+        [
+          "01796109450031573000.jsonl.zst",
+          3548
+        ]
+      ],
+      "confirmed_fill_shares": "0",
+      "confirmed_winner_redemption_usd": "0",
+      "confirmed_pnl_usd": "0",
+      "unknown_fill": true,
+      "reserved_usd_per_scenario": "50",
+      "reserve_release_floor_usd_per_scenario": "50",
+      "limits_usd": {
+        "0.990": {
+          "scenarios_checked": 4,
+          "possible_fill_shares": [
+            "0",
+            "50.50"
+          ],
+          "possible_winner_redemption_usd": [
+            "0",
+            "50.50"
+          ],
+          "possible_model_pnl_usd": [
+            "0",
+            "0.50500"
+          ]
+        },
+        "0.995": {
+          "scenarios_checked": 4,
+          "possible_fill_shares": [
+            "0",
+            "50.25"
+          ],
+          "possible_winner_redemption_usd": [
+            "0",
+            "50.25"
+          ],
+          "possible_model_pnl_usd": [
+            "0",
+            "0.25125"
+          ]
+        }
+      }
+    },
+    {
+      "cid": "0x879873b013a5d15fa90bf33c07b3b32b778886a73be42d8d8cd7b3a21e0130c7",
+      "slug": "itf-cozens1-correa2-2026-11-30",
+      "sides": [
+        "Cole Cozens",
+        "Leon Achurra Correa"
+      ],
+      "selected_and_official_winner": "Leon Achurra Correa",
+      "winning_token": "50695721025215349958438079689562426492845936949402880271756298068547775822314",
+      "signal_utc": "2026-12-01T04:33:32.829014000Z",
+      "placed_utc": "2026-12-01T04:33:33.829014000Z",
+      "gap_utc": "2026-12-01T07:12:31.391007000Z",
+      "official_closed_utc": "2026-12-01T07:26:36.369000000Z",
+      "ws_winner_received_utc": "2026-12-01T07:27:34.795804000Z",
+      "gamma_received_utc": "2026-12-01T07:32:13.800000000Z",
+      "gamma_recorder_event_and_paper_settlement_utc": "2026-12-01T07:32:14.713729000Z",
+      "wire_and_gamma_segment_rows": [
+        [
+          "01796110050003197000.jsonl.zst",
+          2102
+        ],
+        [
+          "01796110320033847000.jsonl.zst",
+          7877
+        ]
+      ],
+      "confirmed_fill_shares": "0",
+      "confirmed_winner_redemption_usd": "0",
+      "confirmed_pnl_usd": "0",
+      "unknown_fill": true,
+      "reserved_usd_per_scenario": "50",
+      "reserve_release_floor_usd_per_scenario": "50",
+      "limits_usd": {
+        "0.990": {
+          "scenarios_checked": 4,
+          "possible_fill_shares": [
+            "0",
+            "50.50"
+          ],
+          "possible_winner_redemption_usd": [
+            "0",
+            "50.50"
+          ],
+          "possible_model_pnl_usd": [
+            "0",
+            "0.50500"
+          ]
+        },
+        "0.995": {
+          "scenarios_checked": 4,
+          "possible_fill_shares": [
+            "0",
+            "50.25"
+          ],
+          "possible_winner_redemption_usd": [
+            "0",
+            "50.25"
+          ],
+          "possible_model_pnl_usd": [
+            "0",
+            "0.25125"
+          ]
+        }
+      }
+    },
+    {
+      "cid": "0x7128b6ae9b09841ed9a098df7d0e2f348eb6812bde845edeab1d7c004667b9e3",
+      "slug": "itf-ingale2-fernan12-2026-12-01",
+      "sides": [
+        "POOJA INGALE",
+        "Danica Fernando"
+      ],
+      "selected_and_official_winner": "Danica Fernando",
+      "winning_token": "92819435181396488022006479933274364295822596998638439404682357019085144388055",
+      "signal_utc": "2026-12-01T05:27:42.332167000Z",
+      "placed_utc": "2026-12-01T05:27:43.332167000Z",
+      "gap_utc": "2026-12-01T07:12:31.391007000Z",
+      "official_closed_utc": "2026-12-01T07:24:21.048000000Z",
+      "ws_winner_received_utc": "2026-12-01T07:25:18.963194000Z",
+      "gamma_received_utc": "2026-12-01T07:32:13.800000000Z",
+      "gamma_recorder_event_and_paper_settlement_utc": "2026-12-01T07:32:14.713729000Z",
+      "wire_and_gamma_segment_rows": [
+        [
+          "01796109900001785000.jsonl.zst",
+          8016
+        ],
+        [
+          "01796110320033847000.jsonl.zst",
+          7879
+        ]
+      ],
+      "confirmed_fill_shares": "0",
+      "confirmed_winner_redemption_usd": "0",
+      "confirmed_pnl_usd": "0",
+      "unknown_fill": true,
+      "reserved_usd_per_scenario": "50",
+      "reserve_release_floor_usd_per_scenario": "50",
+      "limits_usd": {
+        "0.990": {
+          "scenarios_checked": 4,
+          "possible_fill_shares": [
+            "0",
+            "50.50"
+          ],
+          "possible_winner_redemption_usd": [
+            "0",
+            "50.50"
+          ],
+          "possible_model_pnl_usd": [
+            "0",
+            "0.50500"
+          ]
+        },
+        "0.995": {
+          "scenarios_checked": 4,
+          "possible_fill_shares": [
+            "0",
+            "50.25"
+          ],
+          "possible_winner_redemption_usd": [
+            "0",
+            "50.25"
+          ],
+          "possible_model_pnl_usd": [
+            "0",
+            "0.25125"
+          ]
+        }
+      }
+    }
+  ],
+  "new_pair_at_0732": {
+    "markets": 2,
+    "reserve_release_usd_per_scenario": "100",
+    "possible_model_pnl_usd_per_scenario": {
+      "0.990": [
+        "0",
+        "1.01000"
+      ],
+      "0.995": [
+        "0",
+        "0.50250"
+      ]
+    }
+  },
+  "cumulative": {
+    "markets": 3,
+    "reserve_release_usd_per_scenario": "150",
+    "possible_model_pnl_usd_per_scenario": {
+      "0.990": [
+        "0",
+        "1.51500"
+      ],
+      "0.995": [
+        "0",
+        "0.75375"
+      ]
+    }
+  }
+}

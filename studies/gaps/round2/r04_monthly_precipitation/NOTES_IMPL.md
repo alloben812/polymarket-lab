@@ -119,3 +119,14 @@ If the verdict is INCONCLUSIVE the results name exactly what a live log on 1-2 D
 
 `studies/gaps/round2/r04_monthly_precipitation/`: `net.py` (rate-limited requests), `fetch_text.py` (IEM products), `s1_products.py` (parse, labels, decision times, CLI/CLM/CF6 tables), `s2_hours.py` (hour plan), `fetch_hours.py`
 + `extract_leg.py` (archive hours), `s3_replay.py` (replay, takeable levels), `s4_tables.py` (D, M, L, tables, results csv). Intermediate files: `data/r04_monthly_precipitation/` (git-ignored).
+
+## Process notes (added after the deciding numbers; no rule changed; the frozen copy is not touched)
+
+- 00:41Z NOTES_IMPL.frozen.md saved (sha256 dda0aaa4922c39e8c4c28fb389507c56cfcc4d9c646df05ec8dd04fc48031491). After that, in this order: `s1_products.py` (labels, dead times), `NOTES_ADDENDUM.md` + `s2_hours.py` (hour plan: 13 core hours + 27 round-robin extension hours = 40),
+  the 40 hours fetched and extracted (no failure), `s3_replay.py`, `s4_tables.py`, `s5_info.py` (hindsight quote table).
+- Parser fixes before any deciding number (all in product parsing, none in a rule): CF6 time placement and daily-table sum; trailing "R" flag on two Seattle CLI values; the first parse of CF6 failed on products without a local-time line.
+  The first run of `s1_products.py` printed the dead times; no table of nets existed yet.
+- After the first replay run: columns `bba_seen`, `bba_match`, `rows_30min` were added to evals.csv and the run repeated; the taken levels were byte-identical (file compared). `s4_tables.py` got the columns `window_minutes` and `eval_share_of_window`.
+- The IEM listing check (`s1b_verify_times.py`) found the NYC October CLM entered at 15:33 (header 15:40). The labels file keeps the header time; the window is closed before the decision either way.
+- The November CLMs were looked for again at 00:49Z (IEM, CLMNYC and CLMSEA, window 30 Nov to 1 Dec 12:00Z): "Could not Find". Not in the archive, as expected.
+- The Met Office terms text read for the host check was deleted from the data folder after reading (no content kept).

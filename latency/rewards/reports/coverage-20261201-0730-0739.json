@@ -1,0 +1,960 @@
+{
+  "account_totals": {
+    "A": {
+      "accounted_minutes": 10,
+      "distinct_market_minutes": {
+        "known": 24,
+        "unknown": 6
+      },
+      "ledger_audit_digest": "5256e890c0c5dbef0b7af8a0cb7cfacd7c1f75be39ea24ed2ca61be9c5791aaa",
+      "model_samples": {
+        "O": {
+          "known": 24,
+          "unknown": 6
+        },
+        "P": {
+          "known": 24,
+          "unknown": 6
+        }
+      },
+      "targeted_probes": {
+        "accepted": 59,
+        "requested": 73
+      }
+    },
+    "B": {
+      "accounted_minutes": 10,
+      "distinct_market_minutes": {
+        "known": 28,
+        "unknown": 8
+      },
+      "ledger_audit_digest": "4c4be250a033624b2e62232a633145e336ebf8145b81f8e5161688aa867fa4b8",
+      "model_samples": {
+        "O": {
+          "known": 28,
+          "unknown": 8
+        },
+        "P": {
+          "known": 28,
+          "unknown": 8
+        }
+      },
+      "targeted_probes": {
+        "accepted": 56,
+        "requested": 74
+      }
+    },
+    "V": {
+      "accounted_minutes": 10,
+      "distinct_market_minutes": {
+        "known": 25,
+        "unknown": 10
+      },
+      "ledger_audit_digest": "46cbe5cf292321de59a42f084dcb4084e5c2b6a75bccbc26126d5f7f5509e601",
+      "model_samples": {
+        "O": {
+          "known": 20,
+          "unknown": 8
+        },
+        "P": {
+          "known": 25,
+          "unknown": 10
+        }
+      },
+      "targeted_probes": {
+        "accepted": 25,
+        "requested": 35
+      }
+    }
+  },
+  "distinct_market_minutes": {
+    "known": 61,
+    "unknown": 20
+  },
+  "next_minutes": [
+    {
+      "accepted": 0,
+      "account_samples": {
+        "A": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 3
+            },
+            "P": {
+              "unknown": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 4
+            },
+            "P": {
+              "unknown": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 4
+            },
+            "P": {
+              "unknown": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8649,
+      "minute_sha256": "2854dd89d450d6f877c15c89fd5bcd44d097fa827be7ec853c8fe5b7e4e5b4f8",
+      "minute_utc": "2026-12-01T07:40:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8648,
+      "probe_sha256": "0fd19c77c27779c05a5850a760424b4275ced42b53816be6dff4d6aa43a5c729",
+      "probe_status": "late_response",
+      "received_utc": "2026-12-01T07:40:30.774+00:00",
+      "requested": 18,
+      "rewarded_prints": 57,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "gamma"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:41:00.788+00:00",
+      "trades_complete": true,
+      "trades_sha256": "180cedad5a681e9e1b52a5f7f72fa9f557ed5449fd3604877b54928f42460f29",
+      "unresolved_other_rows": 4
+    },
+    {
+      "accepted": 8,
+      "account_samples": {
+        "A": {
+          "accepted": 8,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 8,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 4,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 4,
+          "targeted_pairs_in_decision": 4,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 0,
+          "models": {
+            "O": {},
+            "P": {}
+          },
+          "requested": 0,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8652,
+      "minute_sha256": "122608c40fa44c751845133cc8d83891d6f7975326d59b77e87b41da1edecae2",
+      "minute_utc": "2026-12-01T07:41:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8651,
+      "probe_sha256": "a06102f1885931041578c70e39ec84f7da5ddae18131c45bb97d02c6fbd110f7",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:41:29.419+00:00",
+      "requested": 8,
+      "rewarded_prints": 75,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "gamma"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:42:00.640+00:00",
+      "trades_complete": true,
+      "trades_sha256": "54a8a14f7138d49354333c79f915f4ae819d42ed83cdf51f2bebe72cbf40853d",
+      "unresolved_other_rows": 5
+    },
+    {
+      "accepted": 18,
+      "account_samples": {
+        "A": {
+          "accepted": 8,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 8,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 9,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 9,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 5,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 5,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8645,
+      "minute_sha256": "c7d78c8d523692dedc2dc4fe59500ae8115b8827d2eab6c300add46c74cb4d04",
+      "minute_utc": "2026-12-01T07:42:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8644,
+      "probe_sha256": "91b87771ad4b5dd13885230dc0334f6b1cb1e16dbb0a7862d691a910ef7d7f25",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:42:29.422+00:00",
+      "requested": 18,
+      "rewarded_prints": 91,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "gamma"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:43:00.266+00:00",
+      "trades_complete": true,
+      "trades_sha256": "e9cb9684e9174521d6cb5edc03bcaa10b35504b107b4f129d7cafa6ed43804a0",
+      "unresolved_other_rows": 4
+    }
+  ],
+  "window": [
+    {
+      "accepted": 0,
+      "account_samples": {
+        "A": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 3
+            },
+            "P": {
+              "unknown": 3
+            }
+          },
+          "requested": 7,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 4
+            },
+            "P": {
+              "unknown": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 4
+            },
+            "P": {
+              "unknown": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8622,
+      "minute_sha256": "851016967ee8810f3c13cd1882d78edb2511d190ee398214c15b9a29257457b4",
+      "minute_utc": "2026-12-01T07:30:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8621,
+      "probe_sha256": "25d305ff888c2b7b89d97545c471aaf2082598c8d83bfd66c3024551c16a0f2c",
+      "probe_status": "late_response",
+      "received_utc": "2026-12-01T07:30:32.922+00:00",
+      "requested": 17,
+      "rewarded_prints": 140,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "gamma"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:31:00.097+00:00",
+      "trades_complete": true,
+      "trades_sha256": "871d227c3b1805f95834a43c73b00ab81edf0ee968691d38009b78b6e65c48c7",
+      "unresolved_other_rows": 6
+    },
+    {
+      "accepted": 17,
+      "account_samples": {
+        "A": {
+          "accepted": 7,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 7,
+          "targeted_pairs_in_decision": 7,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 9,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 9,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 5,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 5,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8636,
+      "minute_sha256": "e83bbcb166ebbf69479eaeb2613441fcdac7c8c9b4b9145e917ad4eeb8eb466a",
+      "minute_utc": "2026-12-01T07:31:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8635,
+      "probe_sha256": "67d2a5764f5e72917081a40aeac47ad9f32025ec0fabae56f468a1687d90bc44",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:31:29.131+00:00",
+      "requested": 17,
+      "rewarded_prints": 89,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "gamma"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:32:00.419+00:00",
+      "trades_complete": true,
+      "trades_sha256": "f27a0a7cc535cdf1918422fc74fb653a5cdf88c5f79f6d944caec631342c91ce",
+      "unresolved_other_rows": 12
+    },
+    {
+      "accepted": 17,
+      "account_samples": {
+        "A": {
+          "accepted": 7,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 7,
+          "targeted_pairs_in_decision": 7,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 9,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 9,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 5,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 5,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8637,
+      "minute_sha256": "8d2d08ef82ec842494c481e11b1829219bfa0b8e1455aa652e0a92283c6582a5",
+      "minute_utc": "2026-12-01T07:32:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 3840,
+      "probe_sha256": "84f3c3cd681a6b00fab6b4b833054617e21e9c10a4be4f1427cb3b843a9e7bd6",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:32:29.139+00:00",
+      "requested": 17,
+      "rewarded_prints": 88,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "books"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:33:08.967+00:00",
+      "trades_complete": true,
+      "trades_sha256": "8c86df304e65b1d36ea861f49fdd0de2d83472106419079debc54b927bbae953",
+      "unresolved_other_rows": 9
+    },
+    {
+      "accepted": 0,
+      "account_samples": {
+        "A": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 3
+            },
+            "P": {
+              "unknown": 3
+            }
+          },
+          "requested": 7,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 4
+            },
+            "P": {
+              "unknown": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 0,
+          "models": {
+            "O": {
+              "unknown": 4
+            },
+            "P": {
+              "unknown": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8632,
+      "minute_sha256": "7db42d9d367b18d083de52527ca3912cd9f31f3bad91194efd2d8039f363e3bb",
+      "minute_utc": "2026-12-01T07:33:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 6000,
+      "probe_sha256": "bf9072b3f62ea4e342092f2426fe11061b07cce8b4732424799ff16c459c7484",
+      "probe_status": "late_response",
+      "received_utc": "2026-12-01T07:33:31.169+00:00",
+      "requested": 17,
+      "rewarded_prints": 89,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "books"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:34:00.084+00:00",
+      "trades_complete": true,
+      "trades_sha256": "15841d29020b82dee64e1c58f9cfeb0d8a0cb0481aaee90134f3dc0914d52fcd",
+      "unresolved_other_rows": 4
+    },
+    {
+      "accepted": 8,
+      "account_samples": {
+        "A": {
+          "accepted": 8,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 8,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 4,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 4,
+          "targeted_pairs_in_decision": 4,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 0,
+          "models": {
+            "O": {},
+            "P": {}
+          },
+          "requested": 0,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8632,
+      "minute_sha256": "13de8e8eddb1f0bab99d14b87553bc1afbc5b2315bbd0c96e61df0aed49fd2a8",
+      "minute_utc": "2026-12-01T07:34:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8631,
+      "probe_sha256": "9c3abc8368bcd9b9e5f3562363e8c281aca1d6d157b6f696e93260ef3aa30df1",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:34:29.154+00:00",
+      "requested": 8,
+      "rewarded_prints": 54,
+      "sweep_errors": [],
+      "sweep_sealed_utc": "2026-12-01T07:34:43.760+00:00",
+      "trades_complete": true,
+      "trades_sha256": "6c2408b46bab1f02fb7d81c25263670470c9c8058d8cc67f57b2977530ef7b06",
+      "unresolved_other_rows": 4
+    },
+    {
+      "accepted": 18,
+      "account_samples": {
+        "A": {
+          "accepted": 8,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 8,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 9,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 9,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 5,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 5,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8632,
+      "minute_sha256": "a0a846b6e84cd925e684b1814cd0a2e9ca314ac4ace3b19c78bd7237ba439a0c",
+      "minute_utc": "2026-12-01T07:35:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 7199,
+      "probe_sha256": "c46f74ab24ca0a45c7624b2d4f65fdd030f2b6b2e11aa170ea224d64a127c0a9",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:35:29.751+00:00",
+      "requested": 18,
+      "rewarded_prints": 81,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "books"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:36:00.739+00:00",
+      "trades_complete": true,
+      "trades_sha256": "0e365bfb8b78b30749afa0d1518f6ba50cae2a4692c4f3a662cc0d520b826354",
+      "unresolved_other_rows": 3
+    },
+    {
+      "accepted": 18,
+      "account_samples": {
+        "A": {
+          "accepted": 8,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 8,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 9,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 9,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 5,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 5,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8672,
+      "minute_sha256": "615f48385f790c170fcf844b69c2b61039b023162bc80ad4a7742a2c543963dc",
+      "minute_utc": "2026-12-01T07:36:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 7439,
+      "probe_sha256": "aab2bff224e98d13a069f4647d4e1fffacbf8e3d13b75cd66003f722c07887ce",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:36:29.329+00:00",
+      "requested": 18,
+      "rewarded_prints": 72,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "books"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:37:00.320+00:00",
+      "trades_complete": true,
+      "trades_sha256": "4842fb01616b3906f223562662cb9d6f7c369e6b317d906692ed51a415283aeb",
+      "unresolved_other_rows": 4
+    },
+    {
+      "accepted": 8,
+      "account_samples": {
+        "A": {
+          "accepted": 8,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 8,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 4,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 4,
+          "targeted_pairs_in_decision": 4,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 0,
+          "models": {
+            "O": {},
+            "P": {}
+          },
+          "requested": 0,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8660,
+      "minute_sha256": "5ad9b0120c244669876b7935bc7d420fa8477782c46139a825b5f75ef38079ff",
+      "minute_utc": "2026-12-01T07:37:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8659,
+      "probe_sha256": "07490200fa54eccca7966e0b2c9cfc0163366752fdc9f1a0afed27a2be0b58cf",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:37:29.172+00:00",
+      "requested": 8,
+      "rewarded_prints": 69,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "gamma"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:38:01.037+00:00",
+      "trades_complete": true,
+      "trades_sha256": "97a314fdcaab52c90d52d8226e052ba259e403b4b347ef21265abb89603d5f42",
+      "unresolved_other_rows": 2
+    },
+    {
+      "accepted": 5,
+      "account_samples": {
+        "A": {
+          "accepted": 5,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 5,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 3,
+          "models": {
+            "O": {
+              "known": 2
+            },
+            "P": {
+              "known": 2
+            }
+          },
+          "requested": 3,
+          "targeted_pairs_in_decision": 3,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 0,
+          "models": {
+            "O": {},
+            "P": {}
+          },
+          "requested": 0,
+          "targeted_pairs_in_decision": 0,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8649,
+      "minute_sha256": "69e1b414eed23f10ea76cf26eb60fbe7561e04f8ba6d1520a0975096ae3a2a88",
+      "minute_utc": "2026-12-01T07:38:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 8648,
+      "probe_sha256": "662fe1d146e0a8772f7443849feff7a61d5332cc22c7a5c63c92d2e83774d05f",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:38:29.166+00:00",
+      "requested": 5,
+      "rewarded_prints": 74,
+      "sweep_errors": [],
+      "sweep_sealed_utc": "2026-12-01T07:38:58.410+00:00",
+      "trades_complete": true,
+      "trades_sha256": "5c8706e73cb7eccc0023bde31a7adc40f347bf46ac8c5a7609a4ce17ed7d05ae",
+      "unresolved_other_rows": 2
+    },
+    {
+      "accepted": 18,
+      "account_samples": {
+        "A": {
+          "accepted": 8,
+          "models": {
+            "O": {
+              "known": 3
+            },
+            "P": {
+              "known": 3
+            }
+          },
+          "requested": 8,
+          "targeted_pairs_in_decision": 8,
+          "unmatched_market_minutes": 0
+        },
+        "B": {
+          "accepted": 9,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 4
+            }
+          },
+          "requested": 9,
+          "targeted_pairs_in_decision": 9,
+          "unmatched_market_minutes": 0
+        },
+        "V": {
+          "accepted": 5,
+          "models": {
+            "O": {
+              "known": 4
+            },
+            "P": {
+              "known": 5
+            }
+          },
+          "requested": 5,
+          "targeted_pairs_in_decision": 5,
+          "unmatched_market_minutes": 0
+        }
+      },
+      "books_complete": false,
+      "current_complete": true,
+      "eligible": 8649,
+      "minute_sha256": "738a5b876b34a02b28ae5acf3273be020d035f824f88fb8040c0cca0db153fe6",
+      "minute_utc": "2026-12-01T07:39:00.000+00:00",
+      "multi_complete": true,
+      "pairs": 6240,
+      "probe_sha256": "150db503e562eb6ba8010986cd5465d95f24e2c711956071349b98c78ca0233c",
+      "probe_status": "complete",
+      "received_utc": "2026-12-01T07:39:29.832+00:00",
+      "requested": 18,
+      "rewarded_prints": 93,
+      "sweep_errors": [
+        {
+          "reason": "late_response",
+          "retry_after_s": 0,
+          "stage": "books"
+        }
+      ],
+      "sweep_sealed_utc": "2026-12-01T07:40:00.091+00:00",
+      "trades_complete": true,
+      "trades_sha256": "7046c047d7507b20c12a75dd3107f83453cd49e215155425419184285ba023fe",
+      "unresolved_other_rows": 8
+    }
+  ]
+}

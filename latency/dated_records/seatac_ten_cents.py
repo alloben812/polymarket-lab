@@ -34,10 +34,10 @@ def intervals(states, predicate):
     return runs
 
 
-def public_minutes(cid, pair, no):
+def public_minutes(cid, pair, no, start=START, end=END):
     tape = ROOT.parent / "rewards"
     summary, executions = [], []
-    for minute in range(START // 60, END // 60):
+    for minute in range(start // 60, end // 60):
         books = c12_minute(
             tape / "minutes" / f"{minute}.jsonl.zst",
             minute,

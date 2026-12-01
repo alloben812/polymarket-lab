@@ -1,0 +1,173 @@
+{
+  "condition_id": "0x094bda239dd8d00d286616e697ce78ef1ee92e5bf9be897d4ff6d076a6d1e072",
+  "decision_grid": [
+    {
+      "best_5s_ask": "0.14",
+      "second": 1796115960,
+      "shares": "62.6",
+      "shares_at_trade_price": "0"
+    },
+    {
+      "best_5s_ask": "0.14",
+      "second": 1796116020,
+      "shares": "62.6",
+      "shares_at_trade_price": "0"
+    },
+    {
+      "best_5s_ask": "0.14",
+      "second": 1796116080,
+      "shares": "62.6",
+      "shares_at_trade_price": "0"
+    }
+  ],
+  "direct_no_sized_top_before_trade": {
+    "recv_ns": 1796116060528088000,
+    "type": "m",
+    "values": [
+      [
+        "0.06",
+        "258.59"
+      ],
+      [
+        "0.14",
+        "62.6"
+      ]
+    ],
+    "venue_ms": 1796116060539
+  },
+  "gamma": {
+    "event_closed": false,
+    "market_closed": false,
+    "open_legs": 7,
+    "outcome": null,
+    "received_ms": 1796114120500,
+    "response_sha256": "0489ab81d4b92e9e8ef532e043f4af9840be6f8e9e678b220f6584025ff05223",
+    "state_sha256": "9b1dd43f3f15c220f0f8450c7c331a8d7c46f12db0f874e5e756850764539d7a"
+  },
+  "mirrored_best_no_offer_at_trade": [
+    "0.14",
+    "62.6"
+  ],
+  "prior_paper_budget": {
+    "fee_usd": "0.271653",
+    "legs": [
+      [
+        "0.44",
+        "15.000000"
+      ],
+      [
+        "0.45",
+        "40.000000"
+      ],
+      [
+        "0.46",
+        "54.626841"
+      ]
+    ],
+    "net_if_no_loses_usd": "-50.000000",
+    "net_if_no_wins_usd": "59.626841",
+    "shares": "109.626841",
+    "spend_before_fee_usd": "49.728347",
+    "total_usd": "50.000000"
+  },
+  "prior_receipt_sha256": "859b504d0ac689a3013f804c3abd510187ae84808ec296a40d41d42a2664ec17",
+  "public_minutes": [
+    {
+      "book_faults": {},
+      "book_file_sha256": "b97eec20ea23b86301e82f3e5d33b897ccae90eb7e07a620ba1a503bb43f1c55",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.14",
+        "best_ask_shares": "62.6",
+        "received_ms": 1796115979008
+      },
+      "minute": 29935266,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796115959,
+        1796116316
+      ],
+      "trade_file_sealed_ms": 1796116322119,
+      "trade_file_sha256": "0f1408abde804ab1848e4aa8b82ee4a1a4dbda4a2ccb8e885d08e24508232ab8"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "66ea3749927899211a73634fb021ef1f5292d1045f540adf0e7c7cd5427ee2d5",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.14",
+        "best_ask_shares": "62.6",
+        "received_ms": 1796116034713
+      },
+      "minute": 29935267,
+      "pair_trades": 1,
+      "trade_bracket_seconds": [
+        1796116019,
+        1796116316
+      ],
+      "trade_file_sealed_ms": 1796116321465,
+      "trade_file_sha256": "f2ccb44fcb888adf03099b8bb5e41e6427b84a8a8d11af16b4c66787154f81fe"
+    },
+    {
+      "book_faults": {},
+      "book_file_sha256": "455d481dc350da307b84621ce2eaaa8fd95603a56c0c1a35974a58c493e3afbf",
+      "direct_book_outcomes": [
+        "NO",
+        "YES"
+      ],
+      "direct_no": {
+        "best_ask": "0.14",
+        "best_ask_shares": "42.6",
+        "received_ms": 1796116099168
+      },
+      "minute": 29935268,
+      "pair_trades": 0,
+      "trade_bracket_seconds": [
+        1796116079,
+        1796116316
+      ],
+      "trade_file_sealed_ms": 1796116321218,
+      "trade_file_sha256": "e689454647458b52f6bef51dd10c231d05b13c93da362730ac8a8bd167bfb358"
+    }
+  ],
+  "public_pair_trades": [
+    {
+      "outcome": "NO",
+      "price": 0.06,
+      "second": 1796116061,
+      "shares": 72.58,
+      "side": "SELL"
+    }
+  ],
+  "tokens": {
+    "2882360066836761196989569942316667046020676802223122007709265590523434406413": "YES",
+    "71436554573447760225030674058911702445843897018294025768960515196515348578858": "NO"
+  },
+  "window_utc_seconds": [
+    1796115960,
+    1796116140
+  ],
+  "ws_pair_trades": [
+    {
+      "outcome": "NO",
+      "price": "0.06",
+      "recv_ns": 1796116060552463000,
+      "shares": "72.58",
+      "side": "SELL",
+      "venue_ms": 1796116060562
+    }
+  ],
+  "ws_segment": {
+    "end_ns": 1796116200009147000,
+    "file": "01796115900011294000.jsonl.zst",
+    "first_ns": 1796115900011294000,
+    "session": 1796113934900789000,
+    "sha256": "350805a5f56e3f3d6b40ce918a66a87e126e2165df13336b03d57e6278357607"
+  }
+}

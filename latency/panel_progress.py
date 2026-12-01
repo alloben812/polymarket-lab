@@ -363,7 +363,6 @@ def research_progress(data, result):
             f"Архив {h} UTC · групп {num(w.get('row_group'))}/{num(w.get('groups'))} · {num(w.get('fetched_bytes'))} байт",
             t,
             running(w.get("state"), t),
-            "После проверки трёх дат архива",
         )
     av = read(a / "availability.json")
     if av:

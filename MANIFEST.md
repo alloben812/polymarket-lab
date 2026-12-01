@@ -32,7 +32,7 @@ The files land at the paths the studies expect; all of them are git-ignored in t
 
 | Where | Files | MB | Why |
 |---|---|---|---|
-| `studies/wallets` | 1510 | 328.5 | wallet-level tables are not bundled |
+| `studies/wallets` | 1510 | 328.5 | tables of the wallet studies are not bundled because of their size; they are re-created by the scripts next to them |
 | `pilot/out` | 21 | 20.4 | dry-run and selftest output of the cloud container, not a result |
 | `studies/speed_infra` | 1 | 8.8 | raw-like capture or binary intermediate (.gz) |
 | `studies/gaps` | 4 | 7.8 | raw-like capture or binary intermediate (.parquet) |
@@ -41,3 +41,9 @@ The files land at the paths the studies expect; all of them are git-ignored in t
 | `studies/gaps` | 1 | 0.1 | raw-like capture or binary intermediate (.jsonl) |
 
 Also not bundled: the folder `data/` of the container (about 49 GB of downloaded and extracted public data: hourly order-book archive extracts, trade tapes, public market records, the lab's own live recording of 2026-11-27). The working branch's `HANDOFF.md` lists what is there and how each part is rebuilt. Files of the recorded order-book archive are under a non-commercial licence and are never kept in git.
+
+## Trader addresses in the bundled tables
+
+Ten bundled result files hold public trader addresses exactly as the public trade tape gives them (no names of the lab's owner, no keys): `studies/gaps/tennis_walkover/out/w4_prints.json`, `events_A.json`, `events_B.json`, `s4_tables.txt`; `studies/gaps/rewards_yield_map/out/wallets_daily.csv` and `wallets_table.md` (these two also hold public profile names); `studies/gaps/econ_release_sniper/out/part1.json`; `studies/gaps/copy_trading/out/selected.json`, `selected_typed.json`, `select_log.txt`; `studies/gaps/macro_nonus_race/out/measure.json`. Tables of the same kind are tracked in the working branch itself (`studies/wallets/esports/out`).
+
+Corrected 2026-12-01 10:35 UTC: the first text of this file said that no wallet-level table was bundled; that was true only of the folder `studies/wallets`.

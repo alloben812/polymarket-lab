@@ -1,0 +1,102 @@
+{
+  "accounts": {
+    "1000|0.990|conservative": {
+      "budget": 1000,
+      "cost_usd": "0.000",
+      "filled": "0",
+      "limit": "0.990",
+      "net_usd": "0.000",
+      "payout_usd": "0",
+      "queue": "conservative"
+    },
+    "1000|0.990|estimated_cancels": {
+      "budget": 1000,
+      "cost_usd": "49.99500",
+      "filled": "50.50",
+      "limit": "0.990",
+      "net_usd": "0.50500",
+      "payout_usd": "50.50",
+      "queue": "estimated_cancels"
+    },
+    "1000|0.995|conservative": {
+      "budget": 1000,
+      "cost_usd": "49.99875",
+      "filled": "50.25",
+      "limit": "0.995",
+      "net_usd": "0.25125",
+      "payout_usd": "50.25",
+      "queue": "conservative"
+    },
+    "1000|0.995|estimated_cancels": {
+      "budget": 1000,
+      "cost_usd": "49.99875",
+      "filled": "50.25",
+      "limit": "0.995",
+      "net_usd": "0.25125",
+      "payout_usd": "50.25",
+      "queue": "estimated_cancels"
+    },
+    "5000|0.990|conservative": {
+      "budget": 5000,
+      "cost_usd": "0.000",
+      "filled": "0",
+      "limit": "0.990",
+      "net_usd": "0.000",
+      "payout_usd": "0",
+      "queue": "conservative"
+    },
+    "5000|0.990|estimated_cancels": {
+      "budget": 5000,
+      "cost_usd": "49.99500",
+      "filled": "50.50",
+      "limit": "0.990",
+      "net_usd": "0.50500",
+      "payout_usd": "50.50",
+      "queue": "estimated_cancels"
+    },
+    "5000|0.995|conservative": {
+      "budget": 5000,
+      "cost_usd": "49.99875",
+      "filled": "50.25",
+      "limit": "0.995",
+      "net_usd": "0.25125",
+      "payout_usd": "50.25",
+      "queue": "conservative"
+    },
+    "5000|0.995|estimated_cancels": {
+      "budget": 5000,
+      "cost_usd": "49.99875",
+      "filled": "50.25",
+      "limit": "0.995",
+      "net_usd": "0.25125",
+      "payout_usd": "50.25",
+      "queue": "estimated_cancels"
+    }
+  },
+  "cutoff_exclusive": "2026-12-01T10:30:00.000000000Z",
+  "earlier_prediction_sha256": "a5448dc1920a98c1043e83e15978b817e83623c9d51ebae9a68c5065141ff1bc",
+  "gamma_http_received_utc": "2026-12-01T10:28:47.372000000Z",
+  "market_id": "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b",
+  "official_close_utc": "2026-12-01T10:26:06.460000000Z",
+  "paper_settlement_utc": "2026-12-01T10:28:47.592961000Z",
+  "segment_sha256": {
+    "01796120820061576000.jsonl.zst": "12f2727b30a673b091c649ea38cf478d26642db8f52104b757047f2823bc7156",
+    "01796120910043702000.jsonl.zst": "7bbb8322a9570dba8f9a0bd5daf5ae6a938133b6e38820c0022a7c5a72350a9b"
+  },
+  "source_rows": {
+    "gamma": [
+      "01796120910043702000.jsonl.zst",
+      43156
+    ],
+    "settlement": [
+      "01796120910043702000.jsonl.zst",
+      43157
+    ],
+    "ws": [
+      "01796120820061576000.jsonl.zst",
+      4398
+    ]
+  },
+  "winner": "Nikita Ianin",
+  "ws_received_utc": "2026-12-01T10:27:03.960072000Z"
+}

@@ -1,0 +1,885 @@
+{
+  "revision": "6e038159f253237c6dd77c465192b16f89ae893c",
+  "cohort_sha256": "c4ea73816548dca1a449d8e2bf74f99dd1d146aa1c44adf1ef39fd435302121e",
+  "baseline_sha256": "cabe0c1ffda52737ea724035d0dee19cfa78924816ccd2f495a633d31e2620c5",
+  "hourly_file_sha256": {
+    "2026-11-30T15.json": "ae78f7b38c20a42df2a41fe38108bca7be80343cbed1210251ae9d796dd9e201",
+    "2026-11-30T16.json": "e0b2b2b6bf6c4d0ea7e9cdc97666f0f3be75e03a2ed01c2ddd1f6d43297ef37a",
+    "2026-11-30T17.json": "dd5852dffd0b9b2ef770d5ff8ad73f0f4ef56768e4ace1134d54e80855f6da64",
+    "2026-11-30T18.json": "26c7ba2b02015823de7da703080f59027cd918ed499a8ba84d9a23ec08b44991"
+  },
+  "hours": {
+    "15": {
+      "hour": "15",
+      "cohort_sha256": "c4ea73816548dca1a449d8e2bf74f99dd1d146aa1c44adf1ef39fd435302121e",
+      "revision": "6e038159f253237c6dd77c465192b16f89ae893c",
+      "manifest_sha256": "2d78b41a253f2df66b67b9ce2b2035bda3f083ea47a7accd2d66c46bcd434a7e",
+      "market_index_verified": true,
+      "full_hour_rows_by_condition": {
+        "6450ec24fc7f4b63f869b0d1a94bab5c3585dd7a532c0785bd561e90b12b0927": 148453
+      },
+      "selected_interval_rows_by_condition_and_kind": {
+        "6450ec24fc7f4b63f869b0d1a94bab5c3585dd7a532c0785bd561e90b12b0927": {
+          "best_bid_ask": 2961,
+          "book": 2289,
+          "last_trade_price": 2083,
+          "price_change": 116685
+        }
+      },
+      "samples": [
+        {
+          "source": "btc",
+          "slug": "btc-updown-5m-1796053500",
+          "condition_id": "0x6450ec24fc7f4b63f869b0d1a94bab5c3585dd7a532c0785bd561e90b12b0927",
+          "tokens": [
+            "21388736244504244604900195832317054749284071162374259107786511523406350456217",
+            "72644370239034405273915029535764241704369174378806278227472237225299134461397"
+          ],
+          "venue_start_ms": 1796053500000,
+          "venue_end_ms": 1796053800000,
+          "files": 8,
+          "mac_protocol_messages_by_kind": {
+            "price_change": 116685,
+            "best_bid_ask": 5732,
+            "book": 4161,
+            "last_trade_price": 2082
+          },
+          "local_capture_scope_markers_by_receive_time": {
+            "gap": 3
+          },
+          "mac_events": 245345,
+          "archive_events": 124018,
+          "matched_occurrences": 124017,
+          "unmatched_mac": 121328,
+          "unmatched_archive": 1,
+          "duplicate_matched_occurrences_without_latency": 423,
+          "comparable_rows_by_token_and_type": [
+            {
+              "token": "21388736244504244604900195832317054749284071162374259107786511523406350456217",
+              "kind": "best_bid_ask",
+              "mac": 2866,
+              "archive": 2866
+            },
+            {
+              "token": "21388736244504244604900195832317054749284071162374259107786511523406350456217",
+              "kind": "book",
+              "mac": 2079,
+              "archive": 2079
+            },
+            {
+              "token": "21388736244504244604900195832317054749284071162374259107786511523406350456217",
+              "kind": "last_trade_price",
+              "mac": 1185,
+              "archive": 1186
+            },
+            {
+              "token": "21388736244504244604900195832317054749284071162374259107786511523406350456217",
+              "kind": "price_change",
+              "mac": 116685,
+              "archive": 116685
+            },
+            {
+              "token": "72644370239034405273915029535764241704369174378806278227472237225299134461397",
+              "kind": "best_bid_ask",
+              "mac": 2866,
+              "archive": 95
+            },
+            {
+              "token": "72644370239034405273915029535764241704369174378806278227472237225299134461397",
+              "kind": "book",
+              "mac": 2082,
+              "archive": 210
+            },
+            {
+              "token": "72644370239034405273915029535764241704369174378806278227472237225299134461397",
+              "kind": "last_trade_price",
+              "mac": 897,
+              "archive": 897
+            },
+            {
+              "token": "72644370239034405273915029535764241704369174378806278227472237225299134461397",
+              "kind": "price_change",
+              "mac": 116685,
+              "archive": 0
+            }
+          ],
+          "archive_minus_mac_ms": {
+            "n": 123594,
+            "min": -1657.689,
+            "p05": -282.665,
+            "p50": -8.749,
+            "p95": 1.55,
+            "max": 259.736
+          },
+          "archive_minus_mac_by_type_ms": {
+            "best_bid_ask": {
+              "n": 2961,
+              "min": -1645.404,
+              "p05": -209.805,
+              "p50": -7.785,
+              "p95": 2.121,
+              "max": 259.736
+            },
+            "book": {
+              "n": 2284,
+              "min": -1645.937,
+              "p05": -220.985,
+              "p50": -10.073,
+              "p95": 1.081,
+              "max": 259.1
+            },
+            "last_trade_price": {
+              "n": 2082,
+              "min": -1640.282,
+              "p05": -237.385,
+              "p50": -9.703,
+              "p95": 1.827,
+              "max": 244.967
+            },
+            "price_change": {
+              "n": 116267,
+              "min": -1657.689,
+              "p05": -286.295,
+              "p50": -8.722,
+              "p95": 1.541,
+              "max": 259.325
+            }
+          },
+          "best_quotes": {
+            "same_token_and_venue_ms": 82987,
+            "ambiguous": 225,
+            "comparable": 82762,
+            "equal": 82762,
+            "match_fraction": 1.0,
+            "mac_only_moments": 82411,
+            "archive_only_moments": 0
+          }
+        }
+      ]
+    },
+    "16": {
+      "hour": "16",
+      "cohort_sha256": "c4ea73816548dca1a449d8e2bf74f99dd1d146aa1c44adf1ef39fd435302121e",
+      "revision": "6e038159f253237c6dd77c465192b16f89ae893c",
+      "manifest_sha256": "d80a8f495d023e8bc024e83575ae6e89b3d613c66f99d56ceb11811af4c2efe4",
+      "market_index_verified": true,
+      "full_hour_rows_by_condition": {
+        "646ffe33ac35fddcc0ced054389cd8ee902c97cfcaba5b46cdaceba9248e4762": 116173
+      },
+      "selected_interval_rows_by_condition_and_kind": {
+        "646ffe33ac35fddcc0ced054389cd8ee902c97cfcaba5b46cdaceba9248e4762": {
+          "best_bid_ask": 2024,
+          "book": 1532,
+          "last_trade_price": 1443,
+          "price_change": 110426,
+          "tick_size_change": 4
+        }
+      },
+      "samples": [
+        {
+          "source": "btc",
+          "slug": "btc-updown-5m-1796054400",
+          "condition_id": "0x646ffe33ac35fddcc0ced054389cd8ee902c97cfcaba5b46cdaceba9248e4762",
+          "tokens": [
+            "8683839556630068310806306585025847531204236850436488758019393389936444876766",
+            "49338904942933655988485984261900616948958330066397348535713506588978464758626"
+          ],
+          "venue_start_ms": 1796054400000,
+          "venue_end_ms": 1796054700000,
+          "files": 8,
+          "mac_protocol_messages_by_kind": {
+            "last_trade_price": 1442,
+            "price_change": 110426,
+            "best_bid_ask": 3982,
+            "book": 2884,
+            "tick_size_change": 4
+          },
+          "local_capture_scope_markers_by_receive_time": {
+            "gap": 1
+          },
+          "mac_events": 229160,
+          "archive_events": 115425,
+          "matched_occurrences": 115424,
+          "unmatched_mac": 113736,
+          "unmatched_archive": 1,
+          "duplicate_matched_occurrences_without_latency": 324,
+          "comparable_rows_by_token_and_type": [
+            {
+              "token": "49338904942933655988485984261900616948958330066397348535713506588978464758626",
+              "kind": "best_bid_ask",
+              "mac": 1991,
+              "archive": 33
+            },
+            {
+              "token": "49338904942933655988485984261900616948958330066397348535713506588978464758626",
+              "kind": "book",
+              "mac": 1442,
+              "archive": 90
+            },
+            {
+              "token": "49338904942933655988485984261900616948958330066397348535713506588978464758626",
+              "kind": "last_trade_price",
+              "mac": 520,
+              "archive": 520
+            },
+            {
+              "token": "49338904942933655988485984261900616948958330066397348535713506588978464758626",
+              "kind": "price_change",
+              "mac": 110426,
+              "archive": 0
+            },
+            {
+              "token": "8683839556630068310806306585025847531204236850436488758019393389936444876766",
+              "kind": "best_bid_ask",
+              "mac": 1991,
+              "archive": 1991
+            },
+            {
+              "token": "8683839556630068310806306585025847531204236850436488758019393389936444876766",
+              "kind": "book",
+              "mac": 1442,
+              "archive": 1442
+            },
+            {
+              "token": "8683839556630068310806306585025847531204236850436488758019393389936444876766",
+              "kind": "last_trade_price",
+              "mac": 922,
+              "archive": 923
+            },
+            {
+              "token": "8683839556630068310806306585025847531204236850436488758019393389936444876766",
+              "kind": "price_change",
+              "mac": 110426,
+              "archive": 110426
+            }
+          ],
+          "archive_minus_mac_ms": {
+            "n": 115100,
+            "min": -343.924,
+            "p05": -57.821,
+            "p50": 78.024,
+            "p95": 87.486,
+            "max": 283.329
+          },
+          "archive_minus_mac_by_type_ms": {
+            "best_bid_ask": {
+              "n": 2024,
+              "min": -307.943,
+              "p05": -3.875,
+              "p50": 78.683,
+              "p95": 87.944,
+              "max": 263.05
+            },
+            "book": {
+              "n": 1532,
+              "min": -316.407,
+              "p05": -6.773,
+              "p50": 76.32,
+              "p95": 87.04,
+              "max": 269.369
+            },
+            "last_trade_price": {
+              "n": 1440,
+              "min": -329.47,
+              "p05": -9.312,
+              "p50": 77.353,
+              "p95": 86.158,
+              "max": 269.798
+            },
+            "price_change": {
+              "n": 110104,
+              "min": -343.924,
+              "p05": -59.848,
+              "p50": 78.049,
+              "p95": 87.492,
+              "max": 283.329
+            }
+          },
+          "best_quotes": {
+            "same_token_and_venue_ms": 80528,
+            "ambiguous": 183,
+            "comparable": 80345,
+            "equal": 80345,
+            "match_fraction": 1.0,
+            "mac_only_moments": 80284,
+            "archive_only_moments": 0
+          }
+        }
+      ]
+    },
+    "17": {
+      "hour": "17",
+      "cohort_sha256": "c4ea73816548dca1a449d8e2bf74f99dd1d146aa1c44adf1ef39fd435302121e",
+      "revision": "6e038159f253237c6dd77c465192b16f89ae893c",
+      "manifest_sha256": "efdc9f60f769bc7e0fa3bc51c1ca85a2bafb52bd14fed2a9bc6426478dcfc078",
+      "market_index_verified": true,
+      "full_hour_rows_by_condition": {
+        "ff559d07a335e14ed2d2487f34df8ba027c51e2574fbbdc581cbb08f7eceadfb": 5406
+      },
+      "selected_interval_rows_by_condition_and_kind": {
+        "ff559d07a335e14ed2d2487f34df8ba027c51e2574fbbdc581cbb08f7eceadfb": {
+          "best_bid_ask": 36,
+          "book": 36,
+          "last_trade_price": 36,
+          "price_change": 3455
+        }
+      },
+      "samples": [
+        {
+          "source": "nhl",
+          "slug": "nhl-ott-nsh-2026-11-30",
+          "condition_id": "0xff559d07a335e14ed2d2487f34df8ba027c51e2574fbbdc581cbb08f7eceadfb",
+          "tokens": [
+            "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+            "44944491957144784096260713056930353106070514322536800875413711234817207660578"
+          ],
+          "venue_start_ms": 1796059860000,
+          "venue_end_ms": 1796061600000,
+          "files": 37,
+          "mac_protocol_messages_by_kind": {
+            "price_change": 3457,
+            "best_bid_ask": 72,
+            "book": 72,
+            "last_trade_price": 36
+          },
+          "local_capture_scope_markers_by_receive_time": {},
+          "mac_events": 7094,
+          "archive_events": 3563,
+          "matched_occurrences": 3563,
+          "unmatched_mac": 3531,
+          "unmatched_archive": 0,
+          "duplicate_matched_occurrences_without_latency": 12,
+          "comparable_rows_by_token_and_type": [
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "best_bid_ask",
+              "mac": 36,
+              "archive": 36
+            },
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "book",
+              "mac": 36,
+              "archive": 36
+            },
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "last_trade_price",
+              "mac": 16,
+              "archive": 16
+            },
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "price_change",
+              "mac": 3457,
+              "archive": 3455
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "best_bid_ask",
+              "mac": 36,
+              "archive": 0
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "book",
+              "mac": 36,
+              "archive": 0
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "last_trade_price",
+              "mac": 20,
+              "archive": 20
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "price_change",
+              "mac": 3457,
+              "archive": 0
+            }
+          ],
+          "archive_minus_mac_ms": {
+            "n": 3551,
+            "min": -1927.054,
+            "p05": -59.786,
+            "p50": 53.43,
+            "p95": 111.41,
+            "max": 781.536
+          },
+          "archive_minus_mac_by_type_ms": {
+            "best_bid_ask": {
+              "n": 36,
+              "min": -1067.464,
+              "p05": -168.378,
+              "p50": 52.464,
+              "p95": 108.561,
+              "max": 415.332
+            },
+            "book": {
+              "n": 36,
+              "min": -1066.816,
+              "p05": -169.172,
+              "p50": 50.035,
+              "p95": 92.119,
+              "max": 413.003
+            },
+            "last_trade_price": {
+              "n": 36,
+              "min": -1045.321,
+              "p05": -175.597,
+              "p50": 50.361,
+              "p95": 100.258,
+              "max": 361.804
+            },
+            "price_change": {
+              "n": 3443,
+              "min": -1927.054,
+              "p05": -59.43,
+              "p50": 53.467,
+              "p95": 111.446,
+              "max": 781.536
+            }
+          },
+          "best_quotes": {
+            "same_token_and_venue_ms": 2985,
+            "ambiguous": 0,
+            "comparable": 2985,
+            "equal": 2985,
+            "match_fraction": 1.0,
+            "mac_only_moments": 2989,
+            "archive_only_moments": 0
+          }
+        }
+      ]
+    },
+    "18": {
+      "hour": "18",
+      "cohort_sha256": "c4ea73816548dca1a449d8e2bf74f99dd1d146aa1c44adf1ef39fd435302121e",
+      "revision": "6e038159f253237c6dd77c465192b16f89ae893c",
+      "manifest_sha256": "74864010497bb4221cb6d1f56ac08418cd03760f8f629697cd6a3101ffe5a900",
+      "market_index_verified": true,
+      "full_hour_rows_by_condition": {
+        "ff559d07a335e14ed2d2487f34df8ba027c51e2574fbbdc581cbb08f7eceadfb": 82531,
+        "e68feee031afd6c761d3c3cf6dee256a9a6f42a7acec5628cd8016e08c423b4a": 697,
+        "11e8f2ca506f807d59974ec8b3bac0f7c688d3e4b8a6fe53da20366522e8a73a": 685
+      },
+      "selected_interval_rows_by_condition_and_kind": {
+        "ff559d07a335e14ed2d2487f34df8ba027c51e2574fbbdc581cbb08f7eceadfb": {
+          "best_bid_ask": 10,
+          "book": 11,
+          "last_trade_price": 10,
+          "price_change": 1126
+        },
+        "e68feee031afd6c761d3c3cf6dee256a9a6f42a7acec5628cd8016e08c423b4a": {
+          "price_change": 28
+        },
+        "11e8f2ca506f807d59974ec8b3bac0f7c688d3e4b8a6fe53da20366522e8a73a": {
+          "price_change": 116
+        }
+      },
+      "samples": [
+        {
+          "source": "nhl",
+          "slug": "nhl-ott-nsh-2026-11-30",
+          "condition_id": "0xff559d07a335e14ed2d2487f34df8ba027c51e2574fbbdc581cbb08f7eceadfb",
+          "tokens": [
+            "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+            "44944491957144784096260713056930353106070514322536800875413711234817207660578"
+          ],
+          "venue_start_ms": 1796061600000,
+          "venue_end_ms": 1796061960000,
+          "files": 37,
+          "mac_protocol_messages_by_kind": {
+            "price_change": 1126,
+            "best_bid_ask": 20,
+            "book": 20,
+            "last_trade_price": 10
+          },
+          "local_capture_scope_markers_by_receive_time": {},
+          "mac_events": 2302,
+          "archive_events": 1157,
+          "matched_occurrences": 1157,
+          "unmatched_mac": 1145,
+          "unmatched_archive": 0,
+          "duplicate_matched_occurrences_without_latency": 8,
+          "comparable_rows_by_token_and_type": [
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "best_bid_ask",
+              "mac": 10,
+              "archive": 10
+            },
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "book",
+              "mac": 10,
+              "archive": 10
+            },
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "last_trade_price",
+              "mac": 4,
+              "archive": 4
+            },
+            {
+              "token": "112246971380126792030507746710804013630467679222658547709262064816722226374093",
+              "kind": "price_change",
+              "mac": 1126,
+              "archive": 1126
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "best_bid_ask",
+              "mac": 10,
+              "archive": 0
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "book",
+              "mac": 10,
+              "archive": 1
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "last_trade_price",
+              "mac": 6,
+              "archive": 6
+            },
+            {
+              "token": "44944491957144784096260713056930353106070514322536800875413711234817207660578",
+              "kind": "price_change",
+              "mac": 1126,
+              "archive": 0
+            }
+          ],
+          "archive_minus_mac_ms": {
+            "n": 1149,
+            "min": -848.514,
+            "p05": -226.841,
+            "p50": 47.313,
+            "p95": 116.773,
+            "max": 504.889
+          },
+          "archive_minus_mac_by_type_ms": {
+            "best_bid_ask": {
+              "n": 10,
+              "min": -290.79,
+              "p05": -290.79,
+              "p50": 45.667,
+              "p95": 51.213,
+              "max": 51.213
+            },
+            "book": {
+              "n": 11,
+              "min": -290.811,
+              "p05": -290.811,
+              "p50": 44.012,
+              "p95": 50.316,
+              "max": 50.316
+            },
+            "last_trade_price": {
+              "n": 10,
+              "min": -290.818,
+              "p05": -290.818,
+              "p50": 47.867,
+              "p95": 55.421,
+              "max": 55.421
+            },
+            "price_change": {
+              "n": 1118,
+              "min": -848.514,
+              "p05": -168.14,
+              "p50": 47.327,
+              "p95": 116.897,
+              "max": 504.889
+            }
+          },
+          "best_quotes": {
+            "same_token_and_venue_ms": 957,
+            "ambiguous": 0,
+            "comparable": 957,
+            "equal": 957,
+            "match_fraction": 1.0,
+            "mac_only_moments": 955,
+            "archive_only_moments": 0
+          }
+        },
+        {
+          "source": "sources",
+          "slug": "cbb-swad-tamu-2026-11-30",
+          "condition_id": "0xe68feee031afd6c761d3c3cf6dee256a9a6f42a7acec5628cd8016e08c423b4a",
+          "tokens": [
+            "33118767475572093641784607680638037816929944870552522560855936022737957477912",
+            "67181995721561617510106668599113697532271272779853858323538179376420098361866"
+          ],
+          "venue_start_ms": 1796062800000,
+          "venue_end_ms": 1796063100000,
+          "files": 1,
+          "mac_protocol_messages_by_kind": {
+            "price_change": 56
+          },
+          "local_capture_scope_markers_by_receive_time": {},
+          "mac_events": 56,
+          "archive_events": 28,
+          "matched_occurrences": 28,
+          "unmatched_mac": 28,
+          "unmatched_archive": 0,
+          "duplicate_matched_occurrences_without_latency": 0,
+          "comparable_rows_by_token_and_type": [
+            {
+              "token": "33118767475572093641784607680638037816929944870552522560855936022737957477912",
+              "kind": "price_change",
+              "mac": 28,
+              "archive": 28
+            },
+            {
+              "token": "67181995721561617510106668599113697532271272779853858323538179376420098361866",
+              "kind": "price_change",
+              "mac": 28,
+              "archive": 0
+            }
+          ],
+          "archive_minus_mac_ms": {
+            "n": 28,
+            "min": -219.0,
+            "p05": -207.0,
+            "p50": 62.0,
+            "p95": 64.0,
+            "max": 64.0
+          },
+          "archive_minus_mac_by_type_ms": {
+            "price_change": {
+              "n": 28,
+              "min": -219.0,
+              "p05": -207.0,
+              "p50": 62.0,
+              "p95": 64.0,
+              "max": 64.0
+            }
+          },
+          "best_quotes": {
+            "same_token_and_venue_ms": 28,
+            "ambiguous": 0,
+            "comparable": 28,
+            "equal": 28,
+            "match_fraction": 1.0,
+            "mac_only_moments": 28,
+            "archive_only_moments": 0
+          }
+        },
+        {
+          "source": "sources",
+          "slug": "highest-temperature-in-amsterdam-on-december-1-2026-0c",
+          "condition_id": "0x11e8f2ca506f807d59974ec8b3bac0f7c688d3e4b8a6fe53da20366522e8a73a",
+          "tokens": [
+            "4664143572649656669328235562906093954428077912334640176921195577582583680910",
+            "64011572587199535284869385837245438409107636858600485933301341122362819482394"
+          ],
+          "venue_start_ms": 1796062800000,
+          "venue_end_ms": 1796063100000,
+          "files": 1,
+          "mac_protocol_messages_by_kind": {
+            "price_change": 232
+          },
+          "local_capture_scope_markers_by_receive_time": {},
+          "mac_events": 232,
+          "archive_events": 116,
+          "matched_occurrences": 116,
+          "unmatched_mac": 116,
+          "unmatched_archive": 0,
+          "duplicate_matched_occurrences_without_latency": 0,
+          "comparable_rows_by_token_and_type": [
+            {
+              "token": "4664143572649656669328235562906093954428077912334640176921195577582583680910",
+              "kind": "price_change",
+              "mac": 116,
+              "archive": 116
+            },
+            {
+              "token": "64011572587199535284869385837245438409107636858600485933301341122362819482394",
+              "kind": "price_change",
+              "mac": 116,
+              "archive": 0
+            }
+          ],
+          "archive_minus_mac_ms": {
+            "n": 116,
+            "min": -115.0,
+            "p05": 52.0,
+            "p50": 62.0,
+            "p95": 69.0,
+            "max": 105.0
+          },
+          "archive_minus_mac_by_type_ms": {
+            "price_change": {
+              "n": 116,
+              "min": -115.0,
+              "p05": 52.0,
+              "p50": 62.0,
+              "p95": 69.0,
+              "max": 105.0
+            }
+          },
+          "best_quotes": {
+            "same_token_and_venue_ms": 110,
+            "ambiguous": 0,
+            "comparable": 110,
+            "equal": 110,
+            "match_fraction": 1.0,
+            "mac_only_moments": 110,
+            "archive_only_moments": 0
+          }
+        }
+      ]
+    }
+  },
+  "sample_count": 6,
+  "distinct_wall_ms": 3000000,
+  "sum_market_ms": 3300000,
+  "totals": {
+    "mac_events": 484189,
+    "archive_events": 244307,
+    "matched_occurrences": 244305,
+    "unmatched_mac": 239884,
+    "unmatched_archive": 2,
+    "duplicate_matched_occurrences_without_latency": 767,
+    "unique_latency_pairs": 243538
+  },
+  "best_quotes": {
+    "same_token_and_venue_ms": 167595,
+    "ambiguous": 408,
+    "comparable": 167187,
+    "equal": 167187,
+    "mac_only_moments": 166777,
+    "archive_only_moments": 0
+  },
+  "mac_clock": {
+    "sources_sha256": {
+      "b6-clock-131.json": "1a1d929b0480769ce7684da1957e1feab28df689010bbaf143eca7b1a42dd46b",
+      "2993433.json": "7d261519e6fef1780106e8266301fefbc2a612b694cad84e5ab89faa9a3dc4e5",
+      "2993434.json": "02ca41abea304545e06eb66db712c251503baa5da7a51ff40cd6156b2b557e42",
+      "2993435.json": "93e702d74d73f227e30e299af95e88499930a5086ede4b2e68639ff39e8096f0",
+      "2993436.json": "1520b908ce79f0baaba152f3dfd1ffdb348fcee6ef5c30c52dff270b849be559",
+      "2993437.json": "28d7082d09a28d3e93506a8f6813fee41c4d2d1395f8d8d257c580da8a8ca004",
+      "2993438.json": "e89b0b268afe43bac298e7c734e818ffb252bd51cf91d74b728e2c1d170e9d8f",
+      "2993439.json": "ea17c07acb7f9f6833f154d6e987972aa0db8dea77618844f466b544f3d8b3f3"
+    },
+    "samples": [
+      {
+        "slug": "btc-updown-5m-1796053500",
+        "start_ms": 1796053500000,
+        "ntp_quality_20ms": "over",
+        "bracketing_observations_end_ms_and_bound_ms": [
+          [
+            1796053232588,
+            41.15
+          ],
+          [
+            1796053833302,
+            48.81
+          ]
+        ]
+      },
+      {
+        "slug": "btc-updown-5m-1796054400",
+        "start_ms": 1796054400000,
+        "ntp_quality_20ms": "over",
+        "bracketing_observations_end_ms_and_bound_ms": [
+          [
+            1796053833302,
+            48.81
+          ],
+          [
+            1796054433524,
+            122.16
+          ],
+          [
+            1796055033951,
+            127.93
+          ]
+        ]
+      },
+      {
+        "slug": "nhl-ott-nsh-2026-11-30",
+        "start_ms": 1796059860000,
+        "ntp_quality_20ms": "unknown",
+        "bracketing_observations_end_ms_and_bound_ms": [
+          [
+            1796059808091,
+            147.578
+          ],
+          [
+            1796060449357,
+            149.215
+          ],
+          [
+            1796061015147,
+            91.32300000000001
+          ],
+          [
+            1796061641290,
+            83.759
+          ]
+        ]
+      },
+      {
+        "slug": "nhl-ott-nsh-2026-11-30",
+        "start_ms": 1796061600000,
+        "ntp_quality_20ms": "over",
+        "bracketing_observations_end_ms_and_bound_ms": [
+          [
+            1796061015147,
+            91.32300000000001
+          ],
+          [
+            1796061641290,
+            83.759
+          ],
+          [
+            1796062204271,
+            104.791
+          ]
+        ]
+      },
+      {
+        "slug": "cbb-swad-tamu-2026-11-30",
+        "start_ms": 1796062800000,
+        "ntp_quality_20ms": "over",
+        "bracketing_observations_end_ms_and_bound_ms": [
+          [
+            1796062204271,
+            104.791
+          ],
+          [
+            1796062831378,
+            96.99600000000001
+          ],
+          [
+            1796063454062,
+            93.11999999999999
+          ]
+        ]
+      },
+      {
+        "slug": "highest-temperature-in-amsterdam-on-december-1-2026-0c",
+        "start_ms": 1796062800000,
+        "ntp_quality_20ms": "over",
+        "bracketing_observations_end_ms_and_bound_ms": [
+          [
+            1796062204271,
+            104.791
+          ],
+          [
+            1796062831378,
+            96.99600000000001
+          ],
+          [
+            1796063454062,
+            93.11999999999999
+          ]
+        ]
+      }
+    ]
+  }
+}

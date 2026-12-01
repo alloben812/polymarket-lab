@@ -1,0 +1,102 @@
+{
+ "young06_fills_me": 67,
+ "young06_fills_ex": 67,
+ "merge": {
+  "both": 67,
+  "left_only": 0,
+  "right_only": 0
+ },
+ "price_equal": true,
+ "size_equal": true,
+ "pnl_b_ex_sum": -46.35000000000001,
+ "pnl_bplain_me_sum": -43.52000050157308,
+ "fills_where_adjusted_differs_from_plain_by_gt_0.5usd": 3,
+ "largest_abs_diff": [
+  {
+   "ci": 782,
+   "midx": 213,
+   "side": 0,
+   "price_me": 0.42,
+   "size_me": 50.0,
+   "pnl_b": 10.500000000000002,
+   "pnl_bplain": 14.749998688697817,
+   "pnl_a": -0.7499999403953544,
+   "pnl_c": -1.9999999999999991
+  },
+  {
+   "ci": 782,
+   "midx": 223,
+   "side": 1,
+   "price_me": 0.55,
+   "size_me": 50.0,
+   "pnl_b": -1.0000000000000009,
+   "pnl_bplain": -2.749999761581423,
+   "pnl_a": 2.249999940395353,
+   "pnl_c": 1.0000000000000009
+  },
+  {
+   "ci": 458,
+   "midx": 94,
+   "side": 0,
+   "price_me": 0.24,
+   "size_me": 50.0,
+   "pnl_b": 6.5,
+   "pnl_bplain": 7.249999523162842,
+   "pnl_a": 1.2499992847442631,
+   "pnl_c": 1.0000000000000009
+  },
+  {
+   "ci": 879,
+   "midx": 2042,
+   "side": 0,
+   "price_me": 0.25,
+   "size_me": 20.0,
+   "pnl_b": 0.6999999999999995,
+   "pnl_bplain": 0.4000002145767212,
+   "pnl_a": -5.0,
+   "pnl_c": -1.2
+  },
+  {
+   "ci": 817,
+   "midx": 1979,
+   "side": 1,
+   "price_me": 0.63,
+   "size_me": 20.0,
+   "pnl_b": -1.5999999999999992,
+   "pnl_bplain": -1.7000008583068849,
+   "pnl_a": 7.4,
+   "pnl_c": -2.4
+  },
+  {
+   "ci": 229,
+   "midx": 1862,
+   "side": 1,
+   "price_me": 0.6699999999999999,
+   "size_me": 20.0,
+   "pnl_b": 0.7000000000000006,
+   "pnl_bplain": 0.8000007629394545,
+   "pnl_a": -13.4,
+   "pnl_c": -1.0000000000000009
+  }
+ ],
+ "young06_f_short": 0,
+ "young06_f_wide": 2,
+ "young_all_ages_fills_me_vs_ex": [
+  1143,
+  1143
+ ],
+ "universe_fills_me_vs_ex": [
+  5565,
+  5565
+ ],
+ "boot_on_ex_event_nets": {
+  "n": 50,
+  "sum": 520.8158910363913,
+  "p5": 336.84416816928984,
+  "p95": 743.1284795027971
+ },
+ "ex_max_event_share": 0.1396404191263817,
+ "event_net_maxabsdiff": NaN,
+ "event_ids_equal": true,
+ "NET6_floor_any_mark": 381.70589999999993
+}

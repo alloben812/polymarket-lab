@@ -1,0 +1,104 @@
+{
+  "interval_open_utc": [
+    "2026-12-01T16:23:03.680410000Z",
+    "2026-12-01T16:23:13.834495000Z"
+  ],
+  "duration_ns": 10154085000,
+  "sports_boundaries": "5.11 global ConnectionClosedError since_ns and connected until_ns",
+  "inputs_sha256": {
+    "forward-paper/raw/29935703.1796137803579.jsonl.zst": "37bc0ed8bbc9dc815b2db5a433daa9a7895ffee2f2ace82b9a6665f966525cda",
+    "dated-records/recorder/segments/01796142000000288000.jsonl.zst": "e8ddb1da4cff931c866f21822d9f65e4ac932b164764007546f16c6436b3dd14"
+  },
+  "btc_market_feed_rows": {
+    "recorded_clock_unit_ns": 1000000,
+    "rows_inside_by_recorded_stamp": 5296,
+    "distinct_receipt_stamps_inside": 1631,
+    "possible_intrawindow_row_count": [
+      5285,
+      5296
+    ],
+    "neighboring_stamps_at_start": [
+      "2026-12-01T16:23:03.544000000Z",
+      "2026-12-01T16:23:03.758000000Z"
+    ],
+    "neighboring_stamps_at_end": [
+      "2026-12-01T16:23:13.834000000Z",
+      "2026-12-01T16:23:13.835000000Z"
+    ],
+    "max_adjacent_receipt_interval_ns_including_edges": 236000000
+  },
+  "binance_trade_rows": {
+    "recorded_clock_unit_ns": 1000000,
+    "rows_inside_by_recorded_stamp": 553,
+    "distinct_receipt_stamps_inside": 44,
+    "possible_intrawindow_row_count": [
+      553,
+      553
+    ],
+    "neighboring_stamps_at_start": [
+      "2026-12-01T16:23:03.269000000Z",
+      "2026-12-01T16:23:03.760000000Z"
+    ],
+    "neighboring_stamps_at_end": [
+      "2026-12-01T16:23:12.329000000Z",
+      "2026-12-01T16:23:13.893000000Z"
+    ],
+    "max_adjacent_receipt_interval_ns_including_edges": 1564000000
+  },
+  "btc_second_closure_rows": {
+    "recorded_clock_unit_ns": 1000000,
+    "rows_inside_by_recorded_stamp": 10,
+    "distinct_receipt_stamps_inside": 10,
+    "possible_intrawindow_row_count": [
+      10,
+      10
+    ],
+    "neighboring_stamps_at_start": [
+      "2026-12-01T16:23:03.213000000Z",
+      "2026-12-01T16:23:04.176000000Z"
+    ],
+    "neighboring_stamps_at_end": [
+      "2026-12-01T16:23:13.171000000Z",
+      "2026-12-01T16:23:14.175000000Z"
+    ],
+    "max_adjacent_receipt_interval_ns_including_edges": 1014000000
+  },
+  "btc_gap_markers_in_sealed_minute": 0,
+  "dated_wire_frames_or_heartbeats": {
+    "recorded_clock_unit_ns": 1,
+    "rows_inside_by_recorded_stamp": 3145,
+    "distinct_receipt_stamps_inside": 3145,
+    "possible_intrawindow_row_count": [
+      3145,
+      3145
+    ],
+    "neighboring_stamps_at_start": [
+      "2026-12-01T16:23:03.531114000Z",
+      "2026-12-01T16:23:03.753374000Z"
+    ],
+    "neighboring_stamps_at_end": [
+      "2026-12-01T16:23:13.829848000Z",
+      "2026-12-01T16:23:13.839941000Z"
+    ],
+    "max_adjacent_receipt_interval_ns_including_edges": 227236000
+  },
+  "dated_nonempty_market_frames": {
+    "recorded_clock_unit_ns": 1,
+    "rows_inside_by_recorded_stamp": 3127,
+    "distinct_receipt_stamps_inside": 3127,
+    "possible_intrawindow_row_count": [
+      3127,
+      3127
+    ],
+    "neighboring_stamps_at_start": [
+      "2026-12-01T16:23:03.525809000Z",
+      "2026-12-01T16:23:03.973278000Z"
+    ],
+    "neighboring_stamps_at_end": [
+      "2026-12-01T16:23:13.829848000Z",
+      "2026-12-01T16:23:13.839941000Z"
+    ],
+    "max_adjacent_receipt_interval_ns_including_edges": 447469000
+  },
+  "interpretation": "На обоих каналах продолжался приём. Один непустой кадр dated может содержать несколько обновлений; строка рыночного потока BTC не равна отдельной сделке. Цена конкретного рынка могла стать неизвестной даже при непрерывном приёме других рынков. Для 5.3 диапазон числа строк учитывает точность часов до 1 мс."
+}

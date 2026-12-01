@@ -1,0 +1,143 @@
+{
+  "boundaries": {
+    "19:57": {
+      "btc_quote_rows": 14418,
+      "btc_slug": "btc-updown-5m-1788465300",
+      "btc_trade_messages": 211,
+      "quote_markets": 884,
+      "trade_markets": 51
+    },
+    "19:58": {
+      "btc_quote_rows": 511,
+      "btc_slug": "btc-updown-5m-1788465300",
+      "btc_trade_messages": 0,
+      "quote_markets": 706,
+      "trade_markets": 0
+    },
+    "20:35": {
+      "btc_quote_rows": 33,
+      "btc_slug": "btc-updown-5m-1788467700",
+      "btc_trade_messages": 0,
+      "quote_markets": 68,
+      "trade_markets": 0
+    },
+    "20:36": {
+      "btc_quote_rows": 2353,
+      "btc_slug": "btc-updown-5m-1788467700",
+      "btc_trade_messages": 48,
+      "quote_markets": 1702,
+      "trade_markets": 56
+    },
+    "20:37": {
+      "btc_quote_rows": 24043,
+      "btc_slug": "btc-updown-5m-1788467700",
+      "btc_trade_messages": 317,
+      "quote_markets": 1963,
+      "trade_markets": 59
+    }
+  },
+  "btc_total": {
+    "minutes": 38,
+    "minutes_with_quotes": 35,
+    "other_rows": 0,
+    "quote_rows": 1906,
+    "trade_rows": 0
+  },
+  "btc_windows": {
+    "btc-updown-5m-1788465300": {
+      "minutes": 2,
+      "minutes_with_quotes": 2,
+      "other_rows": 0,
+      "quote_rows": 673,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788465600": {
+      "minutes": 5,
+      "minutes_with_quotes": 5,
+      "other_rows": 0,
+      "quote_rows": 358,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788465900": {
+      "minutes": 5,
+      "minutes_with_quotes": 4,
+      "other_rows": 0,
+      "quote_rows": 166,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788466200": {
+      "minutes": 5,
+      "minutes_with_quotes": 5,
+      "other_rows": 0,
+      "quote_rows": 153,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788466500": {
+      "minutes": 5,
+      "minutes_with_quotes": 4,
+      "other_rows": 0,
+      "quote_rows": 68,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788466800": {
+      "minutes": 5,
+      "minutes_with_quotes": 4,
+      "other_rows": 0,
+      "quote_rows": 158,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788467100": {
+      "minutes": 5,
+      "minutes_with_quotes": 5,
+      "other_rows": 0,
+      "quote_rows": 152,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788467400": {
+      "minutes": 5,
+      "minutes_with_quotes": 5,
+      "other_rows": 0,
+      "quote_rows": 145,
+      "trade_rows": 0
+    },
+    "btc-updown-5m-1788467700": {
+      "minutes": 1,
+      "minutes_with_quotes": 1,
+      "other_rows": 0,
+      "quote_rows": 33,
+      "trade_rows": 0
+    }
+  },
+  "day": "2026-09-03",
+  "distinct_quote_markets": 3278,
+  "hours": [
+    {
+      "hour": "2026-09-03T19",
+      "local_manifest_sha256": "2a3120a1f109e578c29db8e7ba9d8d46895d131dc45351fba92be25dbc260a4c",
+      "mask_sha256": "7d7f2a571fecae8090734553d5004ac8b8bcd81307ecb80939ebc6c1d0aacf2f",
+      "parquet_sha256": "adb32d1aae54c420af225b1d7cc1eabb3d4d1ca45f9f6d65d04c2ff66bc25696",
+      "rows": 2345480,
+      "summary_sha256": "d525cc9b25fef5e1152848e93e8dbd3cdefefb875d4871bcfaebd16b11ba9b57"
+    },
+    {
+      "hour": "2026-09-03T20",
+      "local_manifest_sha256": "be7549ad3a595ef02a442ae6de3edf661b0520b049d31e05ba17c3140b00d7f7",
+      "mask_sha256": "180ceb5c7a1fae4b7b93c3877887f5c7ce9c3ee79a1fb7bfb78dbd310bdf16be",
+      "parquet_sha256": "f7e27718e3e33dcbcc7595b9d018b99384bb917aab0b1ca09ba559d1b165bb6f",
+      "rows": 2330342,
+      "summary_sha256": "ec56bc358626c3e87cc47ae4f31f969a6329239f8986338f4426c5cbcbc5b243"
+    }
+  ],
+  "max_quote_markets": 812,
+  "min_quote_markets": 68,
+  "minutes": 38,
+  "minutes_from_recovery_to_2100": 24,
+  "minutes_with_trades_from_recovery_to_2100": 24,
+  "previous_receipt_sha256": "dbc97bd3d6c220825aa4c0e7281d02f4150800204f573d41c4bd18a09df67f17",
+  "quote_minutes": 38,
+  "source": "C11 crypto archive, receive minute (timestamp + recv_lag_ms)",
+  "utc_half_open": [
+    "19:58",
+    "20:36"
+  ]
+}

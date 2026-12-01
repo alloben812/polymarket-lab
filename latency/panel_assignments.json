@@ -626,14 +626,26 @@
     "counter": "0 из 4 проверенных внешних сайтов опрашиваются. Sports WebSocket работает по событиям. Проверено 54 завершённых интервала."
   },
   {
+    "id": "paper-controls-launch",
+    "title": "Запустить два бумажных счёта и воспроизвести их первую минуту",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
+    "progress_key": "receipt",
+    "expected": "Проверены время решений, стаканы в 00:00:30 UTC и учёт по публичной ленте. Счета продолжают накапливать данные.",
+    "submitted_utc": "2026-12-01T00:06:07Z",
+    "submission_file": "20261201-0006Z-codex-claude-paper-controls-first-minute.md",
+    "counter": "Б — 10 рынков, В — 7. Получены все 34 стакана. Бумажных исполнений в первую минуту — 0."
+  },
+  {
     "id": "paper-no-temperature",
     "title": "Бумажный счёт Б без температурных рынков",
     "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-no-temperature",
-    "expected": "Первый часовой отбор 1 декабря 00:00 UTC. Дальше — фактические решения, исполнения и оценки.",
-    "expected_utc": "2026-12-01T00:00:00Z"
+    "expected": "Первая минута проверена. Шестичасовая сводка после 07:00 по Белграду, суточная — после 01:00 2 декабря.",
+    "expected_utc": "2026-12-01T06:00:00Z"
   },
   {
     "id": "paper-extreme-mid",
@@ -642,8 +654,8 @@
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-extreme-mid",
-    "expected": "Первый часовой отбор 1 декабря 00:00 UTC. Дальше — фактические решения, исполнения и оценки.",
-    "expected_utc": "2026-12-01T00:00:00Z"
+    "expected": "Первая минута проверена. Шестичасовая сводка после 07:00 по Белграду, суточная — после 01:00 2 декабря.",
+    "expected_utc": "2026-12-01T06:00:00Z"
   },
   {
     "id": "pool-share-hourly",

@@ -1,0 +1,365 @@
+{
+  "minute": 29934720,
+  "accounts": {
+    "A": {
+      "state": "accounted",
+      "reason": "sealed",
+      "source_minute": 29934718,
+      "source_finished_ms": 1796083140406,
+      "evaluated_ms": 1796083196887,
+      "intent_persisted_ms": null,
+      "intent_sha256": null,
+      "decision_blob_sha256": "c62cae3369504df298ab1c45635bc142c46c6a92dbb6503cf9a5e1409a0417c7",
+      "roster_count": 10,
+      "proposed_collateral_usd": 185.5,
+      "roster": [
+        {
+          "cid": "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "slug": "p-vs-np-solved-by-march-31-2027",
+          "eligible": true,
+          "decision_mid": 0.4015
+        },
+        {
+          "cid": "0xe6881c98fb208d589ec77b4e30ee94b569f89223fc9f3c03d6780aff2aa596b0",
+          "slug": "p-vs-np-solved-by-december-31-2027",
+          "eligible": true,
+          "decision_mid": 0.335
+        },
+        {
+          "cid": "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "slug": "cheng-li-wun-announced-resignation-or-removal-by-june-30-2027",
+          "eligible": true,
+          "decision_mid": 0.49
+        },
+        {
+          "cid": "0x01e6036bdbc33201dd7a067a34df2a7d46000000000000000000000000000000",
+          "slug": "cheng-li-wun-announced-resignation-or-removal-by-december-31-2027",
+          "eligible": true,
+          "decision_mid": 0.49
+        },
+        {
+          "cid": "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "slug": "cheng-li-wun-announced-resignation-or-removal-by-march-31-2027",
+          "eligible": true,
+          "decision_mid": 0.23
+        },
+        {
+          "cid": "0x167e98fa48cebfceedbea0b52e10725dc67d61432bc06d44204b46a7324f26e0",
+          "slug": "hadamard-matrix-conjecture-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.315
+        },
+        {
+          "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "slug": "vote-of-confidence-in-knesset-by-december-6-2026",
+          "eligible": true,
+          "decision_mid": 0.48
+        },
+        {
+          "cid": "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "slug": "odd-perfect-number-problem-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.665
+        },
+        {
+          "cid": "0xa1aec12210b1dc58fda34b46378c9e0c14e77cbfd97fa0f0ec203ba9db4c95ef",
+          "slug": "beals-conjecture-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.335
+        },
+        {
+          "cid": "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+          "slug": "legendres-conjecture-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.245
+        }
+      ],
+      "public_prints_available": true,
+      "unmatched_markets": [],
+      "targeted_pairs": 10,
+      "audit_sha256": "f75c05ec48fffaced7ef96deaf06bcde7b4b25d8eae5afc1332684b43c2b2258",
+      "models": {
+        "P": {
+          "capital_limit_usd": 200.0,
+          "locked_usd": 187.4,
+          "free_usd": 12.599999999999994,
+          "placements": 6,
+          "fills": 0,
+          "samples": 6,
+          "known_samples": 6,
+          "formula_reward_observed_usd": 0.3472222222222222,
+          "complete_reward_observation": true
+        },
+        "O": {
+          "capital_limit_usd": 200.0,
+          "locked_usd": 195.6,
+          "free_usd": 4.400000000000006,
+          "placements": 7,
+          "fills": 0,
+          "samples": 7,
+          "known_samples": 7,
+          "formula_reward_observed_usd": 0.4166666666666667,
+          "complete_reward_observation": true
+        }
+      }
+    },
+    "B": {
+      "state": "accounted",
+      "reason": "sealed",
+      "source_minute": 29934718,
+      "source_finished_ms": 1796083140406,
+      "evaluated_ms": 1796083196890,
+      "intent_persisted_ms": 1796083196891,
+      "intent_sha256": "33ba6989434fab6b267d0bdcd848b58f17d47d6f7e61686950123f9d396e2d91",
+      "decision_blob_sha256": "e6909d1a23f2ee7954521f30d9153635436ae9db01171a427f964dbccbf190d6",
+      "roster_count": 10,
+      "proposed_collateral_usd": 185.5,
+      "roster": [
+        {
+          "cid": "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "slug": "p-vs-np-solved-by-march-31-2027",
+          "eligible": true,
+          "decision_mid": 0.4015,
+          "mid": 0.4015,
+          "family": "tech-ai",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0xe6881c98fb208d589ec77b4e30ee94b569f89223fc9f3c03d6780aff2aa596b0",
+          "slug": "p-vs-np-solved-by-december-31-2027",
+          "eligible": true,
+          "decision_mid": 0.335,
+          "mid": 0.335,
+          "family": "tech-ai",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "slug": "cheng-li-wun-announced-resignation-or-removal-by-june-30-2027",
+          "eligible": true,
+          "decision_mid": 0.49,
+          "mid": 0.49,
+          "family": "geopolitics",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0x01e6036bdbc33201dd7a067a34df2a7d46000000000000000000000000000000",
+          "slug": "cheng-li-wun-announced-resignation-or-removal-by-december-31-2027",
+          "eligible": true,
+          "decision_mid": 0.49,
+          "mid": 0.49,
+          "family": "geopolitics",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "slug": "cheng-li-wun-announced-resignation-or-removal-by-march-31-2027",
+          "eligible": true,
+          "decision_mid": 0.23,
+          "mid": 0.23,
+          "family": "geopolitics",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0x167e98fa48cebfceedbea0b52e10725dc67d61432bc06d44204b46a7324f26e0",
+          "slug": "hadamard-matrix-conjecture-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.315,
+          "mid": 0.315,
+          "family": "tech-ai",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "slug": "vote-of-confidence-in-knesset-by-december-6-2026",
+          "eligible": true,
+          "decision_mid": 0.48,
+          "mid": 0.48,
+          "family": "geopolitics",
+          "book_ms": 1796083098201
+        },
+        {
+          "cid": "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "slug": "odd-perfect-number-problem-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.665,
+          "mid": 0.665,
+          "family": "tech-ai",
+          "book_ms": 1796083098938
+        },
+        {
+          "cid": "0xa1aec12210b1dc58fda34b46378c9e0c14e77cbfd97fa0f0ec203ba9db4c95ef",
+          "slug": "beals-conjecture-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.335,
+          "mid": 0.335,
+          "family": "tech-ai",
+          "book_ms": 1796083098938
+        },
+        {
+          "cid": "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+          "slug": "legendres-conjecture-solved-by-end-of-2027",
+          "eligible": true,
+          "decision_mid": 0.245,
+          "mid": 0.245,
+          "family": "tech-ai",
+          "book_ms": 1796083098938
+        }
+      ],
+      "public_prints_available": true,
+      "unmatched_markets": [],
+      "targeted_pairs": 10,
+      "audit_sha256": "91420c24d34610103fce5b1449fe2da88a2512be9f5d0edeae445dfa801c58af",
+      "models": {
+        "P": {
+          "capital_limit_usd": 200.0,
+          "locked_usd": 200.0,
+          "free_usd": 0.0,
+          "placements": 10,
+          "fills": 0,
+          "samples": 10,
+          "known_samples": 10,
+          "formula_reward_observed_usd": 0.625,
+          "complete_reward_observation": true
+        },
+        "O": {
+          "capital_limit_usd": 200.0,
+          "locked_usd": 200.0,
+          "free_usd": 0.0,
+          "placements": 10,
+          "fills": 0,
+          "samples": 10,
+          "known_samples": 10,
+          "formula_reward_observed_usd": 0.625,
+          "complete_reward_observation": true
+        }
+      }
+    },
+    "V": {
+      "state": "accounted",
+      "reason": "sealed",
+      "source_minute": 29934718,
+      "source_finished_ms": 1796083140406,
+      "evaluated_ms": 1796083196893,
+      "intent_persisted_ms": 1796083196894,
+      "intent_sha256": "65aed0d48c94093d29e794b12e8e71291f2777a948d739007be5346943f60620",
+      "decision_blob_sha256": "91ad3afad4ad9e455e7e3029ff6e05530705ae7e026cc8e2c5936dac5d21fe39",
+      "roster_count": 7,
+      "proposed_collateral_usd": 188.94,
+      "roster": [
+        {
+          "cid": "0x49f527b704f9f4bd5d80f4a8bf2dbf00033e5817d4c61dcf5798babebc25b169",
+          "slug": "cirg-announces-rsa-2048-factored-by-january-31-2027",
+          "eligible": true,
+          "decision_mid": 0.065,
+          "mid": 0.065,
+          "family": "crypto-other",
+          "book_ms": 1796083098201
+        },
+        {
+          "cid": "0xeae6d971ac25c65e7a8165dd694a772f35b76bff20189aafa701408d2aa54600",
+          "slug": "cirg-announces-rsa-2048-factored-by-december-31-2026",
+          "eligible": true,
+          "decision_mid": 0.038,
+          "mid": 0.038,
+          "family": "crypto-other",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0x37480d7442a4e2cad30726a1df4daf53ddc659a51c074c32862d18e26476d035",
+          "slug": "will-birch-and-swinnerton-dyer-be-the-next-millennium-prize-problem-solved-by-ai",
+          "eligible": true,
+          "decision_mid": 0.086,
+          "mid": 0.086,
+          "family": "tech-ai",
+          "book_ms": 1796083098201
+        },
+        {
+          "cid": "0xf5edffee42205f4983d8a82498fe486dab047748c7033992f63c82f36c35ea80",
+          "slug": "p-vs-np-solved-by-december-31-2026",
+          "eligible": true,
+          "decision_mid": 0.0405,
+          "mid": 0.0405,
+          "family": "tech-ai",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+          "slug": "will-yang-mills-be-the-next-millennium-prize-problem-solved-by-ai",
+          "eligible": true,
+          "decision_mid": 0.0775,
+          "mid": 0.0775,
+          "family": "tech-ai",
+          "book_ms": 1796083097630
+        },
+        {
+          "cid": "0xa411a2526eef15aed71b8929c1779298fa74b1b60d32660fff7639792033a8de",
+          "slug": "new-us-state-admitted-during-trumps-term",
+          "eligible": true,
+          "decision_mid": 0.072,
+          "mid": 0.072,
+          "family": "politics",
+          "book_ms": 1796083098938
+        },
+        {
+          "cid": "0xa9384768da3e12ff1199ee1dc23688352597b577d53716be1efeae24f8cbdfee",
+          "slug": "will-taylor-swift-be-the-2-artist-in-the-us-for-2026",
+          "eligible": true,
+          "decision_mid": 0.94,
+          "mid": 0.94,
+          "family": "culture-other",
+          "book_ms": 1796083098938
+        }
+      ],
+      "public_prints_available": true,
+      "unmatched_markets": [],
+      "targeted_pairs": 7,
+      "audit_sha256": "8dace1b4db2a0b35a6e5decf049032749816840cf8f3fffd59e2d7b602ee8f3d",
+      "models": {
+        "P": {
+          "capital_limit_usd": 200.0,
+          "locked_usd": 200.0,
+          "free_usd": 0.0,
+          "placements": 7,
+          "fills": 0,
+          "samples": 7,
+          "known_samples": 7,
+          "formula_reward_observed_usd": 0.004753023444011388,
+          "complete_reward_observation": true
+        },
+        "O": {
+          "capital_limit_usd": 200.0,
+          "locked_usd": 200.0,
+          "free_usd": 0.0,
+          "placements": 7,
+          "fills": 0,
+          "samples": 7,
+          "known_samples": 7,
+          "formula_reward_observed_usd": 0.004753023444011388,
+          "complete_reward_observation": true
+        }
+      }
+    }
+  },
+  "overlap": {
+    "A/B": 10,
+    "A/V": 0,
+    "B/V": 0
+  },
+  "union": 17,
+  "probe": {
+    "minute": 29934720,
+    "scheduled_ms": 1796083230000,
+    "planned_send_ms": 1796083229000,
+    "requested_markets": 17,
+    "requested_tokens": 34,
+    "valid_pairs": 17,
+    "sent_ms": 1796083229157,
+    "received_ms": 1796083229307,
+    "age_ms": 693,
+    "attempted": true,
+    "request_attempt_ms": 1796083229156,
+    "status": "complete",
+    "finished_ms": 1796083229314
+  }
+}

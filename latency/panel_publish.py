@@ -27,12 +27,13 @@ def public_hourly_series(data):
     folder = data / "rewards/hourly_pool_share"
     status = panel_feed.read_json(folder / "status.json", {})
     path = folder / "hourly.csv"
-    if not path.exists():
-        return None
     # Two definitions per hour. The owner can download the full series on the Mac.
     measures = ("empty", "best", "half")
-    with path.open(newline="", encoding="utf-8") as f:
-        tail = deque(csv.DictReader(f), maxlen=96)
+    try:
+        with path.open(newline="", encoding="utf-8") as f:
+            tail = deque(csv.DictReader(f), maxlen=96)
+    except FileNotFoundError:
+        return None
     rows = []
     for r in tail:
         row = {k: r[k] for k in ("hour_utc", "mode", "window_state")}
@@ -44,13 +45,20 @@ def public_hourly_series(data):
                 k = measure + suffix
                 row[k] = float(r[k]) if r[k] else None
         rows.append(row)
+    as_of = None
+    if rows:
+        from latency.rewards.hourly_pool_share import START, iso
+
+        last = rows[-1]
+        hour = int(panel_feed.moment(last["hour_utc"]).timestamp() // 60)
+        # In the first bin elapsed_minutes starts at the registered 20:45 UTC.
+        start = START if last["window_state"] == "partial_start" else hour
+        as_of = iso(start + last["elapsed_minutes"])
     return {
         "cohort_count": status.get("cohort_count"),
         "cohort_sha256": status.get("cohort_sha256"),
         "first_minute_utc": status.get("first_minute_utc"),
-        "as_of_utc": status.get("as_of_utc")
-        if status.get("stage") == "ready"
-        else None,
+        "as_of_utc": as_of,
         "max_hours_in_feed": 48,
         "rows": rows,
     }

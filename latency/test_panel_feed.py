@@ -322,3 +322,88 @@ def test_take_request_distinguishes_assignment_from_prefatory_findings():
 2. Прошу взять своим кодом проверку RND1-02. Правила заморожены.
 """
     assert panel_feed.action_title(message) == "взять своим кодом проверку RND1-02"
+
+
+def hourly_csv(minutes_after_start):
+    from latency.rewards.hourly_pool_share import (
+        MODES,
+        START,
+        csv_data,
+        empty_bins,
+        render,
+    )
+
+    stop = START + minutes_after_start
+    hours = {
+        hour: {
+            **{m: empty_bins() for m in MODES},
+            "recorded": 0,
+            "listed": 0,
+            "all_books": 0,
+        }
+        for hour in range(START - START % 60, stop, 60)
+    }
+    return csv_data(render(hours, 1, START, stop))
+
+
+@pytest.mark.parametrize(
+    ("elapsed", "expected"),
+    [
+        (5, "2026-11-30T20:50Z"),
+        (15, "2026-11-30T21:00Z"),
+        (18, "2026-11-30T21:03Z"),
+        (75, "2026-11-30T22:00Z"),
+    ],
+)
+def test_hourly_series_reports_csv_end_while_worker_is_ahead(
+    tmp_path, elapsed, expected
+):
+    folder = tmp_path / "rewards/hourly_pool_share"
+    folder.mkdir(parents=True)
+    # The file can be behind the worker. Gaps reduce recorded_minutes, not the window length.
+    (folder / "status.json").write_text(
+        json.dumps(
+            dict(stage="reading_local_files", requested_stop_utc="2026-12-01T14:00Z")
+        )
+    )
+    (folder / "hourly.csv").write_text(hourly_csv(elapsed))
+    series = panel_publish.public_hourly_series(tmp_path)
+    assert series["as_of_utc"] == expected
+    assert all(r["recorded_minutes"] == 0 for r in series["rows"])
+
+
+def test_hourly_series_keeps_one_csv_generation_on_replacement(tmp_path, monkeypatch):
+    folder = tmp_path / "rewards/hourly_pool_share"
+    folder.mkdir(parents=True)
+    path = folder / "hourly.csv"
+    path.write_text(hourly_csv(15))
+    new = folder / "next.csv"
+    new.write_text(hourly_csv(75))
+    (folder / "status.json").write_text(
+        '{"stage":"ready","as_of_utc":"2026-12-01T01:00Z"}'
+    )
+    read = panel_publish.csv.DictReader
+
+    def replace_then_read(open_file):
+        new.replace(path)
+        return read(open_file)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(panel_publish.csv, "DictReader", replace_then_read)
+        previous = panel_publish.public_hourly_series(tmp_path)
+    assert (len(previous["rows"]), previous["as_of_utc"]) == (2, "2026-11-30T21:00Z")
+    latest = panel_publish.public_hourly_series(tmp_path)
+    assert (len(latest["rows"]), latest["as_of_utc"]) == (4, "2026-11-30T22:00Z")
+
+
+@pytest.mark.parametrize("contents", ["", "hour_utc,mode,window_state\n"])
+def test_empty_hourly_csv_has_no_cutoff(tmp_path, contents):
+    folder = tmp_path / "rewards/hourly_pool_share"
+    folder.mkdir(parents=True)
+    (folder / "status.json").write_text(
+        '{"stage":"ready","as_of_utc":"2026-12-01T14:00Z"}'
+    )
+    assert panel_publish.public_hourly_series(tmp_path) is None
+    (folder / "hourly.csv").write_text(contents)
+    series = panel_publish.public_hourly_series(tmp_path)
+    assert series["rows"] == [] and series["as_of_utc"] is None

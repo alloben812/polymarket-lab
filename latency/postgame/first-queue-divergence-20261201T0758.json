@@ -1,0 +1,278 @@
+{
+  "cutoff_exclusive_utc": "2026-12-01T08:01:00.000000000Z",
+  "market_id": "0xe84e3058dfecef01896bf6c6f4e34a90a2848cfcde81f8aef559a96ecec4871b",
+  "match": [
+    "Nadir Mirza",
+    "Nikita Ianin"
+  ],
+  "selected": "Nikita Ianin",
+  "signal_utc": "2026-12-01T07:54:12.205975000Z",
+  "placement_utc": "2026-12-01T07:54:13.205975000Z",
+  "first_fill_difference_utc": "2026-12-01T07:58:26.261324000Z",
+  "official_outcome_at_cutoff": null,
+  "source_refs": {
+    "market": [
+      "01796110740036823000.jsonl.zst",
+      13957
+    ],
+    "initial_book": [
+      "01796111190006693000.jsonl.zst",
+      4425
+    ]
+  },
+  "source_sha256": {
+    "01796110740036823000.jsonl.zst": "c9d73fac99e5f359904e7d66d2a97c5b758e549d9b8b3469f2ab77005123eeab",
+    "01796111190006693000.jsonl.zst": "9321e9f4d71c373a49bdb5b5be0fe1fd96090e66a8d82cfc33d58bf6b59f7a4b"
+  },
+  "read_segments": {
+    "first": "01796111190006693000.jsonl.zst",
+    "last": "01796112030018928000.jsonl.zst",
+    "count": 29,
+    "manifest_sha256": "70069644793f4b4cd583e9b4578c87141ff14e15ac03e32e0115ed461c0511e7"
+  },
+  "independent_budgets_usd": [
+    1000,
+    5000
+  ],
+  "visible_low_bid_changes": [
+    {
+      "utc": "2026-12-01T07:54:52.613656000Z",
+      "before": "600",
+      "after": "500",
+      "segment": "01796111670001129000.jsonl.zst",
+      "row": 10101
+    },
+    {
+      "utc": "2026-12-01T07:55:00.642491000Z",
+      "before": "500",
+      "after": "600",
+      "segment": "01796111700062278000.jsonl.zst",
+      "row": 376
+    },
+    {
+      "utc": "2026-12-01T07:55:37.157465000Z",
+      "before": "600",
+      "after": "500",
+      "segment": "01796111730001437000.jsonl.zst",
+      "row": 3675
+    },
+    {
+      "utc": "2026-12-01T07:55:43.978926000Z",
+      "before": "500",
+      "after": "524",
+      "segment": "01796111730001437000.jsonl.zst",
+      "row": 11190
+    },
+    {
+      "utc": "2026-12-01T07:55:47.576506000Z",
+      "before": "524",
+      "after": "600",
+      "segment": "01796111730001437000.jsonl.zst",
+      "row": 13560
+    },
+    {
+      "utc": "2026-12-01T07:56:05.842794000Z",
+      "before": "600",
+      "after": "500",
+      "segment": "01796111760080560000.jsonl.zst",
+      "row": 4484
+    },
+    {
+      "utc": "2026-12-01T07:56:13.222613000Z",
+      "before": "500",
+      "after": "580",
+      "segment": "01796111760080560000.jsonl.zst",
+      "row": 8950
+    },
+    {
+      "utc": "2026-12-01T07:56:27.560227000Z",
+      "before": "580",
+      "after": "500",
+      "segment": "01796111760080560000.jsonl.zst",
+      "row": 18822
+    },
+    {
+      "utc": "2026-12-01T07:56:35.773630000Z",
+      "before": "500",
+      "after": "534",
+      "segment": "01796111790002796000.jsonl.zst",
+      "row": 1800
+    },
+    {
+      "utc": "2026-12-01T07:56:37.742835000Z",
+      "before": "534",
+      "after": "600",
+      "segment": "01796111790002796000.jsonl.zst",
+      "row": 2762
+    },
+    {
+      "utc": "2026-12-01T07:57:22.321066000Z",
+      "before": "600",
+      "after": "701.41",
+      "segment": "01796111820056537000.jsonl.zst",
+      "row": 14050
+    },
+    {
+      "utc": "2026-12-01T07:57:31.480133000Z",
+      "before": "701.41",
+      "after": "600",
+      "segment": "01796111850006676000.jsonl.zst",
+      "row": 1363
+    },
+    {
+      "utc": "2026-12-01T07:57:51.873816000Z",
+      "before": "600",
+      "after": "500",
+      "segment": "01796111850006676000.jsonl.zst",
+      "row": 17984
+    },
+    {
+      "utc": "2026-12-01T07:58:26.261260000Z",
+      "before": "500",
+      "after": "0",
+      "segment": "01796111880031869000.jsonl.zst",
+      "row": 10772
+    }
+  ],
+  "cumulative_unmatched_decrease": "581.41",
+  "matched_decrease": "500",
+  "matched_decrease_to_trade_microseconds": 64,
+  "all_market_prints_after_placement": [
+    {
+      "venue_utc": "2026-12-01T07:58:23.735000000Z",
+      "received_utc": "2026-12-01T07:58:26.261324000Z",
+      "market_side": "Nadir Mirza",
+      "taker": "BUY",
+      "wire_price": "0.01",
+      "size": "500",
+      "equivalent_sell_price_on_selected_side": "0.99",
+      "segment": "01796111880031869000.jsonl.zst",
+      "row": 10778,
+      "transaction_hash_sha256": "c5fe2a02bbbe924d5d74e839d750fef795fc14cc93c1f2ca61f953c16aca7464"
+    },
+    {
+      "venue_utc": "2026-12-01T08:00:10.173000000Z",
+      "received_utc": "2026-12-01T08:00:10.637785000Z",
+      "market_side": "Nikita Ianin",
+      "taker": "BUY",
+      "wire_price": "0.982",
+      "size": "1.527444",
+      "equivalent_sell_price_on_selected_side": null,
+      "segment": "01796112000055695000.jsonl.zst",
+      "row": 9486,
+      "transaction_hash_sha256": "7ee33383d1ccd6ed13cce5a3f2a4b6c0807bb5321066f4c2f1b3716bf745227d"
+    },
+    {
+      "venue_utc": "2026-12-01T08:00:39.921000000Z",
+      "received_utc": "2026-12-01T08:00:40.472367000Z",
+      "market_side": "Nadir Mirza",
+      "taker": "BUY",
+      "wire_price": "0.02",
+      "size": "10.26",
+      "equivalent_sell_price_on_selected_side": "0.98",
+      "segment": "01796112030018928000.jsonl.zst",
+      "row": 5810,
+      "transaction_hash_sha256": "e78e722a86b479776ce1b077000fcc39a735a75cb97776d1f9043c1091c7009e"
+    },
+    {
+      "venue_utc": "2026-12-01T08:00:49.729000000Z",
+      "received_utc": "2026-12-01T08:00:50.056665000Z",
+      "market_side": "Nikita Ianin",
+      "taker": "BUY",
+      "wire_price": "0.929",
+      "size": "15.683521",
+      "equivalent_sell_price_on_selected_side": null,
+      "segment": "01796112030018928000.jsonl.zst",
+      "row": 10814,
+      "transaction_hash_sha256": "15b84ae7b3d15608706a370d40c586d0c3901346e9834bf080ad8cb1594d4a37"
+    }
+  ],
+  "scenario_results": {
+    "0.995|conservative": {
+      "limit": "0.995",
+      "initial_ahead": "0",
+      "placed_shares": "50.25",
+      "prints": [
+        {
+          "utc": "2026-12-01T07:58:26.261324000Z",
+          "ahead_before": "0",
+          "fill": "50.25",
+          "ahead_after": "0"
+        }
+      ],
+      "filled": "50.25",
+      "cost_usd": "49.99875",
+      "return_if_winner_usd": "50.25",
+      "pnl_if_win_usd": "0.25125",
+      "pnl_if_loss_usd": "-49.99875",
+      "exit_utc": "2026-12-01T08:00:41.472152000Z",
+      "unused_reserve_released_usd": "0.00125"
+    },
+    "0.995|estimated_cancels": {
+      "limit": "0.995",
+      "initial_ahead": "0",
+      "placed_shares": "50.25",
+      "prints": [
+        {
+          "utc": "2026-12-01T07:58:26.261324000Z",
+          "ahead_before": "0",
+          "fill": "50.25",
+          "ahead_after": "0"
+        }
+      ],
+      "filled": "50.25",
+      "cost_usd": "49.99875",
+      "return_if_winner_usd": "50.25",
+      "pnl_if_win_usd": "0.25125",
+      "pnl_if_loss_usd": "-49.99875",
+      "exit_utc": "2026-12-01T08:00:41.472152000Z",
+      "unused_reserve_released_usd": "0.00125"
+    },
+    "0.990|conservative": {
+      "limit": "0.990",
+      "initial_ahead": "600",
+      "placed_shares": "50.50",
+      "prints": [
+        {
+          "utc": "2026-12-01T07:58:26.261324000Z",
+          "ahead_before": "600",
+          "fill": "0",
+          "ahead_after": "100"
+        },
+        {
+          "utc": "2026-12-01T08:00:40.472367000Z",
+          "ahead_before": "100",
+          "fill": "0",
+          "ahead_after": "89.74"
+        }
+      ],
+      "filled": "0",
+      "cost_usd": "0.000",
+      "return_if_winner_usd": "0",
+      "pnl_if_win_usd": "0.000",
+      "pnl_if_loss_usd": "0",
+      "exit_utc": "2026-12-01T08:00:41.472152000Z",
+      "unused_reserve_released_usd": "50.000"
+    },
+    "0.990|estimated_cancels": {
+      "limit": "0.990",
+      "initial_ahead": "600",
+      "placed_shares": "50.50",
+      "prints": [
+        {
+          "utc": "2026-12-01T07:58:26.261324000Z",
+          "ahead_before": "18.59",
+          "fill": "50.50",
+          "ahead_after": "0"
+        }
+      ],
+      "filled": "50.50",
+      "cost_usd": "49.99500",
+      "return_if_winner_usd": "50.50",
+      "pnl_if_win_usd": "0.50500",
+      "pnl_if_loss_usd": "-49.99500",
+      "exit_utc": "2026-12-01T08:00:41.472152000Z",
+      "unused_reserve_released_usd": "0.00500"
+    }
+  }
+}

@@ -1,0 +1,266 @@
+{
+  "added_conditions": {},
+  "intervention": {
+    "checked_new_pid_ms": 1796138436958,
+    "committed_source": "49f8354952152a2c1bb8578768b832fcecfefb5a",
+    "current_pid": 67214,
+    "kickstart_ms": 1796138436936,
+    "latest_done_segment": 1796137831494,
+    "previous_pid": 15244,
+    "prior_done_ms": 1796138432671,
+    "prior_done_sha256": "ac6ce8bc4f67c300a4b62627ce29b62929be4bb0803730dae5398d4a5d5860f1",
+    "source_sha256": "a007b67e5eb1d70782ba74a43dfec5156cc1a7a8f92a5b6906058a8158401789",
+    "stopped_ms": 1796138433667,
+    "watcher_frozen_no_established_tcp": true,
+    "watcher_frozen_no_gzip": true
+  },
+  "intervention_file_sha256": "deaadc5558141c01141a493ccbea0ea9c390c18db1a94a3bdba07f165528f6e8",
+  "market_interreceipt_ms": 37575,
+  "previous": {
+    "done_ms": 1796138432671,
+    "errors": [],
+    "first_frame_snapshot_tokens": 198,
+    "first_market_ms": 1796137832120,
+    "first_print_ms": 1796137834090,
+    "last_market_ms": 1796138431430,
+    "market_events": {
+      "best_bid_ask": 5956,
+      "book": 832,
+      "last_trade_price": 318,
+      "price_change": 307176
+    },
+    "market_gaps": [],
+    "market_interruptions": [],
+    "markets": 99,
+    "other_sources": {
+      "metar": {
+        "first_ms": {
+          "gap": 1796138143645,
+          "poll": 1796137832266
+        },
+        "gap_reasons": {
+          "TimeoutError": 2
+        },
+        "last_ms": {
+          "gap": 1796138394271,
+          "poll": 1796138325677
+        },
+        "rows": {
+          "gap": 2,
+          "poll": 8
+        }
+      },
+      "sports": {
+        "first_ms": {
+          "segment": 1796137831665
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "segment": 1796137831665
+        },
+        "rows": {
+          "segment": 1
+        }
+      },
+      "usgs": {
+        "first_ms": {
+          "poll": 1796137831611
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "poll": 1796138383610
+        },
+        "rows": {
+          "poll": 10
+        }
+      }
+    },
+    "sha256": {
+      "done": "ac6ce8bc4f67c300a4b62627ce29b62929be4bb0803730dae5398d4a5d5860f1",
+      "manifest": "ad7ec10bfe21bf1d2d2d96fc12fb078f9011a54ce8e8c44d05db6d2dd2817d5f",
+      "streams": {
+        "book.jsonl.gz": "c0d9590cba9e28a7d2d099e7ab41100b4f0988837e658c5c08d8f98274092950",
+        "metar.jsonl.gz": "f41d4b224c5458393ef086e677ae8bfd458b6223c6e8ab0891014f03a18f6ab2",
+        "sports.jsonl.gz": "b38dcf86aea5485a4ad81ab91b22cc471e182a93a31c5f5662329648a483457d",
+        "usgs.jsonl.gz": "6e8a2f749168cd227439e1725921ea833ff15ebf07a006210b8ff3be7eea1e15",
+        "xtracker.jsonl.gz": "d045a89564cebd9baff52bd0177383be20e5f48ed30d44258d2c0e37ecd32789"
+      }
+    },
+    "start_ms": 1796137831494,
+    "tokens": 198,
+    "tokens_with_snapshot": 198,
+    "xtracker": {
+      "counts": {
+        "source_poll": 178
+      },
+      "gaps": [],
+      "periods": {
+        "elon-musk-of-tweets-november-24-december-1-2026": {
+          "first": [
+            1796137835005,
+            323
+          ],
+          "last": [
+            1796138428545,
+            323
+          ],
+          "polls": 60
+        },
+        "elon-musk-of-tweets-november-27-december-4-2026": {
+          "first": [
+            1796137841688,
+            231
+          ],
+          "last": [
+            1796138425203,
+            231
+          ],
+          "polls": 59
+        },
+        "elon-musk-of-tweets-november-30-december-2-2026": {
+          "first": [
+            1796137838183,
+            30
+          ],
+          "last": [
+            1796138421690,
+            30
+          ],
+          "polls": 59
+        }
+      }
+    }
+  },
+  "removed_conditions": {
+    "0x14c4ed446663861915e8e83c0df729ef4ad38fff8c44f89f9f36233941573302": "cs2-mglz-navi-2026-12-01"
+  },
+  "replacement_to_first_market_ms": 32069,
+  "resumed": {
+    "done_ms": 1796139069251,
+    "errors": [],
+    "first_frame_snapshot_tokens": 196,
+    "first_market_ms": 1796138469005,
+    "first_print_ms": 1796138469020,
+    "last_market_ms": 1796139068204,
+    "market_events": {
+      "best_bid_ask": 8014,
+      "book": 858,
+      "last_trade_price": 332,
+      "price_change": 327222,
+      "tick_size_change": 4
+    },
+    "market_gaps": [],
+    "market_interruptions": [],
+    "markets": 98,
+    "other_sources": {
+      "metar": {
+        "first_ms": {
+          "gap": 1796138537295,
+          "poll": 1796138468924
+        },
+        "gap_reasons": {
+          "TimeoutError": 1
+        },
+        "last_ms": {
+          "gap": 1796138537295,
+          "poll": 1796139025969
+        },
+        "rows": {
+          "gap": 1,
+          "poll": 9
+        }
+      },
+      "sports": {
+        "first_ms": {
+          "gap": 1796138952605,
+          "segment": 1796138468401
+        },
+        "gap_reasons": {
+          "ConnectionError": 1
+        },
+        "last_ms": {
+          "gap": 1796138952605,
+          "segment": 1796138958149
+        },
+        "rows": {
+          "gap": 1,
+          "segment": 2
+        }
+      },
+      "usgs": {
+        "first_ms": {
+          "poll": 1796138468340
+        },
+        "gap_reasons": {},
+        "last_ms": {
+          "poll": 1796139020781
+        },
+        "rows": {
+          "poll": 10
+        }
+      }
+    },
+    "sha256": {
+      "done": "7680bd61b72c059a3ee6a9b5be1037b9c373e6a3609eba367ef076a31c45dcbd",
+      "manifest": "054c41d8dc8221de8aba7e41bd12c4aef0cae59d06953d234d1ff114a77390d5",
+      "streams": {
+        "book.jsonl.gz": "60b0eef542ef863add96658c5b04955d204c7d7a56403f092de9d051fce5f7d0",
+        "metar.jsonl.gz": "dff10eb7dbd6f401c23a041f7ee7716e73975528346723309e25edbb40caf50e",
+        "sports.jsonl.gz": "8ddaf71121bd069b28374a529c24f61d22f3bf6f3d3b94df9dc4d800bdeca198",
+        "usgs.jsonl.gz": "46fb99738e1f5082219d0b6262592c33f7092b2bd55c7febdf467f1f3d473bff",
+        "xtracker.jsonl.gz": "906bb281dfb96050e4c84fa17f09f9ec628077f50c0436bf80c7eabf866a2190"
+      }
+    },
+    "start_ms": 1796138468199,
+    "tokens": 196,
+    "tokens_with_snapshot": 196,
+    "xtracker": {
+      "counts": {
+        "source_poll": 177
+      },
+      "gaps": [],
+      "periods": {
+        "elon-musk-of-tweets-november-24-december-1-2026": {
+          "first": [
+            1796138471781,
+            323
+          ],
+          "last": [
+            1796139059710,
+            323
+          ],
+          "polls": 59
+        },
+        "elon-musk-of-tweets-november-27-december-4-2026": {
+          "first": [
+            1796138478379,
+            231
+          ],
+          "last": [
+            1796139066311,
+            231
+          ],
+          "polls": 59
+        },
+        "elon-musk-of-tweets-november-30-december-2-2026": {
+          "first": [
+            1796138475114,
+            30
+          ],
+          "last": [
+            1796139063086,
+            30
+          ],
+          "polls": 59
+        }
+      }
+    }
+  },
+  "retained_condition_ids": 98,
+  "retained_identical_side_pairs": 98,
+  "xtracker_interreceipt_ms": {
+    "elon-musk-of-tweets-november-24-december-1-2026": 43236,
+    "elon-musk-of-tweets-november-27-december-4-2026": 53176,
+    "elon-musk-of-tweets-november-30-december-2-2026": 53424
+  }
+}

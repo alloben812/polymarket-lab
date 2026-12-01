@@ -98,10 +98,8 @@ def observe(root=DATA):
             free = shutil.disk_usage(root).free
             ns = time.time_ns()
             elapsed = (time.monotonic_ns() - tick) // 1_000_000
-            prev = db.execute(
-                "SELECT * FROM observations ORDER BY ns DESC LIMIT 1"
-            ).fetchone()
-            if prev and ns <= prev["ns"]:
+            latest_ns = db.execute("SELECT max(ns) FROM observations").fetchone()[0]
+            if latest_ns is not None and ns <= latest_ns:
                 raise ValueError(
                     "wall clock has not advanced beyond the last observation"
                 )
@@ -111,12 +109,16 @@ def observe(root=DATA):
             )
             row = db.execute("SELECT * FROM observations WHERE ns=?", (ns,)).fetchone()
             result = assessment(db, row)
-            previous = assessment(db, prev) if prev else None
-            result["new_threshold_exceedance"] = result[
-                "above_daily_threshold"
-            ] is True and (
-                previous is None or previous["above_daily_threshold"] is not True
-            )
+            result["new_threshold_exceedance"] = result["above_daily_threshold"] is True
+            if result["new_threshold_exceedance"]:
+                previous_rows = db.execute(
+                    "SELECT * FROM observations WHERE ns < ? ORDER BY ns DESC", (ns,)
+                )
+                for previous in previous_rows:
+                    above = assessment(db, previous)["above_daily_threshold"]
+                    if above is not None:
+                        result["new_threshold_exceedance"] = not above
+                        break
             return result
     finally:
         db.close()

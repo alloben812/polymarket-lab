@@ -1,5 +1,7 @@
 import os
 
+import pytest
+
 from latency import disk_usage as usage
 
 
@@ -69,3 +71,35 @@ def test_allocated_blocks_count_hardlinked_tape_once(tmp_path):
     before = usage.allocated_bytes(tmp_path)
     os.link(tape, tmp_path / "preserved")
     assert abs(usage.allocated_bytes(tmp_path) - before) < 8192
+
+
+@pytest.mark.parametrize("previously_above", [True, False], ids=["above", "below"])
+def test_growth_alert_after_missing_daily_comparison(
+    tmp_path, monkeypatch, previously_above
+):
+    start = 50 * usage.DAY
+    quarter_hour = usage.DAY // 96
+    # On day two, 00:30 and 01:00 have comparable readings; 00:45 has none.
+    times = iter(
+        [start, start + 4 * quarter_hour]
+        + [start + usage.DAY + n * quarter_hour for n in (2, 3, 4)]
+    )
+    high = 100 + 2 * usage.DAILY_REPORT_THRESHOLD
+    sizes = iter([100, 100, high if previously_above else 100, high, high])
+    monkeypatch.setattr(usage.time, "time_ns", lambda: next(times))
+    monkeypatch.setattr(usage, "allocated_bytes", lambda root: next(sizes))
+    readings = [usage.observe(tmp_path) for _ in range(5)]
+    assert [r["above_daily_threshold"] for r in readings] == [
+        None,
+        None,
+        previously_above,
+        None,
+        True,
+    ]
+    assert [r["new_threshold_exceedance"] for r in readings] == [
+        False,
+        False,
+        previously_above,
+        False,
+        not previously_above,
+    ]

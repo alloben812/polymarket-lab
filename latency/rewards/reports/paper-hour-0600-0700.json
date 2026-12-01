@@ -1,0 +1,304 @@
+{
+  "start_utc": "2026-12-01T06:00:00.000+00:00",
+  "end_exclusive_utc": "2026-12-01T07:00:00.000+00:00",
+  "preceding_hour_trades": {
+    "minutes": 60,
+    "reward_market_prints": 6682,
+    "sha256_of_ordered_receipt_digests": "2aedad8ece29cf2d3787ec2eb7d7fe9d996976ddcbcc7630438764a65c047fd7"
+  },
+  "new_hour_first_minute_trades": {
+    "minutes": 1,
+    "reward_market_prints": 131,
+    "sha256_of_ordered_receipt_digests": "fb34e508f60aedad2df311239b971f4d38291f5bdc92402cf40c177667363085"
+  },
+  "accounts": {
+    "A": {
+      "closed_hour": {
+        "decisions": 60,
+        "accounted_minutes": 60,
+        "decision_states": {
+          "sealed": 60
+        },
+        "selection_inputs": {
+          "eligible_rows": 60
+        },
+        "empty_roster_minutes": 0,
+        "confirmed_zero_placement_minutes": 0,
+        "rank_minutes": {
+          "2026-12-01T06:00:00.000+00:00": 60
+        },
+        "models": {
+          "P": {
+            "quote": 181,
+            "fill": 0,
+            "sample": 181
+          },
+          "O": {
+            "quote": 121,
+            "fill": 0,
+            "sample": 121
+          }
+        }
+      },
+      "new_hour_first_minute": {
+        "state": "sealed",
+        "observed_utc": "2026-12-01T06:59:56.948+00:00",
+        "decision_sha256": "2ca9a77ed695a0ff6c2769dfdf83466faff6dab4a7498ef724f2e8144596ec0c",
+        "intent_sha256": null,
+        "intent_persisted_utc": null,
+        "source_minute_utc": "2026-12-01T06:59:00.000+00:00",
+        "roster_count": 10,
+        "priced_rows": 10,
+        "eligible_rows": 10,
+        "roster": [
+          "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+          "0x784e0d72336da8163150019178d3e0499199e9a7a19cc662908d43ddae648f34",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "0x02716e10565e0c328cd0e4a3210ca85dce000b00000000000000000000000600",
+          "0x02f90c37f0c625338e9790fd1392dda8fe000b00000000000000000000000600",
+          "0x0240b66caac6421c1777e768b0b5c44f3c000b00000000000000000000000600",
+          "0x02f64f3729b7f8e3d752f156f666e50c85000b00000000000000000000000700",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+          "0x02d03026deddc326e51a2027a80d8a7715000b00000000000000000000000700"
+        ],
+        "accounted_models": {
+          "P": {
+            "quote_reserve_by_market_usd": {
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9": 20.0,
+              "0x784e0d72336da8163150019178d3e0499199e9a7a19cc662908d43ddae648f34": 20.0,
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": 20.0
+            },
+            "total_placed_reserve_usd": 60.0,
+            "end_locked_usd": 187.4,
+            "end_free_usd": 12.599999999999994,
+            "end_inventory_cost_usd": 127.4,
+            "placements": 3,
+            "fills": 0,
+            "known_reward_samples": 3,
+            "unknown_reward_samples": 0
+          },
+          "O": {
+            "quote_reserve_by_market_usd": {
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9": 20.0,
+              "0x784e0d72336da8163150019178d3e0499199e9a7a19cc662908d43ddae648f34": 20.0,
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": 20.0
+            },
+            "total_placed_reserve_usd": 60.0,
+            "end_locked_usd": 193.8,
+            "end_free_usd": 6.199999999999989,
+            "end_inventory_cost_usd": 133.8,
+            "placements": 3,
+            "fills": 0,
+            "known_reward_samples": 3,
+            "unknown_reward_samples": 0
+          }
+        }
+      }
+    },
+    "B": {
+      "closed_hour": {
+        "decisions": 60,
+        "accounted_minutes": 60,
+        "decision_states": {
+          "sealed": 60
+        },
+        "selection_inputs": {
+          "eligible_rows": 60
+        },
+        "empty_roster_minutes": 0,
+        "confirmed_zero_placement_minutes": 0,
+        "rank_minutes": {
+          "2026-12-01T06:00:00.000+00:00": 60
+        },
+        "models": {
+          "P": {
+            "quote": 241,
+            "fill": 0,
+            "sample": 241
+          },
+          "O": {
+            "quote": 181,
+            "fill": 0,
+            "sample": 181
+          }
+        }
+      },
+      "new_hour_first_minute": {
+        "state": "sealed",
+        "observed_utc": "2026-12-01T06:59:56.957+00:00",
+        "decision_sha256": "fb860bda2731074d86e70a4d9372fdf80afff4c23db3050553a7923fe7fb1b17",
+        "intent_sha256": "dcf51697c3c699b37ae2b5fe1d395d73cab00afdf8d9ee951e9b839d4ba8b443",
+        "intent_persisted_utc": "2026-12-01T06:59:56.958+00:00",
+        "source_minute_utc": "2026-12-01T06:59:00.000+00:00",
+        "roster_count": 10,
+        "priced_rows": 10,
+        "eligible_rows": 10,
+        "roster": [
+          "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300",
+          "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200",
+          "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+          "0x01cbbb23a7fca1904bde683e5b69d06803000000000000000000000000000000",
+          "0x01fd529d1453e338b383a7200f07979787000000000000000000000000000000",
+          "0x0149a494f302b0f91e35e852007019f34e000000000000000000000000000000",
+          "0x016a8734bda73757cfd17847c04e39eaf5000000000000000000000000000000"
+        ],
+        "accounted_models": {
+          "P": {
+            "quote_reserve_by_market_usd": {
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9": 20.0,
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": 20.0,
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300": 20.0,
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": 20.0
+            },
+            "total_placed_reserve_usd": 80.0,
+            "end_locked_usd": 181.4,
+            "end_free_usd": 18.599999999999994,
+            "end_inventory_cost_usd": 101.4,
+            "placements": 4,
+            "fills": 0,
+            "known_reward_samples": 4,
+            "unknown_reward_samples": 0
+          },
+          "O": {
+            "quote_reserve_by_market_usd": {
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9": 20.0,
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": 20.0,
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000300": 20.0,
+              "0x028b23189f3f71f21ecfc9beec8363f336000600000000000000000000000200": 20.0
+            },
+            "total_placed_reserve_usd": 80.0,
+            "end_locked_usd": 195.8,
+            "end_free_usd": 4.199999999999989,
+            "end_inventory_cost_usd": 115.8,
+            "placements": 4,
+            "fills": 0,
+            "known_reward_samples": 4,
+            "unknown_reward_samples": 0
+          }
+        }
+      }
+    },
+    "V": {
+      "closed_hour": {
+        "decisions": 60,
+        "accounted_minutes": 60,
+        "decision_states": {
+          "sealed": 60
+        },
+        "selection_inputs": {
+          "empty_roster": 60
+        },
+        "empty_roster_minutes": 60,
+        "confirmed_zero_placement_minutes": 60,
+        "rank_minutes": {
+          "2026-12-01T06:00:00.000+00:00": 60
+        },
+        "models": {
+          "P": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          },
+          "O": {
+            "quote": 0,
+            "fill": 0,
+            "sample": 0
+          }
+        },
+        "marks_on_fills_before_hour": [
+          {
+            "cid": "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000",
+            "model": "O",
+            "fill_id": 1,
+            "original_fill_utc": "2026-12-01T04:07:27.000+00:00",
+            "side": "NO",
+            "shares": 20.0,
+            "fill_price": 0.9,
+            "due_utc": "2026-12-01T06:08:00.000+00:00",
+            "horizon_minutes": 120,
+            "public_mark_source": "previous_10_minutes",
+            "mark_observed_utc": "2026-12-01T06:05:28.488+00:00",
+            "yes_mid": 0.48,
+            "held_side_mid": 0.52,
+            "paper_mark_pnl_usd": -7.6
+          }
+        ]
+      },
+      "new_hour_first_minute": {
+        "state": "sealed",
+        "observed_utc": "2026-12-01T06:59:56.962+00:00",
+        "decision_sha256": "f072acedf12442c926629daca2b5d3c32870b0957caddc80c94a6fcf8ef5363d",
+        "intent_sha256": "7cf853510be5ebb33e5372cec2e08ed4ed2069c656c5d06f72e18f3d26733112",
+        "intent_persisted_utc": "2026-12-01T06:59:56.962+00:00",
+        "source_minute_utc": "2026-12-01T06:59:00.000+00:00",
+        "roster_count": 5,
+        "priced_rows": 5,
+        "eligible_rows": 5,
+        "roster": [
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+          "0x9a4ed5081c440aa7e04172506e68e2755c27d32f8b2abd81f48739db34e40b92",
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x9438a0543ab229bab611313d082d3c184bdf114d3a8d787908f87bc79d3c2af7",
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79"
+        ],
+        "v_extreme_mids": 2628,
+        "v_eligible_at_selection": 18,
+        "source_finished_utc": "2026-12-01T06:59:34.654+00:00",
+        "selected_midpoints": {
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 0.924,
+          "0x9a4ed5081c440aa7e04172506e68e2755c27d32f8b2abd81f48739db34e40b92": 0.1,
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 0.9225,
+          "0x9438a0543ab229bab611313d082d3c184bdf114d3a8d787908f87bc79d3c2af7": 0.943,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 0.0785
+        },
+        "accounted_models": {
+          "P": {
+            "quote_reserve_by_market_usd": {
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 50.0,
+              "0x9a4ed5081c440aa7e04172506e68e2755c27d32f8b2abd81f48739db34e40b92": 20.0,
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 50.0,
+              "0x9438a0543ab229bab611313d082d3c184bdf114d3a8d787908f87bc79d3c2af7": 20.0,
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 50.0
+            },
+            "total_placed_reserve_usd": 190.0,
+            "end_locked_usd": 190.0,
+            "end_free_usd": 10.0,
+            "end_inventory_cost_usd": 0.0,
+            "placements": 5,
+            "fills": 0,
+            "known_reward_samples": 5,
+            "unknown_reward_samples": 0
+          },
+          "O": {
+            "quote_reserve_by_market_usd": {
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 50.0,
+              "0x9a4ed5081c440aa7e04172506e68e2755c27d32f8b2abd81f48739db34e40b92": 20.0,
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 50.0,
+              "0x9438a0543ab229bab611313d082d3c184bdf114d3a8d787908f87bc79d3c2af7": 20.0
+            },
+            "total_placed_reserve_usd": 140.0,
+            "end_locked_usd": 158.0,
+            "end_free_usd": 42.0,
+            "end_inventory_cost_usd": 18.0,
+            "placements": 4,
+            "fills": 0,
+            "known_reward_samples": 4,
+            "unknown_reward_samples": 0
+          }
+        }
+      }
+    }
+  },
+  "first_minute_probe": {
+    "status": "complete",
+    "requested_markets": 21,
+    "valid_pairs": 21,
+    "sent_ms": 1796108429045,
+    "received_ms": 1796108429137,
+    "scheduled_ms": 1796108430000
+  }
+}

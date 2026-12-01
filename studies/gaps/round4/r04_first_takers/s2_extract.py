@@ -218,8 +218,10 @@ def proc_file(paths, cat, tag, st, cset, out):
         EV_x.append(tsd[ok].astype(np.float64)); EV_y.append(tp[ok]); EV_z.append(tz[ok]); EV_w.append(np.zeros(n))
         sel_tr = (et == 1) & (age < TRADE_AGE)
         n = sel_tr.sum()
-        EV_t.append(tt[sel_tr]); EV_k.append(np.full(n, 1, np.int8)); EV_ro.append(tro[sel_tr]); EV_m.append(tm[sel_tr]); EV_a.append(ta[sel_tr])
-        EV_x.append(tsd[sel_tr].astype(np.float64)); EV_y.append(tp[sel_tr]); EV_z.append(tz[sel_tr]); EV_w.append(np.zeros(n))
+        tix = np.arange(n, dtype=np.float64)
+        for kk, dly in ((1, 0), (3, 100), (4, 1000)):
+            EV_t.append(tt[sel_tr] - dly); EV_k.append(np.full(n, kk, np.int8)); EV_ro.append(tro[sel_tr]); EV_m.append(tm[sel_tr]); EV_a.append(ta[sel_tr])
+            EV_x.append(tsd[sel_tr].astype(np.float64)); EV_y.append(tp[sel_tr]); EV_z.append(tz[sel_tr]); EV_w.append(tix)
         # late bba rows (+7 d window) canonical token only
         late = (et == 3) & (age >= LATE0) & (age < LATE1)
         late_rows = {"cid": [], "t": [], "bb": [], "bk": []}
@@ -283,14 +285,25 @@ def proc_file(paths, cat, tag, st, cset, out):
                 dep_rows.append((ma, gt, np.nan, np.nan, np.nan, 0))
     Etl, Ekl, Eml, Eal, Exl, Eyl, Ezl, Ewl = [x.tolist() for x in (Et, Ek, Em, Ea, Ex, Ey, Ez, Ew)]
     seen_depth = st["depth_seen"]
+    pre100, pre1000 = {}, {}
     for i in range(len(Etl)):
         t = Etl[i]
         if t >= next_grid:
             emit(next_grid)
             next_grid = (t // GRID + 1) * GRID
         ma = Eml[i]; key = Eal[i]; k = Ekl[i]
-        akey = inv_a[key]
         mb = inv_m[ma]
+        if k >= 3 or k == 1:
+            cn = st["canon"].get(mb)
+            bk = books_st.get(cn) if cn is not None else None
+            if k == 1:
+                j = int(Ewl[i])
+                p100 = pre100.get(j, (np.nan,) * 4); p1000 = pre1000.get(j, (np.nan,) * 4)
+                tr_rows.append((mb, inv_a[key], cn, t, Eyl[i], Ezl[i], int(Exl[i]), p100[0], p100[1], p100[2], p100[3], p1000[0], p1000[1]))
+            else:
+                (pre100 if k == 3 else pre1000)[int(Ewl[i])] = best(bk) if (bk is not None and (bk[0] or bk[1])) else (np.nan,) * 4
+            continue
+        akey = inv_a[key]
         bk = books_st.get(akey)
         if bk is None:
             bk = books_st[akey] = ({}, {})
@@ -299,20 +312,15 @@ def proc_file(paths, cat, tag, st, cset, out):
                 heapq.heappush(depth_heap, (st["first_seen"][mb] + DEPTH_AGE, akey, mb))
         if k == 2:
             d = bk[0] if Exl[i] else bk[1]
-            p = round(Eyl[i], 4); s = Ezl[i]
-            if s > 0: d[p] = s
+            p = round(Eyl[i], 4); s_ = Ezl[i]
+            if s_ > 0: d[p] = s_
             else: d.pop(p, None)
             dirty[akey] = mb
-        elif k == 0:
+        else:
             j = Ewl[i]
             bk[0].clear(); bk[1].clear()
             bk[0].update(lv(bids_l[j])); bk[1].update(lv(asks_l[j]))
             dirty[akey] = mb
-        else:
-            # trade: canonical or the other token; pre-trade state of the canonical book
-            pbb, pbk, abb, abk = best(bk) if (bk[0] or bk[1]) else (np.nan,) * 4
-            cn = st["canon"].get(mb)
-            tr_rows.append((mb, inv_a[key], cn, t, Eyl[i], Ezl[i], int(Exl[i]), pbb, pbk, abb, abk))
     emit(next_grid)
     # write
     out["tr"] = tr_rows; out["mid"] = mid_rows; out["dep"] = dep_rows; out["fs_new"] = fs_new
@@ -327,7 +335,8 @@ def write_hour(tag, out_all, stats):
                              "t": pa.array([r[3] for r in tr], pa.int64()), "price": pa.array([r[4] for r in tr], pa.float64()),
                              "size": pa.array([r[5] for r in tr], pa.float64()), "buy": pa.array([r[6] for r in tr], pa.int8()),
                              "pbb": pa.array([r[7] for r in tr], pa.float64()), "pbk": pa.array([r[8] for r in tr], pa.float64()),
-                             "abb": pa.array([r[9] for r in tr], pa.float64()), "abk": pa.array([r[10] for r in tr], pa.float64())}), f"{HR}/{tag}.tr.parquet")
+                             "abb": pa.array([r[9] for r in tr], pa.float64()), "abk": pa.array([r[10] for r in tr], pa.float64()),
+                             "pbb1": pa.array([r[11] for r in tr], pa.float64()), "pbk1": pa.array([r[12] for r in tr], pa.float64())}), f"{HR}/{tag}.tr.parquet")
     md = out_all["mid"]
     pq.write_table(pa.table({"cid": [hx(r[0]) for r in md], "t": pa.array([r[1] for r in md], pa.int64()), "adj": pa.array([r[2] for r in md], pa.float64()),
                              "pbb": pa.array([r[3] for r in md], pa.float64()), "pbk": pa.array([r[4] for r in md], pa.float64()),
@@ -348,6 +357,7 @@ def write_hour(tag, out_all, stats):
 def main():
     first, last, deadline = sys.argv[1], sys.argv[2], sys.argv[3]
     if "--gamma" in sys.argv:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import s1_gamma
         threading.Thread(target=s1_gamma.run, daemon=True).start()
     c = pq.read_table(f"{OUT}/cands.parquet", columns=["cid", "klass"]).to_pydict()

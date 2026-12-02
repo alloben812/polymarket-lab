@@ -143,7 +143,25 @@ def horizon_stats(m, end):
     return rows
 
 
-def model_report(m, opening, closing, ticks, start, end, campaign_start, resolutions):
+def prior_missing_reward_caps(db, campaign_start, start):
+    """A missed sample can earn at most its whole pool rate divided by 1440."""
+    caps = {model: defaultdict(list) for model in ("P", "O")}
+    for (raw,) in db.execute(
+        "SELECT records FROM accounted WHERE minute>=? AND minute<? ORDER BY minute",
+        (max(start - start % 1440, campaign_start), start),
+    ):
+        for sample in unpack(raw):
+            if sample["kind"] == "sample" and sample["reward_usd"] is None:
+                rate = sample.get("rate")
+                caps[sample["model"]][sample["cid"]].append(
+                    rate / 1440 if rate is not None else float("inf")
+                )
+    return caps
+
+
+def model_report(
+    m, opening, closing, ticks, start, end, campaign_start, resolutions, prior_caps
+):
     counts = m["counts"]
     daily = {}
     open_daily = (opening or {}).get("daily", {})
@@ -166,7 +184,8 @@ def model_report(m, opening, closing, ticks, start, end, campaign_start, resolut
         row["gross_known_usd"] += b["raw"]
         row["missing_samples"] += b["missing"]
         row["known_samples"] += b["known"]
-        prior = open_daily.get(d, {}).get(cid, {}).get("raw", 0.0)
+        baseline = open_daily.get(d, {}).get(cid, {})
+        prior = baseline.get("raw", 0.0)
         # Match the engine's unrounded market/day bucket exactly at the dollar threshold.
         after = (
             (closing or {})
@@ -179,6 +198,12 @@ def model_report(m, opening, closing, ticks, start, end, campaign_start, resolut
             row["threshold_delta_usd"] = None
         elif row["threshold_delta_usd"] is not None:
             row["threshold_delta_usd"] += threshold(after) - threshold(prior)
+        missing_before = baseline.get("missing", 0)
+        if missing_before and prior < 1 and b["raw"] > 0:
+            caps = prior_caps.get(cid, [])
+            ceiling = sum(caps) if len(caps) == missing_before else float("inf")
+            if ceiling > 0 and after + ceiling >= 1:
+                row.setdefault("prior_missing_reward_samples", {})[cid] = missing_before
         m["markets"][cid]["gross_known_usd"] += b["raw"]
     for row in daily.values():
         if not row["accounted_minutes"] or (
@@ -212,7 +237,10 @@ def model_report(m, opening, closing, ticks, start, end, campaign_start, resolut
             + inventory_change
             - counts["maker_fee_usd"]
         )
-    net = observed_sum(trading, credit) if not counts["unknown_samples"] else None
+    uncertain_rewards = counts["unknown_samples"] or any(
+        "prior_missing_reward_samples" in row for row in daily.values()
+    )
+    net = None if uncertain_rewards else observed_sum(trading, credit)
     market_rows = [
         {
             "cid": cid,
@@ -331,6 +359,7 @@ def build_report(db, start, end, *, campaign_start, variant="A", universe=None):
             if start * MINUTE <= r["ts_ms"] < end * MINUTE:
                 record(models[r["model"]], r)
     prior_fills(db, start, campaign_start, models, resolutions)
+    prior_caps = prior_missing_reward_caps(db, campaign_start, start)
     return dict(
         variant=variant,
         resolution_tracking="open_inventory_or_pending_marks"
@@ -356,6 +385,7 @@ def build_report(db, start, end, *, campaign_start, variant="A", universe=None):
                 end,
                 campaign_start,
                 resolutions,
+                prior_caps[k],
             )
             for k, v in models.items()
         },
@@ -645,6 +675,20 @@ def render_markdown(data):
                 f"{scope}, {state}{launch} | {row['known_samples']}/{row['missing_samples']} | "
                 f"{fmt(row['gross_known_usd'], 4)} | {fmt(row['threshold_delta_usd'], 4)} |"
             )
+    for k, m in data["models"].items():
+        for d, row in m["utc_days"].items():
+            missing = row.get("prior_missing_reward_samples")
+            if missing:
+                lines.extend(
+                    [
+                        "",
+                        f"{k}, {d} UTC. Рынков с пропусками до начала отчёта — {len(missing)}, "
+                        f"пропущенных замеров награды — {sum(missing.values())}. "
+                        "От них зависит, достигла ли сумма за рынок $1 до начала отчёта или внутри периода. "
+                        "В таблице показано изменение по известным замерам. "
+                        "Итог с наградой за период неизвестен.",
+                    ]
+                )
     lines.extend(
         [
             "",

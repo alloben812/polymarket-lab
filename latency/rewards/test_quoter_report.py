@@ -157,6 +157,72 @@ def test_threshold_carries_across_period_not_utc_midnight_or_markets(tmp_path):
     assert data == json.loads(json.dumps(data, allow_nan=False))
 
 
+@pytest.mark.parametrize(
+    "initial,prior_known,prior_missing,current_cid,current_rate,credit,uncertain",
+    [
+        (T, 0, 720, "a", 720, 0, True),  # $0.50 + up to $0.50
+        (T, 1152, 432, "a", 576, 1.2, True),  # $0.80 + gap before, $0.40 in period
+        (T, 1440, 720, "a", 720, 0.5, False),  # threshold already reached
+        (T, 0, 720, "a", 0, 0, False),  # no period accrual
+        (T, 0, 144, "a", 144, 0, False),  # maximum possible total is $0.20
+        (T, 0, 0, "a", 1440, 1, False),  # zero-rate missing probe
+        (T, 0, 720, "b", 720, 0, False),  # another market
+        (T - 2, 0, 720, "a", 720, 0, False),  # another UTC day
+    ],
+)
+def test_prior_missing_reward_can_change_period_threshold(
+    tmp_path,
+    initial,
+    prior_known,
+    prior_missing,
+    current_cid,
+    current_rate,
+    credit,
+    uncertain,
+):
+    db = database(tmp_path / "paper.db")
+    state = initial_state()
+    t = initial + 1
+    minute(
+        db,
+        state,
+        initial,
+        [ev("refresh", initial, markets=[row("a", prior_known)]), priced(initial)],
+    )
+    minute(
+        db,
+        state,
+        t,
+        [
+            ev("refresh", t, markets=[row("a", prior_missing)]),
+            ev("sample", t, 30000, cid="a", valid=False, book_ms=None, yes_book=None),
+        ],
+    )
+    minute(
+        db,
+        state,
+        t + 1,
+        [
+            ev("refresh", t + 1, markets=[row(current_cid, current_rate)]),
+            priced(t + 1, current_cid),
+        ],
+    )
+    report = build_report(db, t + 1, t + 2, campaign_start=initial)
+    for model in report["models"].values():
+        (day_row,) = model["utc_days"].values()
+        assert model["threshold_delta_usd"] == pytest.approx(credit)
+        assert model["missing_samples"] == 0
+        if uncertain:
+            assert model["net_model_usd"] is None
+            assert day_row["prior_missing_reward_samples"] == {"a": 1}
+        else:
+            assert model["net_model_usd"] == pytest.approx(credit)
+            assert "prior_missing_reward_samples" not in day_row
+    assert (
+        "Итог с наградой за период неизвестен." in render_markdown(report)
+    ) == uncertain
+
+
 def test_boundary_inventory_pnl_and_fill_cohort_ignore_later_checkpoint(tmp_path):
     db = database(tmp_path / "paper.db")
     s = initial_state()

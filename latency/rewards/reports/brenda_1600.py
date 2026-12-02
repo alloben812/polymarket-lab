@@ -29,11 +29,11 @@ def prices(book):
     return [max(levels(book, "bids")) / SCALE, min(levels(book, "asks")) / SCALE]
 
 
-def listing(tick):
+def listing(tick, cid=CID):
     path = ROOT / "minutes" / f"{tick}.jsonl.zst"
     slot = json.loads((ROOT / "slots" / f"{tick}.json").read_bytes())
     current, multi, tokens, books, end = [], [], {}, {}, []
-    identifier = CID.encode()
+    identifier = cid.encode()
     with zstandard.open(path, "rb") as raw, io.BufferedReader(raw) as lines:
         for line in lines:
             if identifier not in line and not line.startswith(b'{"type":"end",'):
@@ -44,18 +44,18 @@ def listing(tick):
                 current.extend(
                     m["total_daily_rate"]
                     for m in row["configs"]
-                    if m["condition_id"] == CID
+                    if m["condition_id"] == cid
                 )
             elif kind == "multi":
                 for market in row["markets"]:
-                    if market["condition_id"] == CID:
+                    if market["condition_id"] == cid:
                         multi.append(multi_rate(market, tick))
                         tokens.update(
                             (t["token_id"], t["outcome"]) for t in market["tokens"]
                         )
             elif kind == "books":
                 for book in row["books"]:
-                    if book["market"] == CID:
+                    if book["market"] == cid:
                         books[book["asset_id"]] = [
                             utc(row["received_ms"]),
                             prices(book),

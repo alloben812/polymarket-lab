@@ -56,6 +56,7 @@ def replay(files, db_path, *, days=7):
                 engine.set_admission_deadline(end)
             if end is not None and ns >= end:
                 if cutoff_summary is None:
+                    engine.advance_before_receipt(event, end)
                     cutoff_summary = account_snapshot(engine, days * DAY, True)
                 followup_seen = ns
             else:

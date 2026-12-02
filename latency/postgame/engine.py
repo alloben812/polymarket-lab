@@ -190,6 +190,15 @@ class Engine:
         else:
             self.due.pop(cid, None)
 
+    def advance_before_receipt(self, event, until_ns):
+        """Run timers strictly before the receipt or an earlier reporting cutoff."""
+        until_ns = min(until_ns, int(event["recv_ns"]))
+        if event["kind"] == "gap":
+            start = max(self.through, int(event.get("since_ns") or self.through))
+            until_ns = min(until_ns, start)
+        self._advance(until_ns, False)
+        return until_ns
+
     def _advance(self, t, inclusive):
         # Timers at the same nanosecond see all actual received messages first.
         limit = t if inclusive else t - 1
@@ -938,10 +947,7 @@ class Engine:
                     if self.started is None:
                         self.started = t
                     if e["kind"] == "gap":
-                        low = min(
-                            t, max(self.through, int(e.get("since_ns") or self.through))
-                        )
-                        self._advance(low, False)
+                        low = self.advance_before_receipt(e, t)
                         self._apply(e, low)
                         self._advance(t, False)
                     else:

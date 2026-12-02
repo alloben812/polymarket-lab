@@ -1,4 +1,4 @@
-"""Verify the two uncertain 10:36 settlements from the 10:19 sports-feed gap."""
+"""Verify sports settlements with unknown execution volume against a sealed feed gap."""
 
 from contextlib import closing
 from decimal import Decimal as D
@@ -19,7 +19,7 @@ SOURCES = [
 ]
 
 
-def confirmed_shares(events, wire, market, placement):
+def confirmed_shares(events, wire, market, placement, gap_ns):
     order = placement["body"]
     size, limit = D(order["shares"]), D(order["price"])
     known = D(0)
@@ -39,7 +39,7 @@ def confirmed_shares(events, wire, market, placement):
             and trade["asset_id"] == p["token"]
             and trade["side"] == p["side"] == ("SELL" if own else "BUY")
             and trade["recv_ns"] == row["at"]
-            and placement["at"] < row["at"] < GAP
+            and placement["at"] < row["at"] < gap_ns
             and D(p["level"]) / 10000 == level <= limit
             and volume == D(p["volume"])
             and ahead >= 0,
@@ -52,7 +52,15 @@ def confirmed_shares(events, wire, market, placement):
     return known
 
 
-def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
+def receipt(
+    *,
+    start=PREVIOUS_CUTOFF,
+    stop=STOP,
+    sources=SOURCES,
+    gap_ns=GAP,
+    gap_segment=GAP_SEGMENT,
+    gap_reason="no_receipts",
+):
     wire, hashes = read_evidence(
         ROOT, [ref for triple in sources for ref in triple if ref is not None]
     )
@@ -73,7 +81,7 @@ def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
                 """SELECT s.cid,s.cell FROM audit s JOIN audit g
              ON s.cid=g.cid AND s.cell=g.cell AND g.kind='censored' AND g.at_ns=?
              WHERE s.kind='settled' AND s.at_ns>=? AND s.at_ns<?""",
-                (GAP, start, stop),
+                (gap_ns, start, stop),
             )
         )
         for refs in sources:
@@ -143,14 +151,14 @@ def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
                 )
                 place, gap, paid = events[0], events[-2], events[-1]
                 b, p = paid["body"], place["body"]
-                known = confirmed_shares(events[1:-2], prints, market, place)
+                known = confirmed_shares(events[1:-2], prints, market, place, gap_ns)
                 pnl = known * (1 - price)
                 release = BUDGET + pnl
                 check(
                     (cid, cell) in pending_resolved
-                    and place["at"] < gap["at"] == GAP
-                    and gap["segment"] == GAP_SEGMENT
-                    and gap["body"]["reason"] == "no_receipts"
+                    and place["at"] < gap["at"] == gap_ns
+                    and gap["segment"] == gap_segment
+                    and gap["body"]["reason"] == gap_reason
                     and paid["segment"] == refs[-1][0]
                     and paid["at"] == settlement["recv_ns"]
                     and b["closed_ms"] == market["closed_ms"]
@@ -197,7 +205,7 @@ def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
     return dict(
         start_inclusive=utc(start),
         cutoff_exclusive=utc(stop),
-        gap_utc=utc(GAP),
+        gap_utc=utc(gap_ns),
         markets=result,
         returned_reserve_usd={cell: str(v) for cell, v in cash.items()},
         segment_sha256=hashes,

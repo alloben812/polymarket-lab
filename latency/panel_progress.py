@@ -8,8 +8,10 @@ from pathlib import Path
 import sqlite3
 import time
 
+from latency.dated_records import MACRO_GUARD_SAFETY_SECONDS
 from latency.dated_records.quota import status as dated_quota_status
 from latency.forward_paper.ticket_closure import heartbeat_leads
+from latency.tape_sweep import fetch as macro_schedule
 
 TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных", "сдана"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
@@ -69,18 +71,56 @@ def spotify_horizon(coverage):
     if coverage.get("state") != "ok":
         return prefix + " Свежих данных для расчёта 48 часов пока нет."
     groups = coverage.get("groups") or {}
+    pauses = sorted(
+        (int(release - macro_schedule.BEFORE - MACRO_GUARD_SAFETY_SECONDS),
+         int(release + macro_schedule.AFTER))
+        for release in macro_schedule.RELEASES
+        if (release + macro_schedule.AFTER) * second >= cutoff
+    )
+
+    def date(seconds):
+        return datetime.fromtimestamp(seconds, UTC).strftime("%d.%m %H:%M:%S UTC")
+
     horizons = []
+    blocked = False
     for key, label in (("headline", "Основные рынки"), ("side", "Дополнительные рынки")):
         group = groups.get(key) or {}
         valid, registered = group.get("valid"), group.get("registered")
         target = group.get("all_48h_ns")
-        counts = f"{label} ({num(valid)} из {num(registered)} с подтверждённой глубиной YES)"
-        if valid and isinstance(target, int) and utc(target, second):
-            # The first whole second at which all currently valid books reach 48h.
-            end = datetime.fromtimestamp((target + second - 1) // second, UTC).strftime("%d.%m %H:%M:%S")
-            horizons.append(f"{counts} — {end} UTC.")
+        counts = f"{label} ({num(valid)} из {num(registered)} с книгой YES и прямым наблюдением NO)"
+        if not valid or not isinstance(target, int) or not utc(target, second):
+            message = "срок неизвестен"
+        elif target <= cutoff:
+            message = "все наблюдаемые пары уже набрали 48 часов"
+        elif pauses and pauses[0][0] * second <= target:
+            blocked = True
+            first = group.get("first_48h_ns", target if valid == 1 else None)
+            if isinstance(first, int) and first <= cutoff:
+                message = "часть пар уже набрала 48 часов, для всех времени до паузы не хватит"
+            elif isinstance(first, int) and first < pauses[0][0] * second:
+                message = "до паузы 48 часов может набрать только часть пар"
+            elif isinstance(first, int):
+                message = "ни одна пара не успеет набрать 48 часов до паузы"
+            else:
+                message = "для всех пар времени до паузы не хватит"
         else:
-            horizons.append(f"{counts} — срок неизвестен.")
+            # Round up only for display; compare exact nanoseconds above.
+            message = date((target + second - 1) // second)
+        horizons.append(f"{counts} — {message}.")
+    if blocked:
+        start, end = pauses[0]
+        # A new pair can only arrive strictly after the inclusive end. A second
+        # scheduled hold within the next 48 hours resets that lower bound again.
+        earliest = end + 48 * 3600
+        for next_start, next_end in pauses[1:]:
+            if next_start > earliest:
+                break
+            earliest = max(earliest, next_end + 48 * 3600)
+        horizons.append(
+            f"Плановая пауза записи с {date(start)} до {date(end)} включительно. "
+            f"После нового приёма обеих сторон следующие непрерывные 48 часов "
+            f"могут завершиться только после {date(earliest)}."
+        )
     return " ".join([prefix, "Рубеж 48 часов при непрерывной записи.", *horizons])
 
 

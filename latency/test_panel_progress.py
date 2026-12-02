@@ -45,6 +45,66 @@ def test_spotify_horizon_uses_latest_valid_books_and_withholds_stale_dates(tmp_p
     assert "Свежих данных" in expected() and "разрыв" not in expected()
 
 
+def test_spotify_horizon_accounts_for_dated_recorder_pause(tmp_path, monkeypatch):
+    from latency import panel_progress as panel
+    from latency.dated_records import service
+
+    second = 10**9
+    start = int(datetime(2026, 12, 4, 13, 18, 55, tzinfo=UTC).timestamp())
+    end = int(datetime(2026, 12, 4, 13, 40, tzinfo=UTC).timestamp())
+    monkeypatch.setattr(service, "DATA", tmp_path)
+    assert service.net_hold(tmp_path, start - 0.25) is None
+    assert service.net_hold(tmp_path, start) == "protected_macro_window"
+    assert service.net_hold(tmp_path, end) == "protected_macro_window"
+    assert service.net_hold(tmp_path, end + 0.25) is None
+
+    cutoff = (start - 3600) * second
+    monkeypatch.setattr(panel.time, "time", lambda: cutoff / second)
+    def show(headline, side):
+        def group(bounds):
+            if bounds is None:
+                return dict(registered=10, valid=0)
+            first, last = bounds
+            return dict(registered=10, valid=5, first_48h_ns=first, all_48h_ns=last)
+        return panel.spotify_horizon(dict(
+            state="ok", sealed_through_ns=cutoff,
+            groups=dict(headline=group(headline), side=group(side)),
+        ))
+
+    boundary = start * second
+    after = (end + 50) * second
+    msg = show((boundary, after), (boundary - 10, boundary))
+    assert msg.count("не успеет набрать") == 1
+    assert msg.count("может набрать только часть") == 1
+    assert msg.count("Плановая пауза записи") == 1
+    assert "04.12 13:18:55 UTC до 04.12 13:40:00 UTC включительно" in msg
+    assert "только после 06.12 13:40:00 UTC" in msg
+    assert "13:40:01" not in msg
+    assert "не успеет набрать" in show((after, after), None)
+
+    msg = show((cutoff - second, cutoff), (cutoff, after))
+    assert "все наблюдаемые пары уже набрали" in msg
+    assert "часть пар уже набрала" in msg
+    msg = show((boundary - 2, boundary - 1), None)
+    assert "пауза" not in msg and "срок неизвестен" in msg
+    assert "Плановая пауза" not in show(None, None)
+
+
+def test_spotify_48h_restart_bound_accounts_for_a_second_release(monkeypatch):
+    from latency import panel_progress as panel
+
+    second = 10**9
+    cutoff = int(datetime(2026, 12, 8, 22, tzinfo=UTC).timestamp()) * second
+    target = cutoff + 48 * 3600 * second
+    monkeypatch.setattr(panel.time, "time", lambda: cutoff / second)
+    group = dict(registered=1, valid=1, first_48h_ns=target, all_48h_ns=target)
+    msg = panel.spotify_horizon(dict(
+        state="ok", sealed_through_ns=cutoff, groups={"headline": group},
+    ))
+    assert "09.12 18:48:55 UTC" in msg
+    assert "только после 12.12 13:40:00 UTC" in msg
+
+
 def test_postgame_shows_capital_skips_for_comparable_accounts(tmp_path):
     folder = tmp_path / "postgame"
     write(folder / "capture-status.json", state="streaming")

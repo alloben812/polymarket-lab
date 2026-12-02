@@ -21,6 +21,7 @@ from latency.disk_usage import allocated_bytes
 from latency.market_capture import ReceiptConnection, WS
 from latency.tape_sweep.fetch import exclusion_until, retry_after
 from latency.run import DATA, write_json
+from . import MACRO_GUARD_SAFETY_SECONDS
 from .recorder import (
     ROOT,
     S,
@@ -49,7 +50,7 @@ def net_hold(root, now):
     home = root / "recorder"
     if (root / "STOP").exists() or (home / "STOP").exists():
         return "operator_stop"
-    if exclusion_until(now, safety=65):
+    if exclusion_until(now, safety=MACRO_GUARD_SAFETY_SECONDS):
         return "protected_macro_window"
     policy = read(home / "ws-policy.json", {})
     shared = read(DATA / "forward-paper/market.refused", {})

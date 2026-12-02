@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .age_spread import read_only
 from .capture import ROOT
-from .quoter_account import print_receipt
+from .quoter_account import campaign_day, print_receipt
 from .quoter_probe import read_receipt
 from .quoter_store import unpack
 from .quoter_variants import account_home
@@ -68,10 +68,10 @@ def sample_counts(roster, placements, samples):
     )
 
 
-def audit_day(root, variant):
+def audit_day(root, variant, day=1):
     home = account_home(root / "quoter", variant)
-    start = json.loads((home / "campaign.json").read_bytes())["start_minute"]
-    end = start + 1440
+    campaign_start = json.loads((home / "campaign.json").read_bytes())["start_minute"]
+    start, end = campaign_day(campaign_start, day)
     universe, probes, probe_states, tape, breadth = (Counter() for _ in range(5))
     roster = set()
     placements = {m: set() for m in MODELS}
@@ -91,7 +91,9 @@ def audit_day(root, variant):
             (start, end),
         ).fetchall()
         if [row[0] for row in rows] != list(range(start, end)):
-            raise ValueError(f"Day not accounted in full: {len(rows)}/1440")
+            raise ValueError(
+                f"Campaign day {day} [{start}, {end}) not accounted in full: {len(rows)}/1440"
+            )
 
     for tick, reason, decision, logs, audit in rows:
         d, a = unpack(decision), unpack(audit)
@@ -269,6 +271,15 @@ def audit_day(root, variant):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--strategy", choices=("A", "B", "V"), required=True)
+    parser.add_argument(
+        "--day", type=int, default=1, help="1-based day since this account started"
+    )
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args()
-    print(json.dumps(audit_day(args.root, args.strategy), indent=2, sort_keys=True))
+    if args.day < 1:
+        parser.error("--day must be positive")
+    print(
+        json.dumps(
+            audit_day(args.root, args.strategy, args.day), indent=2, sort_keys=True
+        )
+    )

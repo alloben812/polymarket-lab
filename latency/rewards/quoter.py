@@ -280,17 +280,25 @@ def arm():
     print(json.dumps(read(file)))
 
 
-if __name__ == "__main__":
+def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("command", choices=["arm", "run", "status", "report", "verify"])
-    cli.add_argument("--hours", type=int, default=6)
+    period = cli.add_mutually_exclusive_group()
+    period.add_argument("--hours", type=int, default=6)
+    period.add_argument(
+        "--day",
+        type=int,
+        help="one complete 24-hour day since this account started, numbered from 1",
+    )
     cli.add_argument(
         "--original-report",
         action="store_true",
         help="reproduce the fields of the accepted first report",
     )
     cli.add_argument("--strategy", choices=["A", *STRATEGIES], default="A")
-    args = cli.parse_args()
+    args = cli.parse_args(argv)
+    if args.day is not None and (args.command != "report" or args.day < 1):
+        cli.error("--day requires report and a positive day number")
     if args.original_report and args.command != "report":
         cli.error("--original-report applies to report only")
     selected_home = account_home(HOME, args.strategy)
@@ -322,12 +330,17 @@ if __name__ == "__main__":
             db.execute("BEGIN")
             print(json.dumps(verify(db)))
     else:
-        from .quoter_account import report
+        from .quoter_account import campaign_day, report
 
         if args.hours < 1:
             cli.error("--hours must be positive")
-        start = read(selected_home / "campaign.json")["start_minute"]
-        end = start + args.hours * 60
+        campaign_start = read(selected_home / "campaign.json")["start_minute"]
+        if args.day is None:
+            start, end = campaign_start, campaign_start + args.hours * 60
+        else:
+            start, end = campaign_day(campaign_start, args.day)
+            if end * MINUTE > now_ms():
+                cli.error(f"campaign day {args.day} ends at {stamp(end * MINUTE)}")
         rewards_root = None if args.original_report else ROOT
         db = sqlite3.connect(
             (selected_home / "paper.sqlite").resolve().as_uri() + "?mode=ro", uri=True
@@ -335,9 +348,22 @@ if __name__ == "__main__":
         db.execute("PRAGMA query_only=ON")
         with db:
             db.execute("BEGIN")
+            if args.day is not None:
+                count = db.execute(
+                    "SELECT count(*) FROM accounted WHERE minute>=? AND minute<?",
+                    (start, end),
+                ).fetchone()[0]
+                if count != end - start:
+                    cli.error(
+                        f"campaign day {args.day} has {count}/{end - start} accounted minutes"
+                    )
             if args.strategy == "A":
                 doc = report(
-                    db, start, end, campaign_start=start, rewards_root=rewards_root
+                    db,
+                    start,
+                    end,
+                    campaign_start=campaign_start,
+                    rewards_root=rewards_root,
                 )
             else:
                 uri = (HOME / "paper.sqlite").resolve().as_uri() + "?mode=ro"
@@ -347,9 +373,13 @@ if __name__ == "__main__":
                         db,
                         start,
                         end,
-                        campaign_start=start,
+                        campaign_start=campaign_start,
                         variant=args.strategy,
                         universe_db=base,
                         rewards_root=rewards_root,
                     )
         print(json.dumps(doc, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

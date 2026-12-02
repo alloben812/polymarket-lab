@@ -370,11 +370,18 @@ def report(
     return doc
 
 
+def campaign_day(campaign_start, day):
+    if day < 1:
+        raise ValueError("campaign day must be positive")
+    start = campaign_start + (day - 1) * 1440
+    return start, start + 1440
+
+
 def write_reports(db, home, plan, universe_db=None, *, rewards_root=None):
     start = plan["start_minute"]
     elapsed = int(time.time() // 60) - start
     spans = ([(start, start + 360, "6h")] if elapsed >= 360 else []) + [
-        (start + (d - 1) * 1440, start + d * 1440, f"day-{d}")
+        (*campaign_day(start, d), f"day-{d}")
         for d in range(1, elapsed // 1440 + 1)
     ]
     for first, last, name in spans:

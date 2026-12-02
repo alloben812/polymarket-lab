@@ -18,7 +18,7 @@ FIRST = "01796222400111317000.jsonl.zst"
 RECOVERY = "01796222521319912000.jsonl.zst"
 
 
-def books(paths, metadata):
+def books(paths, metadata, *, stop=STOP):
     # The initial subscription is split into disjoint packets of at most 128 tokens.
     # The first short packet closes the initial batch on each of these connections.
     initial, subscribed, seeded, first_books = set(), set(), set(), {}
@@ -26,7 +26,7 @@ def books(paths, metadata):
     for path in paths:
         for row in read_segment(path):
             stamp = row["recv_ns"]
-            if stamp >= STOP:
+            if stamp >= stop:
                 continue
             kind = row["kind"]
             if kind == "subscription":

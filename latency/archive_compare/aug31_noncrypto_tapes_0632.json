@@ -1,0 +1,76 @@
+{
+  "archive_mask_bundle_sha256": "216eb6276e40ea72595b8dfafa141725bfe115d0d73e43869cc2f3b16af19189",
+  "archive_qualifying_markets": 1485,
+  "cohort_sha256": "e7eb9d006506961852efdaf45a93055e3630439a0b232fbd943aa14707e3a075",
+  "excluded_crypto_overlaps": 0,
+  "first_public_trade_at_or_after_gap_start": {
+    "markets_in_that_utc_minute": 4,
+    "rows_in_that_utc_minute": 4,
+    "utc": "2026-08-31T10:40:59+00:00"
+  },
+  "full_tape_rows_checked": 1170409,
+  "gap_rows_by_qualifying_archive_category": {},
+  "gap_rows_with_same_market_archive_quote_in_same_minute": 0,
+  "matched_categories": [
+    "ai",
+    "economy",
+    "elections",
+    "esports",
+    "finance",
+    "geopolitics",
+    "politics",
+    "pop-culture",
+    "science",
+    "sports",
+    "tech",
+    "weather",
+    "world"
+  ],
+  "missing_from_sealed_tapes": 1335,
+  "noncrypto_categories": 16,
+  "sealed_overlapping_markets": 150,
+  "tape_roots_sha256": "08982538c00bf04d73cd6a4be4cc6d5332bd11622503896749e26b01fb0abcda",
+  "tapes_spanning": {
+    "all_three_windows": 150,
+    "gap": 150
+  },
+  "verified_pages": 1249,
+  "windows": [
+    {
+      "distinct_markets": 135,
+      "distinct_minutes": 28,
+      "first_trade_utc": "2026-08-31T06:04:13+00:00",
+      "last_trade_utc": "2026-08-31T06:31:19+00:00",
+      "public_rows": 610,
+      "utc_half_open": [
+        "2026-08-31T06:04:00+00:00",
+        "2026-08-31T06:32:00+00:00"
+      ],
+      "window": "before"
+    },
+    {
+      "distinct_markets": 0,
+      "distinct_minutes": 0,
+      "first_trade_utc": null,
+      "last_trade_utc": null,
+      "public_rows": 0,
+      "utc_half_open": [
+        "2026-08-31T06:32:00+00:00",
+        "2026-08-31T07:00:00+00:00"
+      ],
+      "window": "gap"
+    },
+    {
+      "distinct_markets": 0,
+      "distinct_minutes": 0,
+      "first_trade_utc": null,
+      "last_trade_utc": null,
+      "public_rows": 0,
+      "utc_half_open": [
+        "2026-08-31T07:00:00+00:00",
+        "2026-08-31T07:28:00+00:00"
+      ],
+      "window": "after"
+    }
+  ]
+}

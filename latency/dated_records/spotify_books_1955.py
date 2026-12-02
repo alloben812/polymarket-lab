@@ -29,13 +29,13 @@ def describe(depth):
     ]
 
 
-def report():
+def report(files=FILES):
     scopes, transitions, books, valid = {}, {}, {}, {}
     receipts, seals = {}, {}
     frames, heartbeats, events = [], 0, Counter()
     before = after = None
     session = previous = None
-    for name in FILES:
+    for name in files:
         file = path(name)
         receipts[name] = digest(file)
         for kind, wall, mono, row in entries(file):

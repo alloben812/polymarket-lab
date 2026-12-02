@@ -1,4 +1,4 @@
-"""Replay sealed Madrid and Liverpool scoreboard receipts and their bound markets."""
+"""Replay sealed football scoreboard receipts and their bound markets."""
 
 from hashlib import sha256
 import argparse
@@ -15,13 +15,16 @@ SEGMENT = "1796239371949"
 RECEIVED = 1796239856965
 
 
-def measure(*, following=False):
-    segment = "1796240000654" if following else SEGMENT
-    scores = (
-        {1796240187311: "(0, 4)", 1796240430637: "(1, 0)"}
-        if following
-        else {RECEIVED: "(0, 3)"}
-    )
+def measure(*, following=False, manchester=False):
+    if manchester:
+        segment = "1796241311308"
+        scores = {1796241571163: "(1, 0)", 1796241865871: "(1, 1)"}
+    elif following:
+        segment = "1796240000654"
+        scores = {1796240187311: "(0, 4)", 1796240430637: "(1, 0)"}
+    else:
+        segment = SEGMENT
+        scores = {RECEIVED: "(0, 3)"}
     folder = ROOT / segment
     reduced = json.loads((ROOT / "reduced" / (segment + ".json")).read_bytes())
     names = ("manifest.json", "book.jsonl.gz", "sports.jsonl.gz", "metar.jsonl.gz")
@@ -104,8 +107,10 @@ def measure(*, following=False):
         print_time = measured["trade"]["received_ms"]
         trade = None
         if print_time is not None:
-            assert measured["trade"]["leg"] == "direct"
-            trade = prints[token, print_time]
+            trade_token = token
+            if measured["trade"]["leg"] == "mirror":
+                (trade_token,) = set(m["tokens"].values()) - {token}
+            trade = prints[trade_token, print_time]
         timeline = states[token]
         arrival = received + int(m["delay_s"] * 1000) + 250
         assert arrival <= tape.confirmed
@@ -143,12 +148,17 @@ def measure(*, following=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    cases = parser.add_mutually_exclusive_group()
+    cases.add_argument(
         "--following", action="store_true", help="check the 19:33–19:43 UTC segment"
     )
+    cases.add_argument(
+        "--manchester", action="store_true", help="check the 19:55–20:05 UTC segment"
+    )
+    args = parser.parse_args()
     print(
         json.dumps(
-            measure(following=parser.parse_args().following),
+            measure(following=args.following, manchester=args.manchester),
             default=str,
             sort_keys=True,
             indent=2,

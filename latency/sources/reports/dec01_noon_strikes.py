@@ -15,8 +15,8 @@ ANCHOR = 1796144400000
 GROUP = "elon-musk-of-tweets-november-24-december-1-2026"
 
 
-def audit():
-    folder = ROOT / str(SEGMENT)
+def source_audit(segment, anchor_ms, counter_group):
+    folder = ROOT / str(segment)
     report = ROOT / "reduced" / (folder.name + ".json")
     saved = json.loads(report.read_bytes())
     manifest = json.loads((folder / "manifest.json").read_bytes())
@@ -32,7 +32,7 @@ def audit():
             raise ValueError("Market replay differs for " + key)
     markets = {m["condition_id"]: m for m in manifest["markets"]}
     xrows = list(records(folder / "xtracker.jsonl.gz"))
-    polls = [r for r in xrows if r["t"] == "source_poll" and r["event"] == GROUP]
+    polls = [r for r in xrows if r["t"] == "source_poll" and r["event"] == counter_group]
     (transition,) = [
         (a, b)
         for a, b in zip(polls, polls[1:])
@@ -46,13 +46,13 @@ def audit():
         if (
             m["tokens"][f["outcome"]] != f["token"]
             or f["source"] != m["source"]
-            or Decimal(m["end_ms"]) != ANCHOR
+            or Decimal(m["end_ms"]) != anchor_ms
         ):
             raise ValueError("Market and source binding differs")
         if f.get("terminal_counter"):
             a, b = transition
             if (
-                f["event"] != GROUP
+                f["event"] != counter_group
                 or f["source_ms"] is not None
                 or f["final"] is not False
                 or [f["previous_ms"], f["received_ms"]] != [a["ms"], b["ms"]]
@@ -67,8 +67,8 @@ def audit():
             if (
                 m["kind"] != "binance"
                 or not f["final"]
-                or f["source_ms"] != ANCHOR
-                or list(bracket(ANCHOR, *f["clock_samples"]))
+                or f["source_ms"] != anchor_ms
+                or list(bracket(anchor_ms, *f["clock_samples"]))
                 != f["source_time_bounds_ms"]
             ):
                 raise ValueError("Unexpected candle clock")
@@ -100,8 +100,8 @@ def audit():
     registered = {
         m["condition_id"]
         for m in markets.values()
-        if m["end_ms"] == ANCHOR
-        and (m.get("event") == GROUP or m.get("kind") == "binance")
+        if m["end_ms"] == anchor_ms
+        and (m.get("event") == counter_group or m.get("kind") == "binance")
     }
     if {r["condition_id"] for r in detail} != registered or len(registered) != len(
         detail
@@ -130,6 +130,21 @@ def audit():
                 clock_samples=f["clock_samples"],
             )
         groups[key] = group
+    return dict(
+        segment=segment,
+        reduction_sha256=fingerprint(report),
+        manifest_sha256=saved["manifest_sha256"],
+        done_sha256=fingerprint(folder / "done.json"),
+        compressed_sha256=inputs,
+        groups=groups,
+        contracts=sorted(detail, key=lambda r: (r["group"], r["slug"])),
+        reaction_counts=saved["first_reaction_counts"],
+    ), markets, recalculated["facts"], observed
+
+
+def audit():
+    result, markets, _, observed = source_audit(SEGMENT, ANCHOR, GROUP)
+    folder = ROOT / str(SEGMENT)
     (f,) = observed
     reaction = f["first_reaction"]["trade"]
     (trade,) = [
@@ -141,14 +156,7 @@ def audit():
         and r["e"]["asset_id"] == f["token"]
     ]
     return dict(
-        segment=SEGMENT,
-        reduction_sha256=fingerprint(report),
-        manifest_sha256=saved["manifest_sha256"],
-        done_sha256=fingerprint(folder / "done.json"),
-        compressed_sha256=inputs,
-        groups=groups,
-        contracts=sorted(detail, key=lambda r: (r["group"], r["slug"])),
-        reaction_counts=saved["first_reaction_counts"],
+        **result,
         observed_print=dict(
             slug=markets[f["condition_id"]]["slug"],
             source_received_ms=f["received_ms"],

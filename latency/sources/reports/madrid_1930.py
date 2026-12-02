@@ -8,7 +8,7 @@ import json
 
 from latency.book_gate.part_b_net import DATA, transfer_lock
 from latency.sources.analyze import top, update
-from latency.sources.first_reaction import Tape, observe
+from latency.sources.first_reaction import Tape, fact_id, reductions
 from latency.sources.reports.recorder_recovery_check import ROOT
 
 SCORES = {
@@ -20,12 +20,15 @@ SCORES = {
 }
 
 
-def measure(*, following=False, manchester=False, segment="1796239371949"):
+def measure(*, following=False, manchester=False, segment="1796239371949", scores=None):
     if manchester:
         segment = "1796241311308"
     elif following:
         segment = "1796240000654"
-    scores = SCORES[segment]
+    if not segment.isascii() or not segment.isdecimal():
+        raise ValueError("expected a sealed segment start in UTC milliseconds")
+    if scores is None:
+        scores = SCORES[segment]
     folder = ROOT / segment
     reduced = json.loads((ROOT / "reduced" / (segment + ".json")).read_bytes())
     names = ("manifest.json", "book.jsonl.gz", "sports.jsonl.gz", "metar.jsonl.gz")
@@ -38,11 +41,12 @@ def measure(*, following=False, manchester=False, segment="1796239371949"):
     markets = {
         m["condition_id"]: m for m in json.loads(raw["manifest.json"])["markets"]
     }
-    facts = [
+    sports_facts = [
         r["f"]
         for line in gzip.decompress(raw["sports.jsonl.gz"]).splitlines()
-        if (r := json.loads(line))["t"] == "fact" and r["ms"] in scores
+        if (r := json.loads(line))["t"] == "fact"
     ]
+    facts = [f for f in sports_facts if f["received_ms"] in scores]
     for received in scores:
         pair = [f for f in facts if f["received_ms"] == received]
         assert len(pair) == 2 and len({f["condition_id"] for f in pair}) == 2
@@ -94,6 +98,16 @@ def measure(*, following=False, manchester=False, segment="1796239371949"):
     assert not tape.clock_reversal and first_market is not None
     assert markers and all(t <= first_market for _, t in markers)
     assert first_market <= min(f["received_ms"] for f in facts)
+    selected = {f["condition_id"] for f in facts}
+    # The next source reading for the same market can shorten the reaction window,
+    # including when only one of several scores is selected for display.
+    related = [f for f in sports_facts if f["condition_id"] in selected]
+    reactions = reductions(
+        {(cid, markets[cid]["source"]): markets[cid] for cid in selected},
+        related,
+        tape,
+        reduced["end"],
+    )
     result = []
     for fact in facts:
         received = fact["received_ms"]
@@ -110,7 +124,8 @@ def measure(*, following=False, manchester=False, segment="1796239371949"):
             for a in reduced["facts"]
             if a["condition_id"] == cid and a["received_ms"] == received
         ]
-        measured = observe(m, fact, tape, reduced["end"] + 1, reduced["end"])
+        assert saved["token"] == token and fact_id(saved) == fact_id(fact)
+        measured = reactions[fact_id(fact)]
         assert measured == saved["first_reaction"]
         print_time = measured["trade"]["received_ms"]
         trade = None
@@ -131,7 +146,10 @@ def measure(*, following=False, manchester=False, segment="1796239371949"):
                 reaction=measured,
                 trade=trade,
                 top_and_size={
-                    k: next(row for t, row in reversed(timeline) if t <= mark)
+                    k: next(
+                        (row for t, row in reversed(timeline) if t <= mark),
+                        [None, None],
+                    )
                     for k, mark in (("receipt", received), ("arrival", arrival))
                 },
                 receipt_diagnostic=saved["receipt_baseline_diagnostic"]["quality"],
@@ -149,7 +167,7 @@ def measure(*, following=False, manchester=False, segment="1796239371949"):
         first_reaction_counts=reduced["first_reaction_counts"],
         metar_before_gap_next=[
             [r["t"], r["ms"], r.get("reason")]
-            for r in weather[max(0, min(gaps) - 1) : max(gaps) + 2]
+            for r in (weather[max(0, gaps[0] - 1) : gaps[-1] + 2] if gaps else [])
         ],
     )
 
@@ -165,17 +183,32 @@ if __name__ == "__main__":
     )
     cases.add_argument(
         "--segment",
-        choices=SCORES,
         default="1796239371949",
         help="sealed segment start (UTC milliseconds)",
     )
+    parser.add_argument(
+        "--score",
+        nargs=3,
+        type=int,
+        action="append",
+        metavar=("RECEIVED_MS", "HOME", "AWAY"),
+        help="verify an interim score from its Mac receipt time and the two goal counts; repeat for more scores",
+    )
     args = parser.parse_args()
+    scores = None
+    if args.score:
+        scores = {received: str((home, away)) for received, home, away in args.score}
+        if len(scores) != len(args.score) or any(min(row) < 0 for row in args.score):
+            parser.error("expected unique receipt times and nonnegative values")
+    elif args.segment not in SCORES:
+        parser.error("supply --score for this segment")
     print(
         json.dumps(
             measure(
                 following=args.following,
                 manchester=args.manchester,
                 segment=args.segment,
+                scores=scores,
             ),
             default=str,
             sort_keys=True,

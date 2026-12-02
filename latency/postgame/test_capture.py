@@ -212,6 +212,44 @@ def test_disk_stop_and_macro_guard_before_connection(tmp_path, monkeypatch):
     assert rec.guard() == "operator_stop"
 
 
+def test_reconnect_backoff_resets_only_after_sustained_wire_receipts(
+    tmp_path, monkeypatch
+):
+    rec = c.Recorder(tmp_path)
+    rec.active = {CID: market()}
+    clock_ns = 1_000 * c.S
+    waits = []
+    # Connect failures, short-lived streams, one healthy stream and a later failure.
+    durations = iter([None, 0, 10, None, 10, 10, 80, 90, None])
+    expected = [4, 8, 16, 32, 64, 90, 90, 4, 8]
+
+    def socket():
+        nonlocal clock_ns
+        duration = next(durations)
+        if duration is not None:
+            start = clock_ns
+            for sec in range(0, duration + 1, 10):
+                clock_ns = start + sec * c.S
+                rec.received(clock_ns, clock_ns, [{"kind": "heartbeat"}])
+        raise ConnectionError("no_receipts")
+
+    def sleep(delay):
+        nonlocal clock_ns
+        assert rec.last_gap["planned_retry_delay_s"] == delay
+        waits.append(delay)
+        clock_ns += delay * c.S
+        rec.stop = len(waits) == len(expected)
+
+    monkeypatch.setattr(rec, "refresh", lambda: None)
+    monkeypatch.setattr(rec, "guard", lambda: None)
+    monkeypatch.setattr(rec, "run_socket", socket)
+    monkeypatch.setattr(c.time, "time_ns", lambda: clock_ns)
+    monkeypatch.setattr(c.time, "monotonic_ns", lambda: clock_ns)
+    monkeypatch.setattr(c.time, "sleep", sleep)
+    rec.serve()
+    assert waits == expected
+
+
 def test_pending_local_control_cannot_place_orders_across_a_disconnect(
     tmp_path, monkeypatch
 ):

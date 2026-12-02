@@ -28,6 +28,7 @@ from latency.tape_sweep.fetch import exclusion_until
 ROOT = DATA / "postgame"
 S = 10**9
 ROTATE = 30 * S
+MAX_RECONNECT_DELAY = 90
 WIRE = frozenset(
     (
         "connected",
@@ -347,6 +348,7 @@ class Recorder:
         self.segment_wire = None
         self.last_event = self.last_sealed
         self.confirmed = self.confirmed_mono = None
+        self.first_wire_mono = None
         self.first_book = self.old.get("first_book_ns")
         self.last_book = self.old.get("last_book_ns")
         self.first_pair = self.old.get("first_seeded_pair_ns")
@@ -465,6 +467,7 @@ class Recorder:
         self.flush_controls(ns, rotate=False)
         if self.gap_open:
             rows.insert(0, dict(kind="connected", since_ns=self.gap_start, until_ns=ns))
+            self.first_wire_mono = mono
             self.gap_open = False
             self.gap_start = None
         if not rows:
@@ -560,7 +563,7 @@ class Recorder:
         if self.pressure:
             return "disk_guard"
 
-    def end_session(self, reason):
+    def end_session(self, reason, retry_delay_s=None):
         detected, detected_mono = time.time_ns(), time.monotonic_ns()
         since = self.confirmed if self.confirmed is not None else self.gap_start
         self.last_gap = dict(
@@ -569,6 +572,8 @@ class Recorder:
             detected_ns=detected,
             detected_monotonic_ns=detected_mono,
         )
+        if retry_delay_s is not None:
+            self.last_gap["planned_retry_delay_s"] = retry_delay_s
         gap = dict(kind="gap", **self.last_gap)
         self.gap_open = True
         if self.confirmed is not None:
@@ -582,6 +587,7 @@ class Recorder:
             self.put_control(detected, detected_mono, [gap])
         self.gap_start = since
         self.confirmed = self.confirmed_mono = None
+        self.first_wire_mono = None
         self.seal()
         self.subscribed.clear()
         self.seeded.clear()
@@ -753,8 +759,17 @@ class Recorder:
                     in ("no_receipts", "receipt_clock_or_silence", "reader_backlog")
                 ):
                     reason = exc.args[0]
-                backoff = min(90, backoff * 2)
-            self.end_session(reason)
+                # A sustained stream starts a new failure sequence. Time spent
+                # waiting for a connection or a retry is outside wire coverage.
+                if (
+                    self.first_wire_mono is not None
+                    and self.confirmed_mono is not None
+                    and self.confirmed_mono - self.first_wire_mono
+                    >= MAX_RECONNECT_DELAY * S
+                ):
+                    backoff = 2
+                backoff = min(MAX_RECONNECT_DELAY, backoff * 2)
+            self.end_session(reason, retry_delay_s=None if self.stop else backoff)
             self.status(reason, True)
             if not self.stop:
                 time.sleep(backoff)

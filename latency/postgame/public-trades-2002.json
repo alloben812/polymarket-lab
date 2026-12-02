@@ -1,0 +1,121 @@
+{
+  "api": "https://data-api.polymarket.com/v2/trades",
+  "request": {
+    "condition": "condition ID of each market",
+    "taker_only": true,
+    "limit": 1000
+  },
+  "interval_seconds": [
+    1796241720,
+    1796241840
+  ],
+  "end_exclusive": true,
+  "market_gap_start_ns": 1796241745781392000,
+  "c13_minutes": {
+    "29937362": {
+      "identified_market_trade_count": 1245,
+      "unresolved_other_rows": 23,
+      "bracket_older_s": 1796241719,
+      "bracket_latest_s": 1796242078,
+      "sealed_at_ms": 1796242144864
+    },
+    "29937363": {
+      "identified_market_trade_count": 927,
+      "unresolved_other_rows": 13,
+      "bracket_older_s": 1796241779,
+      "bracket_latest_s": 1796242078,
+      "sealed_at_ms": 1796242143608
+    }
+  },
+  "markets": {
+    "0x41cdae6a76d6c57c4da3aba2ec4adb912baa93fed77895a26d2cfa29605cda5f": {
+      "selected_token": "68859038912537942615202818620451845591032733016275264211852792889054777928024",
+      "variant_limits": {
+        "5000|0.990|conservative": "0.990",
+        "5000|0.990|estimated_cancels": "0.990",
+        "5000|0.995|conservative": "0.995",
+        "5000|0.995|estimated_cancels": "0.995"
+      },
+      "c13_counts_by_minute": [
+        0,
+        0
+      ],
+      "read_utc": "2026-12-02T22:58:47.872+00:00",
+      "page_rows": 10,
+      "oldest_second": 1796234350,
+      "newest_second": 1796241031,
+      "pagination_exhausted": true,
+      "page_sha256": "973cc2b776a525306dedc136ed5ea14a3d0f134c2aaef9fdf1f7adadd6211f94",
+      "public_trades_in_two_minutes": []
+    },
+    "0x929b3ec582be83f69ddffbcb48a1f149a750f5102fcb85ff37d8fa40b73f6625": {
+      "selected_token": "42216198815268371784988216411608229792539957322161571380085547518699814365672",
+      "variant_limits": {
+        "5000|0.990|conservative": "0.990",
+        "5000|0.990|estimated_cancels": "0.990",
+        "5000|0.995|conservative": "0.995",
+        "5000|0.995|estimated_cancels": "0.995"
+      },
+      "c13_counts_by_minute": [
+        0,
+        0
+      ],
+      "read_utc": "2026-12-02T22:58:51.599+00:00",
+      "page_rows": 42,
+      "oldest_second": 1796176552,
+      "newest_second": 1796241062,
+      "pagination_exhausted": true,
+      "page_sha256": "b42652fc3e77f3b45396248b6564b3036fb317531d0b24b5db22eb2420b85c24",
+      "public_trades_in_two_minutes": []
+    },
+    "0xa890173dd2bd6a65b437e4c6a0ac4de75d58569295b2b2d4ae43fad608d71c00": {
+      "selected_token": "18755138527361342549646268260138481255716026651064283583007817494616533599033",
+      "variant_limits": {
+        "5000|0.990|conservative": "0.990",
+        "5000|0.990|estimated_cancels": "0.990",
+        "5000|0.995|conservative": "0.995",
+        "5000|0.995|estimated_cancels": "0.995"
+      },
+      "c13_counts_by_minute": [
+        0,
+        1
+      ],
+      "read_utc": "2026-12-02T22:58:53.189+00:00",
+      "page_rows": 110,
+      "oldest_second": 1796161658,
+      "newest_second": 1796247515,
+      "pagination_exhausted": true,
+      "page_sha256": "3a4a01a69acab28da7503a85eeb8f26499f87b60f310576b42509a5ac4c2c328",
+      "public_trades_in_two_minutes": [
+        {
+          "timestamp": 1796241806,
+          "condition_id": "0xa890173dd2bd6a65b437e4c6a0ac4de75d58569295b2b2d4ae43fad608d71c00",
+          "token_id": "18755138527361342549646268260138481255716026651064283583007817494616533599033",
+          "side": "SELL",
+          "price": 0.999,
+          "size": 5.0
+        }
+      ]
+    },
+    "0xae8a2bf33e624fe7d9164c3e434ceca192742fa6cfa307b73254e696038e951b": {
+      "selected_token": "5610547987441898144601552886660531502958939770476872834315774718378706673045",
+      "variant_limits": {
+        "5000|0.990|conservative": "0.990",
+        "5000|0.990|estimated_cancels": "0.990",
+        "5000|0.995|conservative": "0.995",
+        "5000|0.995|estimated_cancels": "0.995"
+      },
+      "c13_counts_by_minute": [
+        0,
+        0
+      ],
+      "read_utc": "2026-12-02T22:58:56.706+00:00",
+      "page_rows": 45,
+      "oldest_second": 1796237464,
+      "newest_second": 1796245399,
+      "pagination_exhausted": true,
+      "page_sha256": "589cd97c04db30fd319ad443048422e8ccbd357dbc5096b620b98feeec49797f",
+      "public_trades_in_two_minutes": []
+    }
+  }
+}

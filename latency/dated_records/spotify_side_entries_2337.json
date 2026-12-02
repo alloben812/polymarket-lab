@@ -1,0 +1,275 @@
+{
+  "all_side_yes": 11,
+  "all_side_yes_eligible_plus_35": 8,
+  "anchor": {
+    "asset": "84559926953146780213236573115780107039976526543427713229500373094335659185505",
+    "cid": "0x938e6a0a011f9534ffd2d86c65dde3aeb7c66ad06cee29ead70b832179c3b6de",
+    "family": "spotify_wrapped",
+    "file": "01796084700011752000.jsonl.zst",
+    "frame_event": 0,
+    "outcome": "yes",
+    "price": "0.98",
+    "recv_ns": 1796084833387821000,
+    "side": "BUY",
+    "size": "30",
+    "venue_ms": 1796084833365,
+    "yes_price": "0.98"
+  },
+  "budget_usd": "50",
+  "final_gamma": {
+    "531468": {
+      "received_ms": 1796254577230,
+      "response_sha256": "e169d261aa5bd3e06318b54227a7ae5fd1ded7e9038f9cfc1c8e27154973a92c",
+      "state_sha256": "3b41747e65930c9ea450bb5b538e14ebe7bd597b081421131baad155e6d66413"
+    },
+    "704669": {
+      "received_ms": 1796254585260,
+      "response_sha256": "671a9e9fd72e815f9107ea97c3996df13b1ae676f1fa0fc5228178c816ad6bd0",
+      "state_sha256": "9ce6f6289e3b8426cb3e2200a5f96232564a971922b5cd9289df8990013b6e37"
+    },
+    "704672": {
+      "received_ms": 1796254595811,
+      "response_sha256": "7a65b2e616b01c3914f8c5dc5e01a70d154b3e13c92de1322e0a0c33768bb77a",
+      "state_sha256": "35c599b9f154d091da9330950dd0234db87c59a3a1781249ceb97130ff04e34d"
+    }
+  },
+  "fixed_legs_sha256": "7607592a271469d796d8ae80bd423186f4e9af45b5b97ac45757a090bd14b7b4",
+  "limit": "0.95",
+  "modeled_cost_usd": 0,
+  "modeled_fees_usd": 0,
+  "modeled_net_settlement_usd": 0,
+  "modeled_shares": 0,
+  "outcomes_by_plus_5": {
+    "all_asks_above_limit": {
+      "Yes": 3
+    },
+    "at_least_50": {
+      "No": 120,
+      "Yes": 8
+    },
+    "unknown_depth": {
+      "No": 395
+    }
+  },
+  "plus_35_ns": 1796084868387821000,
+  "plus_5_ns": 1796084838387821000,
+  "prior_eight_sha256": "86abf93da0b1d1438275d7b94ed112568bdfeaee690c08fbc84be3ff12ea809e",
+  "real_order_outcome": null,
+  "rows": {
+    "0xb71af27a1bbb8b91080a1636ae8052f6d4c81b4ede759dea9809de2a54560247": {
+      "closed_time": "2026-12-02 23:27:32.746429+00",
+      "event": "Top Spotify Album 2026",
+      "event_id": "531468",
+      "fixed_plus_5": {
+        "best_ask": [
+          "0.991",
+          "76"
+        ],
+        "displayed_usd": "0",
+        "last_book_receive_ns": 1796084527842517000,
+        "last_book_venue_ms": 1796084155036,
+        "state": "all_asks_above_limit"
+      },
+      "market_id": "2371521",
+      "plus_35": {
+        "best_ask": [
+          "0.991",
+          "76"
+        ],
+        "best_bid": [
+          "0.978",
+          "74.98"
+        ],
+        "displayed_budget_cost": "0",
+        "displayed_budget_shares": "0",
+        "displayed_sweep": [],
+        "displayed_usd": "0",
+        "last_book_receive_ns": 1796084527842517000,
+        "last_book_venue_ms": 1796084155036,
+        "state": "all_asks_above_limit"
+      },
+      "plus_5": {
+        "best_ask": [
+          "0.991",
+          "76"
+        ],
+        "best_bid": [
+          "0.978",
+          "74.98"
+        ],
+        "displayed_budget_cost": "0",
+        "displayed_budget_shares": "0",
+        "displayed_sweep": [],
+        "displayed_usd": "0",
+        "last_book_receive_ns": 1796084527842517000,
+        "last_book_venue_ms": 1796084155036,
+        "state": "all_asks_above_limit"
+      },
+      "tokens": {
+        "No": "15132325066291744004713450164712088340335338572260369166331084754310655809961",
+        "Yes": "25220100596185851028567635190748284279545392897649574634975674224643594816097"
+      },
+      "trade_messages": {
+        "No": 0,
+        "Yes": 0
+      },
+      "venue_window_messages": 0,
+      "winner": "Debí Tirar Más Fotos"
+    },
+    "0xd66b2e80271b404814e968e94691af0be9d89de208eb7a76c79c15df43bf28ad": {
+      "closed_time": "2026-12-02 23:27:03.675424+00",
+      "event": "Top US Spotify Song 2026",
+      "event_id": "704672",
+      "fixed_plus_5": {
+        "best_ask": [
+          "0.99",
+          "6.64"
+        ],
+        "displayed_usd": "0",
+        "last_book_receive_ns": 1796084536211879000,
+        "last_book_venue_ms": 1796083284686,
+        "state": "all_asks_above_limit"
+      },
+      "market_id": "2929279",
+      "plus_35": {
+        "best_ask": [
+          "0.99",
+          "6.64"
+        ],
+        "best_bid": [
+          "0.981",
+          "875"
+        ],
+        "displayed_budget_cost": "0",
+        "displayed_budget_shares": "0",
+        "displayed_sweep": [],
+        "displayed_usd": "0",
+        "last_book_receive_ns": 1796084536211879000,
+        "last_book_venue_ms": 1796083284686,
+        "state": "all_asks_above_limit"
+      },
+      "plus_5": {
+        "best_ask": [
+          "0.99",
+          "6.64"
+        ],
+        "best_bid": [
+          "0.981",
+          "875"
+        ],
+        "displayed_budget_cost": "0",
+        "displayed_budget_shares": "0",
+        "displayed_sweep": [],
+        "displayed_usd": "0",
+        "last_book_receive_ns": 1796084536211879000,
+        "last_book_venue_ms": 1796083284686,
+        "state": "all_asks_above_limit"
+      },
+      "tokens": {
+        "No": "62748160741579406719945833036948815007924227030110232832426309096887077074828",
+        "Yes": "87132057318705370847259331951788899462115315244621376685172901486422916601421"
+      },
+      "trade_messages": {
+        "No": 0,
+        "Yes": 0
+      },
+      "venue_window_messages": 0,
+      "winner": "Choosin Texas – Ella Langley"
+    },
+    "0xe2e548cb9997dd0c6349f0e4562bbf560f399787a377c1144e70782335afe3cf": {
+      "closed_time": "2026-12-02 23:27:03.669564+00",
+      "event": "Top Spotify Song 2026",
+      "event_id": "704669",
+      "fixed_plus_5": {
+        "best_ask": [
+          "0.873",
+          "54.3"
+        ],
+        "displayed_usd": "3684.57373",
+        "last_book_receive_ns": 1796084838027255000,
+        "last_book_venue_ms": 1796084837992,
+        "state": "at_least_50"
+      },
+      "market_id": "2929179",
+      "plus_35": {
+        "best_ask": [
+          "0.873",
+          "54.3"
+        ],
+        "best_bid": [
+          "0.871",
+          "181.93"
+        ],
+        "displayed_budget_cost": "50.0000",
+        "displayed_budget_shares": "57.24676503972758229284903519",
+        "displayed_sweep": [
+          [
+            "0.873",
+            "47.4039",
+            "54.3"
+          ],
+          [
+            "0.881",
+            "2.5961",
+            "2.946765039727582292849035187"
+          ]
+        ],
+        "displayed_usd": "3693.61373",
+        "last_book_receive_ns": 1796084847773371000,
+        "last_book_venue_ms": 1796084847484,
+        "state": "at_least_50"
+      },
+      "plus_5": {
+        "best_ask": [
+          "0.873",
+          "54.3"
+        ],
+        "best_bid": [
+          "0.871",
+          "181.93"
+        ],
+        "displayed_budget_cost": "50.0000",
+        "displayed_budget_shares": "57.24676503972758229284903519",
+        "displayed_sweep": [
+          [
+            "0.873",
+            "47.4039",
+            "54.3"
+          ],
+          [
+            "0.881",
+            "2.5961",
+            "2.946765039727582292849035187"
+          ]
+        ],
+        "displayed_usd": "3684.57373",
+        "last_book_receive_ns": 1796084838027255000,
+        "last_book_venue_ms": 1796084837992,
+        "state": "at_least_50"
+      },
+      "tokens": {
+        "No": "86236323820419368790546237109700494524049120129804730710524247957499070522205",
+        "Yes": "3922988387979671390782142823912026837077313109900926550849222590676683070878"
+      },
+      "trade_messages": {
+        "No": 0,
+        "Yes": 0
+      },
+      "venue_window_messages": 0,
+      "winner": "End of Beginning – Djo"
+    }
+  },
+  "segment": {
+    "end_ns": 1796085000003180000,
+    "file": "01796084700011752000.jsonl.zst",
+    "scope": "72dd5a4a0ec9a0ae2c80375adee2b4c972c7aee205877b0e6f9256542210f403",
+    "sha256": "379024b595e758a778562d45dc1a229934691117a82d3219dacbc41cf572141f",
+    "start_ns": 1796084833387821000
+  },
+  "single_full_50_quote_scenario_before_fee": {
+    "maximum_cid": "0x8cad03486f7956a8063f5959d3ddb8a0b7ac12b61cbf5c5b2c584dbc7be6e7f5",
+    "maximum_usd": "45.13984819734345351043643264",
+    "minimum_usd": "-50"
+  },
+  "window_sha256": "c9ef316e0584458312b2ab2d5596bba2a4733b54c896ddfcc1dac23e30fa9799"
+}

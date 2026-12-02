@@ -57,8 +57,17 @@ def modified(path):
         return None
 
 
-def spotify_horizon(coverage):
+def spotify_horizon(coverage, catalog=None):
     second = 10**9
+    if catalog and catalog.get("stage") == "enumerated":
+        counts = (catalog.get("counts") or {}).get("spotify_wrapped") or {}
+        total = counts.get("markets")
+        as_of = utc(catalog.get("catalog_observed_ms"), 1000)
+        if (as_of and isinstance(total, int) and total > 0 and counts.get("closed") == total
+                and counts.get("recordable") == 0 and counts.get("retained_unseen") == 0):
+            at = datetime.fromisoformat(as_of).strftime("%d.%m %H:%M:%S UTC")
+            return (f"Spotify. По каталогу на {at} закрыты все контракты ({num(total)} из {num(total)}). "
+                    "Период наблюдения за их стаканами до расчёта закончился.")
     cutoff = coverage.get("sealed_through_ns")
     if not isinstance(cutoff, int) or not utc(cutoff, second):
         return "Для Spotify пока нет подтверждённого среза непрерывной записи."
@@ -731,7 +740,9 @@ def dated_progress(data, result):
                 f" · в последнем окне все 10 минут видны у {num(annual.get('last_candidate_full_600s'))}"
                 f" из {num(annual['last_candidate_side_markets'])} боковых рынков"
             )
-        horizon = spotify_horizon(read(folder / "spotify-continuity.json"))
+        horizon = spotify_horizon(
+            read(folder / "spotify-continuity.json"), read(folder / "catalog-status.json")
+        )
         result["annual-side-books"] = item(counter, stamp, result["dated-lists"]["state"], horizon)
 
 

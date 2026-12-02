@@ -45,6 +45,17 @@ def test_spotify_horizon_uses_latest_valid_books_and_withholds_stale_dates(tmp_p
     assert "Свежих данных" in expected() and "разрыв" not in expected()
 
 
+def test_spotify_closure_replaces_the_horizon_only_after_a_complete_catalog(tmp_path):
+    base = tmp_path / "dated-records"
+    write(base / "annual-review.json", sealed_through_ns=1796254800013425000)
+    counts = dict(markets=572, closed=572, recordable=0, retained_unseen=0)
+    for changes, complete in (({}, True), ({"closed": 571}, False), ({"retained_unseen": 1}, False)):
+        write(base / "catalog-status.json", stage="enumerated", catalog_observed_ms=1796254649345,
+              counts={"spotify_wrapped": {**counts, **changes}})
+        result = progress(tmp_path)["annual-side-books"]["expected"]
+        assert ("02.12 23:37:29 UTC закрыты все контракты (572 из 572)" in result) == complete
+
+
 def test_spotify_horizon_accounts_for_dated_recorder_pause(tmp_path, monkeypatch):
     from latency import panel_progress as panel
     from latency.dated_records import service

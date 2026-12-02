@@ -63,8 +63,7 @@ def snapshot(depth):
     )
 
 
-def receipt():
-    window = json.loads(fixed(WINDOW, WINDOW_SHA))["windows"][0]
+def replay_books(window, rows):
     anchor = window["anchor"]
     assert anchor["recv_ns"] == 1796084833387821000
     lo, hi = (anchor["recv_ns"] + delay * S for delay in (5, 35))
@@ -75,7 +74,6 @@ def receipt():
     home = ROOT / "recorder"
     path = home / "segments" / segment["file"]
     fixed(path, segment["sha256"])
-    rows, pending = winners(anchor)
     depths = {cid: Depth() for cid in rows}
     for row in rows.values():
         row.update(trade_messages={"Yes": 0, "No": 0}, venue_window_messages=0)
@@ -90,7 +88,7 @@ def receipt():
                     assert scope.tokens[token]["condition_id"] == cid
                     assert (token in scope.canonical) == (side == "Yes")
                     index[scope.tokens[token]["i"]] = cid, side
-            assert len(index) == 16
+            assert len(index) == 2 * len(rows)
             anchor_i = scope.tokens[anchor["asset"]]["i"]
             for i, ts, at, top, bids, asks in payload["checkpoints"]:
                 if i in index and index[i][1] == "Yes":
@@ -127,14 +125,11 @@ def receipt():
     assert checked_anchor and not cuts
     assert all(not any(row["trade_messages"].values()) for row in rows.values())
     return dict(
-        catalog_ms=1796232325938,
-        catalog_sha256=DIRECT_SHA,
         window_sha256=WINDOW_SHA,
         anchor=anchor,
         plus_5_ns=lo,
         plus_35_ns=hi,
         segment=segment,
-        excluded_without_settled_yes=pending,
         budget_usd=str(CASH),
         limit=str(LIMIT),
         rows=rows,
@@ -143,6 +138,17 @@ def receipt():
         modeled_shares=0,
         modeled_net_settlement_usd=0,
         real_order_outcome=None,
+    )
+
+
+def receipt():
+    window = json.loads(fixed(WINDOW, WINDOW_SHA))["windows"][0]
+    rows, pending = winners(window["anchor"])
+    return dict(
+        replay_books(window, rows),
+        catalog_ms=1796232325938,
+        catalog_sha256=DIRECT_SHA,
+        excluded_without_settled_yes=pending,
     )
 
 

@@ -19,8 +19,8 @@ SOURCES = [
 ]
 
 
-def receipt():
-    wire, hashes = read_evidence(ROOT, [ref for triple in SOURCES for ref in triple])
+def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
+    wire, hashes = read_evidence(ROOT, [ref for triple in sources for ref in triple])
     result = {}
     cash = {cell: D(0) for cell in CELLS}
     with closing(
@@ -30,7 +30,7 @@ def receipt():
     ) as db:
         db.execute("BEGIN")
         check(
-            db.execute("SELECT max(through) FROM segments").fetchone()[0] >= STOP,
+            db.execute("SELECT max(through) FROM segments").fetchone()[0] >= stop,
             "incomplete window",
         )
         pending_resolved = set(
@@ -38,10 +38,10 @@ def receipt():
                 """SELECT s.cid,s.cell FROM audit s JOIN audit g
              ON s.cid=g.cid AND s.cell=g.cell AND g.kind='censored' AND g.at_ns=?
              WHERE s.kind='settled' AND s.at_ns>=? AND s.at_ns<?""",
-                (GAP, PREVIOUS_CUTOFF, STOP),
+                (GAP, start, stop),
             )
         )
-        for refs in SOURCES:
+        for refs in sources:
             ws, market, settlement = (wire[r] for r in refs)
             cid, winner = market["condition_id"], market["winner_token"]
             check(
@@ -56,7 +56,7 @@ def receipt():
                 and market["closed_ms"] == settlement["closed_ms"],
                 "official sources disagree",
             )
-            rows = audit_rows(db, cid, STOP)
+            rows = audit_rows(db, cid, stop)
             check(
                 not any(
                     r["kind"] in ("outcome_conflict", "payout_revoked") for r in rows
@@ -89,7 +89,7 @@ def receipt():
                     and place["at"] < gap["at"] == GAP
                     and gap["segment"] == GAP_SEGMENT
                     and gap["body"]["reason"] == "no_receipts"
-                    and paid["segment"] == CATALOG
+                    and paid["segment"] == refs[-1][0]
                     and paid["at"] == settlement["recv_ns"]
                     and b["closed_ms"] == market["closed_ms"]
                     and p["side"] == b["winner"] == winner
@@ -133,8 +133,8 @@ def receipt():
             )
         check(not pending_resolved, "additional affected settlements in window")
     return dict(
-        start_inclusive=utc(PREVIOUS_CUTOFF),
-        cutoff_exclusive=utc(STOP),
+        start_inclusive=utc(start),
+        cutoff_exclusive=utc(stop),
         gap_utc=utc(GAP),
         markets=result,
         returned_reserve_usd={cell: str(v) for cell, v in cash.items()},

@@ -1,6 +1,7 @@
-"""Replay the Madrid 0–3 scoreboard receipt and the two bound markets, 2 December."""
+"""Replay sealed Madrid and Liverpool scoreboard receipts and their bound markets."""
 
 from hashlib import sha256
+import argparse
 import gzip
 import io
 import json
@@ -14,9 +15,15 @@ SEGMENT = "1796239371949"
 RECEIVED = 1796239856965
 
 
-def measure():
-    folder = ROOT / SEGMENT
-    reduced = json.loads((ROOT / "reduced" / (SEGMENT + ".json")).read_bytes())
+def measure(*, following=False):
+    segment = "1796240000654" if following else SEGMENT
+    scores = (
+        {1796240187311: "(0, 4)", 1796240430637: "(1, 0)"}
+        if following
+        else {RECEIVED: "(0, 3)"}
+    )
+    folder = ROOT / segment
+    reduced = json.loads((ROOT / "reduced" / (segment + ".json")).read_bytes())
     names = ("manifest.json", "book.jsonl.gz", "sports.jsonl.gz", "metar.jsonl.gz")
     with transfer_lock(DATA):
         raw = {name: (folder / name).read_bytes() for name in names}
@@ -30,9 +37,11 @@ def measure():
     facts = [
         r["f"]
         for line in gzip.decompress(raw["sports.jsonl.gz"]).splitlines()
-        if (r := json.loads(line))["t"] == "fact" and r["ms"] == RECEIVED
+        if (r := json.loads(line))["t"] == "fact" and r["ms"] in scores
     ]
-    assert len(facts) == 2 and len({f["condition_id"] for f in facts}) == 2
+    for received in scores:
+        pair = [f for f in facts if f["received_ms"] == received]
+        assert len(pair) == 2 and len({f["condition_id"] for f in pair}) == 2
     tokens = {t for f in facts for t in markets[f["condition_id"]]["tokens"].values()}
     tape, books, states, prints, markers = Tape(tokens), {}, {}, {}, []
     for token in tokens:
@@ -76,37 +85,41 @@ def measure():
     assert not tape.clock_reversal and all(k == "segment" for k, t in markers)
     result = []
     for fact in facts:
+        received = fact["received_ms"]
         cid, token = fact["condition_id"], fact["token"]
         m = markets[cid]
         assert m["tokens"][fact["outcome"]] == token and m["source"] == fact["source"]
         assert (
-            fact["key"].endswith("/(0, 3)/False")
+            fact["key"].endswith("/" + scores[received] + "/False")
             and not fact["independent"]
             and fact["source_ms"] is None
         )
         (saved,) = [
             a
             for a in reduced["facts"]
-            if a["condition_id"] == cid and a["received_ms"] == RECEIVED
+            if a["condition_id"] == cid and a["received_ms"] == received
         ]
         measured = observe(m, fact, tape, reduced["end"] + 1, reduced["end"])
         assert measured == saved["first_reaction"]
         print_time = measured["trade"]["received_ms"]
-        assert measured["trade"]["leg"] == "direct" and (token, print_time) in prints
+        trade = None
+        if print_time is not None:
+            assert measured["trade"]["leg"] == "direct"
+            trade = prints[token, print_time]
         timeline = states[token]
-        arrival = RECEIVED + int(m["delay_s"] * 1000) + 250
+        arrival = received + int(m["delay_s"] * 1000) + 250
         assert arrival <= tape.confirmed
         result.append(
             dict(
                 market=m["slug"],
                 side=fact["outcome"],
                 previous_source_ms=fact["previous_ms"],
-                source_received_ms=RECEIVED,
+                source_received_ms=received,
                 reaction=measured,
-                trade=prints[token, print_time],
+                trade=trade,
                 top_and_size={
                     k: next(row for t, row in reversed(timeline) if t <= mark)
-                    for k, mark in (("receipt", RECEIVED), ("arrival", arrival))
+                    for k, mark in (("receipt", received), ("arrival", arrival))
                 },
                 receipt_diagnostic=saved["receipt_baseline_diagnostic"]["quality"],
                 paper=saved["paper"],
@@ -115,17 +128,29 @@ def measure():
     weather = [
         json.loads(line) for line in gzip.decompress(raw["metar.jsonl.gz"]).splitlines()
     ]
-    (gap,) = [i for i, r in enumerate(weather) if r["t"] == "gap"]
+    gaps = [i for i, r in enumerate(weather) if r["t"] == "gap"]
     return dict(
         hashes=hashes,
         markers=markers,
         markets=result,
         first_reaction_counts=reduced["first_reaction_counts"],
         metar_before_gap_next=[
-            [r["t"], r["ms"], r.get("reason")] for r in weather[gap - 1 : gap + 2]
+            [r["t"], r["ms"], r.get("reason")]
+            for r in weather[max(0, min(gaps) - 1) : max(gaps) + 2]
         ],
     )
 
 
 if __name__ == "__main__":
-    print(json.dumps(measure(), default=str, sort_keys=True, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--following", action="store_true", help="check the 19:33–19:43 UTC segment"
+    )
+    print(
+        json.dumps(
+            measure(following=parser.parse_args().following),
+            default=str,
+            sort_keys=True,
+            indent=2,
+        )
+    )

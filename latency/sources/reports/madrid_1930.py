@@ -11,20 +11,21 @@ from latency.sources.analyze import top, update
 from latency.sources.first_reaction import Tape, observe
 from latency.sources.reports.recorder_recovery_check import ROOT
 
-SEGMENT = "1796239371949"
-RECEIVED = 1796239856965
+SCORES = {
+    "1796239371949": {1796239856965: "(0, 3)"},
+    "1796240000654": {1796240187311: "(0, 4)", 1796240430637: "(1, 0)"},
+    "1796241311308": {1796241571163: "(1, 0)", 1796241865871: "(1, 1)"},
+    "1796241977388": {1796242320772: "(2, 0)", 1796242443035: "(0, 1)"},
+    "1796242630522": {1796242985814: "(0, 1)", 1796243195866: "(1, 1)"},
+}
 
 
-def measure(*, following=False, manchester=False):
+def measure(*, following=False, manchester=False, segment="1796239371949"):
     if manchester:
         segment = "1796241311308"
-        scores = {1796241571163: "(1, 0)", 1796241865871: "(1, 1)"}
     elif following:
         segment = "1796240000654"
-        scores = {1796240187311: "(0, 4)", 1796240430637: "(1, 0)"}
-    else:
-        segment = SEGMENT
-        scores = {RECEIVED: "(0, 3)"}
+    scores = SCORES[segment]
     folder = ROOT / segment
     reduced = json.loads((ROOT / "reduced" / (segment + ".json")).read_bytes())
     names = ("manifest.json", "book.jsonl.gz", "sports.jsonl.gz", "metar.jsonl.gz")
@@ -47,6 +48,7 @@ def measure(*, following=False, manchester=False):
         assert len(pair) == 2 and len({f["condition_id"] for f in pair}) == 2
     tokens = {t for f in facts for t in markets[f["condition_id"]]["tokens"].values()}
     tape, books, states, prints, markers = Tape(tokens), {}, {}, {}, []
+    first_market = None
     for token in tokens:
         states[token] = []
     with gzip.GzipFile(fileobj=io.BytesIO(raw["book.jsonl.gz"])) as source:
@@ -54,6 +56,8 @@ def measure(*, following=False, manchester=False):
             r = json.loads(line)
             t = r["ms"]
             tape.accept(r)
+            if r["t"] == "market" and first_market is None:
+                first_market = t
             if r["t"] in ("segment", "gap"):
                 markers.append([r["t"], t])
                 books.clear()
@@ -85,7 +89,11 @@ def measure(*, following=False, manchester=False):
                 snapshot = [bbo, depth]
                 if not states[token] or states[token][-1][1] != snapshot:
                     states[token].append((t, snapshot))
-    assert not tape.clock_reversal and all(k == "segment" for k, t in markers)
+    # These cases include a failed first connection. Every scored book and trade
+    # must come from a recording that is continuous after its first market frame.
+    assert not tape.clock_reversal and first_market is not None
+    assert markers and all(t <= first_market for _, t in markers)
+    assert first_market <= min(f["received_ms"] for f in facts)
     result = []
     for fact in facts:
         received = fact["received_ms"]
@@ -155,10 +163,20 @@ if __name__ == "__main__":
     cases.add_argument(
         "--manchester", action="store_true", help="check the 19:55–20:05 UTC segment"
     )
+    cases.add_argument(
+        "--segment",
+        choices=SCORES,
+        default="1796239371949",
+        help="sealed segment start (UTC milliseconds)",
+    )
     args = parser.parse_args()
     print(
         json.dumps(
-            measure(following=args.following, manchester=args.manchester),
+            measure(
+                following=args.following,
+                manchester=args.manchester,
+                segment=args.segment,
+            ),
             default=str,
             sort_keys=True,
             indent=2,

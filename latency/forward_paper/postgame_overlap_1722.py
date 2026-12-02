@@ -18,14 +18,14 @@ FILES = {
 }
 
 
-def report():
-    start_ms = SPORT_START_NS // 1_000_000
-    end_ms = SPORT_END_NS // 1_000_000
+def report(start_ns=SPORT_START_NS, end_ns=SPORT_END_NS, files=FILES):
+    start_ms = start_ns // 1_000_000
+    end_ms = end_ns // 1_000_000
     market_ms, trades, inside_ids = [], [], []
     counts, boundary = Counter(), Counter()
     carried = {}
     with transfer_lock(DATA):
-        for minute, expected in FILES.items():
+        for minute, expected in files.items():
             (path,) = (DATA / "forward-paper/raw").glob(f"{minute}.*.jsonl.zst")
             if sha256(path.read_bytes()).hexdigest() != expected:
                 raise ValueError(f"Changed sealed input {path.name}")
@@ -50,7 +50,7 @@ def report():
                         carried[row["s"]] = row["t_d"]
     matching = [(trade // 1000, at) for trade, at in trades if trade // 1000 in carried]
     return {
-        "sports_gap_ns": [SPORT_START_NS, SPORT_END_NS],
+        "sports_gap_ns": [start_ns, end_ns],
         "market_messages": len(market_ms),
         "first_last_market_ms": [market_ms[0], market_ms[-1]],
         "longest_internal_market_interval_ms": max(

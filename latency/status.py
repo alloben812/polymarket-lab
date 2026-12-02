@@ -17,7 +17,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from latency.tape_sweep.fetch import status as tape_status
-from latency import panel_feed
+from latency import owner_page, panel_feed
 from latency.dated_records.quota import status as dated_quota_status
 from latency.forward_paper.ticket_closure import heartbeat_leads
 from latency.panel_progress import season_selection_counts, two_day_replay_counts
@@ -982,6 +982,13 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/":
             data = (HERE / "status.html").read_bytes()
+            mime = "text/html"
+        elif path == "/owner-plan":
+            try:
+                data = owner_page.render()
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+                self.send_error(503)
+                return
             mime = "text/html"
         elif path == "/reward-pool-hourly.csv":
             try:

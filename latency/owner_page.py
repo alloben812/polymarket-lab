@@ -1,0 +1,108 @@
+"""Build the owner's full plan locally from published data and a reviewed renderer."""
+
+from datetime import UTC, datetime
+from functools import lru_cache
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from threading import Lock
+
+from latency.panel_plan import REF as PLAN_REF
+
+REPO = Path(__file__).resolve().parents[1]
+PAGE = Path("research/status_page")
+PATCH = Path(__file__).with_name("owner_page_remaining.patch")
+FEED = "refs/heads/codex/release-race:latency/codex-status.json"
+RENDERER = "2887a88b748555029a471f8e8a04811bbd745026"
+PATCHED_BUILDER_SHA256 = (
+    "0f85a2c9bf6c68201fc8d274f4b317fcd21a4acb3045c044bdfec95c8e0eac69"
+)
+DATA_FILES = (
+    "status/status_data.json",
+    "status/cloud_rows.json",
+    "reward_market_rows.json",
+)
+LOCK = Lock()
+
+
+def git(repo, *args, data=None):
+    return subprocess.run(
+        ["git", "--no-replace-objects", *args],
+        cwd=repo,
+        input=data,
+        capture_output=True,
+        check=True,
+        timeout=10,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0"},
+    ).stdout
+
+
+def utc_stamp(value):
+    dt = datetime.fromisoformat(value)
+    if dt.tzinfo is None:
+        raise ValueError("timestamp without timezone")
+    return dt.astimezone(UTC).strftime("%d.%m.%Y %H:%M UTC")
+
+
+@lru_cache(maxsize=1)
+def _build(repo, plan, feed_blob, patch):
+    raw_feed = git(repo, "cat-file", "blob", feed_blob)
+    feed_stamp = utc_stamp(json.loads(raw_feed)["generated_utc"])
+    plan_date = (
+        git(repo, "log", "-1", "--format=%cI", plan, "--", str(PAGE / DATA_FILES[0]))
+        .decode()
+        .strip()
+    )
+    stamp = f"План Фейбла {utc_stamp(plan_date)} · Лента Mac {feed_stamp}"
+
+    with TemporaryDirectory(prefix="polymarket-owner-plan-") as name:
+        temp = Path(name)
+        page = temp / PAGE
+        work = page / "status"
+        work.mkdir(parents=True)
+        for f in DATA_FILES:
+            (page / f).write_bytes(git(repo, "cat-file", "blob", f"{plan}:{PAGE / f}"))
+        (page / "codex-status.json").write_bytes(raw_feed)
+        for filename in ("build_status.py", "template.html"):
+            (work / filename).write_bytes(
+                git(repo, "cat-file", "blob", f"{RENDERER}:{PAGE}/status/{filename}")
+            )
+        git(
+            temp,
+            "apply",
+            "--include=research/status_page/status/build_status.py",
+            "--include=research/status_page/status/template.html",
+            "-",
+            data=patch,
+        )
+        builder = work / "build_status.py"
+        if sha256(builder.read_bytes()).hexdigest() != PATCHED_BUILDER_SHA256:
+            raise ValueError("unreviewed owner-page builder")
+        template = work / "template.html"
+        html = template.read_text(encoding="utf-8")
+        old = '<div class="stamp">Обновлено <b id="stamp"></b></div>'
+        if html.count(old) != 1:
+            raise ValueError("could not label plan and feed timestamps")
+        template.write_text(
+            html.replace(old, '<div class="stamp" id="stamp"></div>'), encoding="utf-8"
+        )
+        subprocess.run(
+            [sys.executable, "-I", "-S", str(builder), stamp],
+            cwd=work,
+            env={"PATH": os.defpath},
+            capture_output=True,
+            check=True,
+            timeout=10,
+        )
+        return (work / "status.html").read_bytes()
+
+
+def render(repo=REPO):
+    with LOCK:
+        # Resolve both immutable inputs together before reading any of their files.
+        plan, feed = git(repo, "rev-parse", PLAN_REF, FEED).decode().splitlines()
+        return _build(repo, plan, feed, PATCH.read_bytes())

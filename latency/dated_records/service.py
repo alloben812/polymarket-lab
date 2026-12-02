@@ -130,8 +130,8 @@ class Runner:
         for f in folder.glob("*.open"):
             f.rename(f.with_suffix(".partial"))
 
-    def log(self, doc):
-        with (self.home / "gaps.jsonl").open("ab") as out:
+    def log(self, doc, *, filename="gaps.jsonl"):
+        with (self.home / filename).open("ab") as out:
             out.write(raw(doc) + b"\n")
 
     def gap(self, since, why, planned):
@@ -360,7 +360,23 @@ class Runner:
                     or abs((wall - prior_wall) - (mono - prior_mono)) > 250_000_000
                     or (mono - prior_mono) > 15 * S
                 ):
-                    raise ConnectionError("receipt_clock_or_silence")
+                    error = ConnectionError("receipt_clock_or_silence")
+                    try:
+                        self.log(
+                            dict(
+                                kind="receipt_clock_rejection",
+                                session_ns=self.session,
+                                previous_is_session_start=self.last_confirmed is None,
+                                previous_wall_ns=prior_wall,
+                                previous_monotonic_ns=prior_mono,
+                                rejected_wall_ns=wall,
+                                rejected_monotonic_ns=mono,
+                            ),
+                            filename="receipt-clock-rejections.jsonl",
+                        )
+                    except OSError as log_error:
+                        raise error from log_error
+                    raise error
                 if (time.monotonic_ns() - mono) > 12 * S:
                     raise ConnectionError("reader_backlog")
                 prior_wall, prior_mono = wall, mono

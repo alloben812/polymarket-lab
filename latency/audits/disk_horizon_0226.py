@@ -11,21 +11,21 @@ from latency.run import DATA
 END_NS = 1796178389059800000
 
 
-def report(root=DATA):
+def report(root=DATA, *, end_ns=END_NS):
     uri = (root / "disk-observations.sqlite").resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
         used, free = db.execute(
-            "SELECT allocated, free FROM observations WHERE ns = ?", (END_NS,)
+            "SELECT allocated, free FROM observations WHERE ns = ?", (end_ns,)
         ).fetchone()
         scenarios = []
         for hours in (6, 12, 24):
-            before = END_NS - DAY * hours // 24
+            before = end_ns - DAY * hours // 24
             start, baseline = db.execute(
                 "SELECT ns, allocated FROM observations WHERE ns BETWEEN ? AND ? "
                 "ORDER BY ns DESC LIMIT 1",
                 (before - TOLERANCE, before),
             ).fetchone()
-            elapsed = END_NS - start
+            elapsed = end_ns - start
             growth = used - baseline
             if growth <= 0:
                 raise ValueError("Expected positive growth in this historical window")
@@ -36,15 +36,15 @@ def report(root=DATA):
                     "start_allocated_bytes": baseline,
                     "bytes_per_day": round(growth * DAY / elapsed),
                     "projected_guard_utc": iso(
-                        END_NS + (RECORDER_STOP - used) * elapsed // growth
+                        end_ns + (RECORDER_STOP - used) * elapsed // growth
                     ),
                     "projected_limit_utc": iso(
-                        END_NS + (DATA_LIMIT - used) * elapsed // growth
+                        end_ns + (DATA_LIMIT - used) * elapsed // growth
                     ),
                 }
             )
     return {
-        "observed_utc": iso(END_NS),
+        "observed_utc": iso(end_ns),
         "allocated_bytes": used,
         "filesystem_free_bytes": free,
         "guard_bytes": RECORDER_STOP,

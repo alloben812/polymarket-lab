@@ -1,5 +1,6 @@
 """Measure Spotify's first paired book after the December 2 13:10 UTC interruption."""
 
+import argparse
 import gzip
 import json
 from decimal import Decimal
@@ -87,15 +88,22 @@ def book_groups(name, scope):
     )
 
 
-def receipt():
+def receipt(old_start=OLD_START, old_end=OLD_END, new_start=NEW_START):
     scope = {
         m["condition_id"]: m
         for m in json.loads(gzip.decompress(CATALOG.read_bytes()))["markets"]
         if m["family"] == "spotify_wrapped"
     }
-    (footer,) = [row for k, _, _, row in entries(path(OLD_END)) if k == "end"]
-    previously = book_groups(OLD_START, scope)
-    recovered = book_groups(NEW_START, scope)
+    prior = {
+        kind: row
+        for kind, _, _, row in entries(path(old_end))
+        if kind in ("header", "end")
+    }
+    if prior["header"]["session"] != int(old_start):
+        raise ValueError("Selected end belongs to another session")
+    footer = prior["end"]
+    previously = book_groups(old_start, scope)
+    recovered = book_groups(new_start, scope)
     cutoff = footer["confirmed_ns"]
     markers = [
         json.loads(line) for line in (HOME / "gaps.jsonl").read_bytes().splitlines()
@@ -123,10 +131,18 @@ def receipt():
         },
         "sha256": {
             p.name: digest(p)
-            for p in (CATALOG, path(OLD_START), path(OLD_END), path(NEW_START))
+            for p in (CATALOG, path(old_start), path(old_end), path(new_start))
         },
     }
 
 
 if __name__ == "__main__":
-    print(json.dumps(receipt(), sort_keys=True, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--segments",
+        nargs=3,
+        metavar=("OLD_START", "OLD_END", "NEW_START"),
+        default=(OLD_START, OLD_END, NEW_START),
+        help="three sealed segment names without .jsonl.zst",
+    )
+    print(json.dumps(receipt(*parser.parse_args().segments), sort_keys=True, indent=2))

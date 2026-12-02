@@ -1,0 +1,125 @@
+diff --git a/research/status_page/status/build_status.py b/research/status_page/status/build_status.py
+index 4ad4662..a83ca81 100644
+--- a/research/status_page/status/build_status.py
++++ b/research/status_page/status/build_status.py
+@@ -14,14 +14,28 @@ PILL = {"идёт": "run", "сдана": "ok", "ждёт данных": "wait",
+ fresh = []
+ for c in cloud:
+     fresh.append({"who": "облако", "title": c["what"], "src": c["source"], "taken": c["taken"], "state": c["pill"], "label": c["state"], "detail": c["detail"]})
+-new = [t for t in cx["tasks"] if t.get("is_new")]
++waiting = {"ждёт данных", "в очереди", "взята", "по плану"}
++new = []
++seen_ids = set()
++for source in ("tasks", "backlog", "plan_backlog"):
++    for t in cx.get(source, []):
++        task_id = t.get("id")
++        if task_id and task_id in seen_ids:
++            continue
++        if task_id:
++            seen_ids.add(task_id)
++        recent = source == "tasks" and t.get("is_new")
++        if recent or t.get("state") in waiting:
++            new.append(t)
+ new.sort(key=lambda t: t.get("accepted_utc") or "", reverse=True)
+ for t in new:
+     st = t.get("state", ""); p = PILL.get(st, "wait")
+     label = "сдано " + bel(t.get("submitted_utc")) if st == "сдана" and t.get("submitted_utc") else ("сдано" if st == "сдана" else st)
+     det = (t.get("counter") or "").replace(" ", " ")
+-    if st != "сдана" and t.get("expected"): det += ". " + t["expected"].replace(" ", " ")
+-    fresh.append({"who": "Astra", "title": t["title"], "src": ("моё сообщение " + bel(t.get("source_utc"))) if t.get("source_utc") else "журнал",
++    if st != "сдана" and t.get("expected"): det = ". ".join(filter(None, (det, t["expected"].replace(" ", " "))))
++    src = ("моё сообщение " + bel(t["source_utc"])) if t.get("source_utc") else "журнал"
++    if not t.get("is_new") and t.get("source_file"): src = t["source_file"]
++    fresh.append({"who": "Astra", "title": t["title"], "src": src, "remaining": st in waiting,
+                   "taken": ("взято " + bel(t.get("accepted_utc"))) if t.get("accepted_utc") else "", "state": p, "label": label, "detail": det})
+ FAM = {'elections': 'выборы', 'economics': 'экономика', 'finance-other': 'финансы', 'culture-other': 'культура', 'geopolitics': 'геополитика', 'counters': 'счётчики', 'finance-earnings': 'отчётность', 'weather-temperature': 'погода', 'tech-ai': 'технологии', 'politics': 'политика', 'esports-cs2-other': 'киберспорт', 'esports-lol-other': 'киберспорт', 'esports-dota2-other': 'киберспорт', 'mma-futures': 'бои', 'crypto-level': 'крипто', 'crypto-other': 'крипто', 'sports-other': 'спорт', 'ornn-gpu': 'цены GPU', 'nfl-futures': 'NFL', 'nba-futures': 'NBA', 'cfb-futures': 'студ. футбол', 'soccer-top-futures': 'футбол', 'soccer-other-futures': 'футбол', 'mentions': 'упоминания', 'culture-awards': 'премии', 'tennis-futures': 'теннис', 'finance-prices': 'цены', 'weather-other': 'погода', 'other': 'прочее', 'unknown': '—'}
+ alive = [r for r in rows if r['rate_today'] >= 20 and r['net_day'] > 0 and not r['closed']]
+diff --git a/research/status_page/status/template.html b/research/status_page/status/template.html
+index 17422cd..70b8112 100644
+--- a/research/status_page/status/template.html
++++ b/research/status_page/status/template.html
+@@ -213,6 +213,9 @@ const D = /*__DATA__*/;
+   const STATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сделано"], ["wait", "Ждёт"], ["stop", "Снято"], ["you", "Твои шаги"]];
+   const COUNT_L = { ok: "сделано", run: "идёт", wait: "ждёт", stop: "снято", you: "ждут тебя", left: "осталось" };
+   const LEFT = ["wait", "you"];
++  function stateHref(tab, state) {
++    return "#" + tab + (state === "all" ? "" : "/" + (state === "left" ? "remaining" : state));
++  }
+ 
+   // long text collapses behind a tap
+   function more(label, text, limit) {
+@@ -233,7 +236,7 @@ const D = /*__DATA__*/;
+     items.forEach(i => { if (cnt[i.state] != null) cnt[i.state]++; });
+     cnt.left = items.filter(i => LEFT.includes(i.state)).length;
+     const tiles = ["left", "ok", "run", "wait", "stop", "you"].map(k =>
+-      `<a class="count ${k}" href="#plan" data-goto="${k}"><span class="n">${cnt[k]}</span><span class="l">${COUNT_L[k]}</span><span class="go">открыть в плане</span></a>`).join("");
++      `<a class="count ${k}" href="${stateHref("plan", k)}" data-goto="${k}"><span class="n">${cnt[k]}</span><span class="l">${COUNT_L[k]}</span><span class="go">открыть в плане</span></a>`).join("");
+     const cards = D.cands.map(c => `<article class="card${c.tag === "weak" ? " weak" : ""}">
+         <span class="mark ${esc(c.tag)}">${c.tag === "weak" ? "слабая зацепка" : "плюс на бумаге"}</span>
+         <h3>${esc(c.title)}</h3>
+@@ -378,7 +381,11 @@ const D = /*__DATA__*/;
+ 
+   /* ---------- Новое ---------- */
+   const NSTATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сдано, принято"], ["wait", "Взято, ждёт"]];
+-  function nwMatch(r, f) { return (f.who === "all" || r.who === f.who) && (f.state === "all" || (f.state === "left" ? (r.state !== "ok" && r.state !== "run") : r.state === f.state)); }
++  function nwMatch(r, f) {
++    if (f.who !== "all" && r.who !== f.who) return false;
++    if (f.state === "left") return r.remaining ?? LEFT.includes(r.state);
++    return f.state === "all" || r.state === f.state;
++  }
+   function renderNew() {
+     const f = F.nw, R = D.fresh;
+     const whos = []; R.forEach(r => { if (!whos.includes(r.who)) whos.push(r.who); });
+@@ -387,7 +394,7 @@ const D = /*__DATA__*/;
+     const cs = NSTATE.filter(([v]) => v === "all" || v === "left" || R.some(r => r.state === v)).map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
+     const rows = R.filter(r => nwMatch(r, f));
+     $("#view-new").innerHTML = `
+-      <section><div class="sec-head"><h2>Новое после ускорения</h2><span class="muted">кто взял, по какому сообщению, движется ли${D.astra_journal ? `; журнал Astra прочитан в ${esc(D.astra_journal)}` : ""}</span></div>
++      <section><div class="sec-head"><h2>Новые и ожидающие задачи</h2><span class="muted">кто взял, по какому сообщению, движется ли${D.astra_journal ? `; журнал Astra прочитан в ${esc(D.astra_journal)}` : ""}</span></div>
+       <p class="tz">В строках Astra время по UTC; Белград = UTC + 1 час.</p>
+       <div class="filters">
+         <div class="chiprow"><span class="k">Кто</span>${cw}</div>
+@@ -414,19 +421,39 @@ const D = /*__DATA__*/;
+     else if (g === "nwho") F.nw.who = v;
+     else if (g === "nstate") F.nw.state = v;
+     const sel = `button.chip[data-g="${g}"][data-v="${CSS.escape(v)}"]`;
+-    if (g === "comp") renderMarkets(); else if (g === "lmark") renderLive(); else if (g === "nwho" || g === "nstate") renderNew(); else renderPlan();
++    if (g === "state" || g === "nstate") {
++      const href = stateHref(g === "state" ? "plan" : "new", v);
++      if (location.hash !== href) history.pushState(null, "", href);
++      route();
++    } else if (g === "comp") renderMarkets(); else if (g === "lmark") renderLive(); else if (g === "nwho") renderNew(); else renderPlan();
+     const nb = $(sel); if (nb) nb.focus({ preventScroll: true });
+   });
+ 
+   const VIEWS = ["main", "candidates", "plan", "new"];
+   let current = null;
++  let remaining = false;
+   function route() {
+-    let v = location.hash.replace(/^#/, "");
++    const [tab, filter] = location.hash.slice(1).split("/");
++    let v = tab === "remaining" ? "plan" : tab;
+     if (!VIEWS.includes(v)) v = "main";
+-    if (v === "plan") renderPlan();
++    if (v === "plan" || v === "new") {
++      const f = v === "plan" ? F.plan : F.nw;
++      const other = v === "plan" ? F.nw : F.plan;
++      const states = v === "plan" ? STATE : NSTATE;
++      const state = tab === "remaining" || filter === "remaining" ? "left" : filter;
++      f.state = states.some(([key]) => key === state) ? state : "all";
++      remaining = f.state === "left";
++      if (!remaining && other.state === "left") other.state = "all";
++      if (v === "plan") renderPlan(); else renderNew();
++    }
+     VIEWS.forEach(x => { $("#view-" + x).hidden = x !== v; });
+     document.querySelectorAll("#tabs a").forEach(a => {
+-      if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
++      const dest = a.hash.slice(1).split("/")[0];
++      if (dest === "plan" || dest === "new") {
++        const state = dest === "plan" ? F.plan.state : F.nw.state;
++        a.setAttribute("href", stateHref(dest, remaining ? "left" : state));
++      }
++      if (dest === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+     });
+     if (current !== null && current !== v) window.scrollTo(0, 0);
+     current = v;

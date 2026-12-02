@@ -1,0 +1,361 @@
+{
+  "accounts": {
+    "A": {
+      "coverage": {
+        "decisions": 477,
+        "market_minutes_with_price": 4698,
+        "nonempty_roster_minutes": 477,
+        "selected_market_minutes": 4770,
+        "tape_available_at_accounting": 477
+      },
+      "decision_states": {
+        "sealed": 477
+      },
+      "ending_capital": {
+        "O": {
+          "additional_open_order_reserve_usd": 0.0,
+          "additional_uncertain_reserve_usd": 20.0,
+          "capital_limit_usd": 200.0,
+          "free_usd": -0.0,
+          "known_inventory_cost_usd": 180.0,
+          "locked_usd": 200.0,
+          "uncertain_markets": 1
+        },
+        "P": {
+          "additional_open_order_reserve_usd": 0.0,
+          "additional_uncertain_reserve_usd": 20.0,
+          "capital_limit_usd": 199.8,
+          "free_usd": 6.2,
+          "known_inventory_cost_usd": 173.6,
+          "locked_usd": 193.6,
+          "uncertain_markets": 1
+        }
+      },
+      "logged_events": {
+        "O": {},
+        "P": {}
+      },
+      "refresh_outcomes_per_selected_market_minute": {
+        "O": {
+          "ineligible": 78,
+          "insufficient_free_capital": 4564,
+          "missing_priced_row": 71,
+          "uncertain_previous_inventory": 57
+        },
+        "P": {
+          "ineligible": 78,
+          "insufficient_free_capital": 4564,
+          "missing_priced_row": 71,
+          "uncertain_previous_inventory": 57
+        }
+      }
+    },
+    "B": {
+      "coverage": {
+        "decisions": 477,
+        "market_minutes_with_price": 4696,
+        "nonempty_roster_minutes": 477,
+        "selected_market_minutes": 4770,
+        "tape_available_at_accounting": 477
+      },
+      "decision_states": {
+        "sealed": 477
+      },
+      "ending_capital": {
+        "O": {
+          "additional_open_order_reserve_usd": 0.0,
+          "additional_uncertain_reserve_usd": 25.4,
+          "capital_limit_usd": 200.0,
+          "free_usd": 14.06,
+          "known_inventory_cost_usd": 160.54,
+          "locked_usd": 185.94,
+          "uncertain_markets": 2
+        },
+        "P": {
+          "additional_open_order_reserve_usd": 0.0,
+          "additional_uncertain_reserve_usd": 40.4,
+          "capital_limit_usd": 200.0,
+          "free_usd": 13.46,
+          "known_inventory_cost_usd": 146.14,
+          "locked_usd": 186.54,
+          "uncertain_markets": 2
+        }
+      },
+      "logged_events": {
+        "O": {},
+        "P": {}
+      },
+      "refresh_outcomes_per_selected_market_minute": {
+        "O": {
+          "ineligible": 127,
+          "insufficient_free_capital": 4397,
+          "missing_priced_row": 73,
+          "uncertain_previous_inventory": 173
+        },
+        "P": {
+          "ineligible": 127,
+          "insufficient_free_capital": 4397,
+          "missing_priced_row": 73,
+          "uncertain_previous_inventory": 173
+        }
+      }
+    },
+    "V": {
+      "coverage": {
+        "decisions": 477,
+        "market_minutes_with_price": 3740,
+        "nonempty_roster_minutes": 477,
+        "selected_market_minutes": 3939,
+        "tape_available_at_accounting": 477
+      },
+      "decision_states": {
+        "sealed": 477
+      },
+      "ending_capital": {
+        "O": {
+          "additional_open_order_reserve_usd": 0.0,
+          "additional_uncertain_reserve_usd": 116.4,
+          "capital_limit_usd": 200.0,
+          "free_usd": 15.29,
+          "known_inventory_cost_usd": 68.31,
+          "locked_usd": 184.71,
+          "uncertain_markets": 3
+        },
+        "P": {
+          "additional_open_order_reserve_usd": 0.0,
+          "additional_uncertain_reserve_usd": 186.4,
+          "capital_limit_usd": 200.0,
+          "free_usd": 6.09,
+          "known_inventory_cost_usd": 7.51,
+          "locked_usd": 193.91,
+          "uncertain_markets": 5
+        }
+      },
+      "logged_events": {
+        "O": {},
+        "P": {}
+      },
+      "refresh_outcomes_per_selected_market_minute": {
+        "O": {
+          "ineligible": 372,
+          "insufficient_free_capital": 3248,
+          "missing_priced_row": 199,
+          "uncertain_previous_inventory": 120
+        },
+        "P": {
+          "ineligible": 372,
+          "insufficient_free_capital": 3188,
+          "missing_priced_row": 199,
+          "uncertain_previous_inventory": 180
+        }
+      }
+    }
+  },
+  "end_exclusive_utc": "2026-12-02T01:00Z",
+  "full_utc_hours": [
+    "2026-12-01T18:00Z",
+    "2026-12-01T19:00Z",
+    "2026-12-01T20:00Z",
+    "2026-12-01T21:00Z",
+    "2026-12-01T22:00Z",
+    "2026-12-01T23:00Z",
+    "2026-12-02T00:00Z"
+  ],
+  "last_quote_utc": {
+    "A": {
+      "O": "2026-12-01T14:47Z",
+      "P": "2026-12-01T14:47Z"
+    },
+    "B": {
+      "O": "2026-12-01T14:47Z",
+      "P": "2026-12-01T14:47Z"
+    },
+    "V": {
+      "O": "2026-12-01T17:02Z",
+      "P": "2026-12-01T14:47Z"
+    }
+  },
+  "late_gap_variant_v": {
+    "frozen_above_known_cost_usd": {
+      "O": 116.4,
+      "P": 186.4
+    },
+    "frozen_quote_reserves_usd": {
+      "O": {
+        "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": 20.0,
+        "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 50.35,
+        "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 50.0
+      },
+      "P": {
+        "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": 20.0,
+        "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 50.35,
+        "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": 20.0,
+        "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 50.0,
+        "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 50.0
+      }
+    },
+    "markets": {
+      "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": {
+        "end_ms": 1797768000000,
+        "slug": "will-avengers-doomsday-opening-weekend-box-office-be-at-least-505m-higher-brackets",
+        "tokens": [
+          "1336790321650000617095067980169748016963345837300421385207005774020662528000",
+          "1336790321650000617095067980169748016963345837300421385207005774020662528001"
+        ]
+      },
+      "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": {
+        "end_ms": 1814414340000,
+        "slug": "netanyahu-out-by-june-30-2027",
+        "tokens": [
+          "49741663698050220766734867654462223659731568478526387688777386084381389841569",
+          "35172491929919505414717092094782575014046659267944348595060321389816061187932"
+        ]
+      },
+      "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": {
+        "end_ms": 1798779540000,
+        "slug": "will-ai-solve-p-versus-np-in-2026",
+        "tokens": [
+          "96505396064363305948827141284702412708561911840162502675097671512882381021778",
+          "104615125439480486948078795653699644998674552482803298100792732951599825297185"
+        ]
+      },
+      "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": {
+        "end_ms": 1814414340000,
+        "slug": "next-israeli-government-formed-by-june-30-2027",
+        "tokens": [
+          "63117333895462809588873736214194732886849930547763331969505508785491013867383",
+          "21814577217805795656834686775047002342032480857569427969014150502437566262821"
+        ]
+      },
+      "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": {
+        "end_ms": 1830315540000,
+        "slug": "will-yang-mills-be-the-next-millennium-prize-problem-solved-by-ai",
+        "tokens": [
+          "87258957446167628400774072344996016047563723429033361753715807011875444523296",
+          "109215626302086684227770446649725246305902627376422681321443929086225967454261"
+        ]
+      }
+    },
+    "minutes": [
+      {
+        "both_tokens_in_tape_dictionary": {
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": true,
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": true,
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": true,
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": true,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": true
+        },
+        "late_sealed_ms": 1796137806608,
+        "live_bid_matches": {
+          "O": 0,
+          "P": 0
+        },
+        "minute_utc": "2026-12-01T14:47Z",
+        "recorded_fills": 0,
+        "recorded_gap_count": 8,
+        "selected_market_rows": {
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": 0,
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 3,
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": 0,
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 0,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 0
+        },
+        "selected_trades": [
+          {
+            "boundary_second": false,
+            "cid": "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+            "hit_bid_outcome": "NO",
+            "price": 0.0524049002,
+            "second": 1796136476,
+            "side": "SELL",
+            "size": 1246.06,
+            "token": "35172491929919505414717092094782575014046659267944348595060321389816061187932"
+          },
+          {
+            "boundary_second": false,
+            "cid": "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+            "hit_bid_outcome": "NO",
+            "price": 0.9739999998,
+            "second": 1796136476,
+            "side": "BUY",
+            "size": 100.205307,
+            "token": "49741663698050220766734867654462223659731568478526387688777386084381389841569"
+          },
+          {
+            "boundary_second": false,
+            "cid": "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+            "hit_bid_outcome": "NO",
+            "price": 0.9749999876,
+            "second": 1796136476,
+            "side": "BUY",
+            "size": 50.358975,
+            "token": "49741663698050220766734867654462223659731568478526387688777386084381389841569"
+          }
+        ],
+        "unmatched_markets_at_accounting": 9,
+        "unresolved_other_rows": 16
+      },
+      {
+        "both_tokens_in_tape_dictionary": {
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": false,
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": true,
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": true,
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": true,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": true
+        },
+        "late_sealed_ms": 1796137806249,
+        "live_bid_matches": {
+          "O": 0,
+          "P": 0
+        },
+        "minute_utc": "2026-12-01T14:48Z",
+        "recorded_fills": 0,
+        "recorded_gap_count": 0,
+        "selected_market_rows": {
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": 0,
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 0,
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": 0,
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 0,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 0
+        },
+        "selected_trades": [],
+        "unmatched_markets_at_accounting": 9,
+        "unresolved_other_rows": 15
+      },
+      {
+        "both_tokens_in_tape_dictionary": {
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": false,
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": true,
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": true,
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": true,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": true
+        },
+        "late_sealed_ms": 1796137805823,
+        "live_bid_matches": {
+          "O": 0,
+          "P": 0
+        },
+        "minute_utc": "2026-12-01T14:49Z",
+        "recorded_fills": 0,
+        "recorded_gap_count": 0,
+        "selected_market_rows": {
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": 0,
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": 0,
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": 0,
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": 0,
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": 0
+        },
+        "selected_trades": [],
+        "unmatched_markets_at_accounting": 9,
+        "unresolved_other_rows": 21
+      }
+    ]
+  },
+  "minutes": 477,
+  "public_trade_tape": {
+    "minutes_sealed_after_cutoff": 6,
+    "rewarded_print_rows": 35132,
+    "sealed_minutes": 477
+  },
+  "start_utc": "2026-12-01T17:03Z"
+}

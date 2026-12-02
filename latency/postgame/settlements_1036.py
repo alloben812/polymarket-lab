@@ -135,12 +135,25 @@ def receipt(
             for cell, (_, price, _) in CELLS.items():
                 events = [r for r in rows if r["cell"] == cell]
                 if [r["kind"] for r in events] == ["not_placed"]:
-                    check(
-                        events[0]["body"]["reason"] == "capital", "unexpected rejection"
-                    )
+                    skipped = events[0]
+                    reason = skipped["body"]["reason"]
+                    if reason == "tick":
+                        ticks = {
+                            r["body"]["tick"]
+                            for r in rows
+                            if r["kind"] == "placed" and r["at"] == skipped["at"]
+                        }
+                        check(len(ticks) == 1, "no matching tick evidence")
+                        tick = ticks.pop()
+                        check(
+                            tick > 0 and (price * 10000) % tick != 0,
+                            "rejected limit conforms to the tick",
+                        )
+                    else:
+                        check(reason == "capital", "unexpected rejection")
                     states[cell] = {
-                        "decision_utc": utc(events[0]["at"]),
-                        "status": "capital_skip",
+                        "decision_utc": utc(skipped["at"]),
+                        "status": reason + "_skip",
                     }
                     continue
                 check(

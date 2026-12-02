@@ -14,21 +14,30 @@ END_NS = 1796178389059800000
 def report(root=DATA, *, end_ns=END_NS):
     uri = (root / "disk-observations.sqlite").resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as db:
-        used, free = db.execute(
+        observation = db.execute(
             "SELECT allocated, free FROM observations WHERE ns = ?", (end_ns,)
         ).fetchone()
+        if observation is None:
+            raise ValueError(f"No observation at {iso(end_ns)}")
+        used, free = observation
         scenarios = []
+        unavailable = []
         for hours in (6, 12, 24):
             before = end_ns - DAY * hours // 24
-            start, baseline = db.execute(
+            row = db.execute(
                 "SELECT ns, allocated FROM observations WHERE ns BETWEEN ? AND ? "
                 "ORDER BY ns DESC LIMIT 1",
                 (before - TOLERANCE, before),
             ).fetchone()
+            if row is None:
+                unavailable.append(dict(baseline_hours=hours, reason="missing_comparable_observation"))
+                continue
+            start, baseline = row
             elapsed = end_ns - start
             growth = used - baseline
             if growth <= 0:
-                raise ValueError("Expected positive growth in this historical window")
+                unavailable.append(dict(baseline_hours=hours, reason="nonpositive_net_growth"))
+                continue
             scenarios.append(
                 {
                     "baseline_hours": hours,
@@ -43,7 +52,7 @@ def report(root=DATA, *, end_ns=END_NS):
                     ),
                 }
             )
-    return {
+    result = {
         "observed_utc": iso(end_ns),
         "allocated_bytes": used,
         "filesystem_free_bytes": free,
@@ -51,6 +60,9 @@ def report(root=DATA, *, end_ns=END_NS):
         "limit_bytes": DATA_LIMIT,
         "scenarios_at_unchanged_net_growth": scenarios,
     }
+    if unavailable:
+        result["unavailable_baselines"] = unavailable
+    return result
 
 
 if __name__ == "__main__":

@@ -1,0 +1,109 @@
+{
+  "accounted_minutes": 1440,
+  "all_account_targeted_probes": {
+    "accepted": 22703,
+    "requested": 23435
+  },
+  "book_coverage": {
+    "both_lists_complete": 1427,
+    "current_complete": 1433,
+    "listed_cid_minutes": 12654557,
+    "multi_complete": 1427,
+    "paired_cid_minutes": 12343322,
+    "raw_minutes": 1440,
+    "zero_pair_minutes": 12
+  },
+  "decisions": {
+    "sealed": 1440
+  },
+  "end_exclusive_minute": 29937491,
+  "no_raw_book_reason": {},
+  "observed_competition_across_listed_markets": {
+    "listed": 12654557,
+    "minutes": 1440,
+    "score_known": 11678549,
+    "score_unknown": 976008
+  },
+  "paper": {
+    "joint": [
+      {
+        "O": "no_placement",
+        "P": "no_placement",
+        "cid_minutes": 13620
+      }
+    ],
+    "models": {
+      "O": {
+        "known": 0,
+        "known_including_no_live_order": 0,
+        "no_live_order": 0,
+        "placed": 0,
+        "placed_without_sample": 0,
+        "roster_without_placement": 13620,
+        "sampled": 0,
+        "unknown": 0
+      },
+      "P": {
+        "known": 0,
+        "known_including_no_live_order": 0,
+        "no_live_order": 0,
+        "placed": 0,
+        "placed_without_sample": 0,
+        "roster_without_placement": 13620,
+        "sampled": 0,
+        "unknown": 0
+      }
+    },
+    "neither_placed": 13620,
+    "placed_union": 0,
+    "roster_cid_minutes": 13620,
+    "sample_intersection": 0,
+    "sample_union": 0,
+    "sample_union_by_measurement": {
+      "known_and_unknown": 0,
+      "only_known": 0,
+      "only_unknown": 0
+    }
+  },
+  "probe_minute_states": {
+    "BrokenPipeError": 1,
+    "RemoteDisconnected": 6,
+    "complete": 1220,
+    "empty_roster": 77,
+    "late_response": 34,
+    "partial": 102
+  },
+  "sample_evidence": {
+    "O": {},
+    "P": {}
+  },
+  "start_minute": 29936051,
+  "strategy": "A",
+  "strategy_targeted_probes": {
+    "eligible_cid_minutes": 13117,
+    "eligible_with_sealed_targeted_pair": 12679,
+    "minutes_with_probe_audit": 1440
+  },
+  "tape": {
+    "available_at_accounting": 1440,
+    "complete_minutes": 1440,
+    "minutes_with_unmatched_watched_markets": 111,
+    "unmatched_watched_cid_minutes": 113
+  },
+  "tape_edges": {
+    "first": {
+      "bracket_latest_s": 1796163328,
+      "bracket_older_s": 1796163059,
+      "minute": 29936051,
+      "sealed_at_ms": 1796163348464
+    },
+    "last": {
+      "bracket_latest_s": 1796249519,
+      "bracket_older_s": 1796249399,
+      "minute": 29937490,
+      "sealed_at_ms": 1796249574357
+    }
+  },
+  "tape_unavailable_at_accounting": [],
+  "unique_cid_minute_book_and_reward_states": {}
+}

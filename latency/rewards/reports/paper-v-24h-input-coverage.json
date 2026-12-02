@@ -1,0 +1,173 @@
+{
+  "accounted_minutes": 1440,
+  "all_account_targeted_probes": {
+    "accepted": 20057,
+    "requested": 21561
+  },
+  "book_coverage": {
+    "both_lists_complete": 1386,
+    "current_complete": 1414,
+    "listed_cid_minutes": 11859220,
+    "multi_complete": 1386,
+    "paired_cid_minutes": 11407937,
+    "raw_minutes": 1420,
+    "zero_pair_minutes": 23
+  },
+  "decisions": {
+    "missing_recent_book": 19,
+    "sealed": 1421
+  },
+  "end_exclusive_minute": 29936160,
+  "no_raw_book_reason": {
+    "protected_macro_window": 20
+  },
+  "observed_competition_across_listed_markets": {
+    "listed": 11859220,
+    "minutes": 1440,
+    "score_known": 10914666,
+    "score_unknown": 944554
+  },
+  "paper": {
+    "joint": [
+      {
+        "O": "known",
+        "P": "known",
+        "cid_minutes": 3170
+      },
+      {
+        "O": "no_placement",
+        "P": "known",
+        "cid_minutes": 365
+      },
+      {
+        "O": "known",
+        "P": "no_placement",
+        "cid_minutes": 3
+      },
+      {
+        "O": "no_placement",
+        "P": "no_placement",
+        "cid_minutes": 4947
+      },
+      {
+        "O": "no_placement",
+        "P": "unknown",
+        "cid_minutes": 19
+      },
+      {
+        "O": "unknown",
+        "P": "unknown",
+        "cid_minutes": 136
+      }
+    ],
+    "models": {
+      "O": {
+        "known": 3173,
+        "known_including_no_live_order": 3173,
+        "no_live_order": 0,
+        "placed": 3309,
+        "placed_without_sample": 0,
+        "roster_without_placement": 5331,
+        "sampled": 3309,
+        "unknown": 136
+      },
+      "P": {
+        "known": 3535,
+        "known_including_no_live_order": 3535,
+        "no_live_order": 0,
+        "placed": 3690,
+        "placed_without_sample": 0,
+        "roster_without_placement": 4950,
+        "sampled": 3690,
+        "unknown": 155
+      }
+    },
+    "neither_placed": 4947,
+    "placed_union": 3693,
+    "roster_cid_minutes": 8640,
+    "sample_intersection": 3306,
+    "sample_union": 3693,
+    "sample_union_by_measurement": {
+      "known_and_unknown": 0,
+      "only_known": 3538,
+      "only_unknown": 155
+    }
+  },
+  "probe_minute_states": {
+    "RemoteDisconnected": 4,
+    "TimeoutError": 1,
+    "complete": 1030,
+    "empty_roster": 139,
+    "late_response": 78,
+    "partial": 168,
+    "protected_macro_window": 20
+  },
+  "sample_evidence": {
+    "O": {
+      "known/book_from_placement_to_sample": 3173,
+      "observed_reward_positive": 2982,
+      "observed_reward_zero": 191,
+      "unknown/book_before_placement": 113,
+      "unknown/book_from_placement_to_sample": 3,
+      "unknown/no_book_timestamp": 20
+    },
+    "P": {
+      "known/book_from_placement_to_sample": 3535,
+      "observed_reward_positive": 3253,
+      "observed_reward_zero": 282,
+      "unknown/book_before_placement": 128,
+      "unknown/book_from_placement_to_sample": 5,
+      "unknown/no_book_timestamp": 22
+    }
+  },
+  "start_minute": 29934720,
+  "strategy": "V",
+  "strategy_targeted_probes": {
+    "eligible_cid_minutes": 7182,
+    "eligible_with_sealed_targeted_pair": 6688,
+    "minutes_with_probe_audit": 1440
+  },
+  "tape": {
+    "available_at_accounting": 1437,
+    "complete_minutes": 1440,
+    "minutes_with_unmatched_watched_markets": 10,
+    "unmatched_watched_cid_minutes": 34
+  },
+  "tape_edges": {
+    "first": {
+      "bracket_latest_s": 1796083542,
+      "bracket_older_s": 1796083199,
+      "minute": 29934720,
+      "sealed_at_ms": 1796083563643
+    },
+    "last": {
+      "bracket_latest_s": 1796169833,
+      "bracket_older_s": 1796169539,
+      "minute": 29936159,
+      "sealed_at_ms": 1796169854776
+    }
+  },
+  "tape_unavailable_at_accounting": [
+    {
+      "eventually_sealed_ms": 1796137806608,
+      "minute": 29935607,
+      "watched_cids": 9
+    },
+    {
+      "eventually_sealed_ms": 1796137806249,
+      "minute": 29935608,
+      "watched_cids": 9
+    },
+    {
+      "eventually_sealed_ms": 1796137805823,
+      "minute": 29935609,
+      "watched_cids": 9
+    }
+  ],
+  "unique_cid_minute_book_and_reward_states": {
+    "known/book_from_placement_to_sample": 3538,
+    "unknown/book_before_placement": 128,
+    "unknown/book_from_placement_to_sample": 5,
+    "unknown/no_book_timestamp": 22
+  }
+}

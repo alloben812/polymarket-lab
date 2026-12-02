@@ -1,4 +1,6 @@
-"""Reproduce the preliminary LoL hour from 65 sealed market receipts only."""
+"""Reproduce a preliminary LoL hour from its own sealed market receipts."""
+
+import argparse
 
 from collections import Counter
 from contextlib import closing
@@ -13,18 +15,28 @@ HOUR = "2026-11-08T23"
 SCORE_SHA = "1f85e99dddf7d2bc3d652c0cac23df2e49ac20b0ec1ca6a2b92c05d63e73e5e6"
 
 
-def report():
+SEALED = {
+    HOUR: (65, SCORE_SHA),
+    "2026-11-08T22": (
+        69,
+        "2b4025a51b5df02e8da87a81fabe0224b19b7a9270e274459c520686ec2ff21a",
+    ),
+}
+
+
+def report(hour=HOUR, *, sensitivity=False):
+    expected_count, expected_sha = SEALED[hour]
     with closing(readonly(OUT / "coverage.sqlite")) as db:
         records = db.execute(
             "SELECT cid,digest,doc FROM measures WHERE family=? AND hour=? ORDER BY cid",
-            ("lol", HOUR),
+            ("lol", hour),
         ).fetchall()
     rows = []
     for cid, digest, raw in records:
         row = json.loads(raw)
         if dig(raw) != digest or (row["family"], row["hour"], row["cid"]) != (
             "lol",
-            HOUR,
+            hour,
             cid,
         ):
             raise ValueError("Market receipt changed")
@@ -32,8 +44,8 @@ def report():
     packed = json.dumps(
         rows, sort_keys=True, separators=(",", ":"), allow_nan=False
     ).encode()
-    if len(rows) != 65 or sha256(packed).hexdigest() != SCORE_SHA:
-        raise ValueError("First-hour receipt bundle changed")
+    if len(rows) != expected_count or sha256(packed).hexdigest() != expected_sha:
+        raise ValueError(f"Sealed market receipt bundle changed for {hour}")
 
     measured = [r for r in rows if not r.get("missing")]
     missing = Counter(r["missing"] for r in rows if r.get("missing"))
@@ -69,11 +81,11 @@ def report():
                 zero_without_purchase=len(executions) - len(bought),
             )
         delays[key] = budgets
-    return dict(
-        hour_utc=HOUR,
+    result = dict(
+        hour_utc=hour,
         scope="preliminary_family_tag_selection",
         selection_complete=False,
-        score_sha256=SCORE_SHA,
+        score_sha256=expected_sha,
         manifest_sha256=rows[0]["manifest_sha256"],
         markets=len(rows),
         measured=len(measured),
@@ -99,6 +111,65 @@ def report():
         diagnostics_by_delay_ms_and_budget_usd=delays,
     )
 
+    if sensitivity:
+        short = diagnostic["exploratory_60s"]
+        jumps = [jump for row in measured for jump in row["repricings"]]
+        result["sensitivity"] = dict(
+            primary_standing_at_t0={
+                k: primary["standing"]["0"][k]
+                for k in ("dollars", "shares", "profit", "measured", "missing")
+            },
+            primary_confirmed_clusters=primary["confirmed_clusters"],
+            exploratory_60s_statuses=short["statuses"],
+            exploratory_60s_upper={
+                str(d): {
+                    b: {
+                        k: short["upper"][str(d)][b][k]
+                        for k in ("profit", "measured", "missing")
+                    }
+                    for b in ("20", "50")
+                }
+                for d in LIVE_DELAYS
+            },
+            exploratory_60s_gain_gone=short["share_gone"],
+            bbo_checks=[
+                {
+                    name: sum(jump["checks"][i] is value for jump in jumps)
+                    for name, value in (
+                        ("matched", True),
+                        ("mismatched", False),
+                        ("unknown", None),
+                    )
+                }
+                for i in (0, 1)
+            ],
+            quote_rows=sum(row["bbo_rows"] for row in measured),
+            bbo_gaps_over_10s=sum(row["bbo_gap_over_10s"] for row in measured),
+            bbo_gaps_over_60s=sum(row["bbo_gap_over_60s"] for row in measured),
+            signal_details=[
+                {
+                    "cid": row["cid"],
+                    "slug": row["slug"],
+                    **{k: event[k] for k in ("t", "direction", "price", "mark")},
+                }
+                for row in measured
+                for event in row["triggers"]
+            ],
+        )
+    return result
+
 
 if __name__ == "__main__":
-    print(json.dumps(report(), indent=2, sort_keys=True))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hour", choices=SEALED, default=HOUR)
+    parser.add_argument(
+        "--sensitivity",
+        action="store_true",
+        help="include the 60-second reference and coverage details",
+    )
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            report(args.hour, sensitivity=args.sensitivity), indent=2, sort_keys=True
+        )
+    )

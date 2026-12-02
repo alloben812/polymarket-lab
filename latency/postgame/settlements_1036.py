@@ -20,7 +20,9 @@ SOURCES = [
 
 
 def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
-    wire, hashes = read_evidence(ROOT, [ref for triple in sources for ref in triple])
+    wire, hashes = read_evidence(
+        ROOT, [ref for triple in sources for ref in triple if ref is not None]
+    )
     result = {}
     cash = {cell: D(0) for cell in CELLS}
     with closing(
@@ -42,21 +44,36 @@ def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
             )
         )
         for refs in sources:
-            ws, market, settlement = (wire[r] for r in refs)
+            ws_ref, market_ref, settlement_ref = refs
+            ws = wire[ws_ref] if ws_ref is not None else None
+            market, settlement = wire[market_ref], wire[settlement_ref]
             cid, winner = market["condition_id"], market["winner_token"]
             check(
                 market["closed"]
-                and [r["kind"] for r in (ws, market, settlement)]
-                == ["market_resolved", "market", "settlement"]
-                and all(
-                    r["winner_token"] == winner and r["condition_id"] == cid
-                    for r in (ws, settlement)
-                )
+                and market["kind"] == "market"
+                and settlement["kind"] == "settlement"
+                and settlement["winner_token"] == winner
+                and settlement["condition_id"] == cid
                 and market["source_received_ms"] == settlement["source_received_ms"]
                 and market["closed_ms"] == settlement["closed_ms"],
                 "official sources disagree",
             )
             rows = audit_rows(db, cid, stop)
+            if ws is None:
+                check(
+                    not any(
+                        r["kind"] == "market_closed" and r["at"] < settlement["recv_ns"]
+                        for r in rows
+                    ),
+                    "an earlier closure must be checked against its source",
+                )
+            else:
+                check(
+                    ws["kind"] == "market_resolved"
+                    and ws["condition_id"] == cid
+                    and ws["winner_token"] == winner,
+                    "WebSocket outcome disagrees with Gamma",
+                )
             check(
                 not any(
                     r["kind"] in ("outcome_conflict", "payout_revoked") for r in rows
@@ -125,7 +142,7 @@ def receipt(*, start=PREVIOUS_CUTOFF, stop=STOP, sources=SOURCES):
             result[market["slug"]] = dict(
                 winner=market["outcomes"][market["tokens"].index(winner)],
                 official_close=utc(market["closed_ms"] * 10**6),
-                ws_received=utc(ws["recv_ns"]),
+                ws_received=utc(ws["recv_ns"]) if ws is not None else None,
                 catalog_received=utc(market["source_received_ms"] * 10**6),
                 paper_settlement=utc(settlement["recv_ns"]),
                 sources_zero_based=refs,

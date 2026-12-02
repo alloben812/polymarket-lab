@@ -80,7 +80,7 @@ def market_tokens(root, tick):
     return ids
 
 
-def traverse(root, start, end, request):
+def traverse(root, start, end, request, *, paper=False):
     """Walk backward from the global head; each cursor page contains disjoint sequence IDs."""
     tick = end - 1
     if tick < start:
@@ -90,7 +90,22 @@ def traverse(root, start, end, request):
     high = None
     previous = None
     before_rows = 0
-    ids = market_tokens(root, tick)
+
+    def routes(minute):
+        listed = market_tokens(root, minute)
+        if paper:
+            from .quoter_trade_tokens import paper_tokens
+
+            extra, unavailable = paper_tokens(root, minute, listed)
+            proof = dict(
+                paper_pair_markets=len(extra) // 2,
+                paper_pair_prints=0,
+                unavailable_paper_accounts=unavailable,
+            )
+            return listed, extra, proof
+        return listed, {}, {}
+
+    ids, extra, proof = routes(tick)
     tally = Counter()
     unmatched = 0
     remapped = 0
@@ -114,7 +129,7 @@ def traverse(root, start, end, request):
                         raise ValueError(
                             "public head does not yet bracket the next minute"
                         )
-                    ids = market_tokens(root, tick)
+                    ids, extra, proof = routes(tick)
             while ts < tick * 60:
                 seal(
                     root,
@@ -129,12 +144,13 @@ def traverse(root, start, end, request):
                         unresolved_other_rows=unmatched,
                         token_remapped_rows=remapped,
                         sealed_at_ms=received,
+                        **proof,
                     ),
                 )
                 tick -= 1
                 if tick < start:
                     return
-                ids = market_tokens(root, tick)
+                ids, extra, proof = routes(tick)
                 tally = Counter()
                 unmatched = remapped = 0
                 samples = []
@@ -144,8 +160,13 @@ def traverse(root, start, end, request):
                 cid = ids.get(token, raw.lower() if isinstance(raw, str) else "")
                 if capture.ID.fullmatch(cid):
                     tally[cid] += 1
-                    if token in ids:
-                        remapped += int(cid != raw)
+                    # A supplementary pair never repairs an ambiguous public condition ID.
+                    # It only retains a directly reported CID/token the paper accounts knew.
+                    direct_paper = extra.get(token) == cid
+                    if direct_paper:
+                        proof["paper_pair_prints"] += 1
+                    if token in ids or direct_paper:
+                        remapped += int(token in ids and cid != raw)
                         samples.append(
                             [ts, cid, token, row["side"], row["price"], row["size"]]
                         )
@@ -238,7 +259,7 @@ def run(
 
         state = dict(start_minute=start, end_minute_exclusive=end)
         try:
-            traverse(root, start, end, request)
+            traverse(root, start, end, request, paper=slot_range is not None)
             state["state"] = (
                 "caught_up"
                 if all(slot_path(root, t).exists() for t in pending)

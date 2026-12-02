@@ -1,5 +1,6 @@
-"""Compare three fixed, fully sealed archive hours by local receive minute."""
+"""Check sealed archive coverage by receive minute for one hour or the 07 UTC comparison."""
 
+import argparse
 import json
 
 from latency.book_gate.part_b_net import transfer_lock
@@ -12,12 +13,20 @@ INPUT_SHA256 = {
     "2026-08-31T07": "a6d0c76ff0c288967a0981846a2c49d2722218b8abcff0e50f3b899d53ddfaf1",
     "2026-09-03T07": "2a7a916959d77cdc4e1d88e901ef3f8a05b8cf6c84298c96f771a179c7d1441a",
 }
+SEALED_HOURS = {
+    **INPUT_SHA256,
+    "2026-09-03T08": "8b5e4b587e4fd8b718ea85dbafe24e8a6c44538678360ccef46e70aac4d56f6d",
+}
 
 
-def report():
+def report(archive_hour=None):
+    inputs = (
+        INPUT_SHA256 if archive_hour is None
+        else {archive_hour: SEALED_HOURS[archive_hour]}
+    )
     hours = []
     with transfer_lock(DATA):
-        for hour, digest in INPUT_SHA256.items():
+        for hour, digest in inputs.items():
             part = hour_coverage(hour)
             categories = part["categories"]
             if (
@@ -50,4 +59,7 @@ def report():
 
 
 if __name__ == "__main__":
-    print(json.dumps(report(), indent=2, sort_keys=True))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive-hour", choices=SEALED_HOURS)
+    args = parser.parse_args()
+    print(json.dumps(report(args.archive_hour), indent=2, sort_keys=True))

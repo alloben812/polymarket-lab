@@ -1,0 +1,254 @@
+{
+  "catalog_observed_ms": 1796268408367,
+  "identities": [
+    {
+      "condition_id": "0x1be8bc61937518cd5b1bcf24db6b9c8f299d2dc84101910d839d049bd418c6aa",
+      "outcomes": [
+        "Pacers",
+        "Hawks"
+      ],
+      "slug": "nba-ind-atl-2026-12-02",
+      "tokens": [
+        "72688248959083758594891961915313812815581623136564032796906226008888417648658",
+        "81459805422925941036858387901443635719874395450988928521389344813368190977842"
+      ]
+    },
+    {
+      "condition_id": "0x3c2431384ba3a6dfc880b8106a4f5856ddda71ed3573fbd520cd73501bdbc7a9",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "slug": "bra-san-bot-2026-12-02-san",
+      "tokens": [
+        "69689583750116787583848852838937834802366371979853887163411542103873917197766",
+        "112298308265574855858837230479139841351622843715247321584712840824551495354841"
+      ]
+    },
+    {
+      "condition_id": "0x4ff0a11f47a4f121165cf47f39ec63ae3b1a49dbc67379323b30cd7deca2deae",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "slug": "bra-bra-flu-2026-12-02-flu",
+      "tokens": [
+        "82614613114634372161276205080083814252533507430844546679901519788646766555372",
+        "5900425449269372158908497584052841184377118518587207084822073614561155342506"
+      ]
+    },
+    {
+      "condition_id": "0x9a0f40efeea498ff741937d14d8cd0a6859200cc067717a11877f8edd62e2c73",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "slug": "bra-gre-mir-2026-12-02-mir",
+      "tokens": [
+        "61859247816823773463251739208129971842866761127505087943579441760421000598266",
+        "113459399961771602000342164576696985230736133440830633340867271372881999676401"
+      ]
+    },
+    {
+      "condition_id": "0x9c4304e12b531f196791382a32b6cd53800d8b2ca2f7da60c994a5b812e7515d",
+      "outcomes": [
+        "Yes",
+        "No"
+      ],
+      "slug": "bra-cre-cor1-2026-12-02-cor1",
+      "tokens": [
+        "94150017852375356450845642699117719784292332344322981178642976551590985344288",
+        "65495589932133351838705753286950764304575269588197031405406651222775590599007"
+      ]
+    }
+  ],
+  "status_receipts": [
+    {
+      "data": {
+        "active_markets": 151,
+        "gap_since_ns": 1796268469941565000,
+        "last_confirmed_ns": null,
+        "last_data_ns": 1796268469941565000,
+        "last_gap": {
+          "detected_monotonic_ns": 2272892875517625,
+          "detected_ns": 1796268471846906000,
+          "reason": "disk_guard",
+          "since_ns": 1796268469941565000
+        },
+        "last_sealed_ns": 1796268469941565000,
+        "last_sealed_wire_ns": 1796268469941565000,
+        "open_segment": null,
+        "sealed_segments": 5718,
+        "seeded_markets": 0,
+        "shared_data_bytes": 48504750080,
+        "shared_stop_bytes": 48500000000,
+        "state": "disk_guard",
+        "updated_utc": "2026-12-03T03:28:04.978Z"
+      },
+      "file": "postgame/capture-status.json",
+      "read_ns": 1796268487531722000
+    },
+    {
+      "data": {
+        "last_segment": "01796268450033904000.jsonl.zst",
+        "state": "following",
+        "updated_ns": 1796268485573277000
+      },
+      "file": "postgame/paper-health.json",
+      "read_ns": 1796268487531839000
+    },
+    {
+      "data": {
+        "recordable": 151,
+        "started_ms": 1796268271835,
+        "state": "complete",
+        "updated_ms": 1796268408367
+      },
+      "file": "postgame/catalog-status.json",
+      "read_ns": 1796268487531922000
+    },
+    {
+      "data": {
+        "at": 1796268453188,
+        "counters": {
+          "binance": 6838132,
+          "binance_late": 459941,
+          "clob_rtt": 218,
+          "clock": 184,
+          "clock_error": 28,
+          "connect": 21,
+          "daily_window": 819,
+          "disconnect": 17,
+          "discovery_error": 3,
+          "gap": 17,
+          "header": 3,
+          "market": 76125389,
+          "market_rules": 3336,
+          "other_binance": 54868,
+          "poll": 2145,
+          "poll_error": 2,
+          "second": 130648,
+          "startup": 1,
+          "universe": 473
+        },
+        "feeds": {
+          "binance": 1796268451249,
+          "market": 1796268453180,
+          "other_binance": 1796230799174
+        },
+        "queue": 0,
+        "state": "recording",
+        "total_disk": 48501129216,
+        "unclosed_gaps": {}
+      },
+      "file": "forward-paper/status.json",
+      "read_ns": 1796268487532000000
+    },
+    {
+      "data": {
+        "at": 1796268514565,
+        "state": "disk"
+      },
+      "file": "forward-paper/status.json",
+      "read_ns": 1796268514775779000
+    },
+    {
+      "data": {
+        "current_hour": "2026-09-18T12",
+        "last_sealed": "2026-11-03T00",
+        "processed_hours": 115,
+        "stage": "disk_guard",
+        "updated_utc": "2026-12-03T03:26:48Z"
+      },
+      "file": "round1_fade/status.json",
+      "read_ns": 1796268487532204000
+    },
+    {
+      "data": {
+        "hour": "2026-09-03T13",
+        "state": "disk_pause",
+        "updated": "2026-12-03T03:28:01+00:00"
+      },
+      "file": "archive_compare/stale/scan-status.json",
+      "read_ns": 1796268487532309000
+    },
+    {
+      "data": {
+        "family": "lol",
+        "hour": "2026-11-06T00",
+        "stage": "replay_events",
+        "updated_utc": "2026-12-03T03:27:59+00:00"
+      },
+      "file": "book_gate/part-b/status.json",
+      "read_ns": 1796268487532257000
+    },
+    {
+      "data": {
+        "family": "lol",
+        "hour": "2026-11-06T00",
+        "stage": "replay_events",
+        "updated_utc": "2026-12-03T03:31:16+00:00"
+      },
+      "file": "book_gate/part-b/status.json",
+      "read_ns": 1796268677285929000
+    },
+    {
+      "data": {
+        "at": 1796268453217,
+        "reason": "disk"
+      },
+      "file": "forward-paper/last-session.json",
+      "raw_sha256": "4e7e4a14ba18e08903ef0acd9aa5dba914ca6f03182f2bcdccf2a01b954ab579"
+    },
+    {
+      "data": {
+        "end": 1796268707692,
+        "errors": []
+      },
+      "file": "sources/1796268106640/done.json",
+      "raw_sha256": "17d84631726f5d146e69c281a858592c532650cf1b3514504a2ccd19a9b4b32f"
+    },
+    {
+      "data": {
+        "at": 1796268707873,
+        "state": "disk_guard"
+      },
+      "file": "sources/worker-status.json",
+      "raw_sha256": "d15aabd4be587d94c11da29aec9bcfa22f9203c40e27fd64990960c6dd094b51"
+    },
+    {
+      "data": {
+        "reason": "disk_guard",
+        "started_ms": 1796268709187,
+        "state": "deferred",
+        "updated_ms": 1796268710147
+      },
+      "file": "postgame/catalog-status.json",
+      "raw_sha256": "baf2bc22d473f3ee5a1dff6b7e7e460cd81bf00b71193a4a0d704d0642d6b52b"
+    },
+    {
+      "data": {
+        "bytes": 7471427359,
+        "family": "lol",
+        "hour": "2026-11-06T00",
+        "requests": 17234,
+        "stage": "replay_events",
+        "updated_utc": "2026-12-03T03:32:41+00:00"
+      },
+      "file": "book_gate/part-b/status.json",
+      "raw_sha256": "9e0987b7dea2c28c95b383032fc81a57e47bad3c46e275f8d6f51ee4bbbfb59b"
+    },
+    {
+      "data": {
+        "bytes": 7490908399,
+        "family": "lol",
+        "hour": "2026-11-06T00",
+        "requests": 17259,
+        "stage": "replay_events",
+        "updated_utc": "2026-12-03T03:34:32+00:00"
+      },
+      "file": "book_gate/part-b/status.json",
+      "raw_sha256": "9d1b9a7fdebb32415c392ac6a5c1c6881052c134de1b7763c671667f01fedd94"
+    }
+  ]
+}

@@ -269,3 +269,55 @@ def test_archive_comparison_leaves_remaining_when_processing(source_dir, monkeyp
     assert current()["work_state"] == "remaining"
     (folder / "2026-11-30T16.json").write_text("{}")
     assert current()["work_state"] == "done"
+
+
+@pytest.mark.skipif(
+    not os.getenv("PMLAB_TEST_PLAYWRIGHT"),
+    reason="requires local owner-plan refs and a Node Playwright installation with Chromium",
+)
+def test_owner_remaining_first_screen(tmp_path):
+    import subprocess
+
+    from latency.owner_page import render
+
+    page_file = tmp_path / "owner.html"
+    page_file.write_bytes(render())
+    script = """
+        const {chromium} = require(process.env.PMLAB_TEST_PLAYWRIGHT);
+        const assert = require('node:assert/strict');
+        const url = process.argv[1];
+        async function firstScreen(page, tab) {
+            assert.deepEqual(await page.locator('[data-view]:visible').evaluateAll(
+                nodes => nodes.map(n => n.id)), ['view-' + tab]);
+            const visible = await page.locator('#view-' + tab).evaluate(view => {
+                const summary = view.querySelector('.shown');
+                const title = view.querySelector('.item .name, .frow .title') || summary;
+                const firstLine = title.getClientRects()[0];
+                const atTitle = document.elementFromPoint(firstLine.left + 2, firstLine.top + 4);
+                return title.contains(atTitle) && title.getBoundingClientRect().bottom <= innerHeight
+                    && summary.getBoundingClientRect().top >= document.querySelector('.bar').getBoundingClientRect().bottom;
+            });
+            assert.ok(visible, tab + ' results outside the viewport');
+        }
+        (async () => {
+            const browser = await chromium.launch();
+            try {
+                for (const viewport of [{width: 320, height: 568}, {width: 1280, height: 800}]) {
+                    const page = await browser.newPage({viewport});
+                    await page.goto(url + '#main');
+                    const shortcut = page.locator('#remaining-shortcut');
+                    await shortcut.click();
+                    await firstScreen(page, 'plan');
+                    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+                    await shortcut.click();
+                    await firstScreen(page, 'plan');
+                    await page.reload();
+                    await firstScreen(page, 'plan');
+                    await page.locator('#tabs a[href="#new/remaining"]').click();
+                    await firstScreen(page, 'new');
+                    await page.close();
+                }
+            } finally { await browser.close(); }
+        })().catch(error => { console.error(error); process.exitCode = 1; });
+    """
+    subprocess.run(["node", "-e", script, page_file.as_uri()], check=True, timeout=45)

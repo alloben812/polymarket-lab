@@ -70,6 +70,8 @@
     #remaining-count{font:inherit;font-variant-numeric:tabular-nums}
     #work-filter input:focus-visible+span{outline:2px solid var(--ink);outline-offset:1px}
     #filter-hint{margin:6px 0 0;color:var(--muted);font-size:.84rem}
+    #filter-hint[hidden]{display:none}
+    #filter-hint:not([hidden]){display:flex;flex-wrap:wrap;gap:2px 16px}
     @media(max-width:390px){
       .filter-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
       .filter-options span{text-align:center;padding:6px;font-size:.85rem}
@@ -105,19 +107,19 @@
       <div><p class="brand">Polymarket Lab</p><h1>Статус на Mac</h1></div>
       <div class="summary"><span id="count">Читаю состояние служб…</span><a href="#services">Показать процессы и последние данные</a><span>Проверено в Белграде · <time id="stamp">—</time></span></div>
     </header>
-    <p id="dated-quota-alert" role="status" hidden></p>
-    <p id="shared-disk-alert" role="status" hidden></p>
-    <p id="error" role="status" hidden></p>
     <p id="file-link" hidden>Данные поступают с сервера на этом Mac. <a href="http://localhost:8769/">Открыть живую панель</a></p>
     <fieldset id="work-filter"><legend class="sr-only">Фильтр задач и процессов по состоянию</legend>
       <div class="filter-options">
         <label><input type="radio" name="work-filter" id="filter-all" value="all" checked><span>Все</span></label>
-        <label class="work-waiting"><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось<small id="remaining-count" title="Задачи в очереди или в ожидании"></small></span></label>
+        <label class="work-waiting"><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось<small id="remaining-count" title="Число строк в разделах поручений и процессов"></small></span></label>
         <label class="work-active"><input type="radio" name="work-filter" id="filter-active" value="active"><span>В процессе</span></label>
         <label class="work-done"><input type="radio" name="work-filter" id="filter-done" value="done"><span>Готово</span></label>
       </div>
-      <p id="filter-hint" hidden>Здесь видны задачи Mac, которые ждут запуска, данных или решения. <a href="/owner-plan#remaining">Что осталось по общему плану</a></p>
+      <nav id="filter-hint" aria-label="Что осталось" hidden><a href="#coord-title">Поручения<span id="waiting-tasks"></span></a><a href="#services">Процессы<span id="waiting-services"></span></a><a href="/owner-plan#remaining">Общий план</a></nav>
     </fieldset>
+    <p id="dated-quota-alert" role="status" hidden></p>
+    <p id="shared-disk-alert" role="status" hidden></p>
+    <p id="error" role="status" hidden></p>
     <section class="coord" aria-labelledby="coord-title">
       <div class="coord-head">
         <div class="coord-heading"><h2 id="coord-title">Новое от координатора <span class="section-count" id="task-count"></span></h2><span class="coord-window">За 24 часа и все открытые задачи · время по Белграду</span></div>
@@ -243,10 +245,13 @@
       return li;
     }
     let taskSignature;
-    function showCoordinator(data) {
+    function showCoordinator(data,waitingServices) {
       const now = Date.now();
       const tasks = Array.isArray(data?.tasks) ? [...data.tasks,...(data.backlog || []),...(data.plan_backlog || [])].filter(task => task && typeof task === 'object') : null;
-      byId('remaining-count').textContent = tasks ? ' · '+tasks.filter(task => taskGroup(task.state) === 'remaining').length : '';
+      const waitingTasks = tasks?.filter(task => taskGroup(task.state) === 'remaining').length;
+      byId('waiting-tasks').textContent = waitingTasks == null ? ' · нет данных' : ' · '+waitingTasks;
+      byId('waiting-services').textContent = ' · '+waitingServices;
+      byId('remaining-count').textContent = waitingTasks == null ? '' : ' · '+(waitingTasks+waitingServices);
       const fresh = (tasks || []).map(task => {
         const age = now - utcMillis(task.accepted_utc || (task.state === 'в очереди' && task.source_utc));
         return age >= 0 && age < 2*60*60*1000;
@@ -270,7 +275,7 @@
     }
     function renderLists() {
       if (!snapshot) return;
-      showCoordinator(snapshot.coordinator);
+      showCoordinator(snapshot.coordinator,snapshot.items.filter(item => item.work_state === 'remaining').length);
       const items = snapshot.items.filter(item => matches(item.work_state));
       byId('service-count').textContent = countText(items.length,snapshot.items.length);
       if (items.length) byId('rows').replaceChildren(...items.map(card));

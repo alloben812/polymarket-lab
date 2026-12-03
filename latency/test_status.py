@@ -299,6 +299,45 @@ def test_archive_comparison_leaves_remaining_when_processing(source_dir, monkeyp
     assert current()["work_state"] == "done"
 
 
+@pytest.mark.skipif(not os.getenv("PMLAB_TEST_PLAYWRIGHT"), reason="requires Playwright and Chromium")
+def test_remaining_counts_waiting_tasks_and_services():
+    import subprocess
+
+    script = """
+        const {chromium} = require(process.env.PMLAB_TEST_PLAYWRIGHT);
+        const assert = require('node:assert/strict');
+        const data = {
+            checked: '04:00', running: 1, total: 3,
+            coordinator: {tasks: [{state:'идёт'}], backlog: [{state:'в очереди'}],
+                plan_backlog: [{state:'по плану'}]},
+            items: [{work_state:'remaining'}, {work_state:'active'}, {work_state:'done'}]
+        };
+        (async () => {
+            const browser = await chromium.launch({executablePath:process.env.PMLAB_TEST_CHROMIUM});
+            try {
+                const page = await browser.newPage({viewport:{width:320,height:568}});
+                await page.route('http://localhost/status.json', route => route.fulfill({json:data}));
+                await page.route('http://localhost/', route => route.fulfill({
+                    path:process.argv[1], contentType:'text/html'
+                }));
+                await page.goto('http://localhost/');
+                await page.waitForSelector('.service-row');
+                assert.equal(await page.locator('#filter-hint').isVisible(), false);
+                await page.locator('label:has(#filter-remaining)').click();
+                assert.equal(await page.locator('#remaining-count').textContent(), ' · 3');
+                assert.equal(await page.locator('.task-row').count(), 2);
+                assert.equal(await page.locator('.service-row').count(), 1);
+                for (const [label, target] of [['Поручения · 2','#coord-title'],['Процессы · 1','#services']]) {
+                    await page.getByRole('link', {name:label,exact:true}).click();
+                    assert.equal(new URL(page.url()).hash, target);
+                    assert.equal(new URL(page.url()).searchParams.get('view'), 'remaining');
+                }
+            } finally { await browser.close(); }
+        })().catch(error => { console.error(error); process.exitCode = 1; });
+    """
+    subprocess.run(["node", "-e", script, status.HERE / "status.html"], check=True, timeout=30)
+
+
 @pytest.mark.skipif(
     not os.getenv("PMLAB_TEST_PLAYWRIGHT"),
     reason="requires local owner-plan refs and a Node Playwright installation with Chromium",
@@ -315,6 +354,7 @@ def test_owner_remaining_first_screen(tmp_path):
         const assert = require('node:assert/strict');
         const url = process.argv[1];
         async function firstScreen(page, tab) {
+            await page.locator('#view-' + tab).waitFor({state:'visible'});
             assert.deepEqual(await page.locator('[data-view]:visible').evaluateAll(
                 nodes => nodes.map(n => n.id)), ['view-' + tab]);
             const visible = await page.locator('#view-' + tab).evaluate(view => {
@@ -328,7 +368,7 @@ def test_owner_remaining_first_screen(tmp_path):
             assert.ok(visible, tab + ' results outside the viewport');
         }
         (async () => {
-            const browser = await chromium.launch();
+            const browser = await chromium.launch({executablePath:process.env.PMLAB_TEST_CHROMIUM});
             try {
                 for (const viewport of [{width: 320, height: 568}, {width: 1280, height: 800}]) {
                     const page = await browser.newPage({viewport});

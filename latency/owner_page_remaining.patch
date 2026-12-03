@@ -35,7 +35,7 @@ index 4ad4662..a83ca81 100644
  FAM = {'elections': 'выборы', 'economics': 'экономика', 'finance-other': 'финансы', 'culture-other': 'культура', 'geopolitics': 'геополитика', 'counters': 'счётчики', 'finance-earnings': 'отчётность', 'weather-temperature': 'погода', 'tech-ai': 'технологии', 'politics': 'политика', 'esports-cs2-other': 'киберспорт', 'esports-lol-other': 'киберспорт', 'esports-dota2-other': 'киберспорт', 'mma-futures': 'бои', 'crypto-level': 'крипто', 'crypto-other': 'крипто', 'sports-other': 'спорт', 'ornn-gpu': 'цены GPU', 'nfl-futures': 'NFL', 'nba-futures': 'NBA', 'cfb-futures': 'студ. футбол', 'soccer-top-futures': 'футбол', 'soccer-other-futures': 'футбол', 'mentions': 'упоминания', 'culture-awards': 'премии', 'tennis-futures': 'теннис', 'finance-prices': 'цены', 'weather-other': 'погода', 'other': 'прочее', 'unknown': '—'}
  alive = [r for r in rows if r['rate_today'] >= 20 and r['net_day'] > 0 and not r['closed']]
 diff --git a/research/status_page/status/template.html b/research/status_page/status/template.html
-index 17422cd..addfbf7 100644
+index 17422cd..bb12a45 100644
 --- a/research/status_page/status/template.html
 +++ b/research/status_page/status/template.html
 @@ -1,4 +1,6 @@
@@ -45,13 +45,13 @@ index 17422cd..addfbf7 100644
  <meta name="claude:viewport-fit-sides" content="cover">
  <style>
  /* Layout: one reading column (max 1100px). Sticky tab bar with stamp; four views by hash; cards stack to one column on a phone. */
-@@ -41,11 +43,14 @@ a { color: var(--accent); }
+@@ -41,16 +43,20 @@ a { color: var(--accent); }
  .tabs a { display: block; padding: 12px 10px 10px; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
  .tabs a:hover { color: var(--ink); }
  .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
 -.stamp { font-size: 13px; color: var(--muted); white-space: nowrap; padding-block: 6px; }
 +.bar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; max-width: 100%; }
-+#remaining-shortcut { flex: none; color: var(--accent); background: var(--accent-bg); font-weight: 650; padding: 4px 10px; border-radius: 6px; text-decoration: none; }
++#remaining-shortcut { flex: none; color: var(--run); background: var(--run-bg); font-weight: 650; padding: 4px 10px; border-radius: 6px; text-decoration: none; }
 +#remaining-shortcut:hover, #remaining-shortcut[aria-current] { text-decoration: underline; }
 +.stamp { font-size: 13px; color: var(--muted); padding-block: 6px; }
  .stamp b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
@@ -61,9 +61,15 @@ index 17422cd..addfbf7 100644
 +  .bar-actions { order: -1; padding-top: 5px; }
    .tabs a { padding: 10px 9px 9px; font-size: 14.5px; }
  }
-
-@@ -85,6 +90,9 @@ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-
+ 
+ main .gut { padding-block: 22px 64px; }
+ .view { display: flex; flex-direction: column; gap: 28px; }
++.view[hidden] { display: none; }
+ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+ .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+ .sec-head .muted { font-size: 13.5px; }
+@@ -85,6 +91,9 @@ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+ 
  /* lists */
  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; align-items: start; }
 +@media (max-width: 520px) {
@@ -72,7 +78,7 @@ index 17422cd..addfbf7 100644
  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
  .list li { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-top: 1px solid var(--line); }
  .list li:first-child { border-top: 0; padding-top: 0; }
-@@ -190,7 +198,10 @@ td.fam, td.cp { white-space: nowrap; }
+@@ -190,7 +199,10 @@ td.fam, td.cp { white-space: nowrap; }
    <div class="tabs" id="tabs">
      <a href="#main">Главное</a><a href="#candidates">Кандидаты</a><a href="#plan">План</a><a href="#new">Новое</a>
    </div>
@@ -84,7 +90,7 @@ index 17422cd..addfbf7 100644
  </div></nav>
  <main><div class="gut">
    <div class="view" id="view-main" data-view="main"></div>
-@@ -213,6 +224,9 @@ const D = /*__DATA__*/;
+@@ -213,6 +225,9 @@ const D = /*__DATA__*/;
    const STATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сделано"], ["wait", "Ждёт"], ["stop", "Снято"], ["you", "Твои шаги"]];
    const COUNT_L = { ok: "сделано", run: "идёт", wait: "ждёт", stop: "снято", you: "ждут тебя", left: "осталось" };
    const LEFT = ["wait", "you"];
@@ -94,7 +100,7 @@ index 17422cd..addfbf7 100644
  
    // long text collapses behind a tap
    function more(label, text, limit) {
-@@ -233,7 +247,7 @@ const D = /*__DATA__*/;
+@@ -233,7 +248,7 @@ const D = /*__DATA__*/;
      items.forEach(i => { if (cnt[i.state] != null) cnt[i.state]++; });
      cnt.left = items.filter(i => LEFT.includes(i.state)).length;
      const tiles = ["left", "ok", "run", "wait", "stop", "you"].map(k =>
@@ -103,7 +109,7 @@ index 17422cd..addfbf7 100644
      const cards = D.cands.map(c => `<article class="card${c.tag === "weak" ? " weak" : ""}">
          <span class="mark ${esc(c.tag)}">${c.tag === "weak" ? "слабая зацепка" : "плюс на бумаге"}</span>
          <h3>${esc(c.title)}</h3>
-@@ -378,7 +392,11 @@ const D = /*__DATA__*/;
+@@ -378,7 +393,11 @@ const D = /*__DATA__*/;
  
    /* ---------- Новое ---------- */
    const NSTATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сдано, принято"], ["wait", "Взято, ждёт"]];
@@ -116,7 +122,7 @@ index 17422cd..addfbf7 100644
    function renderNew() {
      const f = F.nw, R = D.fresh;
      const whos = []; R.forEach(r => { if (!whos.includes(r.who)) whos.push(r.who); });
-@@ -387,7 +405,7 @@ const D = /*__DATA__*/;
+@@ -387,7 +406,7 @@ const D = /*__DATA__*/;
      const cs = NSTATE.filter(([v]) => v === "all" || v === "left" || R.some(r => r.state === v)).map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
      const rows = R.filter(r => nwMatch(r, f));
      $("#view-new").innerHTML = `
@@ -125,7 +131,7 @@ index 17422cd..addfbf7 100644
        <p class="tz">В строках Astra время по UTC; Белград = UTC + 1 час.</p>
        <div class="filters">
          <div class="chiprow"><span class="k">Кто</span>${cw}</div>
-@@ -414,19 +432,48 @@ const D = /*__DATA__*/;
+@@ -414,21 +433,59 @@ const D = /*__DATA__*/;
      else if (g === "nwho") F.nw.who = v;
      else if (g === "nstate") F.nw.state = v;
      const sel = `button.chip[data-g="${g}"][data-v="${CSS.escape(v)}"]`;
@@ -177,4 +183,15 @@ index 17422cd..addfbf7 100644
 +      if (dest === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
      });
      if (current !== null && current !== v) window.scrollTo(0, 0);
++    if (remaining && (v === "plan" || v === "new")) {
++      const summary = $(v === "plan" ? "#plan-shown" : "#nw-shown");
++      const first = $(v === "plan" ? "#view-plan .item .name" : "#view-new .frow .title");
++      const bar = $(".bar").getBoundingClientRect().height;
++      const top = summary.getBoundingClientRect().top;
++      if (top < bar || (first || summary).getBoundingClientRect().bottom > innerHeight) {
++        window.scrollBy(0, top - bar - 12);
++      }
++    }
      current = v;
+   }
+   renderMain(); renderCands(); renderPlan(); renderNew();

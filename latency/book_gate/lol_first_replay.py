@@ -41,16 +41,19 @@ SEALED = {
         85,
         "fc715c010ac727a6caa5e9a6741400f6d437397813b3ee8c2194af12507659ce",
     ),
+    "2026-11-06T22": (
+        74,
+        "46ce6327334802a7419693546fae4460d7ef2e11cce1514064e7cb5868a0dc3e",
+    ),
 }
 
 
-def report(hour=HOUR, *, sensitivity=False):
+def sealed_rows(db, hour):
     expected_count, expected_sha = SEALED[hour]
-    with closing(readonly(OUT / "coverage.sqlite")) as db:
-        records = db.execute(
-            "SELECT cid,digest,doc FROM measures WHERE family=? AND hour=? ORDER BY cid",
-            ("lol", hour),
-        ).fetchall()
+    records = db.execute(
+        "SELECT cid,digest,doc FROM measures WHERE family=? AND hour=? ORDER BY cid",
+        ("lol", hour),
+    )
     rows = []
     for cid, digest, raw in records:
         row = json.loads(raw)
@@ -66,6 +69,12 @@ def report(hour=HOUR, *, sensitivity=False):
     ).encode()
     if len(rows) != expected_count or sha256(packed).hexdigest() != expected_sha:
         raise ValueError(f"Sealed market receipt bundle changed for {hour}")
+    return rows
+
+
+def report(hour=HOUR, *, sensitivity=False):
+    with closing(readonly(OUT / "coverage.sqlite")) as db:
+        rows = sealed_rows(db, hour)
 
     measured = [r for r in rows if not r.get("missing")]
     missing = Counter(r["missing"] for r in rows if r.get("missing"))
@@ -105,7 +114,7 @@ def report(hour=HOUR, *, sensitivity=False):
         hour_utc=hour,
         scope="preliminary_family_tag_selection",
         selection_complete=False,
-        score_sha256=expected_sha,
+        score_sha256=SEALED[hour][1],
         manifest_sha256=rows[0]["manifest_sha256"],
         markets=len(rows),
         measured=len(measured),

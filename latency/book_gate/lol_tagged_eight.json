@@ -1,0 +1,466 @@
+{
+  "at_delays_ms": {
+    "1000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          -101.97593339696986,
+          319.3757982038853
+        ],
+        "bought": 27,
+        "depth_missing": 0,
+        "fees": 10.150240238,
+        "known_marked_usd": 13.74825464103015,
+        "settled_buys": 0,
+        "shares": 1128.6894202650408,
+        "spent": 522.5618,
+        "unmarked_buys": 6,
+        "zero_without_purchase": 18
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          -234.59647313542456,
+          725.7423430985828
+        ],
+        "bought": 27,
+        "depth_missing": 0,
+        "fees": 24.341740238,
+        "known_marked_usd": 34.14421490257541,
+        "settled_buys": 0,
+        "shares": 2706.663037894471,
+        "spent": 1272.5618,
+        "unmarked_buys": 6,
+        "zero_without_purchase": 18
+      }
+    },
+    "10000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          -106.46119530600714,
+          411.5902559824472
+        ],
+        "bought": 26,
+        "depth_missing": 0,
+        "fees": 10.6266393,
+        "known_marked_usd": 36.51805459399287,
+        "settled_buys": 0,
+        "shares": 1221.3856888833216,
+        "spent": 520.0,
+        "unmarked_buys": 7,
+        "zero_without_purchase": 19
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          -267.0424768517525,
+          1005.3535762778083
+        ],
+        "bought": 26,
+        "depth_missing": 0,
+        "fees": 26.520895000000003,
+        "known_marked_usd": 90.38602874824748,
+        "settled_buys": 0,
+        "shares": 3029.085097951608,
+        "spent": 1300.0,
+        "unmarked_buys": 7,
+        "zero_without_purchase": 19
+      }
+    },
+    "2000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          -60.07270408054286,
+          173.88254720532194
+        ],
+        "bought": 25,
+        "depth_missing": 0,
+        "fees": 9.2490092,
+        "known_marked_usd": 14.51723851945714,
+        "settled_buys": 0,
+        "shares": 953.6699454542958,
+        "spent": 482.5618,
+        "unmarked_buys": 4,
+        "zero_without_purchase": 20
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          -129.93861701991383,
+          364.99451119474816
+        ],
+        "bought": 25,
+        "depth_missing": 0,
+        "fees": 22.0920092,
+        "known_marked_usd": 35.974325580086166,
+        "settled_buys": 0,
+        "shares": 2272.102750233678,
+        "spent": 1172.5618,
+        "unmarked_buys": 4,
+        "zero_without_purchase": 20
+      }
+    },
+    "30000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          -82.37572893847569,
+          916.8545432126386
+        ],
+        "bought": 23,
+        "depth_missing": 0,
+        "fees": 10.301964036500001,
+        "known_marked_usd": 40.51486204802431,
+        "settled_buys": 0,
+        "shares": 1712.5947367551444,
+        "spent": 460.0,
+        "unmarked_buys": 6,
+        "zero_without_purchase": 22
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          -206.51674279143919,
+          2280.1938125863467
+        ],
+        "bought": 23,
+        "depth_missing": 0,
+        "fees": 25.7369640365,
+        "known_marked_usd": 100.70884819506078,
+        "settled_buys": 0,
+        "shares": 4269.070471433316,
+        "spent": 1150.0,
+        "unmarked_buys": 6,
+        "zero_without_purchase": 22
+      }
+    },
+    "5000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          -30.118717946707115,
+          244.92201193273243
+        ],
+        "bought": 26,
+        "depth_missing": 0,
+        "fees": 10.1265081,
+        "known_marked_usd": 51.61128205329289,
+        "settled_buys": 0,
+        "shares": 1042.4454235462968,
+        "spent": 509.3684,
+        "unmarked_buys": 4,
+        "zero_without_purchase": 19
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          -75.84618271676777,
+          609.8561181723073
+        ],
+        "bought": 26,
+        "depth_missing": 0,
+        "fees": 25.047519100000002,
+        "known_marked_usd": 128.47482828323223,
+        "settled_buys": 0,
+        "shares": 2581.8126350562184,
+        "spent": 1259.3684,
+        "unmarked_buys": 4,
+        "zero_without_purchase": 19
+      }
+    }
+  },
+  "bbo_both_match": 108,
+  "bbo_checks": [
+    {
+      "matched": 112,
+      "mismatch": 3,
+      "unknown": 1
+    },
+    {
+      "matched": 111,
+      "mismatch": 3,
+      "unknown": 2
+    }
+  ],
+  "distinct_markets": 342,
+  "distinct_measured_markets": 246,
+  "distinct_signal_markets": 14,
+  "history_available_by_first_quiet_window": 22,
+  "hours_by_tagged_turnover": [
+    {
+      "hour": "2026-11-08T23",
+      "market_hours": 65,
+      "score_sha256": "1f85e99dddf7d2bc3d652c0cac23df2e49ac20b0ec1ca6a2b92c05d63e73e5e6",
+      "trades": 8399,
+      "turnover_usd": "5065694.0669375410"
+    },
+    {
+      "hour": "2026-11-08T22",
+      "market_hours": 69,
+      "score_sha256": "2b4025a51b5df02e8da87a81fabe0224b19b7a9270e274459c520686ec2ff21a",
+      "trades": 7147,
+      "turnover_usd": "4237636.6423607880"
+    },
+    {
+      "hour": "2026-11-05T22",
+      "market_hours": 85,
+      "score_sha256": "99b799526faffb991ce242c400f85a852cb11afeffcc36ee0082b2903b196ee5",
+      "trades": 6427,
+      "turnover_usd": "3740346.7700551620"
+    },
+    {
+      "hour": "2026-11-09T00",
+      "market_hours": 107,
+      "score_sha256": "84e38fd9d8fde191f315b7e980c1cc9255aa154379d7e733dd386c7b19e9900d",
+      "trades": 9218,
+      "turnover_usd": "3632556.0245787700"
+    },
+    {
+      "hour": "2026-11-06T00",
+      "market_hours": 257,
+      "score_sha256": "ac698862371f8bd037675fc77c7c6833333b36da3e3c0fae7f87018ba79b45f4",
+      "trades": 5718,
+      "turnover_usd": "3286795.1789079070"
+    },
+    {
+      "hour": "2026-11-08T00",
+      "market_hours": 91,
+      "score_sha256": "cf011261f3692c2700579ab58f3e67dcedbc6d970d8e4990feeb92338a782645",
+      "trades": 7645,
+      "turnover_usd": "3156637.1981795600"
+    },
+    {
+      "hour": "2026-11-07T23",
+      "market_hours": 85,
+      "score_sha256": "fc715c010ac727a6caa5e9a6741400f6d437397813b3ee8c2194af12507659ce",
+      "trades": 5427,
+      "turnover_usd": "2962983.5830713080"
+    },
+    {
+      "hour": "2026-11-06T22",
+      "market_hours": 74,
+      "score_sha256": "46ce6327334802a7419693546fae4460d7ef2e11cce1514064e7cb5868a0dc3e",
+      "trades": 5154,
+      "turnover_usd": "2682450.7507368580"
+    }
+  ],
+  "market_hours": 833,
+  "measured_market_hours": 534,
+  "missing_reasons": {
+    "no_unique_BBO_token": 299
+  },
+  "prints_in_ranking": 55135,
+  "prints_in_scored_market_hours": 55135,
+  "proven_opening_market_hours": 0,
+  "ranked_hours": 984,
+  "repricing_clusters": 67,
+  "repricings": 116,
+  "retrospective": {
+    "exploratory_60s": {
+      "confirmed_clusters": 45,
+      "share_gone": {
+        "1000": {
+          "matched_events": 75,
+          "missing": 1,
+          "share": 0.2769461938289294
+        },
+        "2000": {
+          "matched_events": 75,
+          "missing": 1,
+          "share": 0.39364383471032804
+        }
+      },
+      "standing_measured_t0": 75,
+      "standing_missing_t0": 1,
+      "standing_usd_t0": 40968.0803264855,
+      "statuses": {
+        "confirmed": 76,
+        "no_reference": 8,
+        "reverted": 32
+      },
+      "upper_at_delays": {
+        "1000": {
+          "20": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 166.4829451915568
+          },
+          "50": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 381.7687767017995
+          }
+        },
+        "10000": {
+          "20": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 71.89770649710864
+          },
+          "50": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 166.98087092268614
+          }
+        },
+        "2000": {
+          "20": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 115.10548093303187
+          },
+          "50": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 269.10967852322625
+          }
+        },
+        "30000": {
+          "20": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 50.97379358084898
+          },
+          "50": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 125.32575438415707
+          }
+        },
+        "5000": {
+          "20": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 92.20151061793166
+          },
+          "50": {
+            "measured": 75,
+            "missing": 1,
+            "profit": 206.15493586230625
+          }
+        }
+      }
+    },
+    "primary": {
+      "confirmed_clusters": 33,
+      "share_gone": {
+        "1000": {
+          "matched_events": 58,
+          "missing": 1,
+          "share": 0.14771248121129366
+        },
+        "2000": {
+          "matched_events": 58,
+          "missing": 1,
+          "share": 0.2756536310854504
+        }
+      },
+      "standing_measured_t0": 58,
+      "standing_missing_t0": 1,
+      "standing_usd_t0": 280190.2801277,
+      "statuses": {
+        "confirmed": 59,
+        "no_reference": 26,
+        "reverted": 31
+      },
+      "upper_at_delays": {
+        "1000": {
+          "20": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 423.1223390864892
+          },
+          "50": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 1031.5893109582394
+          }
+        },
+        "10000": {
+          "20": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 357.4625920247264
+          },
+          "50": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 876.017441631036
+          }
+        },
+        "2000": {
+          "20": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 366.47657625759365
+          },
+          "50": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 892.9385610683509
+          }
+        },
+        "30000": {
+          "20": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 356.486748456688
+          },
+          "50": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 875.5305238875677
+          }
+        },
+        "5000": {
+          "20": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 354.96556450347435
+          },
+          "50": {
+            "measured": 58,
+            "missing": 1,
+            "profit": 870.3142984017065
+          }
+        }
+      }
+    }
+  },
+  "scope": "archive_family_tags",
+  "selection_sha256": "28f0979ece478a5ce18a79c1863f7290ab822f4610ea4e6d9f43039628c30666",
+  "signal_clusters": 39,
+  "signals": 45,
+  "signals_in_last_ranked_hour_at_2s": {
+    "20": {
+      "all_signal_bounds_usd": [
+        5.0258602722667725,
+        5.0258602722667725
+      ],
+      "bought": 2,
+      "depth_missing": 0,
+      "fees": 0.2230144,
+      "known_marked_usd": 5.0258602722667725,
+      "settled_buys": 0,
+      "shares": 45.37465699376352,
+      "spent": 40.0,
+      "unmarked_buys": 0,
+      "zero_without_purchase": 0
+    },
+    "50": {
+      "all_signal_bounds_usd": [
+        12.472301662110219,
+        12.472301662110219
+      ],
+      "bought": 2,
+      "depth_missing": 0,
+      "fees": 0.5530144,
+      "known_marked_usd": 12.472301662110219,
+      "settled_buys": 0,
+      "shares": 113.33952908234696,
+      "spent": 100.0,
+      "unmarked_buys": 0,
+      "zero_without_purchase": 0
+    }
+  },
+  "signals_per_match": {
+    "lol-blg-t1-2026-11-08": 20,
+    "lol-dk-blg-2026-11-03": 12,
+    "lol-ig1-gen-2026-11-07": 11,
+    "lol-kc-t1-2026-11-04": 2
+  },
+  "turnover_usd": "28765100.2148278940",
+  "whole_hours": 0
+}

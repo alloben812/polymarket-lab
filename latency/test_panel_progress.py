@@ -212,6 +212,7 @@ def test_control_accounts_and_hourly_coverage_keep_their_own_times(tmp_path):
         state="running",
         updated_ms=ms,
         decisions=7,
+        accounted=5,
     )
     write(
         folder / "hourly_pool_share/status.json",
@@ -224,6 +225,7 @@ def test_control_accounts_and_hourly_coverage_keep_their_own_times(tmp_path):
     assert rows["paper-no-temperature"]["state"] == WAITING
     assert rows["paper-extreme-mid"]["state"] == ACTIVE
     assert "решением — 7" in rows["paper-extreme-mid"]["counter"]
+    assert "минут бумажного учёта — 5" in rows["paper-extreme-mid"]["counter"]
     assert "855" in rows["pool-share-hourly"]["counter"]
 
 

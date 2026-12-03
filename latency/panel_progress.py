@@ -381,7 +381,7 @@ def research_progress(data, result):
         stamp = utc(paper.get("updated_ms"), 1000)
         result["rewards-quoter"] = item(
             f"Минут с решением — {num(paper.get('decisions'))} · рынков в корзине — {num(paper.get('roster'))} · "
-            f"минут со сверенной лентой — {num(paper.get('accounted'))}",
+            f"минут бумажного учёта — {num(paper.get('accounted'))}",
             stamp,
             WAITING if paper.get("reason") == "missing_recent_book" else running(paper.get("state"), stamp, 4),
         )
@@ -393,7 +393,7 @@ def research_progress(data, result):
             armed = current.get("state") == "armed"
             result[key] = item(
                 f"Рынков в корзине — {num(current.get('roster'))} · минут с решением — {num(current.get('decisions'))} · "
-                f"минут со сверенной лентой — {num(current.get('accounted'))}",
+                f"минут бумажного учёта — {num(current.get('accounted'))}",
                 stamp,
                 WAITING if armed or current.get("reason") == "missing_recent_book" else running(current.get("state"), stamp, 4),
             )

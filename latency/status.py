@@ -818,7 +818,7 @@ def snapshot():
             "Бумажные заявки на рынках с наградами",
             "rewards-quoter",
             f"Рынков в часовой корзине — {n(quoter.get('roster'))} · пригодны сейчас — {n(quoter.get('proposed'))} · минут с решением — {n(quoter.get('decisions'))}",
-            f"Бумажный бюджет $200. Минут со сверенной лентой — {n(quoter.get('accounted'))}.",
+            f"Бумажный бюджет $200. Минут бумажного учёта — {n(quoter.get('accounted'))}, включая минуты с пропусками ленты.",
             (quoter.get("updated_ms") or 0) / 1000,
             190,
             phase="ждёт свежих стаканов" if missing_books else None,

@@ -20,7 +20,7 @@
     .summary{display:flex;flex-direction:column;gap:4px;font-size:.84rem;color:var(--muted)}
     #count{font-weight:680;font-size:1.05rem;color:var(--ink)}
     #stamp,.plan,.pid,.last{font-variant-numeric:tabular-nums}
-    #error,#dated-quota-alert{color:var(--warn);background:var(--warn-bg);padding:12px 16px;border-radius:8px}
+    #error,#dated-quota-alert,#shared-disk-alert{color:var(--warn);background:var(--warn-bg);padding:12px 16px;border-radius:8px}
     .frame{background:var(--panel);border:1px solid var(--border);border-radius:14px;overflow:hidden}
     table{width:100%;border-collapse:collapse;text-align:left}
     th,td{padding:15px 14px;vertical-align:top}
@@ -106,6 +106,7 @@
       <div class="summary"><span id="count">Читаю состояние служб…</span><a href="#services">Показать процессы и последние данные</a><span>Проверено в Белграде · <time id="stamp">—</time></span></div>
     </header>
     <p id="dated-quota-alert" role="status" hidden></p>
+    <p id="shared-disk-alert" role="status" hidden></p>
     <p id="error" role="status" hidden></p>
     <p id="file-link" hidden>Данные поступают с сервера на этом Mac. <a href="http://localhost:8769/">Открыть живую панель</a></p>
     <fieldset id="work-filter"><legend class="sr-only">Фильтр задач и процессов по состоянию</legend>
@@ -303,6 +304,14 @@
         const data = await response.json();
         if (!Array.isArray(data.items) || !Number.isInteger(data.running) || !Number.isInteger(data.total) || !data.checked) throw Error('format');
         snapshot = data;
+        const disk = data.shared_disk, sharedAlert = byId('shared-disk-alert');
+        sharedAlert.hidden = !disk || disk.allocated_bytes < disk.guard_bytes;
+        if (!sharedAlert.hidden) {
+          const gb = bytes => (bytes / 1e9).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ГБ';
+          sharedAlert.textContent = 'Достигнут порог приостановки записи '+gb(disk.guard_bytes)+'. По замеру '
+            +belgrade.format(new Date(disk.observed_ms))+' по Белграду проект занимает '+gb(disk.allocated_bytes)
+            +' из '+gb(disk.quota_bytes)+'. Службы с подтверждённой паузой видны в «Осталось».';
+        }
         const quota = data.dated_quota, first = quota?.first_at_or_above, alert = byId('dated-quota-alert');
         alert.hidden = !first;
         if (first) {

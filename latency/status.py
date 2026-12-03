@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 from latency.tape_sweep.fetch import status as tape_status
 from latency import owner_page, panel_feed
 from latency.dated_records.quota import status as dated_quota_status
+from latency.disk_policy import DATA_LIMIT, RECORDER_STOP
 from latency.forward_paper.ticket_closure import heartbeat_leads
 from latency.panel_progress import season_selection_counts, two_day_replay_counts
 
@@ -53,6 +54,18 @@ def db_read(path):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA query_only=ON")
     return db
+
+
+def shared_disk_sample():
+    try:
+        with closing(db_read(DATA / "disk-observations.sqlite")) as db:
+            row = db.execute("SELECT ns, allocated FROM observations ORDER BY ns DESC LIMIT 1").fetchone()
+    except sqlite3.Error:
+        return None
+    if row is None:
+        return None
+    return dict(allocated_bytes=row["allocated"], guard_bytes=RECORDER_STOP,
+                quota_bytes=DATA_LIMIT, observed_ms=row["ns"] // 1_000_000)
 
 
 def reviewed_btc_capture(operation, run_dir):
@@ -151,9 +164,12 @@ def snapshot():
         progress=None,
         withdrawn=False,
         working_between_samples=False,
+        paused_for_disk=False,
     ):
         pid = processes.get(job)
-        if phase is None:
+        if paused_for_disk:
+            phase, tone = "пауза по диску", "warn"
+        elif phase is None:
             if not pid:
                 phase, tone = "остановлена", "warn"
             elif not stamp:
@@ -166,7 +182,7 @@ def snapshot():
             phase, tone = "остановлена", "warn"
         work_state = (
             "active"
-            if tone == "ok" or (pid and working_between_samples)
+            if tone == "ok" or (pid and working_between_samples and not paused_for_disk)
             else "remaining"
         )
         if withdrawn:
@@ -733,6 +749,7 @@ def snapshot():
             if blocked
             else None,
             tone="finished" if done else "warn" if blocked else "ok",
+            paused_for_disk=phase in {"disk_guard", "disk_pause"},
         )
     fade_path = DATA / "round1_fade/status.json"
     fade = read(fade_path)
@@ -795,6 +812,7 @@ def snapshot():
     quoter = read(DATA / "rewards/quoter/status.json")
     if quoter:
         tracked.append("rewards-quoter")
+        missing_books = quoter.get("reason") == "missing_recent_book"
         add(
             "5.10",
             "Бумажные заявки на рынках с наградами",
@@ -803,6 +821,8 @@ def snapshot():
             f"Бумажный бюджет $200. Минут со сверенной лентой — {n(quoter.get('accounted'))}.",
             (quoter.get("updated_ms") or 0) / 1000,
             190,
+            phase="ждёт свежих стаканов" if missing_books else None,
+            tone="scheduled" if missing_books else "ok",
         )
     continuation = read(DATA / "rewards/quoter/capture-status.json")
     if continuation:
@@ -825,6 +845,7 @@ def snapshot():
             if waiting and processes.get("rewards-quoter-capture")
             else None,
             tone="scheduled" if waiting else "ok",
+            paused_for_disk=(continuation.get("last") or {}).get("reason") == "disk_guard",
         )
     sample = read(DATA / "rewards/quoter/sample-status.json")
     if sample:
@@ -837,6 +858,7 @@ def snapshot():
             "Используется только ответ, полученный к сроку. Опоздания остаются в журнале.",
             (sample.get("finished_ms") or 0) / 1000,
             190,
+            paused_for_disk=sample.get("status") == "disk_guard",
         )
     settlement = read(DATA / "rewards/quoter/settlements/status.json")
     if settlement:
@@ -851,6 +873,7 @@ def snapshot():
             if settlement.get("state") == "waiting"
             else settlement.get("state"),
             tone="scheduled",
+            paused_for_disk=settlement.get("state") == "disk_guard",
         )
     dated = DATA / "dated-records"
     inventory = read(dated / "catalog-status.json")
@@ -869,6 +892,7 @@ def snapshot():
             phase=("обновляет каталог" if processes.get(job) else "между проверками")
             if current else "ожидает полной проверки каталога",
             tone="ok" if current and processes.get(job) else "scheduled",
+            paused_for_disk=inventory.get("reason") == "Deferred: disk_guard",
         )
     stream = read(dated / "recorder/status.json")
     if stream:
@@ -889,6 +913,7 @@ def snapshot():
             60,
             phase=None if streaming else "ожидает записи",
             tone="ok" if streaming else "scheduled",
+            paused_for_disk=stream.get("state") == "disk_guard",
         )
     weather = read(dated / "iem/status.json")
     if weather:
@@ -904,6 +929,7 @@ def snapshot():
             900,
             phase=None if healthy else "приём отчётов приостановлен",
             tone="ok" if healthy else "scheduled",
+            paused_for_disk=weather.get("reason") == "research_disk_quota" and not healthy,
         )
     sports = DATA / "postgame"
     sport_capture = read(sports / "capture-status.json")
@@ -916,6 +942,7 @@ def snapshot():
             "Сделок в ленте — " + n(sport_capture.get("events", {}).get("last_trade_price", 0)),
             (sport_capture.get("last_data_ns") or 0) / 10**9, 90,
             phase=None if streaming else "ожидает котировок", tone="ok" if streaming else "scheduled",
+            paused_for_disk=sport_capture.get("state") == "disk_guard",
         )
     paper_health = read(sports / "paper-health.json")
     paper = read(sports / "paper-status.json")
@@ -929,6 +956,10 @@ def snapshot():
             "Два бюджета, две цены и две модели очереди. В каждом варианте отдельный счёт.",
             (paper.get("through_ns") or 0) / 10**9, 180,
             phase=None if following else "ожидает проверки записи", tone="ok" if following else "scheduled",
+            paused_for_disk=(sport_capture.get("state") == "disk_guard" and following
+                             and paper.get("last_segment") == paper_health.get("last_segment")
+                             and sport_capture.get("sealed_segments") is not None
+                             and paper.get("coverage", {}).get("segments") == sport_capture["sealed_segments"]),
         )
     comparison = DATA / "archive_compare"
     available = read(comparison / "availability.json")
@@ -963,6 +994,7 @@ def snapshot():
         total=len(tracked),
         items=items,
         dated_quota=dated_quota_status(DATA),
+        shared_disk=shared_disk_sample(),
         hourly_pool_available=(DATA / "rewards/hourly_pool_share/hourly.csv").is_file(),
         journal=JOURNAL,
         journal_entries=journal_entries(),

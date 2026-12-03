@@ -162,6 +162,7 @@ def running(stage, stamp, minutes=45):
         "failed",
         "needs_review",
         "disk_guard",
+        "disk_pause",
         "rate_limited",
         "protected_macro_window",
         "disk",
@@ -382,7 +383,7 @@ def research_progress(data, result):
             f"Минут с решением — {num(paper.get('decisions'))} · рынков в корзине — {num(paper.get('roster'))} · "
             f"минут со сверенной лентой — {num(paper.get('accounted'))}",
             stamp,
-            running(paper.get("state"), stamp, 4),
+            WAITING if paper.get("reason") == "missing_recent_book" else running(paper.get("state"), stamp, 4),
         )
     for code, key in (("B", "paper-no-temperature"), ("V", "paper-extreme-mid")):
         folder = r / "quoter/variants" / code
@@ -394,7 +395,7 @@ def research_progress(data, result):
                 f"Рынков в корзине — {num(current.get('roster'))} · минут с решением — {num(current.get('decisions'))} · "
                 f"минут со сверенной лентой — {num(current.get('accounted'))}",
                 stamp,
-                WAITING if armed else running(current.get("state"), stamp, 4),
+                WAITING if armed or current.get("reason") == "missing_recent_book" else running(current.get("state"), stamp, 4),
             )
     series = read(r / "hourly_pool_share/status.json")
     if series:

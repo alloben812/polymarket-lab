@@ -26,6 +26,31 @@ def source_row():
     )
 
 
+def test_disk_guard_uses_recorded_slots_even_with_a_running_process(source_dir, monkeypatch):
+    import json
+    import sqlite3
+    from latency.disk_policy import RECORDER_STOP
+
+    root = source_dir.parent
+    folder = root / "rewards/quoter"
+    folder.mkdir(parents=True)
+    monkeypatch.setattr(status, "jobs", lambda: {"rewards-quoter-capture": 77})
+    receipt = folder / "capture-status.json"
+    def capture_row(reason):
+        receipt.write_text(json.dumps(dict(state="recording", last=dict(reason=reason), updated_utc_s=1800)))
+        return next(row for row in status.snapshot()["items"] if row["proc"] == "PID 77")
+
+    assert status.shared_disk_sample() is None
+    with sqlite3.connect(root / "disk-observations.sqlite") as db:
+        db.execute("CREATE TABLE observations(ns INTEGER PRIMARY KEY, allocated INTEGER)")
+        db.executemany("INSERT INTO observations VALUES(?,?)", [(1_000_000, RECORDER_STOP-1), (2_000_000, RECORDER_STOP)])
+    sample = status.shared_disk_sample()
+    assert sample["allocated_bytes"] == sample["guard_bytes"] and sample["observed_ms"] == 2
+    blocked = capture_row("disk_guard")
+    assert (blocked["work_state"], blocked["state"]) == ("remaining", "пауза по диску")
+    assert capture_row(None)["work_state"] == "active"
+
+
 def test_interval_rotation(source_dir):
     assert source_row()["state"] == "пока нет данных"
     previous = source_dir / "1180000"

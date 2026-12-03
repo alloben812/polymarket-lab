@@ -309,6 +309,54 @@ def local_basket(root, now):
         db.close()
 
 
+def last_stale_snapshot(root, now):
+    """Find the last finished scan even after the recorder replaces its status with a gap."""
+
+    def completed(receipt):
+        if not isinstance(receipt, dict):
+            return None
+        stamp, minute = receipt.get("finished_ms"), receipt.get("minute")
+        if (
+            type(stamp) is int
+            and type(minute) is int
+            and 0 <= minute <= now // MINUTE
+            and 0 < stamp < now - MAX_BOOK_AGE_MS
+        ):
+            return minute, stamp
+        return None
+
+    last = None
+    for status in (root / "status.json", root / "quoter/capture-status.json"):
+        try:
+            payload = json.loads(status.read_bytes())
+            candidate = (
+                completed(payload.get("last")) if isinstance(payload, dict) else None
+            )
+        except INPUT_ERRORS:
+            continue
+        if candidate and (last is None or candidate > last):
+            last = candidate
+
+    # A failed slot has a receipt but no sealed book. Inspect filenames before reading receipts.
+    lower = last[0] if last else -1
+    minutes = []
+    for path in (root / "minutes").glob("*.jsonl.zst"):
+        name = path.name.removesuffix(".jsonl.zst")
+        if name.isascii() and name.isdecimal():
+            minute = int(name)
+            if lower < minute <= now // MINUTE:
+                minutes.append(minute)
+    for minute in sorted(minutes, reverse=True):
+        try:
+            receipt = json.loads((root / "slots" / f"{minute}.json").read_bytes())
+            candidate = completed(receipt)
+        except INPUT_ERRORS:
+            continue
+        if candidate and candidate[0] == minute:
+            return candidate
+    return last
+
+
 def build_candidates(root: Path, now_ms=None):
     """Build JSON-ready reward_candidates with one read-only C-12 snapshot and one C-13 DB transaction."""
     root = Path(root)
@@ -419,23 +467,9 @@ def build_candidates(root: Path, now_ms=None):
             markets, ranked, ranked_open, names = {}, [], [], {}
             continue
     if out["snapshot_state"] == "missing":
-        last = []
-        for status in (root / "status.json", root / "quoter" / "capture-status.json"):
-            try:
-                receipt = json.loads(status.read_bytes()).get("last") or {}
-                stamp = receipt.get("finished_ms")
-                minute = receipt.get("minute")
-                if (
-                    type(stamp) is int
-                    and type(minute) is int
-                    and 0 < stamp <= now
-                    and now - stamp > MAX_BOOK_AGE_MS
-                ):
-                    last.append((stamp, minute))
-            except INPUT_ERRORS:
-                continue
+        last = last_stale_snapshot(root, now)
         if last:
-            stamp, minute = max(last)
+            minute, stamp = last
             out.update(
                 snapshot_state="stale_or_previous_day",
                 snapshot_minute_utc=utc(minute * MINUTE),

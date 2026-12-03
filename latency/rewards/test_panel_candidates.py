@@ -178,6 +178,32 @@ def test_unknown_stale_and_unavailable_data_never_become_zero(tmp_path):
     )
 
 
+def test_disk_pause_preserves_last_sealed_continuation_timestamp(tmp_path):
+    root = shell(tmp_path)
+    seal(root, T)
+    seal(root, T + 2)
+    seal(root, T + 20)
+    now = (T + 10) * MINUTE
+    (root / "status.json").write_text(
+        json.dumps({"last": {"minute": T, "finished_ms": T * MINUTE + 55000}})
+    )
+    (root / "quoter/capture-status.json").write_text(
+        json.dumps({"last": {"minute": T + 9, "reason": "disk_guard"}})
+    )
+    receipt = json.loads((root / "slots" / f"{T + 2}.json").read_bytes())
+    (root / "minutes" / f"{T + 3}.jsonl.zst").touch()
+    (root / "slots" / f"{T + 3}.json").write_text(
+        json.dumps(dict(minute=T + 3, finished_ms=now + 1))
+    )
+    (root / "minutes" / f"{T + 4}.jsonl.zst.open").touch()
+    result = build_candidates(root, now)
+    assert result["snapshot_state"] == "stale_or_previous_day"
+    assert result["snapshot_minute_utc"] == utc((T + 2) * MINUTE)
+    assert result["snapshot_completed_utc"] == utc(receipt["finished_ms"])
+    assert result["top20"] == [] and result["rankable_markets"] is None
+    assert result["summary"]["zero_pool_usd_day"] is None
+
+
 def test_zero_pool_filters_and_date_are_independent_of_reported_activity(tmp_path):
     from .panel_candidates import market_state, rank_and_summary, display_row
 

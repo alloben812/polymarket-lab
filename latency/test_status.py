@@ -49,6 +49,9 @@ def test_disk_guard_uses_recorded_slots_even_with_a_running_process(source_dir, 
     blocked = capture_row("disk_guard")
     assert (blocked["work_state"], blocked["state"]) == ("remaining", "пауза по диску")
     assert capture_row(None)["work_state"] == "active"
+    (folder / "sample-status.json").write_text('{"status":"empty_roster","attempted":false}')
+    sample_row = next(row for row in status.snapshot()["items"] if "30-й секунде" in row["name"])
+    assert (sample_row["work_state"], sample_row["state"]) == ("remaining", "ждёт рынков для проверки")
 
 
 def test_interval_rotation(source_dir):

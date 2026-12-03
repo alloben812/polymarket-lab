@@ -850,6 +850,8 @@ def snapshot():
     sample = read(DATA / "rewards/quoter/sample-status.json")
     if sample:
         tracked.append("rewards-quoter-sample")
+        waiting_phase = {"empty_roster": "ждёт рынков для проверки",
+                         "no_decision": "ждёт решения"}.get(sample.get("status"))
         add(
             "5.10",
             "Стаканы выбранных рынков к 30-й секунде",
@@ -858,6 +860,7 @@ def snapshot():
             "Используется только ответ, полученный к сроку. Опоздания остаются в журнале.",
             (sample.get("finished_ms") or 0) / 1000,
             190,
+            phase=waiting_phase, tone="scheduled" if waiting_phase else "ok",
             paused_for_disk=sample.get("status") == "disk_guard",
         )
     settlement = read(DATA / "rewards/quoter/settlements/status.json")

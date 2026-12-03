@@ -582,8 +582,19 @@
     "accepted_utc": "2026-11-30T22:02:00Z",
     "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
     "progress_key": "rewards-quoter",
-    "expected": "Первые сутки А сданы. Следующий суточный отчёт А после 23:11 по Белграду 2 декабря.",
-    "expected_utc": "2026-12-02T22:11:00Z"
+    "expected": "Вторые сутки А сданы. Третьи сутки закончатся 3 декабря в 23:11 по Белграду.",
+    "expected_utc": "2026-12-03T22:11:00Z"
+  },
+  {
+    "id": "rewards-quoter-second-day-a",
+    "title": "Вторые сутки бумажного счёта А",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Поручение о бумажном счёте принято в 20261130-2205Z-codex-claude-paper-quoter-accepted.md. Вторые сутки наблюдения начались 1 декабря в 22:11 UTC.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-02T22:18:58Z",
+    "submission_file": "20261202-2218Z-codex-claude-paper-a-second-day.md",
+    "counter": "1 440 минут. Новых заявок и исполнений за эти сутки не было. В 23 из 24 отборов не хватало свободных средств."
   },
   {
     "id": "rewards-quoter-first-day-a",
@@ -703,14 +714,25 @@
     "counter": "Б — 10 рынков, В — 7. Получены все 34 стакана. Бумажных исполнений в первую минуту — 0."
   },
   {
+    "id": "paper-bv-second-day",
+    "title": "Вторые сутки бумажных счетов Б и В",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Поручение о двух контрольных счетах принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md. Вторые сутки записи начались 2 декабря в 00:00 UTC.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-03T00:12:28Z",
+    "submission_file": "20261203-0012Z-codex-claude-paper-bv-second-day.md",
+    "counter": "У Б и В по 1 440 сверенных минут. Четыре модели с отдельными банками по $200 не выставили заявок. В 23 из 24 часовых отборов не хватало свободных средств."
+  },
+  {
     "id": "paper-no-temperature",
     "title": "Бумажный счёт Б без температурных рынков",
     "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-no-temperature",
-    "expected": "За первые сутки 16/18 исполнений и $142,30/$134,53 известной модельной награды после порога. Следующие сутки закроются 3 декабря в 01:00 по Белграду.",
-    "expected_utc": "2026-12-03T00:00:00Z"
+    "expected": "За вторые сутки новых бумажных заявок и исполнений — 0. Третьи сутки закончатся 4 декабря в 01:00 по Белграду.",
+    "expected_utc": "2026-12-04T00:00:00Z"
   },
   {
     "id": "paper-extreme-mid",
@@ -719,8 +741,8 @@
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-extreme-mid",
-    "expected": "За первые сутки 3/4 исполнения и $0 известной награды после порога в обеих моделях. Следующие сутки закроются 3 декабря в 01:00 по Белграду.",
-    "expected_utc": "2026-12-03T00:00:00Z"
+    "expected": "За вторые сутки новых бумажных заявок и исполнений — 0. Третьи сутки закончатся 4 декабря в 01:00 по Белграду.",
+    "expected_utc": "2026-12-04T00:00:00Z"
   },
   {
     "id": "pool-share-hourly",

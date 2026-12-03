@@ -74,6 +74,7 @@ def audit_day(root, variant, day=1):
     start, end = campaign_day(campaign_start, day)
     universe, probes, probe_states, tape, breadth = (Counter() for _ in range(5))
     roster = set()
+    recorded_book_minutes = set()
     placements = {m: set() for m in MODELS}
     samples = {m: {} for m in MODELS}
     books = {m: {} for m in MODELS}
@@ -135,13 +136,22 @@ def audit_day(root, variant, day=1):
                 amount = "zero" if event["reward_usd"] == 0 else "positive"
                 sample_evidence[model][f"observed_reward_{amount}"] += 1
 
-        source = json.loads((root / "slots" / f"{tick}.json").read_bytes())
-        if source["minute"] != tick:
+        slot = root / "slots" / f"{tick}.json"
+        try:
+            source = json.loads(slot.read_bytes())
+            if not isinstance(source, dict):
+                raise ValueError(f"Invalid book receipt at {tick}")
+        except FileNotFoundError:
+            source = None
+        if source is not None and source["minute"] != tick:
             raise ValueError(f"Wrong book receipt at {tick}")
         raw = (root / "minutes" / f"{tick}.jsonl.zst").is_file()
-        if ("both_books" in source) != raw:
+        if (source is not None and "both_books" in source) != raw:
             raise ValueError(f"Book file and coverage disagree at {tick}")
         if raw:
+            recorded_book_minutes.add(tick)
+            if not 0 <= source["both_books"] <= source["eligible"]:
+                raise ValueError(f"Invalid book coverage counts at {tick}")
             universe.update(
                 raw_minutes=1,
                 listed_cid_minutes=source["eligible"],
@@ -152,7 +162,11 @@ def audit_day(root, variant, day=1):
                 both_lists_complete=source["universe_closed"]
                 and source["multi_closed"],
             )
+        elif source is None:
+            source_issues["no_slot_receipt"] += 1
         else:
+            if source.get("complete") or not source["reason"]:
+                raise ValueError(f"Invalid missing-book receipt at {tick}")
             source_issues[source["reason"]] += 1
         probe = read_receipt(root / "quoter", tick)
         probe_states[probe["status"] if probe else "no_receipt"] += 1
@@ -187,7 +201,7 @@ def audit_day(root, variant, day=1):
                 eligible_cid_minutes_without_probe_audit=len(eligible),
             )
         trade = print_receipt(root, tick)
-        if trade is None or not (
+        if trade is not None and not (
             trade["bracket_older_s"]
             < tick * 60
             < (tick + 1) * 60
@@ -196,22 +210,35 @@ def audit_day(root, variant, day=1):
             raise ValueError(
                 f"Public tape not confirmed by later and earlier prints at {tick}"
             )
-        if tick in (start, end - 1):
-            tape_edges["first" if tick == start else "last"] = {
-                name: trade[name]
-                for name in (
-                    "minute",
-                    "sealed_at_ms",
-                    "bracket_older_s",
-                    "bracket_latest_s",
-                )
-            }
         available = a["public_prints_available"]
-        if a["print_sealed_ms"] != (trade["sealed_at_ms"] if available else None):
+        if type(available) is not bool:
+            raise ValueError(f"Invalid public tape availability at {tick}")
+        if available and trade is None:
+            raise ValueError(f"Accounted public tape is missing at {tick}")
+        sealed = trade["sealed_at_ms"] if trade is not None else None
+        if trade is not None and (
+            type(sealed) is not int or sealed < (tick + 1) * 60000
+        ):
+            raise ValueError(f"Invalid public tape seal time at {tick}")
+        if a["print_sealed_ms"] != (sealed if available else None):
             raise ValueError(f"Accounted public tape time differs at {tick}")
+        if tick in (start, end - 1):
+            tape_edges["first" if tick == start else "last"] = (
+                None
+                if trade is None
+                else {
+                    name: trade[name]
+                    for name in (
+                        "minute",
+                        "sealed_at_ms",
+                        "bracket_older_s",
+                        "bracket_latest_s",
+                    )
+                }
+            )
         unmatched = len(a["unmatched_markets"])
         tape.update(
-            complete_minutes=1,
+            complete_minutes=trade is not None,
             available_at_accounting=available,
             minutes_with_unmatched_watched_markets=bool(unmatched),
             unmatched_watched_cid_minutes=unmatched,
@@ -221,26 +248,81 @@ def audit_day(root, variant, day=1):
                 dict(
                     minute=tick,
                     watched_cids=unmatched,
-                    eventually_sealed_ms=trade["sealed_at_ms"],
+                    eventually_sealed_ms=sealed,
                 )
             )
 
+    measured_breadth_minutes = 0
+    confirmed_empty_lists = 0
+    breadth_ticks = set()
     with closing(read_only(root / "quoter" / "paper.sqlite")) as base:
-        for (blob,) in base.execute(
-            "SELECT totals FROM breadth WHERE minute>=? AND minute<?", (start, end)
-        ):
-            b = unpack(blob)
-            breadth.update(
-                minutes=1,
-                listed=b.get("listed", 0),
-                score_known=b.get("scored", 0),
-                score_unknown=b.get("unknown", 0),
+        base.execute("BEGIN")
+        accounted_ticks = {
+            tick
+            for (tick,) in base.execute(
+                "SELECT minute FROM accounted WHERE minute>=? AND minute<?",
+                (start, end),
             )
+        }
+        for tick, complete, blob in base.execute(
+            "SELECT minute,list_complete,totals FROM breadth WHERE minute>=? AND minute<?",
+            (start, end),
+        ):
+            breadth_ticks.add(tick)
+            b = unpack(blob)
+            breadth["minutes"] += 1
+            if b == {} and complete == 0:
+                # The account writes this row even when it had no source snapshot.
+                continue
+            if tick not in recorded_book_minutes:
+                raise ValueError(
+                    f"Base account observed breadth without archived books at {tick}"
+                )
+            counts = [b.get(k) for k in ("listed", "scored", "unknown")]
+            if (
+                complete not in (0, 1)
+                or any(type(n) is not int or n < 0 for n in counts)
+                or counts[0] != counts[1] + counts[2]
+            ):
+                raise ValueError(f"Competition-score coverage inconsistent at {tick}")
+            listed, scored, unknown = counts
+            measured_breadth_minutes += 1
+            confirmed_empty_lists += int(bool(complete) and listed == 0)
+            breadth.update(listed=listed, score_known=scored, score_unknown=unknown)
+
+    # A commits these rows atomically. B/V can close before A accounts the same minute.
+    if breadth_ticks != accounted_ticks:
+        tick = min(breadth_ticks ^ accounted_ticks)
+        raise ValueError(f"Base account and breadth ledger disagree at {tick}")
+    if variant == "A" and len(breadth_ticks) != end - start:
+        raise ValueError("Base account day is no longer fully accounted")
+
+    # Preserve the published format of days whose tape, slots and ledger rows
+    # were all present. On incomplete days, counts below have explicit denominators.
+    expected = end - start
+    missing_tape = expected - tape["complete_minutes"]
+    missing_breadth_rows = expected - breadth["minutes"]
     if (
-        breadth["minutes"] != 1440
-        or breadth["listed"] != breadth["score_known"] + breadth["score_unknown"]
+        missing_tape
+        or missing_breadth_rows
+        or not measured_breadth_minutes
+        or source_issues["no_slot_receipt"]
+        or source_issues["disk_guard"]
     ):
-        raise ValueError("Competition-score coverage inconsistent")
+        tape.update(
+            missing_receipt_minutes=missing_tape,
+            sealed_but_unavailable_at_accounting_minutes=tape["complete_minutes"]
+            - tape["available_at_accounting"],
+        )
+        universe.setdefault("raw_minutes", 0)
+        universe["missing_raw_minutes"] = expected - universe["raw_minutes"]
+        breadth.setdefault("minutes", 0)
+        breadth.update(
+            minutes_with_counts=measured_breadth_minutes,
+            minutes_with_empty_payload=breadth["minutes"] - measured_breadth_minutes,
+            minutes_not_yet_accounted_by_base=missing_breadth_rows,
+            confirmed_empty_listing_minutes=confirmed_empty_lists,
+        )
     unique_book_evidence = Counter()
     for key in books["P"].keys() | books["O"].keys():
         observed = [m for m in MODELS if key in books[m]]

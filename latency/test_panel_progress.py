@@ -18,6 +18,16 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert not path.exists()
 
 
+def test_source_recording_distinguishes_disk_pause_from_empty_selection(tmp_path):
+    status = tmp_path / "sources/worker-status.json"
+    write(status, state="disk_guard", at=1)
+    paused = progress(tmp_path)["source-recording"]
+    assert paused["state"] == WAITING
+    assert "на паузе по диску" in paused["counter"] and "неизвестно" in paused["counter"]
+    write(status, state="no_targets", at=2, markets=0, families={})
+    assert progress(tmp_path)["source-recording"]["counter"] == "0 рынков · 0 семейств"
+
+
 def test_macro_filter_uses_only_the_current_releases_tape(tmp_path, monkeypatch):
     from latency import panel_progress
 

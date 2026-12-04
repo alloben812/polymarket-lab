@@ -570,8 +570,13 @@ def earlier_progress(data, result):
                 default=None,
             )
             latest = mtime_or_none(last / "book.jsonl.gz") if last else None
+        families = worker.get("families")
+        family_count = len(families) if isinstance(families, dict) else None
+        counter = f"{num(worker.get('markets'))} рынков · {num(family_count)} семейств"
+        if worker.get("state") == "disk_guard":
+            counter = "Запись на паузе по диску. Число доступных рынков неизвестно."
         result["source-recording"] = item(
-            f"{num(worker.get('markets'))} рынков · {num(len(worker.get('families', {})))} семейств",
+            counter,
             latest,
             running(worker.get("state"), latest, 15),
         )

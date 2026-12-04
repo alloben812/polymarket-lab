@@ -1,5 +1,18 @@
 # Занятость США, 4 декабря 2026 года
 
+## Расчёт Polymarket
+
+В 19:30:00.353 UTC, через шесть часов после назначенного времени релиза, Mac получил подтверждение расчёта всех 16 рынков. Выиграли «менее 25 тыс. новых рабочих мест» (ID 6937523) и «безработица 4,0%» (ID 6937478). В 14:30 UTC подтверждения ещё не было. Эти отметки ограничивают время наблюдения расчёта. Точное число новых рабочих мест из пороговой корзины определить нельзя. [Снимки обеих групп Gamma](employment-settlement-20261204.json)
+
+| Победившая корзина | Первое изменение цены продажи YES, $, задержка Mac / биржи | Первая покупка YES, доли × $, задержка Mac / биржи | Покупки YES по прежней цене или дешевле за 10 с |
+|---|---|---|---|
+| Менее 25 тыс. рабочих мест | 0,76 → 0,77 за 109 / 154 мс | 841,53 × 0,94 через 2 250 / 2 313 мс | 0 |
+| Безработица 4,0% | 0,70 → 0,69 за 472 / 528 мс | 1 583,38 × 0,93 через 3 515 / 3 561 мс | 40 долей по 0,67, всего 26,80 доллара |
+
+Покупку 40 долей Mac увидел через 3,517 с после T. На бирже она отмечена через 3,569 с. В обеих победивших корзинах за первые 10 секунд покупок YES точно по прежней цене и эквивалентных продаж NO по прежней цене или лучше было ноль. Публикация BLS в момент решения осталась неизмеренной, а доступность этих 40 долей для нашей заявки неизвестна. Заработок по стратегии не подтверждён. [Первичный отчёт, сохранённый до расчёта](https://github.com/alloben812/polymarket-lab/blob/af266c832f085277e0f438e13d25249a9d1f3888/latency/observations/employment-20261204-combined.md) · [Отчёт наблюдателя с подтверждёнными исходами](employment.md)
+
+## Наблюдение в момент релиза
+
 **Успеть прочитать число до движения рынка на этом релизе не удалось проверить.** В независимом окне Claude-local единственный запрос к официальному API ушёл в 13:29:57.010 UTC. В 13:29:57.697 пришёл HTTP 503. По согласованному правилу сбор остановился. Ни прежнее, ни новое значение рядов занятости и безработицы получено не было. Относительно назначенного времени T = 13:30:00 UTC отказ получен за 2,303 с. Когда стали доступны ноябрьские числа, неизвестно. Оценка часов Mac относительно заголовка Date в ответе ведомства от −990 до +697 мс. [Независимая квитанция источника](https://github.com/alloben812/polymarket-lab/blob/da81ba3bc80fe29e8f6e8ddc8a6b92d1c0579dc4/journal/20261204-1330Z-claude-local-claude-employment-api-timing-20261204.md).
 
 За первые десять секунд в **каждой из 16 корзин** зарегистрировано **0 долей** по прежней лучшей цене продажи YES, включая эквивалентные продажи NO. При более широком условии «покупка YES дешевле $0,95» в группе рабочих мест прошло одно сообщение на 841,53 доли (менее 25 тыс.), в группе безработицы — три сообщения на 1 659,38 доли (4,0%). В обеих группах эквивалентных продаж NO дешевле этого порога не наблюдалось. На момент первой проверки в 13:35:02 UTC биржа ещё не рассчитала эти события. Без независимого значения принять решение о покупке из этих данных было невозможно.
@@ -61,4 +74,53 @@
 set -o pipefail
 latency/.venv/bin/python -m latency.market_old_quotes latency/data/employment/attempt-1796390865148242000 | cmp - latency/observations/employment-old-quotes-20261204.json
 latency/.venv/bin/python -m latency.market_report latency/data/employment/result.json
+```
+
+Следующая команда проверяет терминальные цены и идентификаторы рынков по сохранённым данным Gamma. Для обеих выигравших корзин она выводит покупки YES и эквивалентные продажи NO по цене не выше прежнего предложения YES. В последней строке указаны ID рынка, сторона, цена в пересчёте на YES, размер и обе задержки в миллисекундах.
+
+```sh
+latency/.venv/bin/python - <<'PY'
+import json
+from decimal import Decimal
+from pathlib import Path
+from latency.market_report import gamma_winner
+
+base = Path("latency")
+receipt = json.loads((base / "observations/employment-settlement-20261204.json").read_text())
+mapping = json.loads((base / "mapping/employment.json").read_text())
+attempt = base / "data/employment/attempt-1796390865148242000"
+summary = json.loads((attempt / "summary.json").read_text())
+at = summary["release_ms"]
+selected = {}
+for group in mapping["events"]:
+    snapshot = receipt["settlements"][group["slug"]]
+    winner = gamma_winner(group, snapshot)
+    assert winner is not None
+    row = next(m for m in group["markets"] if m["market_id"] == winner)
+    ask = Decimal(summary["tokens"][row["yes_token"]]["baseline"]["ask"]["price"])
+    selected[row["yes_token"]] = (winner, "BUY", ask)
+    selected[row["no_token"]] = (winner, "SELL", ask)
+    print(winner, row["label"], "closed", sum(m["closed"] for m in snapshot["markets"]))
+
+with (attempt / "market.jsonl").open() as source:
+    for line in source:
+        frame = json.loads(line)
+        for event in frame.get("events", []):
+            if event.get("event_type") != "last_trade_price" or event["asset_id"] not in selected:
+                continue
+            winner, side, ask = selected[event["asset_id"]]
+            delta = int(event["timestamp"]) - at
+            if not 0 <= delta < 10000 or frame["received_ms"] < at or event.get("side") != side:
+                continue
+            price = Decimal(event["price"])
+            equivalent = price if side == "BUY" else 1 - price
+            if equivalent <= ask:
+                print(winner, side, equivalent, event["size"], frame["received_ms"] - at, delta)
+PY
+```
+
+```text
+6937523 <25k closed 7
+6937478 4.0% closed 9
+6937478 BUY 0.67 40 3517 3569
 ```

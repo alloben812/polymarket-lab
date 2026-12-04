@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 from datetime import UTC, datetime
 from latency.panel_progress import ACTIVE, DONE, WAITING, progress
@@ -15,6 +16,33 @@ def test_empty_directory_has_no_side_effects(tmp_path):
     assert "receipt" in rows and "rewards" in rows
     assert all(r["last_data_utc"] is None for r in rows.values())
     assert not path.exists()
+
+
+def test_macro_filter_uses_only_the_current_releases_tape(tmp_path, monkeypatch):
+    from latency import panel_progress
+
+    data = tmp_path / "data"
+    release = datetime(2026, 12, 4, 13, 30, tzinfo=UTC).timestamp()
+    write(tmp_path / "calendar.json", events=[
+        dict(id="employment", at="2026-12-04T13:30:00Z", sides=["market"]),
+        dict(id="fomc", at="2026-12-09T19:00:00Z", sides=["market"]),
+    ])
+    monkeypatch.setattr(panel_progress.time, "time", lambda: release)
+    def states():
+        rows = progress(data)
+        return rows["macro-employment"]["state"], rows["macro-fomc"]["state"]
+
+    assert states() == (WAITING, WAITING)
+    tape = data / "employment/attempt-1/market.jsonl"
+    tape.parent.mkdir(parents=True)
+    tape.write_text('{}\n')
+    os.utime(tape, (release, release))
+    assert states() == (ACTIVE, WAITING)
+    monkeypatch.setattr(panel_progress.time, "time", lambda: release + 31)
+    assert states() == (WAITING, WAITING)
+    monkeypatch.setattr(panel_progress.time, "time", lambda: release + 300)
+    write(data / "employment/result.json", reported_at="2026-12-04T13:35:00Z")
+    assert states() == (WAITING, WAITING)
 
 
 def test_spotify_horizon_uses_latest_valid_books_and_withholds_stale_dates(tmp_path, monkeypatch):

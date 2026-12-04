@@ -11,11 +11,12 @@ import time
 from latency.dated_records import MACRO_GUARD_SAFETY_SECONDS
 from latency.dated_records.quota import status as dated_quota_status
 from latency.forward_paper.ticket_closure import heartbeat_leads
+from latency.market_capture import PRE_MS, POST_MS
 from latency.tape_sweep import fetch as macro_schedule
 
 TAKEN, ACTIVE, WAITING, DONE = "взята", "идёт", "ждёт данных", "сдана"
 KEYS = """interim final full-tapes second-table rewards lead3-rerun season stale stop-tickets causal-full
-panel-2122 macro release-maps source-census source-recording forward-recording archive-compare retention
+panel-2122 macro macro-employment macro-fomc macro-cpi release-maps source-census source-recording forward-recording archive-compare retention
 nhl-recording nhl-replay external-btc independent-audit nonus-audit lead3-archive disk receipt
 signal-buyers signal-audit signal-prize signal-participants rewards-quoter round1-fade
 paper-no-temperature paper-extreme-mid pool-share-hourly dated-precip dated-lists dated-quota
@@ -512,6 +513,28 @@ def earlier_progress(data, result):
             None,
             WAITING,
         )
+    for event in calendar.get("events", []):
+        key = "macro-" + str(event.get("id"))
+        at = utc(event.get("at"))
+        if key not in result or event.get("sides") != ["market"] or not at:
+            continue
+        release = datetime.fromisoformat(at).timestamp()
+        current = time.time()
+        folder = data / event["id"]
+        if current < release - PRE_MS / 1000:
+            result[key] = item(f"Ожидает релиза {at}", state=WAITING)
+        elif current < release + POST_MS / 1000:
+            # Inspect metadata only. Each release owns its own attempts.
+            stamps = [modified(path) for path in folder.glob("attempt-*/market.jsonl")]
+            stamp = max(filter(None, stamps), default=None)
+            if stamp and 0 <= current - datetime.fromisoformat(stamp).timestamp() < 30:
+                result[key] = item("Обновляется файл записи этого релиза", stamp, ACTIVE)
+            else:
+                result[key] = item("Окно открыто, свежая запись пока не подтверждена", stamp, WAITING)
+        else:
+            stamp = mtime_or_none(folder / "result.json")
+            text = "Замер записан, ожидает отчёта" if stamp else "Окно закончилось, ожидает результата записи"
+            result[key] = item(text, stamp, WAITING)
     maps = [p for p in (repo / "mapping").glob("*.json")]
     if maps:
         inspected = [read(p).get("inspected_utc") for p in maps]

@@ -307,31 +307,51 @@ def test_remaining_counts_waiting_tasks_and_services():
         const {chromium} = require(process.env.PMLAB_TEST_PLAYWRIGHT);
         const assert = require('node:assert/strict');
         const data = {
-            checked: '04:00', running: 1, total: 3,
+            checked: '04:00', running: 1, total: 11,
             coordinator: {tasks: [{state:'идёт'}], backlog: [{state:'в очереди'}],
                 plan_backlog: [{state:'по плану'}]},
-            items: [{work_state:'remaining'}, {work_state:'active'}, {work_state:'done'}]
+            items: [...Array.from({length:9}, (_,i) => ({name:'Служба '+i, work_state:'remaining'})),
+                {work_state:'active'}, {work_state:'done'}]
         };
+        async function assertOnScreen(page, selector) {
+            const visible = await page.locator(selector).first().evaluate(el => {
+                const box = el.getBoundingClientRect();
+                const hit = document.elementFromPoint(box.left + 2, box.top + 4);
+                return el.contains(hit) && box.bottom <= innerHeight;
+            });
+            assert.ok(visible, selector + ' outside the visible results');
+        }
         (async () => {
             const browser = await chromium.launch({executablePath:process.env.PMLAB_TEST_CHROMIUM});
             try {
                 const page = await browser.newPage({viewport:{width:320,height:568}});
                 await page.route('http://localhost/status.json', route => route.fulfill({json:data}));
-                await page.route('http://localhost/', route => route.fulfill({
+                await page.route(url => url.pathname === '/', route => route.fulfill({
                     path:process.argv[1], contentType:'text/html'
                 }));
                 await page.goto('http://localhost/');
                 await page.waitForSelector('.service-row');
                 assert.equal(await page.locator('#filter-hint').isVisible(), false);
+                await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
                 await page.locator('label:has(#filter-remaining)').click();
-                assert.equal(await page.locator('#remaining-count').textContent(), ' · 3');
+                await assertOnScreen(page, '.task-title h3');
+                assert.equal(await page.locator('#remaining-count').textContent(), ' · 11');
                 assert.equal(await page.locator('.task-row').count(), 2);
-                assert.equal(await page.locator('.service-row').count(), 1);
-                for (const [label, target] of [['Поручения · 2','#coord-title'],['Процессы · 1','#services']]) {
+                assert.equal(await page.locator('.service-row').count(), 9);
+                for (const [label, target] of [['Поручения · 2','#coord-title'],['Процессы · 9','#services']]) {
                     await page.getByRole('link', {name:label,exact:true}).click();
                     assert.equal(new URL(page.url()).hash, target);
                     assert.equal(new URL(page.url()).searchParams.get('view'), 'remaining');
                 }
+                await page.reload();
+                await page.waitForSelector('.service-row');
+                await assertOnScreen(page, '.service-row .name');
+                await page.locator('label:has(#filter-remaining)').click();
+                await assertOnScreen(page, '.task-title h3');
+                assert.equal(new URL(page.url()).hash, '');
+                await page.reload();
+                await page.waitForSelector('.task-row');
+                await assertOnScreen(page, '.task-title h3');
             } finally { await browser.close(); }
         })().catch(error => { console.error(error); process.exitCode = 1; });
     """

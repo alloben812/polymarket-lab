@@ -289,13 +289,34 @@
       byId('filter-hint').hidden = view !== 'remaining';
       renderLists();
     }
+    function revealRemaining() {
+      if (!snapshot || view !== 'remaining') return;
+      const task = document.querySelector('#coord-list .task-title');
+      const service = document.querySelector('#rows .service-row .name');
+      const showServices = location.hash === '#services' || (!task && service && !location.hash);
+      const heading = byId(showServices ? 'services' : 'coord-title');
+      const first = (showServices ? service : task || document.querySelector('#coord-list .coord-empty')) || heading;
+      const top = byId('work-filter').getBoundingClientRect().height + 8;
+      const row = first.getBoundingClientRect(), section = heading.getBoundingClientRect();
+      if (section.top >= top && row.bottom <= innerHeight && section.top < innerHeight) return;
+      const start = row.bottom - section.top <= innerHeight - top ? section.top : row.top;
+      window.scrollBy(0, start - top);
+    }
+    byId('filter-remaining').addEventListener('click', () => {
+      if (view === 'remaining') {
+        if (location.hash) history.replaceState(null,'',location.pathname + location.search);
+        revealRemaining();
+      }
+    });
     byId('work-filter').addEventListener('change', event => {
       if (!views.has(event.target.value)) return;
       const url = new URL(window.location.href);
+      if (event.target.value === 'remaining') url.hash = '';
       if (event.target.value === 'all') url.searchParams.delete('view');
       else url.searchParams.set('view',event.target.value);
       window.history.replaceState(null,'',url);
       syncView();
+      revealRemaining();
     });
     window.addEventListener('popstate',syncView);
     syncView();
@@ -335,7 +356,9 @@
           return link;
         });
         byId('notes').replaceChildren(...notes);
-        byId('error').hidden = true; received = true;
+        byId('error').hidden = true;
+        if (!received) revealRemaining();
+        received = true;
       } catch {
         if (!snapshot) showCoordinator(null);
         byId('error').textContent = received ? 'Связь с Mac прервана. На экране последнее полученное состояние.' : 'Страница пока не получила данные с Mac. Повторная проверка запустится автоматически.';

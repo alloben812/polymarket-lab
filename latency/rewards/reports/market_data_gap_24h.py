@@ -1,0 +1,255 @@
+"""Audit the first 24-hour C13 public-tape or book gap, with an explicit ledger cutoff.
+
+From the Mac checkout, after each physical window has ended:
+    latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h tape --ledger-end 2026-12-04T03:05Z
+    latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h books --ledger-end 2026-12-04T03:08Z
+
+The ledger end is exclusive. It can be advanced to the window end once all accounts
+have the last row. Reads original receipt files and read-only SQLite databases.
+"""
+
+import argparse
+from collections import Counter
+from contextlib import closing
+from datetime import UTC, datetime
+import hashlib
+import json
+import time
+
+from latency.book_gate.part_b_net import transfer_lock
+from latency.rewards.age_spread import read_only
+from latency.rewards.quoter_account import print_receipt
+from latency.rewards.quoter_receipt import HOME, account_home, unpack
+from latency.rewards.window_coverage import minute
+from latency.run import DATA
+
+START = {
+    "tape": minute("2026-12-03T03:24Z"),
+    "books": minute("2026-12-03T03:28Z"),
+}
+DAY = 1440
+BALANCES = ("free_usd", "locked_usd", "inventory_cost_usd")
+
+
+def utc(tick):
+    return datetime.fromtimestamp(tick * 60, UTC).strftime("%Y-%m-%dT%H:%MZ")
+
+
+def file_digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def read_slot(root, tick):
+    path = root / "slots" / f"{tick}.json"
+    if not path.exists():
+        return None
+    record = json.loads(path.read_bytes())
+    if record["minute"] != tick:
+        raise ValueError(f"Wrong book receipt minute in {path}")
+    return record
+
+
+def confirmed_tape(root, tick):
+    receipt = print_receipt(root, tick)
+    if receipt is not None and not (
+        receipt["sealed_at_ms"] >= (tick + 1) * 60000
+        and receipt["bracket_older_s"] < tick * 60
+        and receipt["bracket_latest_s"] >= (tick + 1) * 60
+    ):
+        raise ValueError(f"Tape not bracketed and sealed at {utc(tick)}")
+    return receipt
+
+
+def physical_evidence(root, kind, start, end):
+    books = root / "minutes"
+    prior = start - 1
+    if kind == "tape":
+        previous = confirmed_tape(root, prior)
+        if previous is None:
+            raise ValueError(
+                "Expected a complete tape receipt immediately before the window"
+            )
+        path = root / "trades" / f"{prior}.json.zst"
+        predecessor = {"sealed_at_ms": previous["sealed_at_ms"]}
+    else:
+        previous = read_slot(root, prior)
+        if not previous or not previous.get("both_books"):
+            raise ValueError("Expected paired books immediately before the window")
+        path = books / f"{prior}.jsonl.zst"
+        predecessor = {
+            k: previous[k]
+            for k in ("both_books", "eligible", "complete", "finished_ms")
+        }
+    predecessor.update(minute=utc(prior), sha256=file_digest(path))
+
+    tape_count = book_count = paired = 0
+    absent_book_reasons = Counter()
+    recent_books = []
+    for tick in range(start, end):
+        if confirmed_tape(root, tick) is not None:
+            tape_count += 1
+        slot = read_slot(root, tick)
+        present = (books / f"{tick}.jsonl.zst").is_file()
+        if present != (slot is not None and "both_books" in slot):
+            raise ValueError(f"Raw book file and receipt disagree at {utc(tick)}")
+        if present:
+            book_count += 1
+            paired += int(slot["both_books"] > 0)
+            if tick < START["books"]:
+                recent_books.append(utc(tick))
+        else:
+            absent_book_reasons[slot["reason"] if slot else "no_receipt"] += 1
+    return {
+        "predecessor": predecessor,
+        "complete_tape_minutes": tape_count,
+        "missing_tape_minutes": end - start - tape_count,
+        "raw_book_minutes": book_count,
+        "minutes_with_book_pairs": paired,
+        "missing_book_minutes": end - start - book_count,
+        "missing_book_reasons": dict(absent_book_reasons),
+        "book_minutes_before_book_gap": recent_books,
+    }
+
+
+def balances(audit, model):
+    summary = audit["summary"][model]
+    return {name: summary[name] for name in BALANCES}
+
+
+def account_evidence(strategy, start, end, ledger_end):
+    reasons = Counter()
+    has_roster = has_prices = priced_market_minutes = roster_market_minutes = 0
+    public_tape = settlements = 0
+    book_samples = {"P": Counter(), "O": Counter()}
+    events = {"P": Counter(), "O": Counter()}
+    changed = {"P": Counter(), "O": Counter()}
+    marks = {"P": [], "O": []}
+    with closing(read_only(account_home(HOME, strategy) / "paper.sqlite")) as db:
+        db.execute("BEGIN")
+        decisions = db.execute(
+            "SELECT minute,reason,payload FROM decisions WHERE minute>=? AND minute<? ORDER BY minute",
+            (start, end),
+        )
+        n = 0
+        for tick, reason, data in decisions:
+            if tick != start + n:
+                raise ValueError(f"Missing {strategy} decision before {utc(tick)}")
+            n += 1
+            row = unpack(data)
+            reasons[reason] += 1
+            has_roster += bool(row["roster"])
+            has_prices += bool(row["rows"])
+            priced_market_minutes += len(row["rows"])
+            roster_market_minutes += len(row["roster"])
+        if n != end - start:
+            raise ValueError(f"Missing {strategy} decisions: {n} of {end - start}")
+
+        previous = db.execute(
+            "SELECT audit FROM accounted WHERE minute=?", (start - 1,)
+        ).fetchone()
+        if previous is None:
+            raise ValueError(f"Missing opening ledger for {strategy}")
+        opening = unpack(previous[0])
+        before = {m: balances(opening, m) for m in events}
+        after = before.copy()
+        account_rows = db.execute(
+            "SELECT minute,audit,records FROM accounted WHERE minute>=? AND minute<? ORDER BY minute",
+            (start, ledger_end),
+        )
+        accounted = 0
+        for tick, raw_audit, raw_records in account_rows:
+            if tick != start + accounted:
+                raise ValueError(f"Missing {strategy} accounting before {utc(tick)}")
+            accounted += 1
+            audit = unpack(raw_audit)
+            public_tape += audit["public_prints_available"]
+            settlements += sum(row["kind"] == "settle" for row in audit["inputs"])
+            for m in events:
+                current = balances(audit, m)
+                changed[m].update(k for k in BALANCES if current[k] != after[m][k])
+                after[m] = current
+            for event in unpack(raw_records):
+                m, kind = event["model"], event["kind"]
+                events[m][kind] += 1
+                if kind == "sample":
+                    book_samples[m][event["status"]] += 1
+                if kind == "markout":
+                    marks[m].append(
+                        {
+                            "horizon_min": event["horizon_min"],
+                            "pnl_usd": event["pnl_usd"],
+                        }
+                    )
+        if accounted != ledger_end - start:
+            raise ValueError(
+                f"{strategy} ledger has not reached requested end {utc(ledger_end)}"
+            )
+
+    return {
+        "decisions": n,
+        "reasons": dict(reasons),
+        "minutes_with_roster": has_roster,
+        "minutes_with_rows": has_prices,
+        "roster_market_minutes": roster_market_minutes,
+        "priced_market_minutes": priced_market_minutes,
+        "accounted_minutes": accounted,
+        "pending_minutes_at_cutoff": end - ledger_end,
+        "minutes_with_tape_at_accounting": public_tape,
+        "official_settlement_inputs": settlements,
+        "models": {
+            m: {
+                "events": dict(events[m]),
+                "recorded_fills": events[m]["fill"],
+                "sample_states": dict(book_samples[m]),
+                "markouts": marks[m],
+                "opening": before[m],
+                "closing_at_cutoff": after[m],
+                "balance_changes_in_minutes": {k: changed[m][k] for k in BALANCES},
+            }
+            for m in events
+        },
+    }
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("source", choices=tuple(START))
+    cli.add_argument(
+        "--ledger-end",
+        type=minute,
+        required=True,
+        help="Exclusive observed ledger end in UTC",
+    )
+    args = cli.parse_args()
+    start = START[args.source]
+    end = start + DAY
+    if time.time() < end * 60:
+        cli.error(f"The {args.source} window has not ended at {utc(end)}")
+    if not start < args.ledger_end <= end:
+        cli.error("--ledger-end must be inside the window or equal its exclusive end")
+    with transfer_lock(DATA):
+        evidence = physical_evidence(HOME.parent, args.source, start, end)
+    accounts = {
+        s: account_evidence(s, start, end, args.ledger_end) for s in ("A", "B", "V")
+    }
+    print(
+        json.dumps(
+            {
+                "source": args.source,
+                "start_utc": utc(start),
+                "end_exclusive_utc": utc(end),
+                "elapsed_minutes": end - start,
+                "ledger_end_exclusive_utc": utc(args.ledger_end),
+                "last_accounted_in_check_utc": utc(args.ledger_end - 1),
+                "physical": evidence,
+                "accounts": accounts,
+            },
+            sort_keys=True,
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    main()

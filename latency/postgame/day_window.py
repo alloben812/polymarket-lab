@@ -291,14 +291,23 @@ def report(root=ROOT, *, last_segment=None, start=START, end=END, first=FIRST):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument(
+        "--day",
+        type=int,
+        default=2,
+        help="day counted from the first direct book (default: 2)",
+    )
+    cli.add_argument(
         "--last-segment",
         help="last sealed and accounted file to include, for a fixed partial report",
     )
     args = cli.parse_args()
+    if args.day < 1:
+        cli.error("--day must be at least 1")
+    start = FIRST + (args.day - 1) * DAY
     with transfer_lock(DATA):
         print(
             json.dumps(
-                report(last_segment=args.last_segment),
+                report(last_segment=args.last_segment, start=start, end=start + DAY),
                 sort_keys=True,
                 indent=2,
                 default=str,

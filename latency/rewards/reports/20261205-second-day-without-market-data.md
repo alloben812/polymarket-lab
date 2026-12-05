@@ -23,6 +23,50 @@
 
 На начало и конец обоих интервалов модели учитывали купленные доли на **26 разных рынках**. У 10 рынков объём исполнения прежних заявок оставался неизвестным. Четыре рынка входят в обе группы, всего отслеживались 32. Ни у одного из 26 рынков с подтверждёнными долями не было недавней средней цены на этих границах. Выручку от продажи после комиссии, прибыль за сутки и фактическую выплату награды определить нельзя. У каждого из шести счетов свой условный бюджет $200. [Квитанция ленты](20261205-gap-tape-second-24h.json) · [Квитанция стаканов](20261205-gap-books-second-24h.json)
 
+## Что видно на панели после 04:00 UTC
+
+До 04:00 UTC на панели ещё был виден час 3 декабря с 03:00 до 04:00 UTC. За первые 28 минут этого часа регистратор успел сохранить стаканы. При оценке к 30-й секунде было 14 537 наблюдений конкуренции, при оценке по фактически полученной книге — 17 109. Эти данные сохранились в почасовом CSV и в [предыдущем снимке панели](https://github.com/alloben812/polymarket-lab/blob/6f2142132165c07bf903686303304637ae1efba0/latency/codex-status.json).
+
+В снимке от 5 декабря 04:00:59 UTC впервые ни один из 48 полных часов на графике не содержит измерений. График теперь начинается 3 декабря в 04:00 UTC. Все 96 строк совпали с почасовым CSV. Для всех трёх показателей поле доли равно `null`, число наблюдений равно нулю. По графику сейчас нельзя сказать, есть ли конкуренты на этих рынках. [Снимок после смены окна](https://github.com/alloben812/polymarket-lab/blob/579994e8628e2e328868435bc4a852e1a862477c/latency/codex-status.json)
+
+<details>
+<summary>Повторить сравнение публичных снимков с локальным CSV</summary>
+
+```sh
+latency/.venv/bin/python - <<'PY'
+import csv
+import json
+import subprocess
+from pathlib import Path
+
+def rows(commit):
+    raw = subprocess.check_output(["git", "show", commit + ":latency/codex-status.json"])
+    return json.loads(raw)["reward_pool_share_hourly"]["rows"]
+
+before = rows("6f2142132165c07bf903686303304637ae1efba0")
+after = rows("579994e8628e2e328868435bc4a852e1a862477c")
+assert before[2:] == after[:-2] and len(after) == 96
+with Path("latency/data/rewards/hourly_pool_share/hourly.csv").open(newline="") as f:
+    history = {(r["hour_utc"], r["mode"]): r for r in csv.DictReader(f)}
+for r in after:
+    source = history[r["hour_utc"], r["mode"]]
+    for key, value in r.items():
+        if value is None:
+            assert source[key] == ""
+        else:
+            assert type(value)(source[key]) == value
+    for metric in ("empty", "best", "half"):
+        assert r[metric + "_n"] == float(source[metric + "_rate_denominator"]) == 0
+        assert r[metric + "_share"] is None and r[metric + "_rate_weighted"] is None
+print([(r["mode"], r["recorded_minutes"], r["empty_n"]) for r in before[:2]])
+print(len(after), sum(r["recorded_minutes"] for r in after))
+PY
+# [('by_30s', 28, 14537), ('observed', 28, 17109)]
+# 96 0
+```
+
+</details>
+
 ## Повтор расчёта
 
 Из корня рабочего клона на Mac. Каждая команда дала одинаковый результат дважды. [Промежуточные отсечки учёта](https://github.com/alloben812/polymarket-lab/blob/eb75ce3b118c12438bc4fe9d988b1fb5007acf21/latency/rewards/reports/20261205-second-day-without-market-data.md)

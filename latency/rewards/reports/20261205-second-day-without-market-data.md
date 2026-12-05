@@ -17,17 +17,56 @@
 
 К первому замеру после 48 часов дисковой паузы исследовательские данные занимали 48 613 027 840 байт из 50 000 000 000. Все 194 замера с момента первого превышения были выше порога остановки 48,5 ГБ. Между первыми замерами после 24 и 48 часов прошло 24 ч 15,786 с, объём вырос на 44 257 280 байт. До общей квоты оставалось 1 386 972 160 байт. [Первое превышение и условия возобновления записи](../../audits/disk-guard-20261203.md)
 
-## Как далеко дошёл учёт
+## Шесть бумажных счетов
 
-Для ленты первая сверка включала 1 422 из 1 440 минут в каждом реестре. До отсечки 5 декабря 03:06 UTC на шести бумажных счетах не зарегистрированы новые заявки, исполнения или расчёты. Для стаканов отсечка в 03:07 UTC дала 1 419 подтверждённых минут, 21 ещё ожидала проводки. Рыночные данные проверены за оба полных интервала. Итоговые остатки будут сверены после записи последней минуты во всех трёх реестрах.
+За вторые сутки А, Б и В учли по 1 440 минут в каждом из двух интервалов. По ленте последнюю минуту все три реестра записали к **03:44:01.963 UTC**, по стаканам — к **03:48:01.734 UTC**. На всех шести счетах за каждый интервал число новых заявок, исполнений и официальных расчётов равно нулю. Комиссия за зарегистрированные исполнения равна $0. Свободные средства, резерв и себестоимость купленных долей совпадали с начальными в каждой минуте.
+
+На начало и конец обоих интервалов модели учитывали купленные доли на **26 разных рынках**. У 10 рынков объём исполнения прежних заявок оставался неизвестным. Четыре рынка входят в обе группы, всего отслеживались 32. Ни у одного из 26 рынков с подтверждёнными долями не было недавней средней цены на этих границах. Выручку от продажи после комиссии, прибыль за сутки и фактическую выплату награды определить нельзя. У каждого из шести счетов свой условный бюджет $200. [Квитанция ленты](20261205-gap-tape-second-24h.json) · [Квитанция стаканов](20261205-gap-books-second-24h.json)
+
+## Повтор расчёта
+
+Из корня рабочего клона на Mac. Каждая команда дала одинаковый результат дважды. [Промежуточные отсечки учёта](https://github.com/alloben812/polymarket-lab/blob/eb75ce3b118c12438bc4fe9d988b1fb5007acf21/latency/rewards/reports/20261205-second-day-without-market-data.md)
 
 ```sh
 set -o pipefail
-latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h tape --day 2 --ledger-end 2026-12-05T03:06Z | shasum -a 256
-# 563c994478d8b396c1eb4657d982a345833a8d7f05d6e879536e2d90221f28fe
-latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h books --day 2 --ledger-end 2026-12-05T03:07Z | shasum -a 256
-# 6ab96d1b203e2ccc18930140ee4c98fe6681e92338ce8a90926ef4fb63193c66
+latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h tape --day 2 --ledger-end 2026-12-05T03:24Z | shasum -a 256
+# f97b4854cf43c692787f6c699adeee5835d51f11c713c52871499f75348aa95c
+latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h books --day 2 --ledger-end 2026-12-05T03:28Z | shasum -a 256
+# 6a31591447d53b9e08107f45370170b3a4d01f33d1e8d0b3bb9e2df2602bad27
 ```
+
+<details>
+<summary>Сверить незакрытые позиции по реестрам А, Б и В</summary>
+
+```sh
+latency/.venv/bin/python - <<'PY'
+from contextlib import closing
+from latency.rewards.age_spread import read_only
+from latency.rewards.quoter_receipt import HOME, account_home, unpack
+from latency.rewards.window_coverage import minute
+
+def exposure(at):
+    held, uncertain, priced = set(), set(), set()
+    for strategy in "ABV":
+        with closing(read_only(account_home(HOME, strategy) / "paper.sqlite")) as db:
+            row = db.execute("SELECT audit FROM accounted WHERE minute=?", (minute(at),)).fetchone()
+        for state in unpack(row[0])["summary"].values():
+            owned = [p for p in state["open_inventory"] if p["yes_shares"] + p["no_shares"] > 0]
+            held.update(p["cid"] for p in owned)
+            uncertain.update(state["uncertain_markets"])
+            priced.update(p["cid"] for p in owned if p["mark_ms"] is not None)
+            assert state["inventory_mark_pnl_usd"] is None
+    return held, uncertain, priced
+
+cuts = ["2026-12-04T03:23Z", "2026-12-04T03:27Z", "2026-12-05T03:23Z", "2026-12-05T03:27Z"]
+held, uncertain, priced = exposure(cuts[0])
+assert all(exposure(at) == (held, uncertain, priced) for at in cuts[1:])
+print(len(held), len(uncertain), len(held & uncertain), len(held | uncertain), len(priced))
+PY
+# 26 10 4 32 0
+```
+
+</details>
 
 <details>
 <summary>Сверить минутные квитанции, почасовой CSV и размер архива на Mac</summary>

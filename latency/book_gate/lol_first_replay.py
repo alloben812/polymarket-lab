@@ -49,16 +49,20 @@ SEALED = {
 
 
 def sealed_rows(db, hour):
-    expected_count, expected_sha = SEALED[hour]
+    return read_sealed_rows(db, "lol", hour, SEALED[hour])
+
+
+def read_sealed_rows(db, family, hour, seal):
+    expected_count, expected_sha = seal
     records = db.execute(
         "SELECT cid,digest,doc FROM measures WHERE family=? AND hour=? ORDER BY cid",
-        ("lol", hour),
+        (family, hour),
     )
     rows = []
     for cid, digest, raw in records:
         row = json.loads(raw)
         if dig(raw) != digest or (row["family"], row["hour"], row["cid"]) != (
-            "lol",
+            family,
             hour,
             cid,
         ):
@@ -75,7 +79,10 @@ def sealed_rows(db, hour):
 def report(hour=HOUR, *, sensitivity=False):
     with closing(readonly(OUT / "coverage.sqlite")) as db:
         rows = sealed_rows(db, hour)
+    return summarize_rows(rows, SEALED[hour][1], sensitivity=sensitivity)
 
+
+def summarize_rows(rows, score_sha256, *, sensitivity=False):
     measured = [r for r in rows if not r.get("missing")]
     missing = Counter(r["missing"] for r in rows if r.get("missing"))
     hours = {r["start_ms"] for r in rows}
@@ -111,10 +118,10 @@ def report(hour=HOUR, *, sensitivity=False):
             )
         delays[key] = budgets
     result = dict(
-        hour_utc=hour,
+        hour_utc=rows[0]["hour"],
         scope="preliminary_family_tag_selection",
         selection_complete=False,
-        score_sha256=SEALED[hour][1],
+        score_sha256=score_sha256,
         manifest_sha256=rows[0]["manifest_sha256"],
         markets=len(rows),
         measured=len(measured),

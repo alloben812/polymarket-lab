@@ -1,0 +1,550 @@
+{
+  "additional_taker_delay_ms": 1000,
+  "bbo_checks_both_match": 3,
+  "confirmed_jumps": [
+    {
+      "market_slug": "mlb-sd-mil-2026-10-04",
+      "standing_by_delay_ms": {
+        "0": {
+          "dollars": 3.96,
+          "profit": 0.08268000000000002,
+          "shares": 6.0
+        },
+        "1000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "10000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "120000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "2000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "250": {
+          "dollars": 3.96,
+          "profit": 0.08268000000000002,
+          "shares": 6.0
+        },
+        "30000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "300000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "500": {
+          "dollars": 3.96,
+          "profit": 0.08268000000000002,
+          "shares": 6.0
+        },
+        "5000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "60000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        }
+      },
+      "time_ms": 1791149593564,
+      "upper_at_250ms_plus_venue_delay": {
+        "20": {
+          "cost": 0.0,
+          "pnl": 0.0,
+          "shares": 0.0
+        },
+        "200": {
+          "cost": 0.0,
+          "pnl": 0.0,
+          "shares": 0.0
+        },
+        "50": {
+          "cost": 0.0,
+          "pnl": 0.0,
+          "shares": 0.0
+        }
+      }
+    },
+    {
+      "market_slug": "mlb-cws-cle-2026-10-05-inning-1-winner-draw",
+      "standing_by_delay_ms": {
+        "0": null,
+        "1000": null,
+        "10000": null,
+        "120000": null,
+        "2000": null,
+        "250": null,
+        "30000": null,
+        "300000": {
+          "dollars": 0,
+          "profit": 0,
+          "shares": 0
+        },
+        "500": null,
+        "5000": null,
+        "60000": null
+      },
+      "time_ms": 1791149125980,
+      "upper_at_250ms_plus_venue_delay": null
+    }
+  ],
+  "diagnostics_by_delay_ms_and_budget_usd": {
+    "1000": {
+      "20": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      }
+    },
+    "10000": {
+      "20": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      }
+    },
+    "2000": {
+      "20": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      }
+    },
+    "30000": {
+      "20": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      }
+    },
+    "5000": {
+      "20": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "bought": 0,
+        "bought_with_mark": 0,
+        "bought_with_settlement": 0,
+        "missing_depth": 0,
+        "missing_mark": 0,
+        "signals_measured": 0,
+        "two_trade_known_marked_usd": 0,
+        "upper_bound_marked_usd": 0.0,
+        "upper_measured": 1,
+        "zero_without_purchase": 0
+      }
+    }
+  },
+  "eligible_for_whole_hour_score": false,
+  "family": "mlb",
+  "fraction_of_standing_gain_gone": {
+    "1000": {
+      "matched_events": 1,
+      "missing": 1,
+      "share": 1.0
+    },
+    "2000": {
+      "matched_events": 1,
+      "missing": 1,
+      "share": 1.0
+    }
+  },
+  "history_available_by_first_quiet_window": 0,
+  "hour_utc": "2026-10-04T21",
+  "manifest_sha256": "5412e1cd407b2cb9a4ae7efefb080c1893ae777efbe330a22185cfa77a84834e",
+  "markets": 1542,
+  "measured": 527,
+  "missing_market_reasons": {
+    "no_unique_BBO_token": 1015
+  },
+  "primary_10m_status": {
+    "confirmed": 2,
+    "no_reference": 0,
+    "reverted": 3
+  },
+  "prints_on_measured_markets": 403,
+  "proven_opening": 0,
+  "repricing_markets": 4,
+  "repricings": 5,
+  "scope": "preliminary_family_tag_selection",
+  "score_sha256": "80e1d7485464fa7307d65092314e331693b705c8941ca47b7ec5474a8ff1bb7c",
+  "selection_complete": false,
+  "sensitivity": {
+    "bbo_checks": [
+      {
+        "matched": 3,
+        "mismatched": 0,
+        "unknown": 2
+      },
+      {
+        "matched": 3,
+        "mismatched": 0,
+        "unknown": 2
+      }
+    ],
+    "bbo_gaps_over_10s": 6530,
+    "bbo_gaps_over_60s": 3129,
+    "exploratory_60s_gain_gone": {
+      "1000": {
+        "matched_events": 3,
+        "missing": 1,
+        "share": 1.0
+      },
+      "2000": {
+        "matched_events": 3,
+        "missing": 1,
+        "share": 1.0
+      }
+    },
+    "exploratory_60s_statuses": {
+      "confirmed": 4,
+      "no_reference": 1,
+      "reverted": 0
+    },
+    "exploratory_60s_upper": {
+      "1000": {
+        "20": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        },
+        "50": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        }
+      },
+      "10000": {
+        "20": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        },
+        "50": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        }
+      },
+      "2000": {
+        "20": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        },
+        "50": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        }
+      },
+      "30000": {
+        "20": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        },
+        "50": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        }
+      },
+      "5000": {
+        "20": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        },
+        "50": {
+          "measured": 3,
+          "missing": 1,
+          "profit": 0.0
+        }
+      }
+    },
+    "primary_confirmed_clusters": 2,
+    "primary_standing_at_t0": {
+      "dollars": 3.96,
+      "measured": 1,
+      "missing": 1,
+      "profit": 0.08268000000000002,
+      "shares": 6.0
+    },
+    "quote_rows": 73752,
+    "signal_details": []
+  },
+  "signal_clusters": 0,
+  "signal_events": [],
+  "signal_markets": 0,
+  "standing_gain_usd_at_jump": 0.08268000000000002,
+  "tagged_leader": {
+    "hour": "2026-10-04T21",
+    "trades": 404,
+    "turnover_usd": "1356846.0903176800"
+  },
+  "tagged_ranking_sha256": "651b6cd846f3364afb0214cf25a755af3ed22aa94dd0d2b9fd9906d0a8fc28ce",
+  "two_trade_fills": {
+    "1000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      }
+    },
+    "10000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      }
+    },
+    "2000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      }
+    },
+    "30000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      }
+    },
+    "5000": {
+      "20": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      },
+      "50": {
+        "all_signal_bounds_usd": [
+          0.0,
+          0.0
+        ],
+        "bought": 0,
+        "depth_missing": 0,
+        "fees": 0.0,
+        "known_marked_usd": 0.0,
+        "settled_buys": 0,
+        "shares": 0.0,
+        "spent": 0.0,
+        "unmarked_buys": 0,
+        "zero_without_purchase": 0
+      }
+    }
+  },
+  "two_trade_signals": 0
+}

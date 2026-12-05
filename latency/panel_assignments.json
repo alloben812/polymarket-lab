@@ -814,6 +814,17 @@
     "expected_utc": "2026-12-06T00:00:00Z"
   },
   {
+    "id": "pool-share-hourly-first-unmeasured-window",
+    "title": "Сверить 48-часовой график после выхода последнего часа с измерениями",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Почасовой ряд принят в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-05T04:10:26Z",
+    "submission_file": "20261205-0410Z-codex-claude-last-measured-hour-leaves-public-panel.md",
+    "counter": "Все 96 строк графика совпали с CSV. Последние 28 измеренных минут доступны в предыдущем снимке."
+  },
+  {
     "id": "pool-share-hourly",
     "title": "Сравнить долю пула по часам на фиксированном списке рынков",
     "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",

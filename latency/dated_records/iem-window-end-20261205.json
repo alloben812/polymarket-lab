@@ -1,0 +1,94 @@
+{
+  "iem/status.json": {
+    "pid": 55216,
+    "products": 298,
+    "november_products": 275,
+    "latest_product": {
+      "correction": false,
+      "decision_protocol_utc": "2026-12-01T13:58:00.000Z",
+      "expected_station": "CENTRAL PARK NY",
+      "issued_utc": "2026-12-01T13:48:00.000Z",
+      "kind": "CLM",
+      "november": true,
+      "official_finalization_confirmed": false,
+      "period": "NOVEMBER 2026",
+      "pil": "CLMNYC",
+      "precip_inches": "5.70",
+      "product_id": "202612011348-KOKX-CXUS51-CLMNYC",
+      "station": "CENTRAL PARK NY",
+      "station_checked": true,
+      "station_relationship": "same station name, finalized NOAA monthly table unverified",
+      "station_rule": "Central Park NY",
+      "value_status": "numeric",
+      "text_sha256": "70cd8d26b018f22aedf0d7300c2b11e76c87e4d133442ef96fc58a0aab9c67e5",
+      "first_seen_utc": "2026-12-01T13:50:13.852Z",
+      "first_text_seen_utc": "2026-12-01T13:50:13.852Z",
+      "first_id_seen_utc": "2026-12-01T13:50:13.852Z",
+      "first_poll_sent_utc": "2026-12-01T13:50:13.291Z",
+      "first_poll_received_utc": "2026-12-01T13:50:13.852Z",
+      "first_poll_server_generated_utc": "2026-12-01T13:50:13.000Z",
+      "previous_poll_sent_utc": "2026-12-01T13:45:12.373Z",
+      "previous_poll_received_utc": "2026-12-01T13:45:13.014Z",
+      "previous_poll_server_generated_utc": "2026-12-01T13:45:12.000Z",
+      "last_negative_snapshot_utc": "2026-12-01T13:45:12.000Z"
+    },
+    "stations": [
+      "NYC",
+      "SEW",
+      "SEA"
+    ],
+    "calls_total": 3060,
+    "coverage": {
+      "NYC": "Central Park NY; finalized monthly table unverified",
+      "Seattle": "Seattle WA WFO unverified against Seattle City Area; SeaTac separate",
+      "London": "no IEM mapping; Heathrow monthly provisional rain mm is required; source not polled"
+    },
+    "rules_sha256": "fe48fa83cda112a9b59ca3bfe09a8697183b58704e319ebba879d487e0603033",
+    "gamma_request_key_sha256": "a3666add2a3790292fe939a0d1349a97c409500d7059e7a2ef5f31e6b9f81136",
+    "state": "window_complete",
+    "updated_utc": "2026-12-05T00:00:55.190Z",
+    "last_observed": "2026-12-03T02:27:50.437Z",
+    "last_poll_utc": "2026-12-03T03:27:28.971Z",
+    "november_by_pil": {
+      "CLINYC": 60,
+      "CLISEW": 61,
+      "CLISEA": 60,
+      "CF6NYC": 30,
+      "CF6SEW": 31,
+      "CF6SEA": 30,
+      "CLMSEW": 1,
+      "CLMSEA": 1,
+      "CLMNYC": 1
+    },
+    "missing_monthly": []
+  },
+  "precipitation-review.json": {
+    "as_of_utc": "2026-12-03T03:13:35.938Z",
+    "observed_ladders": 3,
+    "rule_markets": 20,
+    "closed_winning_ladders": 3,
+    "exact_values_confirmed": 0,
+    "official_readings_without_confirmed_value": 0,
+    "conflicts": 0,
+    "bucket_outcomes": {
+      "London": {
+        "yes": 1,
+        "no": 6,
+        "total": 7,
+        "earlier_only": 0
+      },
+      "Seattle": {
+        "yes": 1,
+        "no": 6,
+        "total": 7,
+        "earlier_only": 0
+      },
+      "NYC": {
+        "yes": 1,
+        "no": 5,
+        "total": 6,
+        "earlier_only": 0
+      }
+    }
+  }
+}

@@ -920,19 +920,35 @@ def snapshot():
         )
     weather = read(dated / "iem/status.json")
     if weather:
-        tracked.append("dated-records-iem")
-        healthy = weather.get("state") in {"polling", "observing"}
+        weather_state = weather.get("state")
+        paused_for_disk = False
+        if weather_state == "window_complete":
+            phase, tone = "окно наблюдения завершено", "finished"
+            detail = "Для полученных текстов сохранены время выпуска и время первого ответа Mac."
+        elif weather_state == "window_complete_missing_monthly":
+            phase, tone = "окно завершено с пропусками", "scheduled"
+            missing = ", ".join(weather.get("missing_monthly") or [])
+            detail = "Окно наблюдения завершено. Не все месячные отчёты получены."
+            if missing:
+                detail = f"Окно наблюдения завершено. Не получены месячные отчёты {missing}."
+        else:
+            tracked.append("dated-records-iem")
+            healthy = weather_state in {"polling", "observing"}
+            phase = None if healthy else "приём отчётов приостановлен"
+            tone = "ok" if healthy else "scheduled"
+            detail = "Сохраняются время выпуска и первый ответ Mac с каждым текстом."
+            paused_for_disk = weather.get("reason") == "research_disk_quota" and not healthy
         add(
             "RND2-04",
             "Отчёты метеослужбы США через IEM",
             "dated-records-iem",
             f"Текстов — {n(weather.get('products'))} · за ноябрь — {n(weather.get('november_products'))}",
-            "Сохраняются время выпуска и первый ответ Mac с каждым текстом.",
+            detail,
             modified(dated / "iem/status.json"),
             900,
-            phase=None if healthy else "приём отчётов приостановлен",
-            tone="ok" if healthy else "scheduled",
-            paused_for_disk=weather.get("reason") == "research_disk_quota" and not healthy,
+            phase=phase,
+            tone=tone,
+            paused_for_disk=paused_for_disk,
         )
     sports = DATA / "postgame"
     sport_capture = read(sports / "capture-status.json")

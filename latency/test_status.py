@@ -1,3 +1,4 @@
+import json
 import os
 
 import pytest
@@ -160,6 +161,33 @@ def test_retired_nhl_jobs_are_visible_without_counting_them_as_expected(
         assert rows["3.5"]["work_state"] == ("remaining" if processes else "done")
         assert rows["5.5"]["work_state"] == ("remaining" if processes else "withdrawn")
         assert view["total"] == len(status.NAMES) - 1
+
+
+@pytest.mark.parametrize(
+    ("state", "reason", "work_state", "label", "expected_job"),
+    [
+        ("window_complete", None, "done", "окно наблюдения завершено", 0),
+        ("window_complete_missing_monthly", None, "remaining", "окно завершено с пропусками", 0),
+        ("observing", None, "active", "работает", 1),
+        ("paused", "protected_macro_window", "remaining", "приём отчётов приостановлен", 1),
+        ("paused", "research_disk_quota", "remaining", "пауза по диску", 1),
+    ],
+)
+def test_iem_window_status(source_dir, monkeypatch, state, reason, work_state, label, expected_job):
+    monkeypatch.setattr(status, "jobs", lambda: {"dated-records-iem": 71} if expected_job else {})
+    previous = status.snapshot()
+    path = source_dir.parent / "dated-records" / "iem" / "status.json"
+    path.parent.mkdir(parents=True)
+    missing = ["CLMSEA", "CLMSEW"] if state == "window_complete_missing_monthly" else []
+    path.write_text(json.dumps(dict(state=state, reason=reason, missing_monthly=missing)))
+    os.utime(path, (1800, 1800))
+    view = status.snapshot()
+    row = next(r for r in view["items"] if r["plan"] == "RND2-04")
+    assert (row["work_state"], row["state"]) == (work_state, label)
+    assert view["total"] == previous["total"] + expected_job
+    assert view["running"] == previous["running"] + expected_job
+    if missing:
+        assert "CLMSEA, CLMSEW" in row["detail"]
 
 
 def test_macro_waiting_then_recording_in_scheduled_window(source_dir, monkeypatch):

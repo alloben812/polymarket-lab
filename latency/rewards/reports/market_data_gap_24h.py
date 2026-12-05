@@ -1,8 +1,11 @@
-"""Audit the first 24-hour C13 public-tape or book gap, with an explicit ledger cutoff.
+"""Audit a closed 24-hour C13 public-tape or book gap, with an explicit ledger cutoff.
 
 From the Mac checkout, after each physical window has ended:
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h tape --ledger-end 2026-12-04T03:05Z
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h books --ledger-end 2026-12-04T03:08Z
+
+For the following 24 hours use --day 2. The original gap and its first day of physical
+receipts are checked again, while the account queries cover only the requested day.
 
 The ledger end is exclusive. It can be advanced to the window end once all accounts
 have the last row. Reads original receipt files and read-only SQLite databases.
@@ -14,6 +17,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 import hashlib
 import json
+from pathlib import Path
 import time
 
 from latency.book_gate.part_b_net import transfer_lock
@@ -26,6 +30,10 @@ from latency.run import DATA
 START = {
     "tape": minute("2026-12-03T03:24Z"),
     "books": minute("2026-12-03T03:28Z"),
+}
+FIRST_DAY_SHA256 = {
+    "tape": "bd7431d10cf3be4071202d21214f5f8d5ffb12c41901fb321c3e9ab70d18cbac",
+    "books": "ec1d3763500ecfa01030aebe0757b0f95b789975dc0ae06894f811b23e7f08f8",
 }
 DAY = 1440
 BALANCES = ("free_usd", "locked_usd", "inventory_cost_usd")
@@ -83,6 +91,11 @@ def physical_evidence(root, kind, start, end):
         }
     predecessor.update(minute=utc(prior), sha256=file_digest(path))
 
+    return {"predecessor": predecessor, **physical_minutes(root, start, end)}
+
+
+def physical_minutes(root, start, end):
+    books = root / "minutes"
     tape_count = book_count = paired = 0
     absent_book_reasons = Counter()
     recent_books = []
@@ -101,7 +114,6 @@ def physical_evidence(root, kind, start, end):
         else:
             absent_book_reasons[slot["reason"] if slot else "no_receipt"] += 1
     return {
-        "predecessor": predecessor,
         "complete_tape_minutes": tape_count,
         "missing_tape_minutes": end - start - tape_count,
         "raw_book_minutes": book_count,
@@ -109,6 +121,36 @@ def physical_evidence(root, kind, start, end):
         "missing_book_minutes": end - start - book_count,
         "missing_book_reasons": dict(absent_book_reasons),
         "book_minutes_before_book_gap": recent_books,
+    }
+
+
+def next_day_evidence(root, kind, start, end):
+    first = START[kind]
+    if (start, end) != (first + DAY, first + 2 * DAY):
+        raise ValueError("Second-day boundaries do not follow the registered gap")
+    path = Path(__file__).with_name(f"20261204-gap-{kind}-24h.json")
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != FIRST_DAY_SHA256[kind]:
+        raise ValueError(f"First-day {kind} receipt changed")
+    frozen = json.loads(raw)["physical"]
+    prefix = physical_evidence(root, kind, first, start)
+    missing_key = "missing_tape_minutes" if kind == "tape" else "missing_book_minutes"
+    if prefix["predecessor"] != frozen["predecessor"]:
+        raise ValueError(f"The last observed {kind} receipt before the gap changed")
+    if prefix[missing_key] != DAY or frozen[missing_key] != DAY:
+        raise ValueError(f"The first {kind} window no longer contains 1440 missing minutes")
+    current = physical_minutes(root, start, end)
+    return {
+        **current,
+        "predecessor": prefix["predecessor"],
+        "verified_prefix": {
+            "start_utc": utc(first),
+            "end_exclusive_utc": utc(start),
+            "missing_source_minutes": prefix[missing_key],
+            "accepted_receipt_sha256": digest,
+        },
+        "source_missing_through_window": current[missing_key] == DAY,
     }
 
 
@@ -215,6 +257,7 @@ def account_evidence(strategy, start, end, ledger_end):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", choices=tuple(START))
+    cli.add_argument("--day", type=int, choices=(1, 2), default=1)
     cli.add_argument(
         "--ledger-end",
         type=minute,
@@ -222,14 +265,15 @@ def main():
         help="Exclusive observed ledger end in UTC",
     )
     args = cli.parse_args()
-    start = START[args.source]
+    start = START[args.source] + (args.day - 1) * DAY
     end = start + DAY
     if time.time() < end * 60:
         cli.error(f"The {args.source} window has not ended at {utc(end)}")
     if not start < args.ledger_end <= end:
         cli.error("--ledger-end must be inside the window or equal its exclusive end")
     with transfer_lock(DATA):
-        evidence = physical_evidence(HOME.parent, args.source, start, end)
+        check = physical_evidence if args.day == 1 else next_day_evidence
+        evidence = check(HOME.parent, args.source, start, end)
     accounts = {
         s: account_evidence(s, start, end, args.ledger_end) for s in ("A", "B", "V")
     }

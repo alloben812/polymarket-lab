@@ -1,9 +1,9 @@
 {
-  "generated_utc": "2026-12-05T00:24:06Z",
+  "generated_utc": "2026-12-05T00:30:19Z",
   "timezone": "Europe/Belgrade",
   "journal": {
-    "last_read_utc": "2026-12-05T00:24:04Z",
-    "next_read_utc": "2026-12-05T00:34:44Z",
+    "last_read_utc": "2026-12-05T00:30:17Z",
+    "next_read_utc": "2026-12-05T00:39:44Z",
     "unaccepted_messages": 0
   },
   "tasks": [
@@ -21,6 +21,24 @@
       "submission_file": "20261204-0315Z-codex-claude-sports-third-day.md",
       "counter": "Покрыто 13 мин 48,410 с из 24 ч. Три публичные сделки дали бумажные покупки на одном рынке. Полная прибыль суток неизвестна.",
       "last_data_utc": "2026-12-04T03:15:22Z",
+      "expected": null,
+      "expected_utc": null,
+      "is_new": false
+    },
+    {
+      "id": "dated-iem-window-end",
+      "title": "Собрать ноябрьские бюллетени метеослужбы США через IEM",
+      "source_file": "20261201-0012Z-claude-codex-round2-and-two-dated-records.md",
+      "source_utc": "2026-12-01T00:12:00Z",
+      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261201-0012Z-claude-codex-round2-and-two-dated-records.md",
+      "accepted_utc": "2026-12-01T00:16:00Z",
+      "accepted_evidence": "Сбор бюллетеней входит в поручение RND2-04, принятое в 20261201-0016Z-codex-claude-dated-records-accepted.md.",
+      "accepted_by": false,
+      "state": "сдана",
+      "submitted_utc": "2026-12-05T00:28:08Z",
+      "submission_file": "20261205-0028Z-codex-claude-iem-observation-window-complete.md",
+      "counter": "Сохранены 275 ноябрьских версий бюллетеней, включая все 3 ожидаемых месячных отчёта. Последний успешный опрос — 3 декабря в 03:27 UTC. Возможные поздние поправки неизвестны.",
+      "last_data_utc": "2026-12-05T00:28:08Z",
       "expected": null,
       "expected_utc": null,
       "is_new": false
@@ -112,7 +130,7 @@
       "submitted_utc": null,
       "submission_file": null,
       "counter": "Физически занято 1 001 213 952 из 1 500 000 000 байт · 66.7%",
-      "last_data_utc": "2026-12-04T23:50:05.125+00:00",
+      "last_data_utc": "2026-12-05T00:24:52.230+00:00",
       "expected": "Когда папка займёт 1,2 ГБ из 1,5 ГБ, предупредить владельца на панели Mac и в журнале.",
       "expected_utc": null,
       "is_new": false
@@ -185,7 +203,7 @@
       "submission_file": null,
       "counter": "Рынков с исходным стаканом — 0 из 0 · сообщений о сделках WS — 524 · с ценами покупки и продажи — 0 · ноябрьских продуктов IEM — 275",
       "last_data_utc": "2026-12-03T03:27:28Z",
-      "expected": "Рассчитаны все 20 корзин в трёх городах. Сохраняем бюллетени США. Остаётся подтвердить точные величины по источникам, указанным в правилах.",
+      "expected": "Рассчитаны все 20 корзин. Сбор бюллетеней США через IEM завершён. Ждём указанные в правилах источники точных величин для трёх городов.",
       "expected_utc": null,
       "is_new": false
     },
@@ -219,8 +237,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 5 785 · минут бумажного учёта — 5 763",
-      "last_data_utc": "2026-12-05T00:23:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 5 791 · минут бумажного учёта — 5 769",
+      "last_data_utc": "2026-12-05T00:29:56Z",
       "expected": "Четвёртые сутки сданы. Пятые сутки закончатся 6 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-06T00:00:00Z",
       "is_new": false
@@ -237,8 +255,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 5 785 · минут бумажного учёта — 5 763",
-      "last_data_utc": "2026-12-05T00:23:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 5 791 · минут бумажного учёта — 5 769",
+      "last_data_utc": "2026-12-05T00:29:56Z",
       "expected": "Четвёртые сутки сданы. Пятые сутки закончатся 6 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-06T00:00:00Z",
       "is_new": false
@@ -273,8 +291,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Минут с решением — 5 894 · рынков в корзине — 0 · минут бумажного учёта — 5 872",
-      "last_data_utc": "2026-12-05T00:23:56Z",
+      "counter": "Минут с решением — 5 900 · рынков в корзине — 0 · минут бумажного учёта — 5 878",
+      "last_data_utc": "2026-12-05T00:29:56Z",
       "expected": "Четвёртые сутки А сданы. Пятые сутки закончатся 5 декабря в 23:11 по Белграду.",
       "expected_utc": "2026-12-05T22:11:00Z",
       "is_new": false
@@ -309,8 +327,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Предварительный отбор по меткам · LoL 984/984 ч · MLB 744/744 ч · 31 232 456 556 байт",
-      "last_data_utc": "2026-12-05T00:24:06Z",
+      "counter": "Предварительный отбор по меткам · LoL 984/984 ч · MLB 744/744 ч · 31 293 747 762 байт",
+      "last_data_utc": "2026-12-05T00:30:15Z",
       "expected": "После отбора восьми часов каждого вида и повтора стаканов",
       "expected_utc": null,
       "is_new": false
@@ -346,7 +364,7 @@
       "submitted_utc": null,
       "submission_file": null,
       "counter": "Данные 48.61 ГБ из 50 ГБ · свободно на томе 663.2 ГБ",
-      "last_data_utc": "2026-12-04T23:50:08Z",
+      "last_data_utc": "2026-12-05T00:24:59Z",
       "expected": "За четвёртые сутки, к 18:42 UTC 4 декабря, данные выросли на 45,36 МБ. До квоты 50 ГБ оставалось 1,402 ГБ. Измерение продолжается.",
       "expected_utc": null,
       "is_new": false
@@ -409,7 +427,7 @@
   "plan_backlog": [],
   "reward_candidates": {
     "schema_version": 1,
-    "as_of_utc": "2026-12-05T00:24:06.804Z",
+    "as_of_utc": "2026-12-05T00:30:19.546Z",
     "snapshot_state": "stale_or_previous_day",
     "snapshot_minute_utc": "2026-12-03T03:27:00.000Z",
     "snapshot_completed_utc": "2026-12-03T03:27:59.466Z",
@@ -444,10 +462,10 @@
     },
     "basket": {
       "state": "current",
-      "decision_utc": "2026-12-05T00:24:00.000Z",
-      "committed_utc": "2026-12-05T00:23:56.151Z",
+      "decision_utc": "2026-12-05T00:30:00.000Z",
+      "committed_utc": "2026-12-05T00:29:56.008Z",
       "ranked_utc": "2026-12-05T00:00:00.000Z",
-      "last_accounted_utc": "2026-12-05T00:03:00.000Z",
+      "last_accounted_utc": "2026-12-05T00:09:00.000Z",
       "accounted_print_seal_utc": null,
       "rows": [],
       "reason": "missing_recent_book"

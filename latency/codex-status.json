@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-05T03:47:28Z",
+  "generated_utc": "2026-12-05T03:50:56Z",
   "timezone": "Europe/Belgrade",
   "journal": {
-    "last_read_utc": "2026-12-05T03:40:04Z",
+    "last_read_utc": "2026-12-05T03:50:46Z",
     "next_read_utc": "2026-12-05T03:54:46Z",
     "unaccepted_messages": 0
   },
@@ -62,6 +62,24 @@
       "is_new": false
     },
     {
+      "id": "rewards-quoter-second-24h-without-inputs",
+      "title": "Проверить вторые полные сутки без ленты сделок и стаканов",
+      "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+      "source_utc": "2026-11-30T21:58:00Z",
+      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+      "accepted_utc": "2026-11-30T22:02:00Z",
+      "accepted_evidence": "Учёт доступности ленты и исполнения входит в поручение, принятое в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+      "accepted_by": false,
+      "state": "сдана",
+      "submitted_utc": "2026-12-05T03:50:26Z",
+      "submission_file": "20261205-0350Z-codex-claude-second-gap-day-closed.md",
+      "counter": "48 часов без данных по каждому источнику. За вторые сутки на шести счетах 0 новых заявок и исполнений. Цена выхода по 26 рынкам неизвестна.",
+      "last_data_utc": "2026-12-05T03:50:26Z",
+      "expected": null,
+      "expected_utc": null,
+      "is_new": false
+    },
+    {
       "id": "rewards-quoter-fourth-day-a",
       "title": "Четвёртые сутки бумажного счёта А",
       "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
@@ -75,24 +93,6 @@
       "submission_file": "20261204-2232Z-codex-claude-paper-a-fourth-day.md",
       "counter": "Учтены все 1 440 минут. Свежих стаканов и проверенной ленты за сутки не было. Обе модели выставили 0 заявок. Прибыль по перенесённым позициям неизвестна.",
       "last_data_utc": "2026-12-04T22:32:34Z",
-      "expected": null,
-      "expected_utc": null,
-      "is_new": false
-    },
-    {
-      "id": "rewards-quoter-first-24h-without-inputs",
-      "title": "Проверить первые полные сутки без ленты сделок и стаканов",
-      "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
-      "source_utc": "2026-11-30T21:58:00Z",
-      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
-      "accepted_utc": "2026-11-30T22:02:00Z",
-      "accepted_evidence": "Учёт доступности ленты и исполнения входит в поручение, принятое в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
-      "accepted_by": false,
-      "state": "сдана",
-      "submitted_utc": "2026-12-04T03:49:16Z",
-      "submission_file": "20261204-0349Z-codex-claude-first-gap-day-ledger-final.md",
-      "counter": "В обоих интервалах каждая стратегия учла все 1 440 минут. На шести бумажных счетах зарегистрировано ноль исполнений. По 26 рынкам с открытыми позициями свежей цены нет.",
-      "last_data_utc": "2026-12-04T03:49:16Z",
       "expected": null,
       "expected_utc": null,
       "is_new": false
@@ -237,8 +237,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 5 988 · минут бумажного учёта — 5 966",
-      "last_data_utc": "2026-12-05T03:46:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 5 992 · минут бумажного учёта — 5 970",
+      "last_data_utc": "2026-12-05T03:50:56Z",
       "expected": "Четвёртые сутки сданы. Пятые сутки закончатся 6 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-06T00:00:00Z",
       "is_new": false
@@ -255,8 +255,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 5 988 · минут бумажного учёта — 5 966",
-      "last_data_utc": "2026-12-05T03:46:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 5 992 · минут бумажного учёта — 5 970",
+      "last_data_utc": "2026-12-05T03:50:56Z",
       "expected": "Четвёртые сутки сданы. Пятые сутки закончатся 6 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-06T00:00:00Z",
       "is_new": false
@@ -291,8 +291,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Минут с решением — 6 097 · рынков в корзине — 0 · минут бумажного учёта — 6 075",
-      "last_data_utc": "2026-12-05T03:46:56Z",
+      "counter": "Минут с решением — 6 101 · рынков в корзине — 0 · минут бумажного учёта — 6 079",
+      "last_data_utc": "2026-12-05T03:50:56Z",
       "expected": "Четвёртые сутки А сданы. Пятые сутки закончатся 5 декабря в 23:11 по Белграду.",
       "expected_utc": "2026-12-05T22:11:00Z",
       "is_new": false
@@ -327,8 +327,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 1/8 ч · 33 275 323 743 байт",
-      "last_data_utc": "2026-12-05T03:47:17Z",
+      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 1/8 ч · 33 315 386 770 байт",
+      "last_data_utc": "2026-12-05T03:50:53Z",
       "expected": "После отбора восьми часов каждого вида и повтора стаканов",
       "expected_utc": null,
       "is_new": false
@@ -427,7 +427,7 @@
   "plan_backlog": [],
   "reward_candidates": {
     "schema_version": 1,
-    "as_of_utc": "2026-12-05T03:47:28.151Z",
+    "as_of_utc": "2026-12-05T03:50:56.787Z",
     "snapshot_state": "stale_or_previous_day",
     "snapshot_minute_utc": "2026-12-03T03:27:00.000Z",
     "snapshot_completed_utc": "2026-12-03T03:27:59.466Z",
@@ -462,10 +462,10 @@
     },
     "basket": {
       "state": "current",
-      "decision_utc": "2026-12-05T03:47:00.000Z",
-      "committed_utc": "2026-12-05T03:46:56.147Z",
+      "decision_utc": "2026-12-05T03:50:00.000Z",
+      "committed_utc": "2026-12-05T03:49:56.074Z",
       "ranked_utc": "2026-12-05T03:00:00.000Z",
-      "last_accounted_utc": "2026-12-05T03:26:00.000Z",
+      "last_accounted_utc": "2026-12-05T03:29:00.000Z",
       "accounted_print_seal_utc": null,
       "rows": [],
       "reason": "missing_recent_book"

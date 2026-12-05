@@ -195,20 +195,50 @@ def two_day_replay_counts(root):
     return f"Готово суток — {days}/2 · сохранено часовых квитанций — {hours}"
 
 
+@lru_cache(maxsize=4)
+def tagged_replay_hours(path, size, mtime_ns):
+    # Size and modification time identify the version published by the replay worker.
+    try:
+        with path.open("rb") as f:
+            coverage = json.load(f)["coverage"]
+        if isinstance(coverage, list):
+            return frozenset(
+                (row["family"], row["hour"]) for row in coverage if row["score_sha256"]
+            )
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
 def season_selection_counts(folder, scope):
     exhaustive = scope == "all_archive_trades"
     source = folder / ("all-trades/selection.json" if exhaustive else "selection.json")
     families = read(source).get("families", {})
     label = (
-        "Все архивные категории" if exhaustive else "Предварительный отбор по меткам"
+        "Прочитано для отбора по всем архивным категориям"
+        if exhaustive else "Прочитано для отбора по меткам"
     )
+    results = folder / "results.json"
+    try:
+        st = results.stat()
+        replayed = tagged_replay_hours(results, st.st_size, st.st_mtime_ns)
+    except OSError:
+        replayed = None
     counts = []
+    repeats = []
     for key, name in (("lol", "LoL"), ("mlb", "MLB")):
         row = families.get(key, {})
         counts.append(
             f"{name} {num(row.get('hours_read'))}/{num(row.get('hours_expected'))} ч"
         )
-    return " · ".join([label, *counts])
+        done = (
+            sum(family == key for family, _hour in replayed)
+            if replayed is not None else None
+        )
+        repeats.append(f"{name} {num(done)}/8 ч")
+    selection = " · ".join([label, *counts])
+    preliminary = " · ".join(["Проверено часов из предварительного отбора по меткам", *repeats])
+    return f"{selection}. {preliminary}"
 
 
 def apply_registry(result, data):

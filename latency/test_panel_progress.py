@@ -365,3 +365,33 @@ def test_partial_rewards_and_full_season_scope(tmp_path):
         "1/984" in rows["season"]["counter"]
         and "48/984" not in rows["season"]["counter"]
     )
+
+
+def test_season_counts_completed_tagged_replays_separately_from_selection(tmp_path):
+    folder = tmp_path / "book_gate/part-b"
+    status = dict(stage="replay_events", updated_utc=datetime.now(UTC).isoformat())
+    write(folder / "status.json", scope="archive_family_tags", **status)
+    for path, count in [(folder, 984), (folder / "all-trades", 1)]:
+        write(path / "selection.json", families={
+            "lol": {"hours_read": count, "hours_expected": 984},
+        })
+
+    assert "LoL —/8 ч" in progress(tmp_path)["season"]["counter"]
+    write(folder / "results.json", coverage=[], complete=False)
+    assert "LoL 0/8 ч" in progress(tmp_path)["season"]["counter"]
+
+    lol = dict(family="lol", hour="2026-11-08T23", score_sha256="a" * 64, whole_hour=False)
+    mlb = dict(family="mlb", hour="2026-10-04T21", score_sha256="b" * 64, whole_hour=False)
+    # Finished reports also contain a large diagnostic summary. Only coverage counts hours.
+    write(folder / "results.json", coverage=[lol, mlb, lol], complete=False,
+          summary="x" * 3_100_000)
+    write(folder / "all-trades/results.json", coverage=[], complete=False)
+    done = "Проверено часов из предварительного отбора по меткам · LoL 1/8 ч · MLB 1/8 ч"
+    row = progress(tmp_path)["season"]
+    assert row["state"] == ACTIVE and done in row["counter"]
+    assert "Прочитано для отбора по меткам · LoL 984/984 ч" in row["counter"]
+
+    write(folder / "status.json", scope="all_archive_trades", **status)
+    row = progress(tmp_path)["season"]
+    assert row["state"] == ACTIVE and done in row["counter"]
+    assert "Прочитано для отбора по всем архивным категориям · LoL 1/984 ч" in row["counter"]

@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from . import day_window
 from .capture import Segment
 from .day_window import END, START, report
 from .engine import Engine, NS
@@ -103,6 +104,42 @@ def test_fixed_partial_receipt_preserves_unsealed_tail(captured):
     assert doc["cells"][CELL]["new"]["placements"] == 0
     with pytest.raises(ValueError, match="not sealed"):
         report(root, last_segment="missing")
+
+
+def test_day_entirely_after_last_seal_requires_clock_close_and_has_no_coverage(
+    tmp_path, monkeypatch
+):
+    (tmp_path / "segments").mkdir()
+    write_segment(tmp_path, FIRST, [row("book", 0, cid="absent")])
+    old = seeds() + [delta(250, ".98", "40"), trade(309, ".994", "15")]
+    last = write_segment(tmp_path, START - 400 * NS, old)
+    last_wire = START - 91 * NS
+    with Engine(tmp_path / "paper.sqlite") as engine:
+        apply_sealed(tmp_path, engine)
+
+    for now in (START - NS, START, END - 1):
+        monkeypatch.setattr(day_window, "time_ns", lambda: now)
+        with pytest.raises(ValueError, match="window has not ended"):
+            report(tmp_path, last_segment=last)
+
+    monkeypatch.setattr(day_window, "time_ns", lambda: END)
+    doc = report(tmp_path, last_segment=last)
+    assert doc["calendar_window_complete"] and not doc["elapsed_window_complete"]
+    assert doc["capture"] == {"books": 0, "prints": 0, "gaps": 0, "confirmed_ns": 0}
+    assert doc["unsealed_tail_ns"] == END - START
+    assert doc["unsealed_tail_after_utc"] == doc["start_utc"]
+    assert doc["unconfirmed_within_observed_span_ns"] == 0
+    assert doc["last_sealed_event_in_window_ns"] is None
+    assert doc["last_sealed_event_before_end_ns"] == doc["last_confirmed_wire_ns"] == last_wire
+    assert doc["ledger_through_segment"] == last
+    assert doc["coverage_boundary_segments"] == [None, None]
+    assert len(doc["cells"]) == 8
+    for cell in doc["cells"].values():
+        assert cell["economics_status"] == "unknown_no_window_coverage"
+        assert cell["opening"] is cell["closing"] is cell["realized_pnl_usd"] is None
+        assert not any(cell["recorded"]["carried"].values())
+        assert not any(cell["recorded"]["new"].values())
+    assert doc["cells"][CELL]["last_observed_state"]["known_shares"] == 5
 
 
 @pytest.mark.parametrize("captured", [308], indirect=True)

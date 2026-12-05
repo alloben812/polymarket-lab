@@ -7,6 +7,7 @@ from contextlib import closing
 from decimal import Decimal as D
 import json
 import sqlite3
+from time import time_ns
 
 from latency.book_gate.part_b_net import transfer_lock
 from latency.run import DATA
@@ -249,9 +250,11 @@ def report(root=ROOT, *, last_segment=None, start=START, end=END, first=FIRST):
             or json.loads(checkpoints[-1][2])["first_book_ns"] != first
         ):
             raise ValueError("Missing or incompatible sealed capture checkpoints")
-        if times[-1] < start:
+        before_window = times[-1] < start
+        if before_window and time_ns() < end:
             raise ValueError(
-                "Sealed capture has not reached the start of the requested day"
+                "Sealed capture has not reached the start of the requested day "
+                "and the window has not ended"
             )
         left, _, left_proof = coverage_at(root / "segments", checkpoints, times, start)
         right, last, right_proof = coverage_at(
@@ -263,7 +266,31 @@ def report(root=ROOT, *, last_segment=None, start=START, end=END, first=FIRST):
             checkpoints[bisect_left(times, end)][0] if closed else checkpoints[-1][0]
         )
         cells = economics(db, first, start, end, proof_end)
-    tail = max(0, end - times[-1])
+    tail_start = max(start, times[-1])
+    tail = max(0, end - tail_start)
+    missing_window = {}
+    if before_window:
+        # Both cumulative snapshots come from the same pre-window checkpoint.
+        # Preserve the last ledger state while identifying its age and coverage.
+        missing_window = dict(
+            calendar_window_complete=True,
+            last_sealed_event_in_window_ns=None,
+        )
+        left_proof = right_proof = None
+        for name, cell in cells.items():
+            if cell["economics_status"] == "observed":
+                cells[name] = dict(
+                    economics_status="unknown_no_window_coverage",
+                    last_observed_state=cell["opening"],
+                    opening=None,
+                    closing=None,
+                    realized_pnl_usd=None,
+                    recorded=dict(
+                        capital_skips_in_window=cell["capital_skips_in_window"],
+                        carried=cell["carried"],
+                        new=cell["new"],
+                    ),
+                )
     counts = {
         k: right[k] - left[k] for k in ("books", "prints", "gaps", "confirmed_ns")
     }
@@ -275,7 +302,7 @@ def report(root=ROOT, *, last_segment=None, start=START, end=END, first=FIRST):
         elapsed_window_complete=closed,
         last_sealed_event_before_end_ns=last,
         unsealed_tail_ns=tail,
-        unsealed_tail_after_utc=utc(times[-1]) if tail else None,
+        unsealed_tail_after_utc=utc(tail_start) if tail else None,
         last_confirmed_wire_ns=wire,
         last_confirmed_wire_utc=utc(wire) if wire is not None else None,
         end_minus_last_confirmed_wire_ns=end - wire if wire is not None else None,
@@ -285,6 +312,7 @@ def report(root=ROOT, *, last_segment=None, start=START, end=END, first=FIRST):
         coverage_boundary_segments=[left_proof, right_proof],
         ledger_through_segment=proof_end,
         cells=cells,
+        **missing_window,
     )
 
 

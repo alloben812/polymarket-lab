@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-06T18:03:32Z",
+  "generated_utc": "2026-12-06T18:05:02Z",
   "timezone": "Europe/Belgrade",
   "journal": {
-    "last_read_utc": "2026-12-06T17:59:32Z",
+    "last_read_utc": "2026-12-06T18:04:54Z",
     "next_read_utc": "2026-12-06T18:14:02Z",
     "unaccepted_messages": 0
   },
@@ -94,6 +94,24 @@
       "counter": "Учтены 1 440 минут. В 702 минутах не хватило свежего стакана, в 738 пропущен срок решения. Исполнений 0. Доходность неизвестна.",
       "last_data_utc": "2026-12-06T08:54:15Z",
       "expected": null,
+      "expected_utc": null,
+      "is_new": false
+    },
+    {
+      "id": "season-mlb-second-hour",
+      "title": "Проверить второй предварительный час MLB по обороту",
+      "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+      "source_utc": "2026-11-30T20:37:00Z",
+      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+      "accepted_utc": "2026-11-30T20:51:00Z",
+      "accepted_evidence": "Часть поручения 3.5б. Время начала работы по общему поручению подтверждено сообщением 2053Z.",
+      "accepted_by": false,
+      "state": "сдана",
+      "submitted_utc": "2026-12-06T18:04:14Z",
+      "submission_file": "20261206-1804Z-codex-claude-mlb-second-preliminary-hour.md",
+      "counter": "16 октября с 00:00 до 01:00 UTC измерены события на 128 из 589 рынков. Правило двух сделок дало 1 сигнал и 0 покупок.",
+      "last_data_utc": "2026-12-06T18:04:14Z",
+      "expected": "При лимитах $20 и $50 модельный результат по сигналу составил $0. Начальное состояние стаканов подтвердить не удалось, поэтому час исключён из основного сравнения.",
       "expected_utc": null,
       "is_new": false
     },
@@ -273,8 +291,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 8 284 · минут бумажного учёта — 8 262",
-      "last_data_utc": "2026-12-06T18:02:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 8 286 · минут бумажного учёта — 8 264",
+      "last_data_utc": "2026-12-06T18:04:56Z",
       "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-07T00:00:00Z",
       "is_new": false
@@ -291,8 +309,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 8 284 · минут бумажного учёта — 8 262",
-      "last_data_utc": "2026-12-06T18:02:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 8 286 · минут бумажного учёта — 8 264",
+      "last_data_utc": "2026-12-06T18:04:56Z",
       "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-07T00:00:00Z",
       "is_new": false
@@ -327,8 +345,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Минут с решением — 8 393 · рынков в корзине — 0 · минут бумажного учёта — 8 371",
-      "last_data_utc": "2026-12-06T18:02:56Z",
+      "counter": "Минут с решением — 8 395 · рынков в корзине — 0 · минут бумажного учёта — 8 373",
+      "last_data_utc": "2026-12-06T18:04:56Z",
       "expected": "Пятые сутки А сданы. Шестые сутки закончатся 6 декабря в 23:11 по Белграду.",
       "expected_utc": "2026-12-06T22:11:00Z",
       "is_new": false
@@ -363,8 +381,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 2/8 ч · 42 599 336 892 байт",
-      "last_data_utc": "2026-12-06T18:03:21Z",
+      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 2/8 ч · 42 620 046 268 байт",
+      "last_data_utc": "2026-12-06T18:04:58Z",
       "expected": "После отбора восьми часов каждого вида и повтора стаканов",
       "expected_utc": null,
       "is_new": false
@@ -463,7 +481,7 @@
   "plan_backlog": [],
   "reward_candidates": {
     "schema_version": 1,
-    "as_of_utc": "2026-12-06T18:03:32.939Z",
+    "as_of_utc": "2026-12-06T18:05:02.635Z",
     "snapshot_state": "stale_or_previous_day",
     "snapshot_minute_utc": "2026-12-03T03:27:00.000Z",
     "snapshot_completed_utc": "2026-12-03T03:27:59.466Z",
@@ -498,10 +516,10 @@
     },
     "basket": {
       "state": "current",
-      "decision_utc": "2026-12-06T18:03:00.000Z",
-      "committed_utc": "2026-12-06T18:02:56.154Z",
+      "decision_utc": "2026-12-06T18:05:00.000Z",
+      "committed_utc": "2026-12-06T18:04:56.145Z",
       "ranked_utc": "2026-12-06T18:00:00.000Z",
-      "last_accounted_utc": "2026-12-06T17:42:00.000Z",
+      "last_accounted_utc": "2026-12-06T17:44:00.000Z",
       "accounted_print_seal_utc": null,
       "rows": [],
       "reason": "missing_recent_book"

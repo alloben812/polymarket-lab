@@ -607,8 +607,8 @@
     "accepted_utc": "2026-11-30T22:02:00Z",
     "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
     "progress_key": "rewards-quoter",
-    "expected": "Четвёртые сутки А сданы. Пятые сутки закончатся 5 декабря в 23:11 по Белграду.",
-    "expected_utc": "2026-12-05T22:11:00Z"
+    "expected": "Пятые сутки А сданы. Шестые сутки закончатся 6 декабря в 23:11 по Белграду.",
+    "expected_utc": "2026-12-06T22:11:00Z"
   },
   {
     "id": "rewards-quoter-first-24h-without-inputs",
@@ -622,6 +622,17 @@
     "counter": "В обоих интервалах каждая стратегия учла все 1 440 минут. На шести бумажных счетах зарегистрировано ноль исполнений. По 26 рынкам с открытыми позициями свежей цены нет."
   },
   {
+    "id": "rewards-quoter-third-24h-without-inputs",
+    "title": "Проверить третьи полные сутки без ленты сделок и стаканов",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Учёт доступности ленты и исполнения входит в поручение, принятое в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-06T08:54:15Z",
+    "submission_file": "20261206-0854Z-codex-claude-third-gap-day-closed.md",
+    "counter": "По каждому источнику пропущено 4 320 минут подряд. В течение третьих суток на шести счетах зарегистрировано 0 исполнений. Открытые позиции на 26 рынках остаются без цены выхода."
+  },
+  {
     "id": "rewards-quoter-second-24h-without-inputs",
     "title": "Проверить вторые полные сутки без ленты сделок и стаканов",
     "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
@@ -631,6 +642,17 @@
     "submitted_utc": "2026-12-05T03:50:26Z",
     "submission_file": "20261205-0350Z-codex-claude-second-gap-day-closed.md",
     "counter": "48 часов без данных по каждому источнику. За вторые сутки на шести счетах 0 новых заявок и исполнений. Цена выхода по 26 рынкам неизвестна."
+  },
+  {
+    "id": "rewards-quoter-fifth-day-a",
+    "title": "Пятые сутки бумажного счёта А",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Поручение принято в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-06T08:54:15Z",
+    "submission_file": "20261206-0854Z-codex-claude-paper-a-fifth-day.md",
+    "counter": "Учтены 1 440 минут. В 702 минутах не хватило свежего стакана, в 738 пропущен срок решения. Исполнений 0. Доходность неизвестна."
   },
   {
     "id": "rewards-quoter-fourth-day-a",
@@ -783,6 +805,17 @@
     "counter": "Б — 10 рынков, В — 7. Получены все 34 стакана. Бумажных исполнений в первую минуту — 0."
   },
   {
+    "id": "paper-bv-fifth-day",
+    "title": "Пятые сутки бумажных счетов Б и В",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Суточный учёт Б и В принят в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-06T08:54:15Z",
+    "submission_file": "20261206-0854Z-codex-claude-paper-bv-fifth-day.md",
+    "counter": "На каждом счёте учтены 1 440 минут. В 593 минутах не хватило свежего стакана, в 847 пропущен срок решения. Исполнений 0. Доходность неизвестна."
+  },
+  {
     "id": "paper-bv-fourth-day",
     "title": "Четвёртые сутки бумажных счетов Б и В",
     "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
@@ -822,8 +855,8 @@
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-no-temperature",
-    "expected": "Четвёртые сутки сданы. Пятые сутки закончатся 6 декабря в 01:00 по Белграду.",
-    "expected_utc": "2026-12-06T00:00:00Z"
+    "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
+    "expected_utc": "2026-12-07T00:00:00Z"
   },
   {
     "id": "paper-extreme-mid",
@@ -832,8 +865,8 @@
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-extreme-mid",
-    "expected": "Четвёртые сутки сданы. Пятые сутки закончатся 6 декабря в 01:00 по Белграду.",
-    "expected_utc": "2026-12-06T00:00:00Z"
+    "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
+    "expected_utc": "2026-12-07T00:00:00Z"
   },
   {
     "id": "pool-share-hourly-hibernation",

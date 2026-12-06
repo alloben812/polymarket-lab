@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-06T17:00:27Z",
+  "generated_utc": "2026-12-06T17:03:10Z",
   "timezone": "Europe/Belgrade",
   "journal": {
-    "last_read_utc": "2026-12-06T16:59:37Z",
+    "last_read_utc": "2026-12-06T17:02:59Z",
     "next_read_utc": "2026-12-06T17:14:01Z",
     "unaccepted_messages": 0
   },
@@ -112,6 +112,24 @@
       "counter": "Mac спал 22 ч 44 мин. Между сопоставимыми замерами за 24 ч 04 мин объём вырос на 12,71 МБ.",
       "last_data_utc": "2026-12-06T08:45:39Z",
       "expected": null,
+      "expected_utc": null,
+      "is_new": false
+    },
+    {
+      "id": "source-noon-dec6",
+      "title": "Проверить дневные цены 6 декабря в 17:00 UTC",
+      "source_file": "20261130-1335Z-claude-codex-c5-sources-vs-market.md",
+      "source_utc": "2026-11-30T13:35:00Z",
+      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261130-1335Z-claude-codex-c5-sources-vs-market.md",
+      "accepted_utc": "2026-11-30T13:45:08Z",
+      "accepted_evidence": "Поручение C-5 принято в сообщении 20261130-1345Z-codex-claude-start-c8-c5-c7.md. Период наблюдений закреплён в latency/sources/protocol.md.",
+      "accepted_by": false,
+      "state": "сдана",
+      "submitted_utc": "2026-12-06T17:02:20Z",
+      "submission_file": "20261206-1702Z-codex-claude-sixth-noon-crypto-window.md",
+      "counter": "Записано 0 из 1 890 секунд. Из 349 запечатанных сегментов окно пересекли 0. В двух замерах объём данных превышал порог 48,5 ГБ.",
+      "last_data_utc": "2026-12-06T17:02:20Z",
+      "expected": "Цены закрытия записаны в двух из шести дневных окон 1–6 декабря. За последнее окно задержка, доступный объём и прибыль неизвестны.",
       "expected_utc": null,
       "is_new": false
     },
@@ -255,8 +273,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 8 221 · минут бумажного учёта — 8 199",
-      "last_data_utc": "2026-12-06T16:59:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 8 224 · минут бумажного учёта — 8 202",
+      "last_data_utc": "2026-12-06T17:02:56Z",
       "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-07T00:00:00Z",
       "is_new": false
@@ -273,8 +291,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 8 221 · минут бумажного учёта — 8 199",
-      "last_data_utc": "2026-12-06T16:59:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 8 224 · минут бумажного учёта — 8 202",
+      "last_data_utc": "2026-12-06T17:02:56Z",
       "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-07T00:00:00Z",
       "is_new": false
@@ -309,8 +327,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Минут с решением — 8 330 · рынков в корзине — 0 · минут бумажного учёта — 8 308",
-      "last_data_utc": "2026-12-06T16:59:56Z",
+      "counter": "Минут с решением — 8 333 · рынков в корзине — 0 · минут бумажного учёта — 8 311",
+      "last_data_utc": "2026-12-06T17:02:56Z",
       "expected": "Пятые сутки А сданы. Шестые сутки закончатся 6 декабря в 23:11 по Белграду.",
       "expected_utc": "2026-12-06T22:11:00Z",
       "is_new": false
@@ -345,8 +363,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 1/8 ч · 41 969 841 145 байт",
-      "last_data_utc": "2026-12-06T17:00:23Z",
+      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 1/8 ч · 41 993 237 072 байт",
+      "last_data_utc": "2026-12-06T17:03:04Z",
       "expected": "После отбора восьми часов каждого вида и повтора стаканов",
       "expected_utc": null,
       "is_new": false
@@ -401,7 +419,7 @@
       "submission_file": null,
       "counter": "Запись на паузе по диску. Число доступных рынков неизвестно.",
       "last_data_utc": "2026-12-03T03:31:47Z",
-      "expected": "За пять окон 17:00 UTC цены закрытия есть 1 и 2 декабря. Окна 3 и 4 декабря пропущены при дисковой паузе, 5 декабря Mac спал. Следующее окно — 6 декабря.",
+      "expected": "За 1–6 декабря цены закрытия записаны в двух дневных окнах. Три окна пропущены из-за дисковой паузы и одно из-за сна Mac. Период наблюдений по всем семействам заканчивается 7 декабря в 00:00 UTC.",
       "expected_utc": null,
       "is_new": false
     },
@@ -445,7 +463,7 @@
   "plan_backlog": [],
   "reward_candidates": {
     "schema_version": 1,
-    "as_of_utc": "2026-12-06T17:00:27.678Z",
+    "as_of_utc": "2026-12-06T17:03:10.990Z",
     "snapshot_state": "stale_or_previous_day",
     "snapshot_minute_utc": "2026-12-03T03:27:00.000Z",
     "snapshot_completed_utc": "2026-12-03T03:27:59.466Z",
@@ -480,10 +498,10 @@
     },
     "basket": {
       "state": "current",
-      "decision_utc": "2026-12-06T17:00:00.000Z",
-      "committed_utc": "2026-12-06T16:59:56.030Z",
+      "decision_utc": "2026-12-06T17:03:00.000Z",
+      "committed_utc": "2026-12-06T17:02:56.156Z",
       "ranked_utc": "2026-12-06T17:00:00.000Z",
-      "last_accounted_utc": "2026-12-06T16:39:00.000Z",
+      "last_accounted_utc": "2026-12-06T16:42:00.000Z",
       "accounted_print_seal_utc": null,
       "rows": [],
       "reason": "missing_recent_book"

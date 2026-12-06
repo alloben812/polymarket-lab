@@ -1,0 +1,90 @@
+{
+  "strategy": "A",
+  "day": 6,
+  "window_start_utc": "2026-12-05T22:11Z",
+  "window_end_exclusive_utc": "2026-12-06T22:11Z",
+  "first_observation": {
+    "sample_start_utc": "2026-12-06T22:02:09.506+00:00",
+    "sample_end_utc": "2026-12-06T22:02:09.507+00:00",
+    "decisions": {
+      "distinct_minutes": 1432,
+      "last_minute_utc": "2026-12-06T22:02Z"
+    },
+    "accounted": {
+      "distinct_minutes": 1411,
+      "last_minute_utc": "2026-12-06T21:41Z"
+    }
+  },
+  "decisions_last_observed_incomplete": {
+    "sample_start_utc": "2026-12-06T22:09:55.831+00:00",
+    "sample_end_utc": "2026-12-06T22:09:55.834+00:00",
+    "decisions": {
+      "distinct_minutes": 1439,
+      "last_minute_utc": "2026-12-06T22:09Z"
+    },
+    "accounted": {
+      "distinct_minutes": 1418,
+      "last_minute_utc": "2026-12-06T21:48Z"
+    }
+  },
+  "decisions_observed_complete": {
+    "sample_start_utc": "2026-12-06T22:09:56.389+00:00",
+    "sample_end_utc": "2026-12-06T22:09:56.395+00:00",
+    "decisions": {
+      "distinct_minutes": 1440,
+      "last_minute_utc": "2026-12-06T22:10Z"
+    },
+    "accounted": {
+      "distinct_minutes": 1418,
+      "last_minute_utc": "2026-12-06T21:48Z"
+    }
+  },
+  "last_observation_before_window_end": {
+    "sample_start_utc": "2026-12-06T22:10:59.826+00:00",
+    "sample_end_utc": "2026-12-06T22:10:59.827+00:00",
+    "decisions": {
+      "distinct_minutes": 1440,
+      "last_minute_utc": "2026-12-06T22:10Z"
+    },
+    "accounted": {
+      "distinct_minutes": 1419,
+      "last_minute_utc": "2026-12-06T21:49Z"
+    }
+  },
+  "first_observation_after_window_end": {
+    "sample_start_utc": "2026-12-06T22:11:00.380+00:00",
+    "sample_end_utc": "2026-12-06T22:11:00.385+00:00",
+    "decisions": {
+      "distinct_minutes": 1440,
+      "last_minute_utc": "2026-12-06T22:10Z"
+    },
+    "accounted": {
+      "distinct_minutes": 1419,
+      "last_minute_utc": "2026-12-06T21:49Z"
+    }
+  },
+  "accounted_last_observed_incomplete": {
+    "sample_start_utc": "2026-12-06T22:31:00.415+00:00",
+    "sample_end_utc": "2026-12-06T22:31:00.417+00:00",
+    "decisions": {
+      "distinct_minutes": 1440,
+      "last_minute_utc": "2026-12-06T22:10Z"
+    },
+    "accounted": {
+      "distinct_minutes": 1439,
+      "last_minute_utc": "2026-12-06T22:09Z"
+    }
+  },
+  "accounted_observed_complete": {
+    "sample_start_utc": "2026-12-06T22:31:00.972+00:00",
+    "sample_end_utc": "2026-12-06T22:31:00.975+00:00",
+    "decisions": {
+      "distinct_minutes": 1440,
+      "last_minute_utc": "2026-12-06T22:10Z"
+    },
+    "accounted": {
+      "distinct_minutes": 1440,
+      "last_minute_utc": "2026-12-06T22:10Z"
+    }
+  }
+}

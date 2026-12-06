@@ -11,12 +11,12 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Lock
 
-from latency.panel_plan import REF as PLAN_REF
+from latency.panel_plan import REF as PLAN_REF, REGISTRY_IDS
 
 REPO = Path(__file__).resolve().parents[1]
 PAGE = Path("research/status_page")
 PATCH = Path(__file__).with_name("owner_page_remaining.patch")
-FEED = "refs/heads/codex/release-race:latency/codex-status.json"
+RELEASE_REF = "refs/heads/codex/release-race"
 RENDERER = "2887a88b748555029a471f8e8a04811bbd745026"
 PATCHED_BUILDER_SHA256 = (
     "0f85a2c9bf6c68201fc8d274f4b317fcd21a4acb3045c044bdfec95c8e0eac69"
@@ -48,9 +48,37 @@ def utc_stamp(value):
     return dt.astimezone(UTC).strftime("%d.%m.%Y %H:%M UTC")
 
 
+def apply_release_receipts(plan, reviewed_plan, assignments):
+    # Only supersede a waiting row that still matches the reviewed coordinator
+    # snapshot. A reopened release or a decision owned by the coordinator wins.
+    reviewed = {
+        item["n"]: item
+        for stage in reviewed_plan["stages"]
+        for item in stage["items"]
+        if item.get("n") in REGISTRY_IDS and item.get("state") == "wait"
+    }
+    receipts = {
+        entry["id"]: entry
+        for entry in assignments
+        if entry.get("progress_key") == "receipt"
+        and entry.get("submitted_utc")
+        and entry.get("submission_file")
+    }
+    for stage in plan["stages"]:
+        for item in stage["items"]:
+            step = item.get("n")
+            receipt = receipts.get(REGISTRY_IDS.get(step))
+            if receipt and item == reviewed.get(step):
+                item.update(
+                    state="ok",
+                    label="замер сдан",
+                    res=receipt.get("expected") or receipt["counter"],
+                )
+
+
 @lru_cache(maxsize=1)
-def _build(repo, plan, feed_blob, patch):
-    raw_feed = git(repo, "cat-file", "blob", feed_blob)
+def _build(repo, plan, release, patch):
+    raw_feed = git(repo, "cat-file", "blob", f"{release}:latency/codex-status.json")
     feed_stamp = utc_stamp(json.loads(raw_feed)["generated_utc"])
     plan_date = (
         git(repo, "log", "-1", "--format=%cI", plan, "--", str(PAGE / DATA_FILES[0]))
@@ -66,6 +94,16 @@ def _build(repo, plan, feed_blob, patch):
         work.mkdir(parents=True)
         for f in DATA_FILES:
             (page / f).write_bytes(git(repo, "cat-file", "blob", f"{plan}:{PAGE / f}"))
+        plan_file = work / "status_data.json"
+        plan_data = json.loads(plan_file.read_bytes())
+        reviewed = json.loads(
+            git(repo, "cat-file", "blob", f"{RENDERER}:{PAGE}/status/status_data.json")
+        )
+        assignments = json.loads(
+            git(repo, "cat-file", "blob", f"{release}:latency/panel_assignments.json")
+        )
+        apply_release_receipts(plan_data, reviewed, assignments)
+        plan_file.write_text(json.dumps(plan_data, ensure_ascii=False), encoding="utf-8")
         (page / "codex-status.json").write_bytes(raw_feed)
         for filename in ("build_status.py", "template.html"):
             (work / filename).write_bytes(
@@ -104,5 +142,5 @@ def _build(repo, plan, feed_blob, patch):
 def render(repo=REPO):
     with LOCK:
         # Resolve both immutable inputs together before reading any of their files.
-        plan, feed = git(repo, "rev-parse", PLAN_REF, FEED).decode().splitlines()
-        return _build(repo, plan, feed, PATCH.read_bytes())
+        plan, release = git(repo, "rev-parse", PLAN_REF, RELEASE_REF).decode().splitlines()
+        return _build(repo, plan, release, PATCH.read_bytes())

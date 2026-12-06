@@ -35,7 +35,7 @@ index 4ad4662..a83ca81 100644
  FAM = {'elections': 'выборы', 'economics': 'экономика', 'finance-other': 'финансы', 'culture-other': 'культура', 'geopolitics': 'геополитика', 'counters': 'счётчики', 'finance-earnings': 'отчётность', 'weather-temperature': 'погода', 'tech-ai': 'технологии', 'politics': 'политика', 'esports-cs2-other': 'киберспорт', 'esports-lol-other': 'киберспорт', 'esports-dota2-other': 'киберспорт', 'mma-futures': 'бои', 'crypto-level': 'крипто', 'crypto-other': 'крипто', 'sports-other': 'спорт', 'ornn-gpu': 'цены GPU', 'nfl-futures': 'NFL', 'nba-futures': 'NBA', 'cfb-futures': 'студ. футбол', 'soccer-top-futures': 'футбол', 'soccer-other-futures': 'футбол', 'mentions': 'упоминания', 'culture-awards': 'премии', 'tennis-futures': 'теннис', 'finance-prices': 'цены', 'weather-other': 'погода', 'other': 'прочее', 'unknown': '—'}
  alive = [r for r in rows if r['rate_today'] >= 20 and r['net_day'] > 0 and not r['closed']]
 diff --git a/research/status_page/status/template.html b/research/status_page/status/template.html
-index 17422cd..bb12a45 100644
+index 17422cd..4624eb4 100644
 --- a/research/status_page/status/template.html
 +++ b/research/status_page/status/template.html
 @@ -1,4 +1,6 @@
@@ -51,7 +51,7 @@ index 17422cd..bb12a45 100644
  .tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
 -.stamp { font-size: 13px; color: var(--muted); white-space: nowrap; padding-block: 6px; }
 +.bar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 12px; max-width: 100%; }
-+#remaining-shortcut { flex: none; color: var(--run); background: var(--run-bg); font-weight: 650; padding: 4px 10px; border-radius: 6px; text-decoration: none; }
++#remaining-shortcut { flex: none; color: var(--wait); background: var(--wait-bg); font-weight: 650; padding: 4px 10px; border-radius: 6px; text-decoration: none; }
 +#remaining-shortcut:hover, #remaining-shortcut[aria-current] { text-decoration: underline; }
 +.stamp { font-size: 13px; color: var(--muted); padding-block: 6px; }
  .stamp b { font-family: var(--mono); color: var(--ink); font-weight: 600; }
@@ -100,16 +100,18 @@ index 17422cd..bb12a45 100644
  
    // long text collapses behind a tap
    function more(label, text, limit) {
-@@ -233,7 +248,7 @@ const D = /*__DATA__*/;
+@@ -232,8 +247,9 @@ const D = /*__DATA__*/;
+     const cnt = { ok: 0, run: 0, wait: 0, stop: 0, you: 0, left: 0 };
      items.forEach(i => { if (cnt[i.state] != null) cnt[i.state]++; });
      cnt.left = items.filter(i => LEFT.includes(i.state)).length;
++    $("#remaining-shortcut").textContent = "Осталось · " + cnt.left;
      const tiles = ["left", "ok", "run", "wait", "stop", "you"].map(k =>
 -      `<a class="count ${k}" href="#plan" data-goto="${k}"><span class="n">${cnt[k]}</span><span class="l">${COUNT_L[k]}</span><span class="go">открыть в плане</span></a>`).join("");
 +      `<a class="count ${k}" href="${stateHref("plan", k)}" data-goto="${k}"><span class="n">${cnt[k]}</span><span class="l">${COUNT_L[k]}</span><span class="go">открыть в плане</span></a>`).join("");
      const cards = D.cands.map(c => `<article class="card${c.tag === "weak" ? " weak" : ""}">
          <span class="mark ${esc(c.tag)}">${c.tag === "weak" ? "слабая зацепка" : "плюс на бумаге"}</span>
          <h3>${esc(c.title)}</h3>
-@@ -378,7 +393,11 @@ const D = /*__DATA__*/;
+@@ -378,7 +394,11 @@ const D = /*__DATA__*/;
  
    /* ---------- Новое ---------- */
    const NSTATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сдано, принято"], ["wait", "Взято, ждёт"]];
@@ -122,7 +124,7 @@ index 17422cd..bb12a45 100644
    function renderNew() {
      const f = F.nw, R = D.fresh;
      const whos = []; R.forEach(r => { if (!whos.includes(r.who)) whos.push(r.who); });
-@@ -387,7 +406,7 @@ const D = /*__DATA__*/;
+@@ -387,7 +407,7 @@ const D = /*__DATA__*/;
      const cs = NSTATE.filter(([v]) => v === "all" || v === "left" || R.some(r => r.state === v)).map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
      const rows = R.filter(r => nwMatch(r, f));
      $("#view-new").innerHTML = `
@@ -131,7 +133,7 @@ index 17422cd..bb12a45 100644
        <p class="tz">В строках Astra время по UTC; Белград = UTC + 1 час.</p>
        <div class="filters">
          <div class="chiprow"><span class="k">Кто</span>${cw}</div>
-@@ -414,21 +433,59 @@ const D = /*__DATA__*/;
+@@ -414,21 +434,59 @@ const D = /*__DATA__*/;
      else if (g === "nwho") F.nw.who = v;
      else if (g === "nstate") F.nw.state = v;
      const sel = `button.chip[data-g="${g}"][data-v="${CSS.escape(v)}"]`;

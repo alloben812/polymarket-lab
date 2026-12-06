@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 import os
 
@@ -386,6 +387,40 @@ def test_remaining_counts_waiting_tasks_and_services():
     subprocess.run(["node", "-e", script, status.HERE / "status.html"], check=True, timeout=30)
 
 
+def test_owner_plan_uses_receipt_after_it_leaves_daily_feed():
+    from latency.owner_page import apply_release_receipts
+
+    items = [
+        {"n": "4.2", "state": "ok"},
+        {"n": "4.3", "state": "wait", "label": "ждёт 4.12"},
+        {"n": "4.4", "state": "run"},
+        {"n": "4.5", "state": "stop"},
+    ]
+    original = {"stages": [{"items": items}]}
+    receipt = {
+        "id": "macro-jobs",
+        "progress_key": "receipt",
+        "submission_file": "20261204-1337Z-codex-claude-employment-market-and-source.md",
+        "submitted_utc": "2026-12-04T13:37:00Z",
+        "expected": "Записаны 16 корзин.",
+    }
+    plan = deepcopy(original)
+    apply_release_receipts(plan, original, [{**receipt, "submission_file": None}])
+    assert plan == original
+    apply_release_receipts(plan, original, [receipt])
+    expected = deepcopy(original)
+    expected["stages"][0]["items"][1].update(
+        state="ok", label="замер сдан", res=receipt["expected"]
+    )
+    assert plan == expected
+
+    reopened = deepcopy(original)
+    reopened["stages"][0]["items"][1]["label"] = "ждёт повторного замера"
+    plan = deepcopy(reopened)
+    apply_release_receipts(plan, original, [receipt])
+    assert plan == reopened
+
+
 @pytest.mark.skipif(
     not os.getenv("PMLAB_TEST_PLAYWRIGHT"),
     reason="requires local owner-plan refs and a Node Playwright installation with Chromium",
@@ -424,6 +459,8 @@ def test_owner_remaining_first_screen(tmp_path):
                     const shortcut = page.locator('#remaining-shortcut');
                     await shortcut.click();
                     await firstScreen(page, 'plan');
+                    const count = await page.locator('#view-plan .item').count();
+                    assert.equal(await shortcut.innerText(), 'Осталось · ' + count);
                     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
                     await shortcut.click();
                     await firstScreen(page, 'plan');

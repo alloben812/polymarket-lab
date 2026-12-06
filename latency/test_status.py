@@ -87,6 +87,28 @@ def test_interval_rotation(source_dir):
     assert row["last"] == status.local(1795)
 
 
+def test_source_window_close_and_separate_publication(source_dir, monkeypatch):
+    (source_dir / "worker-status.json").write_text('{"state":"disk_guard"}')
+    jobs = {"c5-sources.daily": 7}
+    monkeypatch.setattr(status, "jobs", lambda: jobs)
+    monkeypatch.setattr(status.time, "time", lambda: status.SOURCE_END - 1)
+    assert source_row()["work_state"] == "remaining"
+    monkeypatch.setattr(status.time, "time", lambda: status.SOURCE_END)
+    def report_row():
+        return next(
+            row for row in status.snapshot()["items"]
+            if row["name"] == "Обработка записи и суточная сводка"
+        )
+
+    assert source_row()["work_state"] == "done"
+    assert report_row()["work_state"] == "remaining"
+    (source_dir / "2026-12-05.published").touch()
+    assert "ждёт" in report_row()["state"]
+    (source_dir / "2026-12-06.published").touch()
+    row = report_row()
+    assert row["work_state"] == "done" and "опубликована" in row["state"]
+
+
 def test_long_rotation_is_stale_and_preserves_worker_error(source_dir):
     folder = source_dir / "1100000"
     folder.mkdir()
@@ -419,6 +441,12 @@ def test_owner_plan_uses_receipt_after_it_leaves_daily_feed():
     plan = deepcopy(reopened)
     apply_release_receipts(plan, original, [receipt])
     assert plan == reopened
+
+    week = {**receipt, "id": "source-recording", "expected": "Закончился сбор по всем семействам."}
+    apply_release_receipts(plan, original, [week])
+    assert plan["stages"][0]["items"][2] == {
+        "n": "4.4", "state": "ok", "label": "замер сдан", "res": week["expected"],
+    }
 
 
 @pytest.mark.skipif(

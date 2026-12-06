@@ -13,8 +13,8 @@ SOURCE_TITLE = (
     "По семействам с наибольшей добычей найдены источники, сообщающие исход, "
     "и измерено, на сколько секунд они раньше рынка"
 )
-# These accepted release jobs use the release name instead of the plan number.
-REGISTRY_IDS = {"4.2": "macro-jolts", "4.3": "macro-jobs"}
+# These fixed-window studies have registry IDs independent of their plan numbers.
+REGISTRY_IDS = {"4.2": "macro-jolts", "4.3": "macro-jobs", "4.4": "source-recording"}
 WAITING = re.compile(
     r"^(?:жд[её]т|ждут|ожидает(?:ся)?|ожидают(?:ся)?|не начат[аоы]?|"
     r"в очереди|запланирован[аоы]?)\b",

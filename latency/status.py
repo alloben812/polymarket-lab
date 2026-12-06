@@ -21,6 +21,7 @@ from latency import owner_page, panel_feed
 from latency.dated_records.quota import status as dated_quota_status
 from latency.disk_policy import DATA_LIMIT, RECORDER_STOP
 from latency.forward_paper.ticket_closure import heartbeat_leads
+from latency.sources.watcher import END as SOURCE_END
 from latency.panel_progress import season_selection_counts, two_day_replay_counts
 
 HERE = Path(__file__).resolve().parent
@@ -353,6 +354,9 @@ def snapshot():
             detail = "Время показывает конец последнего завершённого интервала."
             if not phase and -5 <= now - last <= freshness_seconds:
                 phase, tone = "ждёт следующей записи стакана", "idle"
+    if now >= SOURCE_END and not processes.get("c5-sources") and (src or folders):
+        phase, tone = "период записи завершён", "finished"
+        detail += f" Окно завершилось {datetime.fromtimestamp(SOURCE_END, UTC):%d.%m в %H:%M} UTC."
     add(
         "4.4",
         "Источники и стаканы",
@@ -367,14 +371,28 @@ def snapshot():
     )
 
     intervals = list((sources / "reduced").glob("*.json"))
+    reduced_at = modified(max(intervals, key=lambda f: f.name, default=None))
+    last_day = datetime.fromtimestamp(SOURCE_END - 1, UTC).date()
+    published_at = modified(sources / f"{last_day}.published")
+    phase, tone = None, "ok"
+    detail = "Каждый интервал длится 10 минут. Сводка публикуется раз в сутки."
+    if now >= SOURCE_END:
+        if published_at:
+            phase, tone = "последняя суточная сводка опубликована", "finished"
+            detail = f"Время показывает публикацию отчёта за {last_day} UTC."
+        elif processes.get("c5-sources.daily"):
+            phase, tone = "ждёт последней суточной публикации", "scheduled"
+            detail = f"Период сбора завершён. Ожидается квитанция за {last_day} UTC."
     add(
         "4.4",
         "Обработка записи и суточная сводка",
         "c5-sources.daily",
         f"Обработано интервалов — {n(len(intervals))}",
-        "Каждый интервал длится 10 минут. Сводка публикуется раз в сутки.",
-        modified(max(intervals, key=lambda f: f.name, default=None)),
+        detail,
+        published_at or reduced_at,
         25 * 60,
+        phase,
+        tone,
     )
 
     legacy = DATA / "c4-legacy"

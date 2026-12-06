@@ -49,13 +49,13 @@ def utc_stamp(value):
 
 
 def apply_release_receipts(plan, reviewed_plan, assignments):
-    # Only supersede a waiting row that still matches the reviewed coordinator
+    # Only supersede a pending row that still matches the reviewed coordinator
     # snapshot. A reopened release or a decision owned by the coordinator wins.
     reviewed = {
         item["n"]: item
         for stage in reviewed_plan["stages"]
         for item in stage["items"]
-        if item.get("n") in REGISTRY_IDS and item.get("state") == "wait"
+        if item.get("n") in REGISTRY_IDS and item.get("state") in {"wait", "run"}
     }
     receipts = {
         entry["id"]: entry

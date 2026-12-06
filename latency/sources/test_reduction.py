@@ -313,3 +313,101 @@ def test_study_to_date_bound_inference_has_no_lookahead(tmp_path, monkeypatch):
     report = daily.daily("1970-01-05")
     line = next(x for x in report.splitlines() if "С начала записи по" in x)
     assert "30 / 5" in line and "Mac получил источник раньше движения" in line
+
+
+def test_inclusive_report_counts_unique_facts_and_keeps_empty_dates(
+    tmp_path, monkeypatch
+):
+    dest = tmp_path / "reduced"
+    dest.mkdir()
+    sidecars = tmp_path / "first_reaction"
+    sidecars.mkdir()
+    monkeypatch.setattr(daily, "DATA", tmp_path)
+    day_ms = 86_400_000
+    _, candle = candle_case()
+    candle = {**candle, "quality": "observed", "lag_ms": 10}
+    source = candle["source"]
+
+    def row(key, received):
+        return {**candle, "key": key, "received_ms": received}
+
+    def activity(n):
+        return {"binance": {"counts": {"source_poll": n}, "reasons": {"timeout": 1}}}
+
+    def write(name, start, end, facts, counts, valid=True):
+        data = dict(
+            start=start,
+            end=end,
+            families=["test"],
+            facts=facts,
+            source_activity=counts,
+            manifest_sha256="a" * 64,
+            files={"book.jsonl.gz": "b" * 64},
+        )
+        (dest / name).write_text(json.dumps(data))
+        evidence = []
+        for f in facts:
+            measure = dict(
+                received_ms=f["received_ms"] - 10,
+                lag_ms=10,
+                quality="observed",
+                aggressor="toward",
+            )
+            evidence.append(
+                [
+                    f["condition_id"],
+                    source,
+                    f["key"],
+                    dict(anchor_basis="verified_clock", quote=measure, trade=measure),
+                ]
+            )
+        (sidecars / name).write_text(
+            json.dumps(
+                dict(
+                    manifest_sha256=data["manifest_sha256"],
+                    book_sha256=("b" if valid else "c") * 64,
+                    rows=evidence,
+                )
+            )
+        )
+
+    write(
+        "01.json",
+        day_ms - 1,
+        2 * day_ms + 1,
+        [row("before", day_ms - 1), row("repeated", day_ms)],
+        {"1970-01-01": activity(100), "1970-01-02": activity(2)},
+    )
+    write(
+        "02.json",
+        2 * day_ms,
+        2 * day_ms + 10,
+        [row("repeated", 2 * day_ms), row("second", 2 * day_ms + 10)],
+        {"1970-01-03": activity(3)},
+        valid=False,
+    )
+    write(
+        "03.json",
+        4 * day_ms,
+        4 * day_ms + 10,
+        [row("after", 4 * day_ms)],
+        {"1970-01-05": activity(100)},
+    )
+
+    report = daily.daily("1970-01-02", "1970-01-04")
+    assert "с покрытием части периода — 2" in report
+    assert "1970-01-02 (1), 1970-01-03 (2), 1970-01-04 (0)" in report
+    assert "| binance | source_poll 5 | timeout 2 |" in report
+    assert f"| test | {source} · независимый | 1 / 2 / 2 |" in report
+    assert f"| test / {source} | 2 | 1 / 0 / 1 | 1 / 0 / 1 |" in report
+    assert "| 1970-01-02 — 1970-01-04 | 2 |" in report
+    assert "С начала записи по" not in report
+    assert "event · before" not in report and "event · after" not in report
+    assert "event · repeated" in report and "event · second" in report
+    assert "| 1970-01-02 | 1 |" in daily.daily("1970-01-02")
+    assert daily.daily("1970-01-02") == daily.daily("1970-01-02", "1970-01-02")
+
+    empty = daily.daily("1970-01-06", "1970-01-07")
+    assert "с покрытием части периода — 0" in empty
+    assert "1970-01-06 (0), 1970-01-07 (0)" in empty
+    assert source not in empty

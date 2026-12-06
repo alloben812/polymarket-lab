@@ -1,7 +1,7 @@
 """Reduce completed chunks and publish one dated report after each UTC observation day."""
 
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 import hashlib
 import json
 import random
@@ -205,7 +205,22 @@ def bounded_summary(rows):
     return [*cells, *(f"[{lo:.2f}, {hi:.2f}]" for lo, hi in (low_ci, high_ci)), verdict]
 
 
-def daily(day):
+def daily(day, end_day=None):
+    """Render observations received on the inclusive UTC dates, without publishing."""
+    first = date.fromisoformat(day)
+    last = date.fromisoformat(end_day) if end_day is not None else first
+    if last < first:
+        raise ValueError("end_day precedes day")
+    days = [
+        (first + timedelta(days=i)).isoformat() for i in range((last - first).days + 1)
+    ]
+    day, end_day = days[0], days[-1]
+    single_day = day == end_day
+    period = day if single_day else f"{day} — {end_day}"
+
+    def utc_day(ts):
+        return datetime.fromtimestamp(ts / 1000, timezone.utc).date().isoformat()
+
     groups = defaultdict(list)
     active_families = set()
     active_groups = set()
@@ -213,15 +228,19 @@ def daily(day):
     coverage = defaultdict(Counter)
     reasons = defaultdict(Counter)
     chunks = legacy = 0
+    chunks_by_day = Counter()
     candle_history = {}
     for path in sorted((DATA / "reduced").glob("*.json")):
         chunk = json.loads(path.read_text())
 
-        def fmt(ts):
-            return datetime.fromtimestamp(ts / 1000, timezone.utc).date().isoformat()
-
-        if fmt(chunk["start"]) <= day <= fmt(chunk["end"]):
+        start, end = utc_day(chunk["start"]), utc_day(chunk["end"])
+        overlaps = start <= end_day and end >= day
+        if not single_day and not overlaps:
+            continue
+        if overlaps:
             chunks += 1
+            if not single_day:
+                chunks_by_day.update(d for d in days if start <= d <= end)
             active_families.update(chunk["families"])
             active_groups.update(tuple(x) for x in chunk.get("source_groups", []))
             if chunk.get("source_activity") is None:
@@ -229,42 +248,54 @@ def daily(day):
             else:
                 for kind in chunk.get("source_kinds", []):
                     coverage[kind]
-                for kind, a in chunk["source_activity"].get(day, {}).items():
-                    coverage[kind].update(a["counts"])
-                    reasons[kind].update(a["reasons"])
+                for stamp, activity in chunk["source_activity"].items():
+                    if day <= stamp <= end_day:
+                        for kind, a in activity.items():
+                            coverage[kind].update(a["counts"])
+                            reasons[kind].update(a["reasons"])
         supplements = {}
-        if (
-            fmt(chunk["start"]) <= day <= fmt(chunk["end"])
-            and not chunk.get("first_reaction_version")
-            and chunk["facts"]
-        ):
+        if overlaps and not chunk.get("first_reaction_version") and chunk["facts"]:
             add = DATA / "first_reaction" / path.name
             if add.is_file():
                 sidecar = json.loads(add.read_text())
-                if sidecar["manifest_sha256"] == chunk.get(
-                    "manifest_sha256"
-                ) and sidecar["book_sha256"] == chunk.get("files", {}).get(
-                    "book.jsonl.gz"
+                manifest_hash = chunk.get("manifest_sha256")
+                book_hash = chunk.get("files", {}).get("book.jsonl.gz")
+                if (
+                    manifest_hash
+                    and book_hash
+                    and sidecar.get("manifest_sha256") == manifest_hash
+                    and sidecar.get("book_sha256") == book_hash
                 ):
                     supplements = {tuple(r[:3]): r[3] for r in sidecar["rows"]}
         for row in chunk["facts"]:
-            evidence = supplements.get(first_reaction.fact_id(row))
+            key = first_reaction.fact_id(row)
+            evidence = supplements.get(key)
             if evidence is not None:
                 row = {**row, "first_reaction": evidence}
-            date = fmt(row["received_ms"])
-            key = (row["condition_id"], row["source"], row["key"])
-            if date <= day and row["source"] == "Binance Spot closed 1m candle":
+            received_day = utc_day(row["received_ms"])
+            in_period = day <= received_day <= end_day
+            if row["source"] == "Binance Spot closed 1m candle" and (
+                in_period or (single_day and received_day < day)
+            ):
                 candle_history.setdefault(key, row)
-            if date != day:
+            if not in_period:
                 continue
             if key not in seen:
                 seen.add(key)
                 groups[(row["family"], row["source"], row["independent"])].append(row)
 
     out = [
-        f"# Сторона источника и сторона рынка · {day} UTC",
+        f"# Сторона источника и сторона рынка · {period} UTC",
         "",
-        f"Интервалов записи с покрытием части суток — {chunks}. Старых интервалов без сохранённых счётчиков источника — {legacy}.",
+        f"Интервалов записи с покрытием части {'суток' if single_day else 'периода'} — {chunks}. Старых интервалов без сохранённых счётчиков источника — {legacy}.",
+    ]
+    if not single_day:
+        daily_counts = ", ".join(f"{d} ({chunks_by_day[d]})" for d in days)
+        out.append(
+            f"Число интервалов с записью хотя бы части даты UTC — {daily_counts}. "
+            "Интервал через полночь учитывается в обеих датах. При отсутствии записи поведение рынка неизвестно."
+        )
+    out += [
         "В скобках приведены квартили по событиям. Положительный лаг означает, что Mac получил сигнал после изменения цены. Бутстреп описывает разброс наблюдений по событиям. Для вывода об опережении нужны проверенные границы неопределённости времени источника.",
         "",
         "| Семейство | Источник | События / моменты / строки | Моментов с измеренным лагом | Источник минус рынок, мс | Наблюдение | Причины и статусы строк |",
@@ -409,9 +440,12 @@ def daily(day):
             ]
         )
         history = list(candle_history.values())
-        today = [r for r in history if fmt(r["received_ms"]) == day]
-        for label, sample in ((day, today), (f"С начала записи по {day}", history)):
-            table_row(out, [label, *bounded_summary(sample)])
+        if single_day:
+            today = [r for r in history if utc_day(r["received_ms"]) == day]
+            table_row(out, [day, *bounded_summary(today)])
+            table_row(out, [f"С начала записи по {day}", *bounded_summary(history)])
+        else:
+            table_row(out, [period, *bounded_summary(history)])
     out.extend(
         first_reaction.markdown(
             [r for rows in groups.values() for r in rows], active_groups

@@ -4,8 +4,8 @@ From the Mac checkout, after each physical window has ended:
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h tape --ledger-end 2026-12-04T03:05Z
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h books --ledger-end 2026-12-04T03:08Z
 
-For the following 24 hours use --day 2. The original gap and its first day of physical
-receipts are checked again, while the account queries cover only the requested day.
+For subsequent windows use --day 2 or 3. The prefix is checked against the
+previous accepted receipt, while the account queries cover only the requested day.
 
 The ledger end is exclusive. It can be advanced to the window end once all accounts
 have the last row. Reads original receipt files and read-only SQLite databases.
@@ -34,6 +34,10 @@ START = {
 FIRST_DAY_SHA256 = {
     "tape": "bd7431d10cf3be4071202d21214f5f8d5ffb12c41901fb321c3e9ab70d18cbac",
     "books": "ec1d3763500ecfa01030aebe0757b0f95b789975dc0ae06894f811b23e7f08f8",
+}
+SECOND_DAY_SHA256 = {
+    "tape": "f97b4854cf43c692787f6c699adeee5835d51f11c713c52871499f75348aa95c",
+    "books": "6a31591447d53b9e08107f45370170b3a4d01f33d1e8d0b3bb9e2df2602bad27",
 }
 DAY = 1440
 BALANCES = ("free_usd", "locked_usd", "inventory_cost_usd")
@@ -126,20 +130,26 @@ def physical_minutes(root, start, end):
 
 def next_day_evidence(root, kind, start, end):
     first = START[kind]
-    if (start, end) != (first + DAY, first + 2 * DAY):
-        raise ValueError("Second-day boundaries do not follow the registered gap")
-    path = Path(__file__).with_name(f"20261204-gap-{kind}-24h.json")
+    prefix_minutes = start - first
+    if end != start + DAY or prefix_minutes not in (DAY, 2 * DAY):
+        raise ValueError("Window boundaries do not follow the registered gap")
+    if prefix_minutes == DAY:
+        previous_day, name, expected = "First", f"20261204-gap-{kind}-24h.json", FIRST_DAY_SHA256[kind]
+    else:
+        previous_day, name, expected = "Second", f"20261205-gap-{kind}-second-24h.json", SECOND_DAY_SHA256[kind]
+    path = Path(__file__).with_name(name)
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    if digest != FIRST_DAY_SHA256[kind]:
-        raise ValueError(f"First-day {kind} receipt changed")
+    if digest != expected:
+        raise ValueError(f"{previous_day}-day {kind} receipt changed")
     frozen = json.loads(raw)["physical"]
     prefix = physical_evidence(root, kind, first, start)
     missing_key = "missing_tape_minutes" if kind == "tape" else "missing_book_minutes"
     if prefix["predecessor"] != frozen["predecessor"]:
         raise ValueError(f"The last observed {kind} receipt before the gap changed")
-    if prefix[missing_key] != DAY or frozen[missing_key] != DAY:
-        raise ValueError(f"The first {kind} window no longer contains 1440 missing minutes")
+    accepted_missing = frozen[missing_key] + frozen.get("verified_prefix", {}).get("missing_source_minutes", 0)
+    if prefix[missing_key] != prefix_minutes or accepted_missing != prefix_minutes:
+        raise ValueError(f"The first {kind} window no longer supports the {prefix_minutes}-minute gap")
     current = physical_minutes(root, start, end)
     return {
         **current,
@@ -257,7 +267,7 @@ def account_evidence(strategy, start, end, ledger_end):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", choices=tuple(START))
-    cli.add_argument("--day", type=int, choices=(1, 2), default=1)
+    cli.add_argument("--day", type=int, choices=(1, 2, 3), default=1)
     cli.add_argument(
         "--ledger-end",
         type=minute,

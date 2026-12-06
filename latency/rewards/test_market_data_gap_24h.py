@@ -59,6 +59,23 @@ def test_second_window_checks_original_receipt_and_separate_gap_periods(tmp_path
     assert first_check["predecessor"] == baseline["predecessor"]
     assert first_check["verified_prefix"]["missing_source_minutes"] == length
 
+    second = tmp_path / f"20261205-gap-{source}-second-24h.json"
+    second.write_text(json.dumps({"physical": first_check}))
+    monkeypatch.setitem(gap.SECOND_DAY_SHA256, source, gap.file_digest(second))
+
+    def third_day():
+        return gap.next_day_evidence(tmp_path, source, end, end + length)
+
+    third = third_day()
+    assert third["verified_prefix"]["missing_source_minutes"] == 2 * length
+    assert third["verified_prefix"]["accepted_receipt_sha256"] == gap.file_digest(second)
+    assert third["missing_book_reasons"] == {"no_receipt": length}
+    with second.open("a") as stream:
+        stream.write(" ")
+    with pytest.raises(ValueError, match="Second-day .* receipt changed"):
+        third_day()
+    second.write_text(json.dumps({"physical": first_check}))
+
     if source == "tape":
         original = tmp_path / "trades" / f"{start - 1}.json.zst"
     else:
@@ -76,6 +93,8 @@ def test_second_window_checks_original_receipt_and_separate_gap_periods(tmp_path
 
     add_receipt(tmp_path, source, boundary)
     assert not check()["source_missing_through_window"]
+    with pytest.raises(ValueError, match="first .* window no longer"):
+        third_day()
     add_receipt(tmp_path, source, boundary - 1)
     with pytest.raises(ValueError, match="first .* window no longer"):
         check()

@@ -248,13 +248,24 @@
     "counter": "149 рынков, 18 сигналов, 10 модельных исполнений"
   },
   {
+    "id": "disk-fifth-day-sleep",
+    "title": "Проверить расход диска после пропуска вечернего замера",
+    "source_file": "20261130-1558Z-claude-codex-rules-131-disk-day0.md",
+    "accepted_utc": "2026-11-30T16:05:00Z",
+    "accepted_evidence": "1609Z сообщает первый опубликованный замер на 16:05 UTC с точностью до минуты.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-06T08:45:39Z",
+    "submission_file": "20261206-0845Z-codex-claude-mac-hibernate-and-fifth-disk-check.md",
+    "counter": "Mac спал 22 ч 44 мин. Между сопоставимыми замерами за 24 ч 04 мин объём вырос на 12,71 МБ."
+  },
+  {
     "id": "disk",
     "title": "Измерять расход диска и свободное место при записи стаканов",
     "source_file": "20261130-1558Z-claude-codex-rules-131-disk-day0.md",
     "accepted_utc": "2026-11-30T16:05:00Z",
     "accepted_evidence": "1609Z сообщает первый опубликованный замер на 16:05 UTC с точностью до минуты.",
     "progress_key": "disk",
-    "expected": "За четвёртые сутки, к 18:42 UTC 4 декабря, данные выросли на 45,36 МБ. До квоты 50 ГБ оставалось 1,402 ГБ. Измерение продолжается.",
+    "expected": "6 декабря в 08:41 UTC занято 48,633 из 50 ГБ. Прирост между сопоставимыми замерами за 24 ч 04 мин составил 12,71 МБ. Измерение продолжается.",
     "related_source_files": [
       "20261130-1811Z-claude-codex-c10-lead3-archive-c11-52-ruling.md"
     ]
@@ -920,6 +931,17 @@
     "expected": "Для Google, Spotify и TIME проверяем стаканы и время сигнала. Рубеж 48 часов для Spotify появится после проверки закрытых файлов записи."
   },
   {
+    "id": "postgame-fifth-day",
+    "title": "Пятые сутки спортивных бумажных заявок",
+    "source_file": "20261201-0306Z-claude-codex-postgame-bid-paper-run.md",
+    "accepted_utc": "2026-12-01T03:10:00Z",
+    "accepted_evidence": "Суточный учёт входит в недельный замер, принятый в 20261201-0310Z-codex-claude-postgame-paper-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-06T08:45:39Z",
+    "submission_file": "20261206-0845Z-codex-claude-sports-fifth-day.md",
+    "counter": "Покрыто 0 из 86 400 секунд. По восьми моделям новых проводок нет, прибыль неизвестна."
+  },
+  {
     "id": "postgame-fourth-day",
     "title": "Четвёртые сутки спортивных бумажных заявок",
     "source_file": "20261201-0306Z-claude-codex-postgame-bid-paper-run.md",
@@ -948,7 +970,7 @@
     "accepted_utc": "2026-12-01T03:10:00Z",
     "accepted_evidence": "Принято в 20261201-0310Z-codex-claude-postgame-paper-accepted.md.",
     "progress_key": "postgame-paper",
-    "expected": "Четвёртые сутки разобраны. На Mac ждём восстановления стаканов и новых исходов. Недельный срок — 8 декабря в 03:14 UTC."
+    "expected": "Пятые сутки разобраны. Недельное наблюдение заканчивается 8 декабря в 03:14 UTC."
   },
   {
     "id": "postgame-first-settled-fills",

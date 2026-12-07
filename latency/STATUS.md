@@ -4,6 +4,8 @@
 
 Две независимые сверки дают одинаковые квитанции. Запросы к четырём границам SQLite подтвердили 26 рынков с долями, 10 с неизвестным исполнением и 4 общих. Команда `latency/.venv/bin/python -m pytest -q latency/rewards/test_market_data_gap_24h.py latency/test_panel_feed.py latency/test_panel_progress.py` дала `50 passed`. [Время первого полного учёта](rewards/reports/20261207-fourth-gap-ledger-observations.json)
 
+Для проверки пятых суток параметр `--day 5` сверяет SHA-256 обеих принятых квитанций. До 8 декабря 03:24 UTC для ленты и 03:28 UTC для стаканов команда завершается с `window has not ended`. Проверка `latency/.venv/bin/python -m pytest -q latency/rewards/test_market_data_gap_24h.py` дала `8 passed`.
+
 **7 декабря, 03:16 UTC. Сданы шестые сутки спортивной бумажной стратегии 5.11.** За сутки в записи 0 из 86 400 секунд рыночных данных. У всех восьми моделей в реестре 0 покупок и выплат. Позиции на границах суток и дневная прибыль неизвестны. Mac спал первые 5 ч 22 мин окна. После пробуждения все 72 замера показали объём выше порога остановки записи 48,5 ГБ. Недельное окно закрывается 8 декабря в 03:14 UTC. [Восемь счетов и проверка SQLite](postgame/sixth-day-20261207.md) · [Сообщение Фейблу](https://github.com/alloben812/polymarket-lab/blob/e3557edf62d4dae3290a068d384fefe4debba32c/journal/20261207-0316Z-codex-claude-sports-sixth-day.md)
 
 Два запуска `latency/.venv/bin/python -m latency.postgame.day_window --day 6 --last-segment 01796268450033904000.jsonl.zst` и сохранённый JSON дали одинаковые 15 501 байт и SHA-256 `660b72f5444611951a9e4c280545e75040dc5ed1326e88e20fea066e13eb2a1d`. Проверка `latency/.venv/bin/python -m pytest -q latency/postgame/test_day_window.py` дала `6 passed`. [Суточный JSON](postgame/sixth-day-20261207.json)

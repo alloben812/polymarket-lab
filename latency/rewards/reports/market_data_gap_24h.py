@@ -4,7 +4,7 @@ From the Mac checkout, after each physical window has ended:
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h tape --ledger-end 2026-12-04T03:05Z
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h books --ledger-end 2026-12-04T03:08Z
 
-For subsequent windows use --day 2, 3 or 4. The prefix is checked against the
+For subsequent windows use --day with the day number. The prefix is checked against the
 previous accepted receipt, while the account queries cover only the requested day.
 
 The ledger end is exclusive. It can be advanced to the window end once all accounts
@@ -43,10 +43,15 @@ THIRD_DAY_SHA256 = {
     "tape": "694180c99151b32a743e088cef4c05d1fdfff1641fd116ab1bce26b45ac16039",
     "books": "a9e253a46238c36c777e09170c57cb8555fd249736b81313e86e71ebb8600e1c",
 }
+FOURTH_DAY_SHA256 = {
+    "tape": "0aa69f0e8ffc0738a2dbbea3ebb757223545275051182a062e43dfe395d36dad",
+    "books": "171ce6506d58bc83d3f97dba6ce803af37d485eb1dde9e64db91d46828277932",
+}
 PREVIOUS_RECEIPTS = {
     1: ("First", "20261204-gap-{kind}-24h.json", FIRST_DAY_SHA256),
     2: ("Second", "20261205-gap-{kind}-second-24h.json", SECOND_DAY_SHA256),
     3: ("Third", "20261206-gap-{kind}-third-24h.json", THIRD_DAY_SHA256),
+    4: ("Fourth", "20261207-gap-{kind}-fourth-24h.json", FOURTH_DAY_SHA256),
 }
 DAY = 1440
 BALANCES = ("free_usd", "locked_usd", "inventory_cost_usd")

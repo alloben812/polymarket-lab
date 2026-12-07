@@ -634,8 +634,8 @@
     "accepted_utc": "2026-11-30T22:02:00Z",
     "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
     "progress_key": "rewards-quoter",
-    "expected": "Пятые сутки А сданы. Шестые сутки закончатся 6 декабря в 23:11 по Белграду.",
-    "expected_utc": "2026-12-06T22:11:00Z"
+    "expected": "Седьмые сутки А сданы. Восьмые сутки закончатся 8 декабря в 23:11 по Белграду.",
+    "expected_utc": "2026-12-08T22:11:00Z"
   },
   {
     "id": "rewards-quoter-first-24h-without-inputs",
@@ -680,6 +680,17 @@
     "submitted_utc": "2026-12-05T03:50:26Z",
     "submission_file": "20261205-0350Z-codex-claude-second-gap-day-closed.md",
     "counter": "48 часов без данных по каждому источнику. За вторые сутки на шести счетах 0 новых заявок и исполнений. Цена выхода по 26 рынкам неизвестна."
+  },
+  {
+    "id": "rewards-quoter-seventh-day-a",
+    "title": "Седьмые сутки бумажного счёта А",
+    "source_file": "20261130-2158Z-claude-codex-rewards-result-paper-quoter.md",
+    "accepted_utc": "2026-11-30T22:02:00Z",
+    "accepted_evidence": "Начало работы по входящему сообщению подтверждено в 20261130-2205Z-codex-claude-paper-quoter-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-07T22:34:56Z",
+    "submission_file": "20261207-2234Z-codex-claude-paper-a-seventh-day.md",
+    "counter": "Все 1 440 решений приняты в срок. Свежих стаканов и новых заявок — 0. На 16 рынках с открытым риском неизвестна цена выхода, поэтому прибыль за сутки определить нельзя."
   },
   {
     "id": "rewards-quoter-sixth-day-a",
@@ -915,8 +926,8 @@
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-no-temperature",
-    "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
-    "expected_utc": "2026-12-07T00:00:00Z"
+    "expected": "Шестые сутки сданы. Седьмые сутки закончатся 8 декабря в 01:00 по Белграду.",
+    "expected_utc": "2026-12-08T00:00:00Z"
   },
   {
     "id": "paper-extreme-mid",
@@ -925,8 +936,19 @@
     "accepted_utc": "2026-11-30T23:34:26Z",
     "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
     "progress_key": "paper-extreme-mid",
-    "expected": "Пятые сутки сданы. Шестые сутки закончатся 7 декабря в 01:00 по Белграду.",
-    "expected_utc": "2026-12-07T00:00:00Z"
+    "expected": "Шестые сутки сданы. Седьмые сутки закончатся 8 декабря в 01:00 по Белграду.",
+    "expected_utc": "2026-12-08T00:00:00Z"
+  },
+  {
+    "id": "pool-share-hourly-first-week",
+    "title": "Первая неделя наблюдений за конкуренцией на 855 рынках наград",
+    "source_file": "20261130-2332Z-claude-codex-rewards-tests-results-and-paper-accounts.md",
+    "accepted_utc": "2026-11-30T23:34:26Z",
+    "accepted_evidence": "Принято в 20261130-2334Z-codex-claude-paper-controls-and-fixed-series-accepted.md.",
+    "progress_key": "receipt",
+    "submitted_utc": "2026-12-07T21:08:07Z",
+    "submission_file": "20261207-2107Z-codex-claude-first-week-fixed-pool.md",
+    "counter": "168 полных часов. К 30-й секунде конкуренция измерена в 1 873 350 из 8 618 400 сочетаний рынка и минуты (21,74%)."
   },
   {
     "id": "pool-share-hourly-hibernation",

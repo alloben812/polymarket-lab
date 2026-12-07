@@ -70,6 +70,39 @@ def test_second_window_checks_original_receipt_and_separate_gap_periods(tmp_path
     assert third["verified_prefix"]["missing_source_minutes"] == 2 * length
     assert third["verified_prefix"]["accepted_receipt_sha256"] == gap.file_digest(second)
     assert third["missing_book_reasons"] == {"no_receipt": length}
+
+    third_file = tmp_path / f"20261206-gap-{source}-third-24h.json"
+    third_file.write_text(json.dumps({"physical": third}))
+    third_sha = gap.file_digest(third_file)
+    monkeypatch.setitem(gap.THIRD_DAY_SHA256, source, third_sha)
+    fourth_start = end + length
+
+    def fourth_day():
+        return gap.next_day_evidence(tmp_path, source, fourth_start, fourth_start + length)
+
+    # The capture writes unobserved_slot markers for missed minutes after waking.
+    (tmp_path / "slots" / f"{fourth_start}.json").write_text(
+        json.dumps({"minute": fourth_start, "reason": "unobserved_slot", "complete": False})
+    )
+    fourth = fourth_day()
+    assert fourth["predecessor"] == baseline["predecessor"]
+    assert fourth["verified_prefix"] == {
+        "start_utc": gap.utc(start),
+        "end_exclusive_utc": gap.utc(fourth_start),
+        "missing_source_minutes": 3 * length,
+        "accepted_receipt_sha256": third_sha,
+    }
+    assert fourth["source_missing_through_window"]
+    assert fourth["missing_book_reasons"] == {"unobserved_slot": 1, "no_receipt": 1}
+    with third_file.open("a") as stream:
+        stream.write(" ")
+    with pytest.raises(ValueError, match="Third-day .* receipt changed"):
+        fourth_day()
+    third_file.write_text(json.dumps({"physical": third}))
+    add_receipt(tmp_path, source, end)
+    with pytest.raises(ValueError, match="first .* window no longer"):
+        fourth_day()
+
     with second.open("a") as stream:
         stream.write(" ")
     with pytest.raises(ValueError, match="Second-day .* receipt changed"):
@@ -101,10 +134,11 @@ def test_second_window_checks_original_receipt_and_separate_gap_periods(tmp_path
 
 
 @pytest.mark.parametrize("source", ["tape", "books"])
-def test_closed_window_reads_only_requested_day_ledger(monkeypatch, source):
-    end = gap.START[source] + 2 * gap.DAY
+@pytest.mark.parametrize("day", [2, 4])
+def test_closed_window_reads_only_requested_day_ledger(monkeypatch, source, day):
+    end = gap.START[source] + day * gap.DAY
     monkeypatch.setattr(gap.time, "time", lambda: end * 60 - 0.001)
-    monkeypatch.setattr(sys, "argv", ["audit", source, "--day", "2", "--ledger-end", gap.utc(end)])
+    monkeypatch.setattr(sys, "argv", ["audit", source, "--day", str(day), "--ledger-end", gap.utc(end)])
     with pytest.raises(SystemExit) as exc:
         gap.main()
     assert exc.value.code == 2

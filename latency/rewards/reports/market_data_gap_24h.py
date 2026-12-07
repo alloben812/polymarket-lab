@@ -4,7 +4,7 @@ From the Mac checkout, after each physical window has ended:
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h tape --ledger-end 2026-12-04T03:05Z
     latency/.venv/bin/python -m latency.rewards.reports.market_data_gap_24h books --ledger-end 2026-12-04T03:08Z
 
-For subsequent windows use --day 2 or 3. The prefix is checked against the
+For subsequent windows use --day 2, 3 or 4. The prefix is checked against the
 previous accepted receipt, while the account queries cover only the requested day.
 
 The ledger end is exclusive. It can be advanced to the window end once all accounts
@@ -38,6 +38,15 @@ FIRST_DAY_SHA256 = {
 SECOND_DAY_SHA256 = {
     "tape": "f97b4854cf43c692787f6c699adeee5835d51f11c713c52871499f75348aa95c",
     "books": "6a31591447d53b9e08107f45370170b3a4d01f33d1e8d0b3bb9e2df2602bad27",
+}
+THIRD_DAY_SHA256 = {
+    "tape": "694180c99151b32a743e088cef4c05d1fdfff1641fd116ab1bce26b45ac16039",
+    "books": "a9e253a46238c36c777e09170c57cb8555fd249736b81313e86e71ebb8600e1c",
+}
+PREVIOUS_RECEIPTS = {
+    1: ("First", "20261204-gap-{kind}-24h.json", FIRST_DAY_SHA256),
+    2: ("Second", "20261205-gap-{kind}-second-24h.json", SECOND_DAY_SHA256),
+    3: ("Third", "20261206-gap-{kind}-third-24h.json", THIRD_DAY_SHA256),
 }
 DAY = 1440
 BALANCES = ("free_usd", "locked_usd", "inventory_cost_usd")
@@ -131,16 +140,14 @@ def physical_minutes(root, start, end):
 def next_day_evidence(root, kind, start, end):
     first = START[kind]
     prefix_minutes = start - first
-    if end != start + DAY or prefix_minutes not in (DAY, 2 * DAY):
+    prefix_days, remainder = divmod(prefix_minutes, DAY)
+    if end != start + DAY or remainder or prefix_days not in PREVIOUS_RECEIPTS:
         raise ValueError("Window boundaries do not follow the registered gap")
-    if prefix_minutes == DAY:
-        previous_day, name, expected = "First", f"20261204-gap-{kind}-24h.json", FIRST_DAY_SHA256[kind]
-    else:
-        previous_day, name, expected = "Second", f"20261205-gap-{kind}-second-24h.json", SECOND_DAY_SHA256[kind]
-    path = Path(__file__).with_name(name)
+    previous_day, name, digests = PREVIOUS_RECEIPTS[prefix_days]
+    path = Path(__file__).with_name(name.format(kind=kind))
     raw = path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    if digest != expected:
+    if digest != digests[kind]:
         raise ValueError(f"{previous_day}-day {kind} receipt changed")
     frozen = json.loads(raw)["physical"]
     prefix = physical_evidence(root, kind, first, start)
@@ -267,7 +274,7 @@ def account_evidence(strategy, start, end, ledger_end):
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", choices=tuple(START))
-    cli.add_argument("--day", type=int, choices=(1, 2, 3), default=1)
+    cli.add_argument("--day", type=int, choices=range(1, max(PREVIOUS_RECEIPTS) + 2), default=1)
     cli.add_argument(
         "--ledger-end",
         type=minute,

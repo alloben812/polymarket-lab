@@ -1,0 +1,785 @@
+{
+  "start_minute": 29941920,
+  "end_exclusive_minute": 29943360,
+  "completion_monitor": "latency/data/rewards/quoter/reports/day-6-bv-completion-observations.jsonl",
+  "first_check_after_boundary": {
+    "observed_utc": "2026-12-07T00:00:00.150+00:00",
+    "start": 29941920,
+    "end_exclusive": 29943360,
+    "strategies": {
+      "B": {
+        "decisions": [
+          1440,
+          29941920,
+          29943359
+        ],
+        "accounted": [
+          1419,
+          29941920,
+          29943338
+        ]
+      },
+      "V": {
+        "decisions": [
+          1440,
+          29941920,
+          29943359
+        ],
+        "accounted": [
+          1419,
+          29941920,
+          29943338
+        ]
+      }
+    }
+  },
+  "last_incomplete_check": {
+    "observed_utc": "2026-12-07T00:20:00.803+00:00",
+    "start": 29941920,
+    "end_exclusive": 29943360,
+    "strategies": {
+      "B": {
+        "decisions": [
+          1440,
+          29941920,
+          29943359
+        ],
+        "accounted": [
+          1439,
+          29941920,
+          29943358
+        ]
+      },
+      "V": {
+        "decisions": [
+          1440,
+          29941920,
+          29943359
+        ],
+        "accounted": [
+          1439,
+          29941920,
+          29943358
+        ]
+      }
+    }
+  },
+  "first_complete_check": {
+    "observed_utc": "2026-12-07T00:20:01.817+00:00",
+    "start": 29941920,
+    "end_exclusive": 29943360,
+    "strategies": {
+      "B": {
+        "decisions": [
+          1440,
+          29941920,
+          29943359
+        ],
+        "accounted": [
+          1440,
+          29941920,
+          29943359
+        ]
+      },
+      "V": {
+        "decisions": [
+          1440,
+          29941920,
+          29943359
+        ],
+        "accounted": [
+          1440,
+          29941920,
+          29943359
+        ]
+      }
+    }
+  },
+  "strategies": {
+    "B": {
+      "decision_reasons": {
+        "missed_live_deadline": 519,
+        "missing_recent_book": 921
+      },
+      "reason_boundaries": {
+        "missed_live_deadline": {
+          "first_minute": 29941920,
+          "first_received": 1796546290499,
+          "last_minute": 29942438,
+          "last_received": 1796546321263
+        },
+        "missing_recent_book": {
+          "first_minute": 29942439,
+          "first_received": 1796546336016,
+          "last_minute": 29943359,
+          "last_received": 1796601536170
+        }
+      },
+      "hours_by_reason": {
+        "missed_live_deadline": 9,
+        "missing_recent_book": 15
+      },
+      "accounted_minutes": 1440,
+      "ledger_entry_counts": {},
+      "minutes_with_changed_positions_or_cash_vs_day_5": {},
+      "last_minute_tape_at_accounting": false,
+      "physical_book_files": 0,
+      "physical_tape_files": 0,
+      "book_coverage": {
+        "missing_raw_minutes": 1440,
+        "raw_minutes": 0
+      },
+      "tape": {
+        "available_at_accounting": 0,
+        "complete_minutes": 0,
+        "minutes_with_unmatched_watched_markets": 1440,
+        "missing_receipt_minutes": 1440,
+        "sealed_but_unavailable_at_accounting_minutes": 0,
+        "unmatched_watched_cid_minutes": 24480
+      },
+      "no_raw_book_reason": {
+        "disk_guard": 923,
+        "unobserved_slot": 517
+      },
+      "probe_minute_states": {
+        "empty_roster": 921,
+        "no_decision": 3,
+        "no_receipt": 516
+      },
+      "zero_placement_minutes": 1440,
+      "complete_list_minutes": 0,
+      "reported_payout_usd": null,
+      "selected_unique_markets": 0,
+      "models": {
+        "P": {
+          "quotes": 0,
+          "fills": 0,
+          "maker_fee_usd": 0,
+          "settlement_pnl_known_usd": 0,
+          "gross_known_usd": 0.0,
+          "threshold_delta_usd": 0.0,
+          "trading_pnl_usd": null,
+          "net_model_usd": null,
+          "free_usd": 13.460000000000008,
+          "locked_usd": 186.54,
+          "end_inventory_cost_usd": 146.14000000000001,
+          "opening_mark_pnl_usd": null,
+          "closing_mark_pnl_usd": null,
+          "band_at_sample": {
+            "sampled_target_offset_ms": 30000,
+            "quoted_market_minutes": 0,
+            "classified_any_market_minutes": 0,
+            "any_in": 0,
+            "unknown_any": 0,
+            "fraction_any_among_classified": null,
+            "both_in": 0,
+            "one_in": 0,
+            "neither_in": 0,
+            "unknown_pair": 0
+          },
+          "markouts": {
+            "5": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "30": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "120": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            }
+          },
+          "fill_valuation_totals": {
+            "current": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            },
+            "matured_prior_fills": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            }
+          },
+          "open_markets": 14,
+          "uncertain_markets": 2,
+          "exit_positions": 14,
+          "fully_priced_positions": 0,
+          "exit_fee_usd": null,
+          "exit_net_pnl_usd": null,
+          "selection": {
+            "scheduled_hours": 24,
+            "hours_with_cash_skips": 0,
+            "market_selections_skipped_for_cash": 0,
+            "fully_measured_nonempty_hours": 0,
+            "partly_measured_hours": 0,
+            "empty_after_filters_hours": 0,
+            "unmeasurable_hours": 24,
+            "hour_status_counts": {
+              "missed_live_deadline": 9,
+              "missing_recent_book": 15
+            },
+            "market_outcome_counts": {}
+          },
+          "age_spread_totals": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        },
+        "O": {
+          "quotes": 0,
+          "fills": 0,
+          "maker_fee_usd": 0,
+          "settlement_pnl_known_usd": 0,
+          "gross_known_usd": 0.0,
+          "threshold_delta_usd": 0.0,
+          "trading_pnl_usd": null,
+          "net_model_usd": null,
+          "free_usd": 14.060000000000002,
+          "locked_usd": 185.94,
+          "end_inventory_cost_usd": 160.54,
+          "opening_mark_pnl_usd": null,
+          "closing_mark_pnl_usd": null,
+          "band_at_sample": {
+            "sampled_target_offset_ms": 30000,
+            "quoted_market_minutes": 0,
+            "classified_any_market_minutes": 0,
+            "any_in": 0,
+            "unknown_any": 0,
+            "fraction_any_among_classified": null,
+            "both_in": 0,
+            "one_in": 0,
+            "neither_in": 0,
+            "unknown_pair": 0
+          },
+          "markouts": {
+            "5": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "30": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "120": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            }
+          },
+          "fill_valuation_totals": {
+            "current": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            },
+            "matured_prior_fills": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            }
+          },
+          "open_markets": 16,
+          "uncertain_markets": 2,
+          "exit_positions": 17,
+          "fully_priced_positions": 0,
+          "exit_fee_usd": null,
+          "exit_net_pnl_usd": null,
+          "selection": {
+            "scheduled_hours": 24,
+            "hours_with_cash_skips": 0,
+            "market_selections_skipped_for_cash": 0,
+            "fully_measured_nonempty_hours": 0,
+            "partly_measured_hours": 0,
+            "empty_after_filters_hours": 0,
+            "unmeasurable_hours": 24,
+            "hour_status_counts": {
+              "missed_live_deadline": 9,
+              "missing_recent_book": 15
+            },
+            "market_outcome_counts": {}
+          },
+          "age_spread_totals": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        }
+      },
+      "sha256": {
+        "json": "4e1fbcee71c8179e9dd00cf7cab17d5c26fc2355e4468ce87ed86ed9d7b25e6c",
+        "md": "84bd78a69efdf585608dc1b9fb075e6a1246fe37bbb6b9a12ca96abab7413233",
+        "coverage": "b472d3a2d91e4e677c453fbcc90b4603ba1667612d289f9a3e0cfd39080c2c6d"
+      }
+    },
+    "V": {
+      "decision_reasons": {
+        "missed_live_deadline": 519,
+        "missing_recent_book": 921
+      },
+      "reason_boundaries": {
+        "missed_live_deadline": {
+          "first_minute": 29941920,
+          "first_received": 1796546290527,
+          "last_minute": 29942438,
+          "last_received": 1796546321280
+        },
+        "missing_recent_book": {
+          "first_minute": 29942439,
+          "first_received": 1796546336030,
+          "last_minute": 29943359,
+          "last_received": 1796601536193
+        }
+      },
+      "hours_by_reason": {
+        "missed_live_deadline": 9,
+        "missing_recent_book": 15
+      },
+      "accounted_minutes": 1440,
+      "ledger_entry_counts": {},
+      "minutes_with_changed_positions_or_cash_vs_day_5": {},
+      "last_minute_tape_at_accounting": false,
+      "physical_book_files": 0,
+      "physical_tape_files": 0,
+      "book_coverage": {
+        "missing_raw_minutes": 1440,
+        "raw_minutes": 0
+      },
+      "tape": {
+        "available_at_accounting": 0,
+        "complete_minutes": 0,
+        "minutes_with_unmatched_watched_markets": 1440,
+        "missing_receipt_minutes": 1440,
+        "sealed_but_unavailable_at_accounting_minutes": 0,
+        "unmatched_watched_cid_minutes": 12960
+      },
+      "no_raw_book_reason": {
+        "disk_guard": 923,
+        "unobserved_slot": 517
+      },
+      "probe_minute_states": {
+        "empty_roster": 921,
+        "no_decision": 3,
+        "no_receipt": 516
+      },
+      "zero_placement_minutes": 1440,
+      "complete_list_minutes": 0,
+      "reported_payout_usd": null,
+      "selected_unique_markets": 0,
+      "models": {
+        "P": {
+          "quotes": 0,
+          "fills": 0,
+          "maker_fee_usd": 0,
+          "settlement_pnl_known_usd": 0,
+          "gross_known_usd": 0.0,
+          "threshold_delta_usd": 0.0,
+          "trading_pnl_usd": null,
+          "net_model_usd": null,
+          "free_usd": 6.090000000000003,
+          "locked_usd": 193.91,
+          "end_inventory_cost_usd": 7.510000000000001,
+          "opening_mark_pnl_usd": null,
+          "closing_mark_pnl_usd": null,
+          "band_at_sample": {
+            "sampled_target_offset_ms": 30000,
+            "quoted_market_minutes": 0,
+            "classified_any_market_minutes": 0,
+            "any_in": 0,
+            "unknown_any": 0,
+            "fraction_any_among_classified": null,
+            "both_in": 0,
+            "one_in": 0,
+            "neither_in": 0,
+            "unknown_pair": 0
+          },
+          "markouts": {
+            "5": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "30": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "120": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            }
+          },
+          "fill_valuation_totals": {
+            "current": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            },
+            "matured_prior_fills": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            }
+          },
+          "open_markets": 3,
+          "uncertain_markets": 5,
+          "exit_positions": 7,
+          "fully_priced_positions": 0,
+          "exit_fee_usd": null,
+          "exit_net_pnl_usd": null,
+          "selection": {
+            "scheduled_hours": 24,
+            "hours_with_cash_skips": 0,
+            "market_selections_skipped_for_cash": 0,
+            "fully_measured_nonempty_hours": 0,
+            "partly_measured_hours": 0,
+            "empty_after_filters_hours": 0,
+            "unmeasurable_hours": 24,
+            "hour_status_counts": {
+              "missed_live_deadline": 9,
+              "missing_recent_book": 15
+            },
+            "market_outcome_counts": {}
+          },
+          "age_spread_totals": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        },
+        "O": {
+          "quotes": 0,
+          "fills": 0,
+          "maker_fee_usd": 0,
+          "settlement_pnl_known_usd": 0,
+          "gross_known_usd": 0.0,
+          "threshold_delta_usd": 0.0,
+          "trading_pnl_usd": null,
+          "net_model_usd": null,
+          "free_usd": 15.289999999999992,
+          "locked_usd": 184.71,
+          "end_inventory_cost_usd": 68.31,
+          "opening_mark_pnl_usd": null,
+          "closing_mark_pnl_usd": null,
+          "band_at_sample": {
+            "sampled_target_offset_ms": 30000,
+            "quoted_market_minutes": 0,
+            "classified_any_market_minutes": 0,
+            "any_in": 0,
+            "unknown_any": 0,
+            "fraction_any_among_classified": null,
+            "both_in": 0,
+            "one_in": 0,
+            "neither_in": 0,
+            "unknown_pair": 0
+          },
+          "markouts": {
+            "5": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "30": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            },
+            "120": {
+              "known": 0,
+              "missing": 0,
+              "pending": 0,
+              "shares": 0,
+              "boundary": 0,
+              "previous_10_minutes": 0,
+              "settlement": 0,
+              "max_age_ms": null,
+              "pnl_usd": null,
+              "losses_usd": null,
+              "mean_per_share": null
+            }
+          },
+          "fill_valuation_totals": {
+            "current": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            },
+            "matured_prior_fills": {
+              "at_120m": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              },
+              "at_resolution": {
+                "receipts": 0,
+                "known": 0,
+                "pending": 0,
+                "unobserved": 0,
+                "missing": 0,
+                "known_pnl_usd": null,
+                "known_losses_usd": null
+              }
+            }
+          },
+          "open_markets": 4,
+          "uncertain_markets": 3,
+          "exit_positions": 6,
+          "fully_priced_positions": 0,
+          "exit_fee_usd": null,
+          "exit_net_pnl_usd": null,
+          "selection": {
+            "scheduled_hours": 24,
+            "hours_with_cash_skips": 0,
+            "market_selections_skipped_for_cash": 0,
+            "fully_measured_nonempty_hours": 0,
+            "partly_measured_hours": 0,
+            "empty_after_filters_hours": 0,
+            "unmeasurable_hours": 24,
+            "hour_status_counts": {
+              "missed_live_deadline": 9,
+              "missing_recent_book": 15
+            },
+            "market_outcome_counts": {}
+          },
+          "age_spread_totals": {
+            "quotes": 0,
+            "fills": 0,
+            "filled_shares": 0.0,
+            "known_reward_samples": 0,
+            "unknown_reward_samples": 0,
+            "gross_known_reward_usd": 0.0
+          }
+        }
+      },
+      "sha256": {
+        "json": "f221ee721b7689c655e01c97976c0d2602dc619e429a38e6a8dc48aff9f3d914",
+        "md": "7ebfec1b220a451d43ca3f836064dd27c742166689b96eb5940284beb13afe09",
+        "coverage": "422bfce3982e92a0ede74b18a0da3abd945ac464004ef725cc0e97df7522d100"
+      }
+    }
+  },
+  "competition_age": {
+    "quoted_roster_markets": 321,
+    "dates_known": 321
+  },
+  "age_spread": {
+    "source_minutes": 0,
+    "added_market_snapshots": 0,
+    "missing_files": 0
+  }
+}

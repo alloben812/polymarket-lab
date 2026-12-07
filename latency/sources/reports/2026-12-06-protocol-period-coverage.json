@@ -1,0 +1,168 @@
+{
+  "protocol_end_utc": "2026-12-07T00:00:00.000+00:00",
+  "first_segment_utc": "2026-11-30T13:54:45.483+00:00",
+  "last_seal_utc": "2026-12-03T03:31:47.692+00:00",
+  "segments": 349,
+  "segment_union_ms": 209313425,
+  "elapsed_from_first_segment_ms": 554714517,
+  "tail_without_segments_ms": 332892308,
+  "legacy_without_source_counts": 1,
+  "verified_sidecars": 1,
+  "segment_error_counts": {},
+  "segment_input_set_sha256": "1f43b15cc87cee4122e1eb94d614f6abdcc6ae7ce55f02d625514351c98a795f",
+  "distinct_conditions": 785,
+  "bound_conditions_by_family": {
+    "cbb": 125,
+    "counters": 77,
+    "crypto-strike": 120,
+    "cs2": 85,
+    "cwbb": 117,
+    "dota2": 21,
+    "earthquake-count": 9,
+    "epl": 18,
+    "lal": 6,
+    "mls": 6,
+    "nba": 26,
+    "nfl": 1,
+    "nhl": 18,
+    "sea": 4,
+    "val": 32,
+    "weather": 120
+  },
+  "reported_fact_rows": 266,
+  "distinct_contract_facts": 266,
+  "by_source": [
+    {
+      "family": "counters",
+      "source": "XTracker (Polymarket Post Counter)",
+      "independent": false,
+      "events": 5,
+      "moments": 10,
+      "contract_facts": 36,
+      "receipt_depth_known": 0,
+      "receipt_depth_positive": 0,
+      "arrival_depth_known": 0,
+      "arrival_depth_positive": 0,
+      "paper_known": {
+        "20": 0,
+        "50": 0
+      }
+    },
+    {
+      "family": "crypto-strike",
+      "source": "Binance Spot closed 1m candle",
+      "independent": true,
+      "events": 12,
+      "moments": 12,
+      "contract_facts": 120,
+      "receipt_depth_known": 0,
+      "receipt_depth_positive": 0,
+      "arrival_depth_known": 0,
+      "arrival_depth_positive": 0,
+      "paper_known": {
+        "20": 0,
+        "50": 0
+      }
+    },
+    {
+      "family": "epl",
+      "source": "Polymarket Sports, relay",
+      "independent": false,
+      "events": 8,
+      "moments": 24,
+      "contract_facts": 48,
+      "receipt_depth_known": 0,
+      "receipt_depth_positive": 0,
+      "arrival_depth_known": 0,
+      "arrival_depth_positive": 0,
+      "paper_known": {
+        "20": 0,
+        "50": 0
+      }
+    },
+    {
+      "family": "lal",
+      "source": "Polymarket Sports, relay",
+      "independent": false,
+      "events": 2,
+      "moments": 9,
+      "contract_facts": 18,
+      "receipt_depth_known": 0,
+      "receipt_depth_positive": 0,
+      "arrival_depth_known": 0,
+      "arrival_depth_positive": 0,
+      "paper_known": {
+        "20": 0,
+        "50": 0
+      }
+    },
+    {
+      "family": "mls",
+      "source": "Polymarket Sports, relay",
+      "independent": false,
+      "events": 3,
+      "moments": 6,
+      "contract_facts": 12,
+      "receipt_depth_known": 0,
+      "receipt_depth_positive": 0,
+      "arrival_depth_known": 0,
+      "arrival_depth_positive": 0,
+      "paper_known": {
+        "20": 0,
+        "50": 0
+      }
+    },
+    {
+      "family": "sea",
+      "source": "Polymarket Sports, relay",
+      "independent": false,
+      "events": 2,
+      "moments": 4,
+      "contract_facts": 8,
+      "receipt_depth_known": 0,
+      "receipt_depth_positive": 0,
+      "arrival_depth_known": 0,
+      "arrival_depth_positive": 0,
+      "paper_known": {
+        "20": 0,
+        "50": 0
+      }
+    },
+    {
+      "family": "weather",
+      "source": "NOAA Aviation Weather Center METAR",
+      "independent": true,
+      "events": 9,
+      "moments": 20,
+      "contract_facts": 24,
+      "receipt_depth_known": 0,
+      "receipt_depth_positive": 0,
+      "arrival_depth_known": 0,
+      "arrival_depth_positive": 0,
+      "paper_known": {
+        "20": 0,
+        "50": 0
+      }
+    }
+  ],
+  "known_market_gaps": [
+    {
+      "last_frame_utc": "2026-12-01T11:42:40.744+00:00",
+      "first_recovered_frame_utc": "2026-12-01T11:47:05.089+00:00",
+      "duration_ms": 264345,
+      "facts_received_inside": 0
+    },
+    {
+      "last_frame_utc": "2026-12-01T11:51:10.808+00:00",
+      "first_recovered_frame_utc": "2026-12-01T11:51:42.535+00:00",
+      "duration_ms": 31727,
+      "facts_received_inside": 0
+    },
+    {
+      "last_frame_utc": "2026-12-01T11:52:02.237+00:00",
+      "first_recovered_frame_utc": "2026-12-01T11:52:42.186+00:00",
+      "duration_ms": 39949,
+      "facts_received_inside": 0
+    }
+  ]
+}

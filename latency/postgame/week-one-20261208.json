@@ -1,0 +1,1156 @@
+{
+  "archive_segment_count": 5718,
+  "calendar_day_rates": {
+    "1000|0.990|conservative": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "4.142800000",
+      "settled_known_net_usd_per_elapsed_calendar_day": "0.591829"
+    },
+    "1000|0.990|estimated_cancels": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "7.314200",
+      "settled_known_net_usd_per_elapsed_calendar_day": "1.044886"
+    },
+    "1000|0.995|conservative": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "5.21375",
+      "settled_known_net_usd_per_elapsed_calendar_day": "0.744821"
+    },
+    "1000|0.995|estimated_cancels": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "5.21375",
+      "settled_known_net_usd_per_elapsed_calendar_day": "0.744821"
+    },
+    "5000|0.990|conservative": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "7.665400000",
+      "settled_known_net_usd_per_elapsed_calendar_day": "1.095057"
+    },
+    "5000|0.990|estimated_cancels": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "13.316800",
+      "settled_known_net_usd_per_elapsed_calendar_day": "1.902400"
+    },
+    "5000|0.995|conservative": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "-38.82020",
+      "settled_known_net_usd_per_elapsed_calendar_day": "-5.545743"
+    },
+    "5000|0.995|estimated_cancels": {
+      "calendar_days": 7,
+      "full_calendar_week_net_usd": null,
+      "settled_known_net_usd": "-38.31770",
+      "settled_known_net_usd_per_elapsed_calendar_day": "-5.473957"
+    }
+  },
+  "calendar_days": 7,
+  "calendar_window_complete": true,
+  "compressed_segment_sha256": "d93a2f853e00b31e98a84070391d7585a1af17bea1d2284a9a363369e2985673",
+  "engine_segment_sha256": "e691d6f046909c1e8d7820c44c2750fd013025b87070cb967f414310dbacd16d",
+  "full_economics_known": false,
+  "local_source_sha256": {
+    "checkpoint.json": "67592eef92f0610994368da64c8d083957e59911c8d336d869f088b0704af1fb",
+    "first-cohort.json": "87bbb21a79f3c9dc494a670057395bfd063a45f496a9ac2f7e017f91cbc56e78",
+    "market-gaps.json": "cadc0d00e9c5728951d73835b9e9613c34a1befebd2375af27dc5d78c72c451e",
+    "seventh-day.json": "f7c4d1dbf34ea307dd20f9a5f97762fd696be5e362b0c3c32ad57a1213458284",
+    "week.json": "96bd2c1315f90566d3f38f0a719d401642d1b7698e61fccf7f789a4dcb80995d"
+  },
+  "marked_connection_gaps": {
+    "episodes": 25,
+    "episodes_with_subsequent_wire": 24,
+    "markers": 27,
+    "open_episodes_at_deadline": 1,
+    "source": "capture_meter cumulative gaps and last_gap_ns; gaps-1151-20261201.md, jolts_recovery.md, gaps_1245.md"
+  },
+  "market_gap_audit": {
+    "bounds": [
+      1796094841531592000,
+      1796699641531592000,
+      "01796268450033904000.jsonl.zst"
+    ],
+    "by_reason": [
+      {
+        "audit_rows": 1323,
+        "effective_times": 7,
+        "kind": "censored",
+        "markets": 273,
+        "reason": "ConnectionClosedError"
+      },
+      {
+        "audit_rows": 196,
+        "effective_times": 1,
+        "kind": "censored",
+        "markets": 41,
+        "reason": "disk_guard"
+      },
+      {
+        "audit_rows": 1098,
+        "effective_times": 5,
+        "kind": "censored",
+        "markets": 197,
+        "reason": "no_receipts"
+      },
+      {
+        "audit_rows": 96,
+        "effective_times": 1,
+        "kind": "censored",
+        "markets": 18,
+        "reason": "reader_backlog"
+      },
+      {
+        "audit_rows": 714,
+        "effective_times": 3,
+        "kind": "censored",
+        "markets": 142,
+        "reason": "receipt_clock_or_silence"
+      },
+      {
+        "audit_rows": 3394,
+        "effective_times": 13,
+        "kind": "gap",
+        "markets": 785,
+        "reason": "ConnectionClosedError"
+      },
+      {
+        "audit_rows": 70,
+        "effective_times": 1,
+        "kind": "gap",
+        "markets": 70,
+        "reason": "TimeoutError"
+      },
+      {
+        "audit_rows": 42,
+        "effective_times": 42,
+        "kind": "gap",
+        "markets": 40,
+        "reason": "catalog_unsubscribe"
+      },
+      {
+        "audit_rows": 151,
+        "effective_times": 1,
+        "kind": "gap",
+        "markets": 151,
+        "reason": "disk_guard"
+      },
+      {
+        "audit_rows": 1217,
+        "effective_times": 6,
+        "kind": "gap",
+        "markets": 662,
+        "reason": "no_receipts"
+      },
+      {
+        "audit_rows": 59,
+        "effective_times": 1,
+        "kind": "gap",
+        "markets": 59,
+        "reason": "process_restart"
+      },
+      {
+        "audit_rows": 191,
+        "effective_times": 1,
+        "kind": "gap",
+        "markets": 191,
+        "reason": "protected_macro_window"
+      },
+      {
+        "audit_rows": 185,
+        "effective_times": 1,
+        "kind": "gap",
+        "markets": 185,
+        "reason": "reader_backlog"
+      },
+      {
+        "audit_rows": 547,
+        "effective_times": 3,
+        "kind": "gap",
+        "markets": 370,
+        "reason": "receipt_clock_or_silence"
+      }
+    ],
+    "source": "audit.at_ns, audit.segment",
+    "totals": [
+      {
+        "audit_rows": 3427,
+        "effective_times": 17,
+        "kind": "censored",
+        "markets": 671
+      },
+      {
+        "audit_rows": 5856,
+        "effective_times": 69,
+        "kind": "gap",
+        "markets": 1228
+      }
+    ]
+  },
+  "pinned_account_cells": {
+    "1000|0.990|conservative": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "550.00000",
+      "filled_capital_return_seconds": {
+        "median": 8440.9012185,
+        "n": 10,
+        "p90": 14452.962663
+      },
+      "filled_orders": 10,
+      "first_fill_seconds": {
+        "median": 469.4367085,
+        "n": 10,
+        "p90": 686.987117
+      },
+      "free_cash_floor_usd": "454.14280",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 0,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8440.9012185,
+        "n": 10,
+        "p90": 14452.962663
+      },
+      "observed_net_usd_per_calendar_day": 2.0615026651717296,
+      "official_close_minus_placement_seconds": {
+        "median": 8290.0565795,
+        "n": 10,
+        "p90": 13927.022494
+      },
+      "open_orders": 0,
+      "orders": 395,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "1000.000",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 2714.0,
+        "n": 395,
+        "p90": 16907.5
+      },
+      "realized_cost_usd": "410.13720",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 10,
+      "settled_net_usd": "4.14280",
+      "settlement_incomplete": 0,
+      "skips": {
+        "capital": 846,
+        "cross": 27,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 214,
+      "unfilled_release_seconds": {
+        "median": 6765.91271,
+        "n": 181,
+        "p90": 8208.53575
+      },
+      "unknown_outcome_filled": 0
+    },
+    "1000|0.990|estimated_cancels": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "591.00080",
+      "filled_capital_return_seconds": {
+        "median": 8153.6047285,
+        "n": 16,
+        "p90": 14452.962663
+      },
+      "filled_orders": 18,
+      "first_fill_seconds": {
+        "median": 253.76610449999998,
+        "n": 18,
+        "p90": 614.053792
+      },
+      "free_cash_floor_usd": "416.31340",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 0,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8153.6047285,
+        "n": 16,
+        "p90": 14452.962663
+      },
+      "observed_net_usd_per_calendar_day": 3.6396260484694083,
+      "official_close_minus_placement_seconds": {
+        "median": 7751.679145,
+        "n": 16,
+        "p90": 13927.022494
+      },
+      "open_orders": 0,
+      "orders": 395,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "1000.00000",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 2714.0,
+        "n": 395,
+        "p90": 17081.9
+      },
+      "realized_cost_usd": "724.10580",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 16,
+      "settled_net_usd": "7.31420",
+      "settlement_incomplete": 2,
+      "skips": {
+        "capital": 846,
+        "cross": 27,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 213,
+      "unfilled_release_seconds": {
+        "median": 6471.0901475,
+        "n": 182,
+        "p90": 8208.53575
+      },
+      "unknown_outcome_filled": 2
+    },
+    "1000|0.995|conservative": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "749.99875",
+      "filled_capital_return_seconds": {
+        "median": 8440.9012185,
+        "n": 24,
+        "p90": 14962.815602
+      },
+      "filled_orders": 25,
+      "first_fill_seconds": {
+        "median": 340.649156,
+        "n": 25,
+        "p90": 4302.696066
+      },
+      "free_cash_floor_usd": "255.21500",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 0,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8440.9012185,
+        "n": 24,
+        "p90": 14962.815602
+      },
+      "observed_net_usd_per_calendar_day": 2.5944191176351996,
+      "official_close_minus_placement_seconds": {
+        "median": 8290.0565795,
+        "n": 24,
+        "p90": 14857.047692
+      },
+      "open_orders": 0,
+      "orders": 396,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "1000.00000",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 0.0,
+        "n": 396,
+        "p90": 406.0
+      },
+      "realized_cost_usd": "1037.53625",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 24,
+      "settled_net_usd": "5.21375",
+      "settlement_incomplete": 1,
+      "skips": {
+        "capital": 775,
+        "cross": 59,
+        "tick": 38,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 215,
+      "unfilled_release_seconds": {
+        "median": 5247.753796,
+        "n": 181,
+        "p90": 7953.932409
+      },
+      "unknown_outcome_filled": 1
+    },
+    "1000|0.995|estimated_cancels": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "749.99875",
+      "filled_capital_return_seconds": {
+        "median": 8440.9012185,
+        "n": 24,
+        "p90": 14962.815602
+      },
+      "filled_orders": 25,
+      "first_fill_seconds": {
+        "median": 340.649156,
+        "n": 25,
+        "p90": 4302.696066
+      },
+      "free_cash_floor_usd": "255.21500",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 0,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8440.9012185,
+        "n": 24,
+        "p90": 14962.815602
+      },
+      "observed_net_usd_per_calendar_day": 2.5944191176351996,
+      "official_close_minus_placement_seconds": {
+        "median": 8290.0565795,
+        "n": 24,
+        "p90": 14857.047692
+      },
+      "open_orders": 0,
+      "orders": 396,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "1000.00000",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 0.0,
+        "n": 396,
+        "p90": 406.0
+      },
+      "realized_cost_usd": "1037.53625",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 24,
+      "settled_net_usd": "5.21375",
+      "settlement_incomplete": 1,
+      "skips": {
+        "capital": 775,
+        "cross": 59,
+        "tick": 38,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 215,
+      "unfilled_release_seconds": {
+        "median": 5247.753796,
+        "n": 181,
+        "p90": 7953.932409
+      },
+      "unknown_outcome_filled": 1
+    },
+    "5000|0.990|conservative": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "2399.99500",
+      "filled_capital_return_seconds": {
+        "median": 8417.928431,
+        "n": 21,
+        "p90": 9338.801064
+      },
+      "filled_orders": 22,
+      "first_fill_seconds": {
+        "median": 277.12231599999996,
+        "n": 22,
+        "p90": 1133.542802
+      },
+      "free_cash_floor_usd": "2607.67040",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 0,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8417.928431,
+        "n": 21,
+        "p90": 9338.801064
+      },
+      "observed_net_usd_per_calendar_day": 3.814387015933035,
+      "official_close_minus_placement_seconds": {
+        "median": 8215.325811,
+        "n": 21,
+        "p90": 9170.140261
+      },
+      "open_orders": 0,
+      "orders": 1116,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "5000.00000",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 2721.0,
+        "n": 1116,
+        "p90": 19703.28
+      },
+      "realized_cost_usd": "758.87460",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 21,
+      "settled_net_usd": "7.66540",
+      "settlement_incomplete": 1,
+      "skips": {
+        "capital": 125,
+        "cross": 27,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 667,
+      "unfilled_release_seconds": {
+        "median": 3311.057372,
+        "n": 449,
+        "p90": 8146.722721
+      },
+      "unknown_outcome_filled": 1
+    },
+    "5000|0.990|estimated_cancels": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "2440.99580",
+      "filled_capital_return_seconds": {
+        "median": 8178.916131,
+        "n": 32,
+        "p90": 9338.801064
+      },
+      "filled_orders": 36,
+      "first_fill_seconds": {
+        "median": 210.28323749999998,
+        "n": 36,
+        "p90": 904.228869
+      },
+      "free_cash_floor_usd": "2572.32100",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 0,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8178.916131,
+        "n": 32,
+        "p90": 9338.801064
+      },
+      "observed_net_usd_per_calendar_day": 6.626585568108258,
+      "official_close_minus_placement_seconds": {
+        "median": 7779.343164,
+        "n": 32,
+        "p90": 9170.140261
+      },
+      "open_orders": 0,
+      "orders": 1116,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "5000.00000",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 2721.0,
+        "n": 1116,
+        "p90": 19703.28
+      },
+      "realized_cost_usd": "1318.36320",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 32,
+      "settled_net_usd": "13.31680",
+      "settlement_incomplete": 4,
+      "skips": {
+        "capital": 125,
+        "cross": 27,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 662,
+      "unfilled_release_seconds": {
+        "median": 3329.738415,
+        "n": 454,
+        "p90": 8062.678609
+      },
+      "unknown_outcome_filled": 4
+    },
+    "5000|0.995|conservative": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "2099.99750",
+      "filled_capital_return_seconds": {
+        "median": 8378.979446500001,
+        "n": 52,
+        "p90": 14694.240959
+      },
+      "filled_orders": 55,
+      "first_fill_seconds": {
+        "median": 194.465582,
+        "n": 55,
+        "p90": 1593.213862
+      },
+      "free_cash_floor_usd": "2861.18230",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 1,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8378.979446500001,
+        "n": 52,
+        "p90": 14694.240959
+      },
+      "observed_net_usd_per_calendar_day": -19.31735680276614,
+      "official_close_minus_placement_seconds": {
+        "median": 7993.4189065,
+        "n": 52,
+        "p90": 14303.742628
+      },
+      "open_orders": 0,
+      "orders": 1060,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "4999.99500",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 0.0,
+        "n": 1060,
+        "p90": 400.0
+      },
+      "realized_cost_usd": "2274.53020",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 52,
+      "settled_net_usd": "-38.82020",
+      "settlement_incomplete": 3,
+      "skips": {
+        "capital": 111,
+        "cross": 59,
+        "tick": 38,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 621,
+      "unfilled_release_seconds": {
+        "median": 3597.855313,
+        "n": 439,
+        "p90": 8258.660508
+      },
+      "unknown_outcome_filled": 3
+    },
+    "5000|0.995|estimated_cancels": {
+      "ambiguous_prints": 0,
+      "capital_sequence_uncertain": false,
+      "committed_usd": "2099.99750",
+      "filled_capital_return_seconds": {
+        "median": 8324.451988,
+        "n": 54,
+        "p90": 14694.240959
+      },
+      "filled_orders": 57,
+      "first_fill_seconds": {
+        "median": 204.545094,
+        "n": 57,
+        "p90": 1593.213862
+      },
+      "free_cash_floor_usd": "2861.68480",
+      "frozen_later": 0,
+      "invalidated_by_official_close": 0,
+      "losses": 1,
+      "observed_capital_release_minus_placement_seconds": {
+        "median": 8324.451988,
+        "n": 54,
+        "p90": 14694.240959
+      },
+      "observed_net_usd_per_calendar_day": -19.067307297781884,
+      "official_close_minus_placement_seconds": {
+        "median": 7903.2260705,
+        "n": 54,
+        "p90": 14303.742628
+      },
+      "open_orders": 0,
+      "orders": 1060,
+      "outcome_conflicts": 0,
+      "peak_committed_usd": "4999.99500",
+      "possibly_capital_dependent_orders": 0,
+      "quarantine_deficit_usd": "0",
+      "queue_ahead_shares": {
+        "median": 0.0,
+        "n": 1060,
+        "p90": 400.0
+      },
+      "realized_cost_usd": "2374.52770",
+      "reversed_payout_ns": null,
+      "settled_amounts_exact": false,
+      "settled_filled": 54,
+      "settled_net_usd": "-38.31770",
+      "settlement_incomplete": 3,
+      "skips": {
+        "capital": 111,
+        "cross": 59,
+        "tick": 38,
+        "unknown_inconsistent_book": 4
+      },
+      "uncertain": 620,
+      "unfilled_release_seconds": {
+        "median": 3598.525713,
+        "n": 440,
+        "p90": 8208.53575
+      },
+      "unknown_outcome_filled": 3
+    }
+  },
+  "verified_ledger": {
+    "capture": {
+      "books": 312463,
+      "confirmed_ns": 170632572152000,
+      "gaps": 27,
+      "prints": 149836
+    },
+    "cells": {
+      "1000|0.990|conservative": {
+        "capital_skips_in_window": 846,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 11,
+          "known_cost_usd": "0E-9",
+          "known_shares": "0.000000",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 10,
+          "newly_censored": 214,
+          "placements": 395,
+          "positive_prints": 10,
+          "purchase_cost_usd": "410.13720",
+          "realized_known_pnl_usd": "4.142800000",
+          "redemption_on_known_shares_usd": "414.280000",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "414.280000",
+          "settlements": 382,
+          "settlements_with_known_shares": 10,
+          "shares_bought": "414.28",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 203
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      },
+      "1000|0.990|estimated_cancels": {
+        "capital_skips_in_window": 846,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 10,
+          "known_cost_usd": "91.00080",
+          "known_shares": "91.92",
+          "live_orders": 0,
+          "positions_with_known_shares": 2
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 16,
+          "newly_censored": 213,
+          "placements": 395,
+          "positive_prints": 24,
+          "purchase_cost_usd": "815.106600",
+          "realized_known_pnl_usd": "7.314200",
+          "redemption_on_known_shares_usd": "731.420",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "731.420",
+          "settlements": 382,
+          "settlements_with_known_shares": 16,
+          "shares_bought": "823.340",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 203
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      },
+      "1000|0.995|conservative": {
+        "capital_skips_in_window": 775,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 14,
+          "known_cost_usd": "49.99875",
+          "known_shares": "50.25",
+          "live_orders": 0,
+          "positions_with_known_shares": 1
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 24,
+          "newly_censored": 215,
+          "placements": 396,
+          "positive_prints": 31,
+          "purchase_cost_usd": "1087.53500",
+          "realized_known_pnl_usd": "5.21375",
+          "redemption_on_known_shares_usd": "1042.75",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "1042.75",
+          "settlements": 380,
+          "settlements_with_known_shares": 24,
+          "shares_bought": "1093.00",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 201
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      },
+      "1000|0.995|estimated_cancels": {
+        "capital_skips_in_window": 775,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 14,
+          "known_cost_usd": "49.99875",
+          "known_shares": "50.25",
+          "live_orders": 0,
+          "positions_with_known_shares": 1
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 24,
+          "newly_censored": 215,
+          "placements": 396,
+          "positive_prints": 31,
+          "purchase_cost_usd": "1087.53500",
+          "realized_known_pnl_usd": "5.21375",
+          "redemption_on_known_shares_usd": "1042.75",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "1042.75",
+          "settlements": 380,
+          "settlements_with_known_shares": 24,
+          "shares_bought": "1093.00",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 201
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      },
+      "5000|0.990|conservative": {
+        "capital_skips_in_window": 125,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 47,
+          "known_cost_usd": "49.995000000",
+          "known_shares": "50.500000",
+          "live_orders": 0,
+          "positions_with_known_shares": 1
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 21,
+          "newly_censored": 667,
+          "placements": 1116,
+          "positive_prints": 22,
+          "purchase_cost_usd": "808.86960",
+          "realized_known_pnl_usd": "7.665400000",
+          "redemption_on_known_shares_usd": "766.540000",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "766.540000",
+          "settlements": 1064,
+          "settlements_with_known_shares": 21,
+          "shares_bought": "817.04",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 620
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      },
+      "5000|0.990|estimated_cancels": {
+        "capital_skips_in_window": 125,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 46,
+          "known_cost_usd": "150.89580",
+          "known_shares": "152.42",
+          "live_orders": 0,
+          "positions_with_known_shares": 4
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 32,
+          "newly_censored": 662,
+          "placements": 1116,
+          "positive_prints": 42,
+          "purchase_cost_usd": "1469.259000",
+          "realized_known_pnl_usd": "13.316800",
+          "redemption_on_known_shares_usd": "1331.680",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "1331.680",
+          "settlements": 1064,
+          "settlements_with_known_shares": 32,
+          "shares_bought": "1484.100",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 616
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      },
+      "5000|0.995|conservative": {
+        "capital_skips_in_window": 111,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 40,
+          "known_cost_usd": "122.38500",
+          "known_shares": "123.00",
+          "live_orders": 0,
+          "positions_with_known_shares": 3
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 1,
+          "known_wins": 51,
+          "newly_censored": 621,
+          "placements": 1060,
+          "positive_prints": 65,
+          "purchase_cost_usd": "2396.91520",
+          "realized_known_pnl_usd": "-38.82020",
+          "redemption_on_known_shares_usd": "2235.71",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "2285.96",
+          "settlements": 1015,
+          "settlements_with_known_shares": 52,
+          "shares_bought": "2408.96",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 581
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      },
+      "5000|0.995|estimated_cancels": {
+        "capital_skips_in_window": 111,
+        "carried": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 0,
+          "known_wins": 0,
+          "newly_censored": 0,
+          "placements": 0,
+          "positive_prints": 0,
+          "purchase_cost_usd": 0,
+          "realized_known_pnl_usd": 0,
+          "redemption_on_known_shares_usd": 0,
+          "settled_shares_bought_before_window": 0,
+          "settled_shares_bought_in_window": 0,
+          "settlements": 0,
+          "settlements_with_known_shares": 0,
+          "shares_bought": 0,
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 0
+        },
+        "closing": {
+          "censored_or_ambiguous_unsettled_orders": 40,
+          "known_cost_usd": "122.38500",
+          "known_shares": "123.00",
+          "live_orders": 0,
+          "positions_with_known_shares": 3
+        },
+        "economics_status": "observed",
+        "new": {
+          "ambiguous_prints": 0,
+          "excluded_shares_bought_before_window": 0,
+          "known_losses": 1,
+          "known_wins": 53,
+          "newly_censored": 620,
+          "placements": 1060,
+          "positive_prints": 68,
+          "purchase_cost_usd": "2496.91270",
+          "realized_known_pnl_usd": "-38.31770",
+          "redemption_on_known_shares_usd": "2336.21",
+          "settled_shares_bought_before_window": "0",
+          "settled_shares_bought_in_window": "2386.46",
+          "settlements": 1015,
+          "settlements_with_known_shares": 54,
+          "shares_bought": "2509.46",
+          "shares_excluded_on_official_close": 0,
+          "uncertain_settlements": 580
+        },
+        "opening": {
+          "censored_or_ambiguous_unsettled_orders": 0,
+          "known_cost_usd": "0",
+          "known_shares": "0",
+          "live_orders": 0,
+          "positions_with_known_shares": 0
+        }
+      }
+    },
+    "coverage_boundary_segments": [
+      "01796094840399520000.jsonl.zst",
+      "01796268450033904000.jsonl.zst"
+    ],
+    "elapsed_window_complete": false,
+    "end_exclusive_ns": 1796699641531592000,
+    "end_minus_last_confirmed_wire_ns": 431171590027000,
+    "end_utc": "2026-12-08T03:14:01.531592000Z",
+    "last_confirmed_wire_ns": 1796268469941565000,
+    "last_confirmed_wire_utc": "2026-12-03T03:27:49.941565000Z",
+    "last_sealed_event_before_end_ns": 1796268469941565000,
+    "last_wire_status": "verified",
+    "ledger_through_segment": "01796268450033904000.jsonl.zst",
+    "start_inclusive_ns": 1796094841531592000,
+    "start_utc": "2026-12-01T03:14:01.531592000Z",
+    "unconfirmed_within_observed_span_ns": 2995837821000,
+    "unsealed_tail_after_utc": "2026-12-03T03:27:49.941565000Z",
+    "unsealed_tail_ns": 431171590027000
+  }
+}

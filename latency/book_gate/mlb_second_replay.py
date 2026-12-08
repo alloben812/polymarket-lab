@@ -1,5 +1,6 @@
-"""Recover the two registered MLB measurements for the second family-tagged hour."""
+"""Recover both registered MLB measurements from a sealed family-tagged hour."""
 
+import argparse
 from contextlib import closing
 import json
 
@@ -12,24 +13,27 @@ from .part_b_metrics import LIVE_DELAYS
 from .part_b_net import DATA, transfer_lock
 
 
-HOUR = "2026-10-16T00"
-SEAL = (589, "871a0e75df271c933db6adf5400f69e9f3b9f1702359e91dc8eb4a2c78d22874")
+SEALED = {
+    2: ("2026-10-16T00", 589, "871a0e75df271c933db6adf5400f69e9f3b9f1702359e91dc8eb4a2c78d22874"),
+    3: ("2026-10-03T19", 1751, "120d8e180c53ce9904b87795f898d77fca1080f4f16b241d5a1adae96c4deb70"),
+}
 
 
-def report():
+def report(rank=2):
+    hour, count, score_sha = SEALED[rank]
     with transfer_lock(DATA), closing(readonly(OUT / "coverage.sqlite")) as db:
         family = json.loads((OUT / "selection.json").read_bytes())["families"]["mlb"]
-        ranked_hour = family["top"][1]
+        ranked_hour = family["top"][rank - 1]
         packed = json.dumps(family, sort_keys=True, separators=(",", ":"))
-        if dig(packed) != RANK_SHA or ranked_hour["hour"] != HOUR:
-            raise ValueError("The second hour of the MLB family-tag selection changed")
-        rows = read_sealed_rows(db, "mlb", HOUR, SEAL)
+        if dig(packed) != RANK_SHA or ranked_hour["hour"] != hour:
+            raise ValueError(f"The MLB family-tag selection changed at rank {rank}")
+        rows = read_sealed_rows(db, "mlb", hour, (count, score_sha))
 
-    result = summarize_rows(rows, SEAL[1], sensitivity=True)
+    result = summarize_rows(rows, score_sha, sensitivity=True)
     signals = [s for r in rows if not r.get("missing") for s in r["triggers"]]
     result.update(
         family="mlb",
-        tagged_rank=2,
+        tagged_rank=rank,
         tagged_selection=ranked_hour,
         tagged_ranking_sha256=RANK_SHA,
         two_trade_fills={
@@ -41,4 +45,6 @@ def report():
 
 
 if __name__ == "__main__":
-    print(json.dumps(report(), indent=2, sort_keys=True, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rank", type=int, choices=sorted(SEALED), default=2)
+    print(json.dumps(report(parser.parse_args().rank), indent=2, sort_keys=True, allow_nan=False))

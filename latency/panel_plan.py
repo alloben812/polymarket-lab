@@ -18,6 +18,8 @@ REGISTRY_IDS = {
     "4.2": "macro-jolts",
     "4.3": "macro-jobs",
     "4.4": "source-recording",
+    "5.6": "lead3-rerun",
+    "5.9": "rewards",
     "5.11": "postgame-paper",
 }
 WAITING = re.compile(

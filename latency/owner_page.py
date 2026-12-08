@@ -63,9 +63,7 @@ def apply_release_receipts(plan, reviewed_plan, assignments):
     receipts = {
         entry["id"]: entry
         for entry in assignments
-        if entry.get("progress_key") == "receipt"
-        and entry.get("submitted_utc")
-        and entry.get("submission_file")
+        if entry.get("submitted_utc") and entry.get("submission_file")
     }
     for stage in plan["stages"]:
         for item in stage["items"]:

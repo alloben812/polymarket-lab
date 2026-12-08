@@ -465,6 +465,20 @@ def test_owner_plan_uses_receipt_after_it_leaves_daily_feed():
     }
 
 
+def test_completed_studies_follow_their_own_submission_receipts():
+    from latency.owner_page import apply_release_receipts
+
+    items = [{"n": step, "state": "run"} for step in ("5.6", "5.9", "5.10")]
+    reviewed = {"stages": [{"items": items}]}
+    assignments = json.loads((status.HERE / "panel_assignments.json").read_bytes())
+    plan = deepcopy(reviewed)
+    apply_release_receipts(plan, reviewed, assignments)
+    replay, rewards, paper = plan["stages"][0]["items"]
+    assert replay["state"] == rewards["state"] == "ok"
+    assert "−$36,41" in replay["res"] and "95,19%" in rewards["res"]
+    assert paper == items[2]
+
+
 @pytest.mark.skipif(
     not os.getenv("PMLAB_TEST_PLAYWRIGHT"),
     reason="requires local owner-plan refs and a Node Playwright installation with Chromium",

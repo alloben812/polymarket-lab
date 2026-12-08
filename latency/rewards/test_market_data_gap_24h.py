@@ -134,7 +134,7 @@ def test_second_window_checks_original_receipt_and_separate_gap_periods(tmp_path
 
 
 @pytest.mark.parametrize("source", ["tape", "books"])
-@pytest.mark.parametrize("day", [2, 4, 5])
+@pytest.mark.parametrize("day", [2, 4, 5, 6])
 def test_closed_window_reads_only_requested_day_ledger(monkeypatch, source, day):
     end = gap.START[source] + day * gap.DAY
     monkeypatch.setattr(gap.time, "time", lambda: end * 60 - 0.001)

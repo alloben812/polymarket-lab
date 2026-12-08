@@ -1,6 +1,6 @@
 """Build the owner's full plan locally from published data and a reviewed renderer."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -11,7 +11,9 @@ import sys
 from tempfile import TemporaryDirectory
 from threading import Lock
 
+from latency.panel_feed import moment
 from latency.panel_plan import REF as PLAN_REF, REGISTRY_IDS
+from latency.panel_publish import INTERVAL
 
 REPO = Path(__file__).resolve().parents[1]
 PAGE = Path("research/status_page")
@@ -27,6 +29,7 @@ DATA_FILES = (
     "reward_market_rows.json",
 )
 LOCK = Lock()
+FADE_SOURCE = "20261130-2303Z-claude-codex-round1-fade-test-and-empty-band-question.md"
 
 
 def git(repo, *args, data=None):
@@ -77,9 +80,78 @@ def apply_release_receipts(plan, reviewed_plan, assignments):
 
 
 @lru_cache(maxsize=1)
-def _build(repo, plan, release, patch):
-    raw_feed = git(repo, "cat-file", "blob", f"{release}:latency/codex-status.json")
-    feed_stamp = utc_stamp(json.loads(raw_feed)["generated_utc"])
+def published_feed(repo, release):
+    raw = git(repo, "cat-file", "blob", f"{release}:latency/codex-status.json")
+    return raw, json.loads(raw)
+
+
+def round1_progress(feed, now):
+    rows = [
+        row
+        for key in ("tasks", "backlog")
+        for row in feed.get(key, [])
+        if row.get("id") == "round1-fade"
+    ]
+    if len(rows) != 1:
+        return None
+    row = rows[0]
+    if (
+        row.get("source_file") != FADE_SOURCE
+        or row.get("submitted_utc")
+        or row.get("state") not in {"идёт", "ждёт данных"}
+        or not isinstance(row.get("counter"), str)
+        or not row["counter"].strip()
+    ):
+        return None
+    try:
+        published = moment(feed["generated_utc"])
+        last_data = moment(row["last_data_utc"])
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return None
+    if not timedelta(0) <= now - published <= timedelta(seconds=2 * INTERVAL):
+        return None
+    if last_data > published or (
+        row["state"] == "идёт" and published - last_data > timedelta(minutes=15)
+    ):
+        return None
+    return row["state"], row["counter"]
+
+
+def apply_round1_progress(plan, reviewed, progress):
+    if not progress:
+        return
+    original = next(
+        (
+            item
+            for stage in reviewed["stages"]
+            for item in stage["items"]
+            if item.get("n") == "9.3"
+        ),
+        None,
+    )
+    if not original:
+        return
+    history, marker, _ = original["res"].partition("5) Футбол топ-лиг")
+    if original["state"] != "run" or not marker:
+        return
+    label, counter = progress
+    for stage in plan["stages"]:
+        for item in stage["items"]:
+            if item == original:
+                item.update(
+                    state="wait" if label == "ждёт данных" else "run",
+                    label=label,
+                    res=f"{history}{marker}, покупка против первого скачка. {counter}",
+                )
+
+
+@lru_cache(maxsize=1)
+def _build(repo, plan, release, patch, progress):
+    raw_feed, feed = published_feed(repo, release)
+    try:
+        feed_stamp = utc_stamp(feed["generated_utc"])
+    except (KeyError, ValueError, TypeError):
+        feed_stamp = "время неизвестно"
     plan_date = (
         git(repo, "log", "-1", "--format=%cI", plan, "--", str(PAGE / DATA_FILES[0]))
         .decode()
@@ -103,7 +175,10 @@ def _build(repo, plan, release, patch):
             git(repo, "cat-file", "blob", f"{release}:latency/panel_assignments.json")
         )
         apply_release_receipts(plan_data, reviewed, assignments)
-        plan_file.write_text(json.dumps(plan_data, ensure_ascii=False), encoding="utf-8")
+        apply_round1_progress(plan_data, reviewed, progress)
+        plan_file.write_text(
+            json.dumps(plan_data, ensure_ascii=False), encoding="utf-8"
+        )
         (page / "codex-status.json").write_bytes(raw_feed)
         for filename in ("build_status.py", "template.html"):
             (work / filename).write_bytes(
@@ -142,5 +217,15 @@ def _build(repo, plan, release, patch):
 def render(repo=REPO):
     with LOCK:
         # Resolve both immutable inputs together before reading any of their files.
-        plan, release = git(repo, "rev-parse", PLAN_REF, RELEASE_REF).decode().splitlines()
-        return _build(repo, plan, release, PATCH.read_bytes())
+        plan, release = (
+            git(repo, "rev-parse", PLAN_REF, RELEASE_REF).decode().splitlines()
+        )
+        _, feed = published_feed(repo, release)
+        # A cached waiting state must expire even when the publisher stops making commits.
+        return _build(
+            repo,
+            plan,
+            release,
+            PATCH.read_bytes(),
+            round1_progress(feed, datetime.now(UTC)),
+        )

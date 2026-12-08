@@ -14,7 +14,12 @@ SOURCE_TITLE = (
     "и измерено, на сколько секунд они раньше рынка"
 )
 # These fixed-window studies have registry IDs independent of their plan numbers.
-REGISTRY_IDS = {"4.2": "macro-jolts", "4.3": "macro-jobs", "4.4": "source-recording"}
+REGISTRY_IDS = {
+    "4.2": "macro-jolts",
+    "4.3": "macro-jobs",
+    "4.4": "source-recording",
+    "5.11": "postgame-paper",
+}
 WAITING = re.compile(
     r"^(?:жд[её]т|ждут|ожидает(?:ся)?|ожидают(?:ся)?|не начат[аоы]?|"
     r"в очереди|запланирован[аоы]?)\b",

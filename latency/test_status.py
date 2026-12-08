@@ -436,6 +436,13 @@ def test_owner_plan_uses_receipt_after_it_leaves_daily_feed():
     )
     assert plan == expected
 
+    sports = {"stages": [{"items": [{"n": "5.11", "state": "run"}]}]}
+    weekly = deepcopy(sports)
+    apply_release_receipts(weekly, sports, [{**receipt, "id": "postgame-seventh-day"}])
+    assert weekly == sports
+    apply_release_receipts(weekly, sports, [{**receipt, "id": "postgame-paper"}])
+    assert weekly["stages"][0]["items"][0]["state"] == "ok"
+
     reopened = deepcopy(original)
     reopened["stages"][0]["items"][1]["label"] = "ждёт повторного замера"
     plan = deepcopy(reopened)

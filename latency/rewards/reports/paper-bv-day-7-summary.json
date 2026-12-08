@@ -1,0 +1,3407 @@
+{
+  "start_minute": 29943360,
+  "end_exclusive_minute": 29944800,
+  "ledger_completion": {
+    "B": {
+      "strategy": "B",
+      "day": 7,
+      "window_start_utc": "2026-12-07T00:00:00.000+00:00",
+      "window_end_exclusive_utc": "2026-12-08T00:00:00.000+00:00",
+      "first_observation": {
+        "sample_start_utc": "2026-12-07T23:52:29.841+00:00",
+        "decisions": {
+          "distinct_minutes": 1433,
+          "last_minute_utc": "2026-12-07T23:52:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1412,
+          "last_minute_utc": "2026-12-07T23:31:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:52:29.843+00:00"
+      },
+      "decisions_last_observed_incomplete": {
+        "sample_start_utc": "2026-12-07T23:58:56.051+00:00",
+        "decisions": {
+          "distinct_minutes": 1439,
+          "last_minute_utc": "2026-12-07T23:58:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1418,
+          "last_minute_utc": "2026-12-07T23:37:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:58:56.059+00:00"
+      },
+      "accounted_last_observed_incomplete": {
+        "sample_start_utc": "2026-12-08T00:20:01.442+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1439,
+          "last_minute_utc": "2026-12-07T23:58:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-08T00:20:01.451+00:00"
+      },
+      "last_observation_before_window_end": {
+        "sample_start_utc": "2026-12-07T23:59:59.870+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1419,
+          "last_minute_utc": "2026-12-07T23:38:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:59:59.878+00:00"
+      },
+      "decisions_observed_complete": {
+        "sample_start_utc": "2026-12-07T23:58:56.564+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1418,
+          "last_minute_utc": "2026-12-07T23:37:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:58:56.569+00:00"
+      },
+      "first_observation_after_window_end": {
+        "sample_start_utc": "2026-12-08T00:00:00.383+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1419,
+          "last_minute_utc": "2026-12-07T23:38:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-08T00:00:00.384+00:00"
+      },
+      "accounted_observed_complete": {
+        "sample_start_utc": "2026-12-08T00:20:01.963+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-08T00:20:01.968+00:00"
+      }
+    },
+    "V": {
+      "strategy": "V",
+      "day": 7,
+      "window_start_utc": "2026-12-07T00:00:00.000+00:00",
+      "window_end_exclusive_utc": "2026-12-08T00:00:00.000+00:00",
+      "first_observation": {
+        "sample_start_utc": "2026-12-07T23:52:29.841+00:00",
+        "decisions": {
+          "distinct_minutes": 1433,
+          "last_minute_utc": "2026-12-07T23:52:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1412,
+          "last_minute_utc": "2026-12-07T23:31:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:52:29.843+00:00"
+      },
+      "decisions_last_observed_incomplete": {
+        "sample_start_utc": "2026-12-07T23:58:56.049+00:00",
+        "decisions": {
+          "distinct_minutes": 1439,
+          "last_minute_utc": "2026-12-07T23:58:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1418,
+          "last_minute_utc": "2026-12-07T23:37:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:58:56.057+00:00"
+      },
+      "accounted_last_observed_incomplete": {
+        "sample_start_utc": "2026-12-08T00:20:01.443+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1439,
+          "last_minute_utc": "2026-12-07T23:58:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-08T00:20:01.451+00:00"
+      },
+      "last_observation_before_window_end": {
+        "sample_start_utc": "2026-12-07T23:59:59.870+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1419,
+          "last_minute_utc": "2026-12-07T23:38:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:59:59.879+00:00"
+      },
+      "decisions_observed_complete": {
+        "sample_start_utc": "2026-12-07T23:58:56.564+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1418,
+          "last_minute_utc": "2026-12-07T23:37:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-07T23:58:56.569+00:00"
+      },
+      "first_observation_after_window_end": {
+        "sample_start_utc": "2026-12-08T00:00:00.385+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1419,
+          "last_minute_utc": "2026-12-07T23:38:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-08T00:00:00.386+00:00"
+      },
+      "accounted_observed_complete": {
+        "sample_start_utc": "2026-12-08T00:20:01.963+00:00",
+        "decisions": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "accounted": {
+          "distinct_minutes": 1440,
+          "last_minute_utc": "2026-12-07T23:59:00.000+00:00"
+        },
+        "sample_end_utc": "2026-12-08T00:20:01.968+00:00"
+      }
+    }
+  },
+  "three_deadlines": {
+    "A": [
+      {
+        "minute": 29944596,
+        "minute_utc": "2026-12-07T20:36:00.000+00:00",
+        "observed_utc": "2026-12-07T20:35:56.076+00:00",
+        "offset_ms": -3924,
+        "reason": "missing_recent_book",
+        "roster": [],
+        "list_complete": false
+      },
+      {
+        "minute": 29944597,
+        "minute_utc": "2026-12-07T20:37:00.000+00:00",
+        "observed_utc": "2026-12-07T20:36:56.083+00:00",
+        "offset_ms": -3917,
+        "reason": "missing_recent_book",
+        "roster": [],
+        "list_complete": false
+      },
+      {
+        "minute": 29944644,
+        "minute_utc": "2026-12-07T21:24:00.000+00:00",
+        "observed_utc": "2026-12-07T21:23:56.075+00:00",
+        "offset_ms": -3925,
+        "reason": "missing_recent_book",
+        "roster": [],
+        "list_complete": false
+      }
+    ],
+    "B": [
+      {
+        "minute": 29944596,
+        "minute_utc": "2026-12-07T20:36:00.000+00:00",
+        "observed_utc": "2026-12-07T20:36:02.571+00:00",
+        "offset_ms": 2571,
+        "reason": "missed_live_deadline",
+        "roster": [],
+        "list_complete": false
+      },
+      {
+        "minute": 29944597,
+        "minute_utc": "2026-12-07T20:37:00.000+00:00",
+        "observed_utc": "2026-12-07T20:37:04.201+00:00",
+        "offset_ms": 4201,
+        "reason": "missed_live_deadline",
+        "roster": [],
+        "list_complete": false
+      },
+      {
+        "minute": 29944644,
+        "minute_utc": "2026-12-07T21:24:00.000+00:00",
+        "observed_utc": "2026-12-07T21:24:00.716+00:00",
+        "offset_ms": 716,
+        "reason": "missed_live_deadline",
+        "roster": [],
+        "list_complete": false
+      }
+    ],
+    "V": [
+      {
+        "minute": 29944596,
+        "minute_utc": "2026-12-07T20:36:00.000+00:00",
+        "observed_utc": "2026-12-07T20:36:05.346+00:00",
+        "offset_ms": 5346,
+        "reason": "missed_live_deadline",
+        "roster": [],
+        "list_complete": false
+      },
+      {
+        "minute": 29944597,
+        "minute_utc": "2026-12-07T20:37:00.000+00:00",
+        "observed_utc": "2026-12-07T20:37:06.458+00:00",
+        "offset_ms": 6458,
+        "reason": "missed_live_deadline",
+        "roster": [],
+        "list_complete": false
+      },
+      {
+        "minute": 29944644,
+        "minute_utc": "2026-12-07T21:24:00.000+00:00",
+        "observed_utc": "2026-12-07T21:24:01.877+00:00",
+        "offset_ms": 1877,
+        "reason": "missed_live_deadline",
+        "roster": [],
+        "list_complete": false
+      }
+    ]
+  },
+  "report_sha256": {
+    "paper-b-day-7.json": "968f1c95dee2cbd57842b32f8c94093d3c5ef555a52c17f72d5e23599f9dbb16",
+    "paper-b-day-7.md": "790f53d3ef8df0a479612fe33da62ab356f3e6a63ab5cd05bfc947ee7e25a891",
+    "paper-b-day-7-input-coverage.json": "2e99efc7fe0f41658690b06c4752680e7f230acf22e9d4469ff8355e5cd9f1a8",
+    "paper-v-day-7.json": "07b5e2f14784bddcbb634ac954d964ca77b492e2e44dfc9b5b119ef051512a76",
+    "paper-v-day-7.md": "e7b2b9b9340d702b8b0e60e532b255ce17b279b1a5ded9dc5ff83f92175868ce",
+    "paper-v-day-7-input-coverage.json": "7ab305999feac81f5987491476fc84b33b321deac3313229ad9125cf42f95ebc"
+  },
+  "metadata_preparation": {
+    "competition_age": {
+      "quoted_roster_markets": 321,
+      "dates_known": 321
+    },
+    "age_spread": {
+      "source_minutes": 0,
+      "added_market_snapshots": 0,
+      "missing_files": 0
+    },
+    "start_minute": 29943360,
+    "end_exclusive_minute": 29944800,
+    "checked_utc": "2026-12-08T00:00:00.951+00:00"
+  },
+  "fixed_pool": {
+    "groups": {
+      "day": {
+        "csv_data_rows": 48,
+        "first_hour_utc": "2026-12-07T00:00Z",
+        "last_hour_utc": "2026-12-07T23:00Z",
+        "methods": {
+          "by_30s": {
+            "cohort_markets": 855,
+            "counts": {
+              "complete_book_minutes": 0,
+              "elapsed_minutes": 1440,
+              "full_listing_minutes": 0,
+              "market_minutes": 1231200,
+              "observed": 0,
+              "recorded_minutes": 0,
+              "unrecorded_market_minutes": 1231200
+            },
+            "hours": 24,
+            "metrics": {
+              "best": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "empty": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "half": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              }
+            }
+          },
+          "observed": {
+            "cohort_markets": 855,
+            "counts": {
+              "complete_book_minutes": 0,
+              "elapsed_minutes": 1440,
+              "full_listing_minutes": 0,
+              "market_minutes": 1231200,
+              "observed": 0,
+              "recorded_minutes": 0,
+              "unrecorded_market_minutes": 1231200
+            },
+            "hours": 24,
+            "metrics": {
+              "best": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "empty": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "half": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              }
+            }
+          }
+        },
+        "sha256_header_and_rows": "bce90ed16ea58e577b8912c396bff84d60f88db9c2001e0060aa67284445f399"
+      },
+      "last_hour": {
+        "csv_data_rows": 2,
+        "first_hour_utc": "2026-12-07T23:00Z",
+        "last_hour_utc": "2026-12-07T23:00Z",
+        "methods": {
+          "by_30s": {
+            "cohort_markets": 855,
+            "counts": {
+              "complete_book_minutes": 0,
+              "elapsed_minutes": 60,
+              "full_listing_minutes": 0,
+              "market_minutes": 51300,
+              "observed": 0,
+              "recorded_minutes": 0,
+              "unrecorded_market_minutes": 51300
+            },
+            "hours": 1,
+            "metrics": {
+              "best": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "empty": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "half": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              }
+            }
+          },
+          "observed": {
+            "cohort_markets": 855,
+            "counts": {
+              "complete_book_minutes": 0,
+              "elapsed_minutes": 60,
+              "full_listing_minutes": 0,
+              "market_minutes": 51300,
+              "observed": 0,
+              "recorded_minutes": 0,
+              "unrecorded_market_minutes": 51300
+            },
+            "hours": 1,
+            "metrics": {
+              "best": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "empty": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              },
+              "half": {
+                "n": 0,
+                "rate_denominator": 0.0,
+                "rate_weighted_share": null,
+                "share": null
+              }
+            }
+          }
+        },
+        "sha256_header_and_rows": "a21aff26cecb4e5b31e530b1a995fc17e7abe001c6efd2ac668843c2ef881ea0"
+      }
+    },
+    "interval_utc": {
+      "end_exclusive": "2026-12-08T00:00:00Z",
+      "start_inclusive": "2026-12-07T00:00:00Z"
+    },
+    "last_hour_minute_receipts": {
+      "complete": 0,
+      "disk_guard": 60,
+      "end_exclusive_minute": 29944800,
+      "public_tape_minutes": 0,
+      "raw_book_minutes": 0,
+      "start_minute": 29944740
+    },
+    "reproduce_from_repo_root": {
+      "day": "LC_ALL=C awk 'NR==1 || /^2026-12-07T/' latency/data/rewards/hourly_pool_share/hourly.csv | shasum -a 256",
+      "last_hour": "LC_ALL=C awk 'NR==1 || /^2026-12-07T23:00Z,/' latency/data/rewards/hourly_pool_share/hourly.csv | shasum -a 256"
+    },
+    "series": "fixed 855-market cohort",
+    "sha256_normalization": "SHA-256 of original CSV header bytes followed by original matching data lines in original file order, retaining original line terminators. Filter by hour_utc prefix, both modes. No sorting, parsing or re-serialization for digest. The CSV contains LF line endings.",
+    "source": "latency/data/rewards/hourly_pool_share/hourly.csv"
+  },
+  "independent_sql_audit": {
+    "baseline_minute_id": 29943359,
+    "first_minute_id": 29943360,
+    "format_version": 1,
+    "independent_observations_utc": [
+      {
+        "B": {
+          "accounted": 1419,
+          "decisions": 1440
+        },
+        "V": {
+          "accounted": 1419,
+          "decisions": 1440
+        },
+        "utc": "2026-12-08T00:00:00.008Z"
+      },
+      {
+        "B": {
+          "accounted": 1439,
+          "decisions": 1440
+        },
+        "V": {
+          "accounted": 1439,
+          "decisions": 1440
+        },
+        "utc": "2026-12-08T00:19:59.015Z"
+      },
+      {
+        "B": {
+          "accounted": 1440,
+          "decisions": 1440
+        },
+        "V": {
+          "accounted": 1440,
+          "decisions": 1440
+        },
+        "utc": "2026-12-08T00:20:02.057Z"
+      }
+    ],
+    "interval_scan_verified_at_utc": "2026-12-08T00:20:02.499Z",
+    "last_minute_id": 29944799,
+    "official_receipts": {
+      "first_observed_during_window": {},
+      "known_on_mac_by_end": {
+        "0x784e0d72336da8163150019178d3e0499199e9a7a19cc662908d43ddae648f34": 0,
+        "0x7c2209b1950ddf719263cb7a178f62754a7920f6feeeb59dd91b37b55dd9f3e9": 0
+      }
+    },
+    "open_risk_unique_across_both_strategies_and_queues": 26,
+    "physical_market_data": {
+      "files_checked_at_utc": "2026-12-08T00:20:20.308Z",
+      "physical_book_minute_ids": [],
+      "physical_tape_minute_ids": [],
+      "source_minute_reasons": {
+        "disk_guard": 1440
+      },
+      "source_runs_inclusive": [
+        {
+          "first_utc": "2026-12-07T00:00:00.000Z",
+          "last_utc": "2026-12-07T23:59:00.000Z",
+          "minutes": 1440,
+          "reason": "disk_guard"
+        }
+      ]
+    },
+    "strategies": {
+      "B": {
+        "accounts": {
+          "O": {
+            "actual_reward_payment_usd": null,
+            "closing": {
+              "fills": 18,
+              "free_usd": 14.060000000000002,
+              "inventory_cost_usd": 160.54,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3440,
+              "locked_usd": 185.94,
+              "missing_samples": 122,
+              "pair_pnl_usd": 0.3999999999999986,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 134.52649294233777,
+              "reward_final_usd": null,
+              "reward_raw_usd": 139.73003394769552,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "closing_open_inventory": [
+              {
+                "cid": "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+                "cost_usd": 5.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+                "cost_usd": 9.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+                "cost_usd": 12.6,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+                "cost_usd": 15.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+                "cost_usd": 9.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+                "cost_usd": 6.800000000000001,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+                "cost_usd": 14.399999999999999,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa",
+                "cost_usd": 12.2,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49",
+                "cost_usd": 6.4,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+                "cost_usd": 10.600000000000001,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+                "cost_usd": 10.600000000000001,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0xb8586d318ca1fab13333fc8b0fe44f2f14ea6f1081e583f6954510b211034642",
+                "cost_usd": 8.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+                "cost_usd": 9.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+                "cost_usd": 15.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 50.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+                "cost_usd": 8.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+                "cost_usd": 5.739999999999999,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000000",
+                "cost_usd": 0.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              }
+            ],
+            "closing_summary_sha256": "b25b4630a51f62ba7ab3d14d7837ca7119ac84bbdfc385f5958fa6056f7d62cf",
+            "executable_exit_fee_usd": null,
+            "full_day_after_fee_profit_usd": null,
+            "held_risk_cids_with_recorded_official_outcome": [],
+            "held_risk_cids_without_recorded_official_outcome": [
+              "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+              "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+              "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+              "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+              "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000000",
+              "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+              "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+              "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+              "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+              "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49",
+              "0xb8586d318ca1fab13333fc8b0fe44f2f14ea6f1081e583f6954510b211034642",
+              "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+              "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+            ],
+            "inventory_no_shares": 170.0,
+            "inventory_yes_shares": 180.0,
+            "minutes_with_any_summary_difference_from_day6": 0,
+            "minutes_with_inventory_difference_from_day6": 0,
+            "new_event_counts": {
+              "fill": 0,
+              "quote": 0,
+              "reward_sample": 0,
+              "settlement": 0,
+              "settlement_with_unknown_pnl": 0
+            },
+            "new_model_reward_usd": 0,
+            "observed_maker_fees_usd": 0,
+            "open_risk_rows": 17,
+            "opening": {
+              "fills": 18,
+              "free_usd": 14.060000000000002,
+              "inventory_cost_usd": 160.54,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3440,
+              "locked_usd": 185.94,
+              "missing_samples": 122,
+              "pair_pnl_usd": 0.3999999999999986,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 134.52649294233777,
+              "reward_final_usd": null,
+              "reward_raw_usd": 139.73003394769552,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "opening_summary_sha256": "b25b4630a51f62ba7ab3d14d7837ca7119ac84bbdfc385f5958fa6056f7d62cf",
+            "positions_with_quantity": 16,
+            "uncertain_execution_cids": [
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000000"
+            ],
+            "unpriced_rows": 17
+          },
+          "P": {
+            "actual_reward_payment_usd": null,
+            "closing": {
+              "fills": 16,
+              "free_usd": 13.460000000000008,
+              "inventory_cost_usd": 146.14000000000001,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3689,
+              "locked_usd": 186.54,
+              "missing_samples": 144,
+              "pair_pnl_usd": 0.3999999999999986,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 142.30280231353686,
+              "reward_final_usd": null,
+              "reward_raw_usd": 147.8580527741807,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "closing_open_inventory": [
+              {
+                "cid": "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+                "cost_usd": 5.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+                "cost_usd": 9.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+                "cost_usd": 12.6,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+                "cost_usd": 15.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+                "cost_usd": 9.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+                "cost_usd": 6.800000000000001,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+                "cost_usd": 14.399999999999999,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa",
+                "cost_usd": 12.2,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+                "cost_usd": 10.600000000000001,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+                "cost_usd": 10.600000000000001,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+                "cost_usd": 9.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+                "cost_usd": 15.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 50.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+                "cost_usd": 8.8,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+                "cost_usd": 5.739999999999999,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              }
+            ],
+            "closing_summary_sha256": "b607f0f76b2694faf97805b354f68cacdcc1c609958eb77aa7d281819a29008b",
+            "executable_exit_fee_usd": null,
+            "full_day_after_fee_profit_usd": null,
+            "held_risk_cids_with_recorded_official_outcome": [],
+            "held_risk_cids_without_recorded_official_outcome": [
+              "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+              "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+              "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+              "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+              "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+              "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+              "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+              "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+              "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+              "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+              "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+            ],
+            "inventory_no_shares": 150.0,
+            "inventory_yes_shares": 160.0,
+            "minutes_with_any_summary_difference_from_day6": 0,
+            "minutes_with_inventory_difference_from_day6": 0,
+            "new_event_counts": {
+              "fill": 0,
+              "quote": 0,
+              "reward_sample": 0,
+              "settlement": 0,
+              "settlement_with_unknown_pnl": 0
+            },
+            "new_model_reward_usd": 0,
+            "observed_maker_fees_usd": 0,
+            "open_risk_rows": 14,
+            "opening": {
+              "fills": 16,
+              "free_usd": 13.460000000000008,
+              "inventory_cost_usd": 146.14000000000001,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3689,
+              "locked_usd": 186.54,
+              "missing_samples": 144,
+              "pair_pnl_usd": 0.3999999999999986,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 142.30280231353686,
+              "reward_final_usd": null,
+              "reward_raw_usd": 147.8580527741807,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "opening_summary_sha256": "b607f0f76b2694faf97805b354f68cacdcc1c609958eb77aa7d281819a29008b",
+            "positions_with_quantity": 14,
+            "uncertain_execution_cids": [
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+              "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7"
+            ],
+            "unpriced_rows": 14
+          }
+        },
+        "decision_reasons": {
+          "missed_live_deadline": 3,
+          "missing_recent_book": 1437
+        },
+        "interval_checks": {
+          "audit_inputs": {
+            "gap": 24480,
+            "mark": 24480,
+            "refresh": 1440
+          },
+          "distinct_selected_cids": 0,
+          "distinct_unmatched_print_cids": 17,
+          "hourly_selections": 24,
+          "hourly_selections_with_empty_roster": 24,
+          "inventory_minutes_different_from_day6": {
+            "O": 0,
+            "P": 0
+          },
+          "ledger_records": 0,
+          "minutes_different_from_day6": {
+            "O": 0,
+            "P": 0
+          },
+          "minutes_recorded_after_deadline": 3,
+          "minutes_with_complete_listing": 0,
+          "minutes_with_evaluated_rows": 0,
+          "minutes_with_nonempty_roster": 0,
+          "nonempty_refresh_rows": 0,
+          "populated_mark_inputs": 0,
+          "public_tape_minutes": 0,
+          "strategy_settle_inputs": 0,
+          "targeted_pairs_before_cutoff": 0,
+          "timely_hourly_selections": 24,
+          "unverified_gap_reason": "unverified_print_coverage"
+        },
+        "missed_live_deadlines": [
+          {
+            "account_records": 0,
+            "accounted": true,
+            "decision_rows": 0,
+            "hourly_ranked_minute": 29944560,
+            "lateness_ms": 2571,
+            "list_complete": false,
+            "minute": 29944596,
+            "observed_ms": 1796675762571,
+            "observed_utc": "2026-12-07T20:36:02.571Z",
+            "public_prints_available": false,
+            "reason": "missed_live_deadline",
+            "roster_count": 0,
+            "scheduled_utc": "2026-12-07T20:36:00.000Z",
+            "targeted_pairs": 0
+          },
+          {
+            "account_records": 0,
+            "accounted": true,
+            "decision_rows": 0,
+            "hourly_ranked_minute": 29944560,
+            "lateness_ms": 4201,
+            "list_complete": false,
+            "minute": 29944597,
+            "observed_ms": 1796675824201,
+            "observed_utc": "2026-12-07T20:37:04.201Z",
+            "public_prints_available": false,
+            "reason": "missed_live_deadline",
+            "roster_count": 0,
+            "scheduled_utc": "2026-12-07T20:37:00.000Z",
+            "targeted_pairs": 0
+          },
+          {
+            "account_records": 0,
+            "accounted": true,
+            "decision_rows": 0,
+            "hourly_ranked_minute": 29944620,
+            "lateness_ms": 716,
+            "list_complete": false,
+            "minute": 29944644,
+            "observed_ms": 1796678640716,
+            "observed_utc": "2026-12-07T21:24:00.716Z",
+            "public_prints_available": false,
+            "reason": "missed_live_deadline",
+            "roster_count": 0,
+            "scheduled_utc": "2026-12-07T21:24:00.000Z",
+            "targeted_pairs": 0
+          }
+        ],
+        "open_risk_unique_across_queues": 17,
+        "open_risk_without_recorded_official_outcome_across_queues": 17,
+        "row_counts": {
+          "accounted": {
+            "first_minute": 29943360,
+            "last_minute": 29944799,
+            "rows": 1440,
+            "unique_minutes": 1440
+          },
+          "decisions": {
+            "first_minute": 29943360,
+            "last_minute": 29944799,
+            "rows": 1440,
+            "unique_minutes": 1440
+          }
+        },
+        "sqlite": "/Users/danilanazarenko/polymarket-lab-codex/latency/data/rewards/quoter/variants/B/paper.sqlite"
+      },
+      "V": {
+        "accounts": {
+          "O": {
+            "actual_reward_payment_usd": null,
+            "closing": {
+              "fills": 4,
+              "free_usd": 15.289999999999992,
+              "inventory_cost_usd": 68.31,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3173,
+              "locked_usd": 184.71,
+              "missing_samples": 136,
+              "pair_pnl_usd": 0.0,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 0.0,
+              "reward_final_usd": null,
+              "reward_raw_usd": 2.6487672559471798,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "closing_open_inventory": [
+              {
+                "cid": "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000",
+                "cost_usd": 18.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 20.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+                "cost_usd": 3.95,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 50.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+                "cost_usd": 0.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+                "cost_usd": 46.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 50.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915",
+                "cost_usd": 0.36,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800",
+                "cost_usd": 0.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              }
+            ],
+            "closing_summary_sha256": "fb507ea0e7af4847cc209642abda4721cead3d1b1bb29d546656d5e9a7fe5459",
+            "executable_exit_fee_usd": null,
+            "full_day_after_fee_profit_usd": null,
+            "held_risk_cids_with_recorded_official_outcome": [],
+            "held_risk_cids_without_recorded_official_outcome": [
+              "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000",
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800",
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+              "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915"
+            ],
+            "inventory_no_shares": 120.0,
+            "inventory_yes_shares": 20.0,
+            "minutes_with_any_summary_difference_from_day6": 0,
+            "minutes_with_inventory_difference_from_day6": 0,
+            "new_event_counts": {
+              "fill": 0,
+              "quote": 0,
+              "reward_sample": 0,
+              "settlement": 0,
+              "settlement_with_unknown_pnl": 0
+            },
+            "new_model_reward_usd": 0,
+            "observed_maker_fees_usd": 0,
+            "open_risk_rows": 6,
+            "opening": {
+              "fills": 4,
+              "free_usd": 15.289999999999992,
+              "inventory_cost_usd": 68.31,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3173,
+              "locked_usd": 184.71,
+              "missing_samples": 136,
+              "pair_pnl_usd": 0.0,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 0.0,
+              "reward_final_usd": null,
+              "reward_raw_usd": 2.6487672559471798,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "opening_summary_sha256": "fb507ea0e7af4847cc209642abda4721cead3d1b1bb29d546656d5e9a7fe5459",
+            "positions_with_quantity": 4,
+            "uncertain_execution_cids": [
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800"
+            ],
+            "unpriced_rows": 6
+          },
+          "P": {
+            "actual_reward_payment_usd": null,
+            "closing": {
+              "fills": 3,
+              "free_usd": 6.090000000000003,
+              "inventory_cost_usd": 7.510000000000001,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3535,
+              "locked_usd": 193.91,
+              "missing_samples": 155,
+              "pair_pnl_usd": 0.0,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 0.0,
+              "reward_final_usd": null,
+              "reward_raw_usd": 2.983877312503691,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "closing_open_inventory": [
+              {
+                "cid": "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+                "cost_usd": 0.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291",
+                "cost_usd": 0.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+                "cost_usd": 3.95,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 50.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+                "cost_usd": 0.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              },
+              {
+                "cid": "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+                "cost_usd": 3.2,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 50.0
+              },
+              {
+                "cid": "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915",
+                "cost_usd": 0.36,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": false,
+                "yes_shares": 20.0
+              },
+              {
+                "cid": "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800",
+                "cost_usd": 0.0,
+                "mark_ms": null,
+                "mark_yes": null,
+                "no_shares": 0.0,
+                "open_pnl_usd": null,
+                "uncertain": true,
+                "yes_shares": 0.0
+              }
+            ],
+            "closing_summary_sha256": "f499b83eb6ea7415d075879cbe890deaddb4d607e1d45fbf9d9e2c81f84f7c66",
+            "executable_exit_fee_usd": null,
+            "full_day_after_fee_profit_usd": null,
+            "held_risk_cids_with_recorded_official_outcome": [],
+            "held_risk_cids_without_recorded_official_outcome": [
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800",
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+              "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+              "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291",
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915",
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79"
+            ],
+            "inventory_no_shares": 50.0,
+            "inventory_yes_shares": 70.0,
+            "minutes_with_any_summary_difference_from_day6": 0,
+            "minutes_with_inventory_difference_from_day6": 0,
+            "new_event_counts": {
+              "fill": 0,
+              "quote": 0,
+              "reward_sample": 0,
+              "settlement": 0,
+              "settlement_with_unknown_pnl": 0
+            },
+            "new_model_reward_usd": 0,
+            "observed_maker_fees_usd": 0,
+            "open_risk_rows": 7,
+            "opening": {
+              "fills": 3,
+              "free_usd": 6.090000000000003,
+              "inventory_cost_usd": 7.510000000000001,
+              "inventory_mark_pnl_usd": null,
+              "known_samples": 3535,
+              "locked_usd": 193.91,
+              "missing_samples": 155,
+              "pair_pnl_usd": 0.0,
+              "pending_markouts": 0,
+              "reward_credited_lower_bound_usd": 0.0,
+              "reward_final_usd": null,
+              "reward_raw_usd": 2.983877312503691,
+              "settlement_pnl_usd": 0.0,
+              "unknown_settlements": 0
+            },
+            "opening_summary_sha256": "f499b83eb6ea7415d075879cbe890deaddb4d607e1d45fbf9d9e2c81f84f7c66",
+            "positions_with_quantity": 3,
+            "uncertain_execution_cids": [
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79",
+              "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291",
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800"
+            ],
+            "unpriced_rows": 7
+          }
+        },
+        "decision_reasons": {
+          "missed_live_deadline": 3,
+          "missing_recent_book": 1437
+        },
+        "interval_checks": {
+          "audit_inputs": {
+            "gap": 12960,
+            "mark": 12960,
+            "refresh": 1440
+          },
+          "distinct_selected_cids": 0,
+          "distinct_unmatched_print_cids": 9,
+          "hourly_selections": 24,
+          "hourly_selections_with_empty_roster": 24,
+          "inventory_minutes_different_from_day6": {
+            "O": 0,
+            "P": 0
+          },
+          "ledger_records": 0,
+          "minutes_different_from_day6": {
+            "O": 0,
+            "P": 0
+          },
+          "minutes_recorded_after_deadline": 3,
+          "minutes_with_complete_listing": 0,
+          "minutes_with_evaluated_rows": 0,
+          "minutes_with_nonempty_roster": 0,
+          "nonempty_refresh_rows": 0,
+          "populated_mark_inputs": 0,
+          "public_tape_minutes": 0,
+          "strategy_settle_inputs": 0,
+          "targeted_pairs_before_cutoff": 0,
+          "timely_hourly_selections": 24,
+          "unverified_gap_reason": "unverified_print_coverage"
+        },
+        "missed_live_deadlines": [
+          {
+            "account_records": 0,
+            "accounted": true,
+            "decision_rows": 0,
+            "hourly_ranked_minute": 29944560,
+            "lateness_ms": 5346,
+            "list_complete": false,
+            "minute": 29944596,
+            "observed_ms": 1796675765346,
+            "observed_utc": "2026-12-07T20:36:05.346Z",
+            "public_prints_available": false,
+            "reason": "missed_live_deadline",
+            "roster_count": 0,
+            "scheduled_utc": "2026-12-07T20:36:00.000Z",
+            "targeted_pairs": 0
+          },
+          {
+            "account_records": 0,
+            "accounted": true,
+            "decision_rows": 0,
+            "hourly_ranked_minute": 29944560,
+            "lateness_ms": 6458,
+            "list_complete": false,
+            "minute": 29944597,
+            "observed_ms": 1796675826458,
+            "observed_utc": "2026-12-07T20:37:06.458Z",
+            "public_prints_available": false,
+            "reason": "missed_live_deadline",
+            "roster_count": 0,
+            "scheduled_utc": "2026-12-07T20:37:00.000Z",
+            "targeted_pairs": 0
+          },
+          {
+            "account_records": 0,
+            "accounted": true,
+            "decision_rows": 0,
+            "hourly_ranked_minute": 29944620,
+            "lateness_ms": 1877,
+            "list_complete": false,
+            "minute": 29944644,
+            "observed_ms": 1796678641877,
+            "observed_utc": "2026-12-07T21:24:01.877Z",
+            "public_prints_available": false,
+            "reason": "missed_live_deadline",
+            "roster_count": 0,
+            "scheduled_utc": "2026-12-07T21:24:00.000Z",
+            "targeted_pairs": 0
+          }
+        ],
+        "open_risk_unique_across_queues": 9,
+        "open_risk_without_recorded_official_outcome_across_queues": 9,
+        "row_counts": {
+          "accounted": {
+            "first_minute": 29943360,
+            "last_minute": 29944799,
+            "rows": 1440,
+            "unique_minutes": 1440
+          },
+          "decisions": {
+            "first_minute": 29943360,
+            "last_minute": 29944799,
+            "rows": 1440,
+            "unique_minutes": 1440
+          }
+        },
+        "sqlite": "/Users/danilanazarenko/polymarket-lab-codex/latency/data/rewards/quoter/variants/V/paper.sqlite"
+      }
+    },
+    "unique_open_risk_without_recorded_official_outcome": 26,
+    "utc_end_exclusive": "2026-12-08T00:00:00.000Z",
+    "utc_start": "2026-12-07T00:00:00.000Z"
+  },
+  "accounts": {
+    "compare_day": 6,
+    "day": 7,
+    "end_exclusive_utc": "2026-12-08T00:00:00+00:00",
+    "limitations": [
+      "Balance and position comparisons use the two saved endpoints. Intermediate changes are not established by matching endpoints.",
+      "Risk unions deduplicate market IDs. The four accounts are independent simulations; their cash, inventory and returns are not additive.",
+      "Executable exit uses bid depth and fee evidence at the cutoff. Missing, partial and full positions are separate. A midpoint is not an executable exit.",
+      "The published period summaries do not enumerate exact-price public touches or all available reward tariffs. Model O may also fill on through prints. Reward estimates and recorded cash payouts are distinct."
+    ],
+    "source_sha256": {
+      "variants/B/reports/verified-day-6.json": "4e1fbcee71c8179e9dd00cf7cab17d5c26fc2355e4468ce87ed86ed9d7b25e6c",
+      "variants/B/reports/verified-day-7-input-coverage.json": "2e99efc7fe0f41658690b06c4752680e7f230acf22e9d4469ff8355e5cd9f1a8",
+      "variants/B/reports/verified-day-7.json": "968f1c95dee2cbd57842b32f8c94093d3c5ef555a52c17f72d5e23599f9dbb16",
+      "variants/V/reports/verified-day-6.json": "f221ee721b7689c655e01c97976c0d2602dc619e429a38e6a8dc48aff9f3d914",
+      "variants/V/reports/verified-day-7-input-coverage.json": "7ab305999feac81f5987491476fc84b33b321deac3313229ad9125cf42f95ebc",
+      "variants/V/reports/verified-day-7.json": "07b5e2f14784bddcbb634ac954d964ca77b492e2e44dfc9b5b119ef051512a76"
+    },
+    "start_utc": "2026-12-07T00:00:00+00:00",
+    "strategies": {
+      "B": {
+        "confirmed_zero_placement_minutes": 1440,
+        "coverage": {
+          "accounted_minutes": 1440,
+          "book_coverage": {
+            "missing_raw_minutes": 1440,
+            "raw_minutes": 0
+          },
+          "no_raw_book_reason": {
+            "disk_guard": 1440
+          },
+          "observed_competition_across_listed_markets": {
+            "confirmed_empty_listing_minutes": 0,
+            "minutes": 1440,
+            "minutes_not_yet_accounted_by_base": 0,
+            "minutes_with_counts": 0,
+            "minutes_with_empty_payload": 1440
+          },
+          "tape": {
+            "available_at_accounting": 0,
+            "complete_minutes": 0,
+            "minutes_with_unmatched_watched_markets": 1440,
+            "missing_receipt_minutes": 1440,
+            "sealed_but_unavailable_at_accounting_minutes": 0,
+            "unmatched_watched_cid_minutes": 24480
+          },
+          "unique_cid_minute_book_and_reward_states": {}
+        },
+        "decisions": {
+          "missed_live_deadline": 3,
+          "missing_recent_book": 1437
+        },
+        "distinct_cids_with_quote_or_sample": 0,
+        "hourly_rosters": {
+          "missing_roster_hours": 24,
+          "unique_recorded_cids": 0
+        },
+        "models": {
+          "O": {
+            "capital_selection": {
+              "empty_after_filters_hours": 0,
+              "fully_measured_nonempty_hours": 0,
+              "hour_status_counts": {
+                "missing_recent_book": 24
+              },
+              "hours_with_cash_skips": 0,
+              "market_outcome_counts": {},
+              "market_selections_skipped_for_cash": 0,
+              "partly_measured_hours": 0,
+              "scheduled_hours": 24,
+              "unmeasurable_hours": 24
+            },
+            "change": {
+              "free_usd": 0.0,
+              "inventory_cost_usd": 0.0,
+              "locked_usd": 0.0
+            },
+            "closing": {
+              "free_usd": 14.060000000000002,
+              "inventory_cost_usd": 160.54,
+              "locked_usd": 185.94
+            },
+            "distinct_cids": {
+              "fully_priced_after_exit_fee": 0,
+              "fully_priced_held": 0,
+              "held": 16,
+              "held_and_uncertain": 1,
+              "held_or_uncertain": 17,
+              "held_without_complete_net_exit": 16,
+              "uncertain": 2
+            },
+            "exit_depth": {
+              "as_of_ms": 1796688000000,
+              "fully_priced_positions": 0,
+              "held_positions_with_exit_fee_rate": 0,
+              "inventory_known": true,
+              "net_pnl_usd": null,
+              "net_proceeds_usd": null,
+              "positions": 17,
+              "status_counts": {
+                "missing_book": 15,
+                "uncertain_position": 2
+              },
+              "taker_fee_usd": null
+            },
+            "fill_valuation_totals": {
+              "current": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              },
+              "matured_prior_fills": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              }
+            },
+            "market_age_at_placement": {
+              "1d_to_3d": 0,
+              "6h_to_24h": 0,
+              "ge3d": 0,
+              "lt6h": 0,
+              "unknown": 0
+            },
+            "markouts": {
+              "120": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "30": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "5": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              }
+            },
+            "paper_capital_limit_usd": 200.0,
+            "period": {
+              "fills": 0,
+              "gross_known_usd": 0.0,
+              "known_samples": 0,
+              "maker_fee_usd": 0,
+              "merged_shares": 0,
+              "missing_samples": 0,
+              "missing_settlements": 0,
+              "net_model_usd": null,
+              "pair_pnl_usd": 0,
+              "quotes": 0,
+              "settlement_pnl_known_usd": 0,
+              "smaller_prints": 0,
+              "threshold_delta_usd": 0.0,
+              "trading_pnl_usd": null
+            },
+            "positions": {
+              "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 10.600000000000001,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 9.0,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 9.8,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 12.6,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 10.600000000000001,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.0,
+                  "no_shares": 0.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 5.739999999999999,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 15.8,
+                  "no_shares": 20.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 9.0,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 15.0,
+                  "no_shares": 50.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 14.399999999999999,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 6.800000000000001,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 6.4,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0xb8586d318ca1fab13333fc8b0fe44f2f14ea6f1081e583f6954510b211034642": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 8.0,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 5.8,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 8.8,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 12.2,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              }
+            },
+            "previous_close": {
+              "free_usd": 14.060000000000002,
+              "inventory_cost_usd": 160.54,
+              "locked_usd": 185.94
+            },
+            "public_touches": null,
+            "queue_rule": "touch_or_through",
+            "quote_band": {
+              "any_in": 0,
+              "both_in": 0,
+              "classified_any_market_minutes": 0,
+              "fraction_any_among_classified": null,
+              "neither_in": 0,
+              "one_in": 0,
+              "quoted_market_minutes": 0,
+              "sampled_target_offset_ms": 30000,
+              "unknown_any": 0,
+              "unknown_pair": 0
+            },
+            "recorded_fills_at_exact_touch": 0,
+            "reward_samples": {},
+            "spread_at_placement": {
+              "quotes_by_bucket": {
+                "over_two_bands": 0,
+                "unknown": 0,
+                "within_two_bands": 0
+              },
+              "total_quotes": 0
+            },
+            "unchanged_since_prior_close": {
+              "balances": true,
+              "position_sizes_costs_and_flags": true,
+              "uncertain_markets": true
+            }
+          },
+          "P": {
+            "capital_selection": {
+              "empty_after_filters_hours": 0,
+              "fully_measured_nonempty_hours": 0,
+              "hour_status_counts": {
+                "missing_recent_book": 24
+              },
+              "hours_with_cash_skips": 0,
+              "market_outcome_counts": {},
+              "market_selections_skipped_for_cash": 0,
+              "partly_measured_hours": 0,
+              "scheduled_hours": 24,
+              "unmeasurable_hours": 24
+            },
+            "change": {
+              "free_usd": 0.0,
+              "inventory_cost_usd": 0.0,
+              "locked_usd": 0.0
+            },
+            "closing": {
+              "free_usd": 13.460000000000008,
+              "inventory_cost_usd": 146.14000000000001,
+              "locked_usd": 186.54
+            },
+            "distinct_cids": {
+              "fully_priced_after_exit_fee": 0,
+              "fully_priced_held": 0,
+              "held": 14,
+              "held_and_uncertain": 2,
+              "held_or_uncertain": 14,
+              "held_without_complete_net_exit": 14,
+              "uncertain": 2
+            },
+            "exit_depth": {
+              "as_of_ms": 1796688000000,
+              "fully_priced_positions": 0,
+              "held_positions_with_exit_fee_rate": 0,
+              "inventory_known": true,
+              "net_pnl_usd": null,
+              "net_proceeds_usd": null,
+              "positions": 14,
+              "status_counts": {
+                "missing_book": 12,
+                "uncertain_position": 2
+              },
+              "taker_fee_usd": null
+            },
+            "fill_valuation_totals": {
+              "current": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              },
+              "matured_prior_fills": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              }
+            },
+            "market_age_at_placement": {
+              "1d_to_3d": 0,
+              "6h_to_24h": 0,
+              "ge3d": 0,
+              "lt6h": 0,
+              "unknown": 0
+            },
+            "markouts": {
+              "120": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "30": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "5": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              }
+            },
+            "paper_capital_limit_usd": 200.0,
+            "period": {
+              "fills": 0,
+              "gross_known_usd": 0.0,
+              "known_samples": 0,
+              "maker_fee_usd": 0,
+              "merged_shares": 0,
+              "missing_samples": 0,
+              "missing_settlements": 0,
+              "net_model_usd": null,
+              "pair_pnl_usd": 0,
+              "quotes": 0,
+              "settlement_pnl_known_usd": 0,
+              "smaller_prints": 0,
+              "threshold_delta_usd": 0.0,
+              "trading_pnl_usd": null
+            },
+            "positions": {
+              "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 10.600000000000001,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 9.0,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 9.8,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 12.6,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 10.600000000000001,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 5.739999999999999,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 15.8,
+                  "no_shares": 20.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 9.0,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 15.0,
+                  "no_shares": 50.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 14.399999999999999,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 6.800000000000001,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 5.8,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 8.8,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 12.2,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              }
+            },
+            "previous_close": {
+              "free_usd": 13.460000000000008,
+              "inventory_cost_usd": 146.14000000000001,
+              "locked_usd": 186.54
+            },
+            "public_touches": null,
+            "queue_rule": "through",
+            "quote_band": {
+              "any_in": 0,
+              "both_in": 0,
+              "classified_any_market_minutes": 0,
+              "fraction_any_among_classified": null,
+              "neither_in": 0,
+              "one_in": 0,
+              "quoted_market_minutes": 0,
+              "sampled_target_offset_ms": 30000,
+              "unknown_any": 0,
+              "unknown_pair": 0
+            },
+            "recorded_fills_at_exact_touch": 0,
+            "reward_samples": {},
+            "spread_at_placement": {
+              "quotes_by_bucket": {
+                "over_two_bands": 0,
+                "unknown": 0,
+                "within_two_bands": 0
+              },
+              "total_quotes": 0
+            },
+            "unchanged_since_prior_close": {
+              "balances": true,
+              "position_sizes_costs_and_flags": true,
+              "uncertain_markets": true
+            }
+          }
+        },
+        "observed_reward_payout": false,
+        "observed_reward_payout_usd": null,
+        "same_window_base_A_universe": {
+          "competition_observed_minutes": 0,
+          "complete_list_minutes": 0,
+          "minutes_expected": 1440,
+          "minutes_with_public_inputs": 0,
+          "observations": {}
+        }
+      },
+      "V": {
+        "confirmed_zero_placement_minutes": 1440,
+        "coverage": {
+          "accounted_minutes": 1440,
+          "book_coverage": {
+            "missing_raw_minutes": 1440,
+            "raw_minutes": 0
+          },
+          "no_raw_book_reason": {
+            "disk_guard": 1440
+          },
+          "observed_competition_across_listed_markets": {
+            "confirmed_empty_listing_minutes": 0,
+            "minutes": 1440,
+            "minutes_not_yet_accounted_by_base": 0,
+            "minutes_with_counts": 0,
+            "minutes_with_empty_payload": 1440
+          },
+          "tape": {
+            "available_at_accounting": 0,
+            "complete_minutes": 0,
+            "minutes_with_unmatched_watched_markets": 1440,
+            "missing_receipt_minutes": 1440,
+            "sealed_but_unavailable_at_accounting_minutes": 0,
+            "unmatched_watched_cid_minutes": 12960
+          },
+          "unique_cid_minute_book_and_reward_states": {}
+        },
+        "decisions": {
+          "missed_live_deadline": 3,
+          "missing_recent_book": 1437
+        },
+        "distinct_cids_with_quote_or_sample": 0,
+        "hourly_rosters": {
+          "missing_roster_hours": 24,
+          "unique_recorded_cids": 0
+        },
+        "models": {
+          "O": {
+            "capital_selection": {
+              "empty_after_filters_hours": 0,
+              "fully_measured_nonempty_hours": 0,
+              "hour_status_counts": {
+                "missing_recent_book": 24
+              },
+              "hours_with_cash_skips": 0,
+              "market_outcome_counts": {},
+              "market_selections_skipped_for_cash": 0,
+              "partly_measured_hours": 0,
+              "scheduled_hours": 24,
+              "unmeasurable_hours": 24
+            },
+            "change": {
+              "free_usd": 0.0,
+              "inventory_cost_usd": 0.0,
+              "locked_usd": 0.0
+            },
+            "closing": {
+              "free_usd": 15.289999999999992,
+              "inventory_cost_usd": 68.31,
+              "locked_usd": 184.71
+            },
+            "distinct_cids": {
+              "fully_priced_after_exit_fee": 0,
+              "fully_priced_held": 0,
+              "held": 4,
+              "held_and_uncertain": 1,
+              "held_or_uncertain": 6,
+              "held_without_complete_net_exit": 4,
+              "uncertain": 3
+            },
+            "exit_depth": {
+              "as_of_ms": 1796688000000,
+              "fully_priced_positions": 0,
+              "held_positions_with_exit_fee_rate": 0,
+              "inventory_known": true,
+              "net_pnl_usd": null,
+              "net_proceeds_usd": null,
+              "positions": 6,
+              "status_counts": {
+                "missing_book": 3,
+                "uncertain_position": 3
+              },
+              "taker_fee_usd": null
+            },
+            "fill_valuation_totals": {
+              "current": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              },
+              "matured_prior_fills": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              }
+            },
+            "market_age_at_placement": {
+              "1d_to_3d": 0,
+              "6h_to_24h": 0,
+              "ge3d": 0,
+              "lt6h": 0,
+              "unknown": 0
+            },
+            "markouts": {
+              "120": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "30": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "5": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              }
+            },
+            "paper_capital_limit_usd": 200.0,
+            "period": {
+              "fills": 0,
+              "gross_known_usd": 0.0,
+              "known_samples": 0,
+              "maker_fee_usd": 0,
+              "merged_shares": 0,
+              "missing_samples": 0,
+              "missing_settlements": 0,
+              "net_model_usd": null,
+              "pair_pnl_usd": 0,
+              "quotes": 0,
+              "settlement_pnl_known_usd": 0,
+              "smaller_prints": 0,
+              "threshold_delta_usd": 0.0,
+              "trading_pnl_usd": null
+            },
+            "positions": {
+              "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 18.0,
+                  "no_shares": 20.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.0,
+                  "no_shares": 0.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 3.95,
+                  "no_shares": 50.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 46.0,
+                  "no_shares": 50.0,
+                  "uncertain": false,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": false
+              },
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.0,
+                  "no_shares": 0.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.36,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              }
+            },
+            "previous_close": {
+              "free_usd": 15.289999999999992,
+              "inventory_cost_usd": 68.31,
+              "locked_usd": 184.71
+            },
+            "public_touches": null,
+            "queue_rule": "touch_or_through",
+            "quote_band": {
+              "any_in": 0,
+              "both_in": 0,
+              "classified_any_market_minutes": 0,
+              "fraction_any_among_classified": null,
+              "neither_in": 0,
+              "one_in": 0,
+              "quoted_market_minutes": 0,
+              "sampled_target_offset_ms": 30000,
+              "unknown_any": 0,
+              "unknown_pair": 0
+            },
+            "recorded_fills_at_exact_touch": 0,
+            "reward_samples": {},
+            "spread_at_placement": {
+              "quotes_by_bucket": {
+                "over_two_bands": 0,
+                "unknown": 0,
+                "within_two_bands": 0
+              },
+              "total_quotes": 0
+            },
+            "unchanged_since_prior_close": {
+              "balances": true,
+              "position_sizes_costs_and_flags": true,
+              "uncertain_markets": true
+            }
+          },
+          "P": {
+            "capital_selection": {
+              "empty_after_filters_hours": 0,
+              "fully_measured_nonempty_hours": 0,
+              "hour_status_counts": {
+                "missing_recent_book": 24
+              },
+              "hours_with_cash_skips": 0,
+              "market_outcome_counts": {},
+              "market_selections_skipped_for_cash": 0,
+              "partly_measured_hours": 0,
+              "scheduled_hours": 24,
+              "unmeasurable_hours": 24
+            },
+            "change": {
+              "free_usd": 0.0,
+              "inventory_cost_usd": 0.0,
+              "locked_usd": 0.0
+            },
+            "closing": {
+              "free_usd": 6.090000000000003,
+              "inventory_cost_usd": 7.510000000000001,
+              "locked_usd": 193.91
+            },
+            "distinct_cids": {
+              "fully_priced_after_exit_fee": 0,
+              "fully_priced_held": 0,
+              "held": 3,
+              "held_and_uncertain": 1,
+              "held_or_uncertain": 7,
+              "held_without_complete_net_exit": 3,
+              "uncertain": 5
+            },
+            "exit_depth": {
+              "as_of_ms": 1796688000000,
+              "fully_priced_positions": 0,
+              "held_positions_with_exit_fee_rate": 0,
+              "inventory_known": true,
+              "net_pnl_usd": null,
+              "net_proceeds_usd": null,
+              "positions": 7,
+              "status_counts": {
+                "missing_book": 2,
+                "uncertain_position": 5
+              },
+              "taker_fee_usd": null
+            },
+            "fill_valuation_totals": {
+              "current": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              },
+              "matured_prior_fills": {
+                "at_120m": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                },
+                "at_resolution": {
+                  "known": 0,
+                  "known_losses_usd": null,
+                  "known_pnl_usd": null,
+                  "missing": 0,
+                  "pending": 0,
+                  "receipts": 0,
+                  "unobserved": 0
+                }
+              }
+            },
+            "market_age_at_placement": {
+              "1d_to_3d": 0,
+              "6h_to_24h": 0,
+              "ge3d": 0,
+              "lt6h": 0,
+              "unknown": 0
+            },
+            "markouts": {
+              "120": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "30": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              },
+              "5": {
+                "boundary": 0,
+                "known": 0,
+                "losses_usd": null,
+                "max_age_ms": null,
+                "mean_per_share": null,
+                "missing": 0,
+                "pending": 0,
+                "pnl_usd": null,
+                "previous_10_minutes": 0,
+                "settlement": 0,
+                "shares": 0
+              }
+            },
+            "paper_capital_limit_usd": 200.0,
+            "period": {
+              "fills": 0,
+              "gross_known_usd": 0.0,
+              "known_samples": 0,
+              "maker_fee_usd": 0,
+              "merged_shares": 0,
+              "missing_samples": 0,
+              "missing_settlements": 0,
+              "net_model_usd": null,
+              "pair_pnl_usd": 0,
+              "quotes": 0,
+              "settlement_pnl_known_usd": 0,
+              "smaller_prints": 0,
+              "threshold_delta_usd": 0.0,
+              "trading_pnl_usd": null
+            },
+            "positions": {
+              "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.0,
+                  "no_shares": 0.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 3.95,
+                  "no_shares": 50.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 3.2,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 50.0
+                },
+                "uncertain_execution": false
+              },
+              "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.0,
+                  "no_shares": 0.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.0,
+                  "no_shares": 0.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              },
+              "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "missing_book",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.36,
+                  "no_shares": 0.0,
+                  "uncertain": false,
+                  "yes_shares": 20.0
+                },
+                "uncertain_execution": false
+              },
+              "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79": {
+                "exit": {
+                  "book_ms": null,
+                  "fee_rate": null,
+                  "gross_proceeds_usd": null,
+                  "net_pnl_usd": null,
+                  "net_proceeds_usd": null,
+                  "outcomes": {},
+                  "source": null,
+                  "status": "uncertain_position",
+                  "taker_fee_usd": null
+                },
+                "inventory": {
+                  "cost_usd": 0.0,
+                  "no_shares": 0.0,
+                  "uncertain": true,
+                  "yes_shares": 0.0
+                },
+                "uncertain_execution": true
+              }
+            },
+            "previous_close": {
+              "free_usd": 6.090000000000003,
+              "inventory_cost_usd": 7.510000000000001,
+              "locked_usd": 193.91
+            },
+            "public_touches": null,
+            "queue_rule": "through",
+            "quote_band": {
+              "any_in": 0,
+              "both_in": 0,
+              "classified_any_market_minutes": 0,
+              "fraction_any_among_classified": null,
+              "neither_in": 0,
+              "one_in": 0,
+              "quoted_market_minutes": 0,
+              "sampled_target_offset_ms": 30000,
+              "unknown_any": 0,
+              "unknown_pair": 0
+            },
+            "recorded_fills_at_exact_touch": 0,
+            "reward_samples": {},
+            "spread_at_placement": {
+              "quotes_by_bucket": {
+                "over_two_bands": 0,
+                "unknown": 0,
+                "within_two_bands": 0
+              },
+              "total_quotes": 0
+            },
+            "unchanged_since_prior_close": {
+              "balances": true,
+              "position_sizes_costs_and_flags": true,
+              "uncertain_markets": true
+            }
+          }
+        },
+        "observed_reward_payout": false,
+        "observed_reward_payout_usd": null,
+        "same_window_base_A_universe": {
+          "competition_observed_minutes": 0,
+          "complete_list_minutes": 0,
+          "minutes_expected": 1440,
+          "minutes_with_public_inputs": 0,
+          "observations": {}
+        }
+      }
+    },
+    "unique_market_risks": {
+      "fully_priced_after_exit_fee": {
+        "cids": [],
+        "count": 0
+      },
+      "fully_priced_held": {
+        "cids": [],
+        "count": 0
+      },
+      "held": {
+        "cids": [
+          "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+          "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+          "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000",
+          "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+          "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+          "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+          "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+          "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915",
+          "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+          "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49",
+          "0xb8586d318ca1fab13333fc8b0fe44f2f14ea6f1081e583f6954510b211034642",
+          "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+          "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+        ],
+        "count": 21
+      },
+      "held_and_uncertain_any_model": {
+        "cids": [
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7"
+        ],
+        "count": 3
+      },
+      "held_and_uncertain_in_same_model": {
+        "cids": [
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7"
+        ],
+        "count": 3
+      },
+      "held_or_uncertain": {
+        "cids": [
+          "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+          "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+          "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000",
+          "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000000",
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800",
+          "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291",
+          "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+          "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+          "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+          "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915",
+          "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+          "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49",
+          "0xb8586d318ca1fab13333fc8b0fe44f2f14ea6f1081e583f6954510b211034642",
+          "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+          "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa",
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79"
+        ],
+        "count": 26
+      },
+      "held_without_complete_net_exit": {
+        "cids": [
+          "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+          "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+          "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000",
+          "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+          "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+          "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+          "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+          "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915",
+          "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+          "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49",
+          "0xb8586d318ca1fab13333fc8b0fe44f2f14ea6f1081e583f6954510b211034642",
+          "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+          "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+        ],
+        "count": 21
+      },
+      "held_without_complete_net_exit_in_any_holding_model": {
+        "cids": [
+          "0x0105955375f4f82d04e61aaad2c2204947000000000000000000000000000000",
+          "0x01c87b2a95d6403a48241958f08dd8646a000000000000000000000000000000",
+          "0x01cc312dc6d83192bf6df718d9c948537d000000000000000000000000000000",
+          "0x01e3c2eba146e43622ee2b39d9cce72982000000000000000000000000000000",
+          "0x01eb8c039aca630d5a240187d8e4d23406000000000000000000000000000000",
+          "0x01efe06c66dcc3332ae9926b8c05496b14000000000000000000000000000000",
+          "0x158742b8b11b48c0959e7c6d5a6222273b2500fd404f92a5836c771c2918afc0",
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x3a7661a4b181d38f3067775c136988b8b16b1df4ca36a7e52b62572495ba6f15",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x69d1ca48954ef07b2a5c961c339326e9f6c7ced5198f2a64d54b99095c3b51f8",
+          "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+          "0x890f9b8de730479549e95027f26aad5ce89ecc4a42a6fd6316d0b0aec9a5aad1",
+          "0x8c49a624a02b779a2f1eef327dd9cf4956940f81bee973452c4424747aec4b97",
+          "0x979f5988e498d994ff270cd514cf93fd3aaa729df4d63a1fc59fe11505bcd915",
+          "0xa5ad51283bed7fb13fa7d8aced3486e91d7756fea4b5cdd8620843c9286e894a",
+          "0xb462862d2e25324628298850bc8a45a67481734f47b7d9334b03c50100ebde49",
+          "0xb8586d318ca1fab13333fc8b0fe44f2f14ea6f1081e583f6954510b211034642",
+          "0xe67b152e4cc01ba0addcc7db5e5c3d1f52facebe9519311cd615eed17abcb3a4",
+          "0xeb5cf0ef5953a5d3bc98f4066def7ac8b1fe85a8a1982add4b53b87826695cc9",
+          "0xf33d099d4b558a7ac65d218f02f25106059a0d7ca4e854eee500f0bf18baafaa"
+        ],
+        "count": 21
+      },
+      "uncertain": {
+        "cids": [
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000000",
+          "0x02f498b4d51a865bd33f79cb5bc6ba8528000900000000000000000000000800",
+          "0x279f420392e22945176a777b42d99b289092c48d7d1b1f2a9d2243a84c45413a",
+          "0x50b867d8f6f30a8eb45d2f03c17e1212c43d9693f9a1131d3b30c1ef0a49ce1b",
+          "0x56165f5c4392da9f013c5e728cf0eec8c13d41855e0d9d4300680c0a4d480291",
+          "0x82206d156b087469157276eb2f20d46e273795d208d57eca44dedbd675253ef7",
+          "0x96b338ce53bae1f47c983a09d8ec0f058c3218dea18b77a1f61c3cc4e2f7daac",
+          "0xfaa1feb3313ade3fd4652b958f6ede1c91ba26d3f9b10434291c5082b9b42a79"
+        ],
+        "count": 8
+      }
+    }
+  }
+}

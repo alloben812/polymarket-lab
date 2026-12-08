@@ -142,7 +142,9 @@
     const byId = id => document.getElementById(id);
     const views = new Set(['all','remaining','active','done']);
     function currentView() {
-      const view = new URL(window.location.href).searchParams.get('view');
+      const url = new URL(window.location.href);
+      if (url.hash === '#remaining') return 'remaining';
+      const view = url.searchParams.get('view');
       return views.has(view) ? view : 'all';
     }
     let view = currentView(), snapshot;
@@ -318,8 +320,22 @@
       syncView();
       revealRemaining();
     });
-    window.addEventListener('popstate',syncView);
-    syncView();
+    function followViewLink() {
+      if (location.hash === '#remaining') {
+        const url = new URL(location.href);
+        url.hash = '';
+        url.searchParams.set('view','remaining');
+        history.replaceState(null,'',url);
+        syncView();
+        revealRemaining();
+      } else {
+        syncView();
+      }
+    }
+    window.addEventListener('popstate',followViewLink);
+    window.addEventListener('hashchange',followViewLink);
+    if (location.protocol === 'file:') syncView();
+    else followViewLink();
     let received = false;
     async function update() {
       const controller = new AbortController();
@@ -334,9 +350,11 @@
         sharedAlert.hidden = !disk || disk.allocated_bytes < disk.guard_bytes;
         if (!sharedAlert.hidden) {
           const gb = bytes => (bytes / 1e9).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ГБ';
-          sharedAlert.textContent = 'Достигнут порог приостановки записи '+gb(disk.guard_bytes)+'. По замеру '
+          const remainingLink = node('a','','Осталось');
+          remainingLink.href = '#remaining';
+          sharedAlert.replaceChildren('Достигнут порог приостановки записи '+gb(disk.guard_bytes)+'. По замеру '
             +belgrade.format(new Date(disk.observed_ms))+' по Белграду проект занимает '+gb(disk.allocated_bytes)
-            +' из '+gb(disk.quota_bytes)+'. Службы с подтверждённой паузой видны в «Осталось».';
+            +' из '+gb(disk.quota_bytes)+'. Службы с подтверждённой паузой видны в «',remainingLink,'».');
         }
         const quota = data.dated_quota, first = quota?.first_at_or_above, alert = byId('dated-quota-alert');
         alert.hidden = !first;

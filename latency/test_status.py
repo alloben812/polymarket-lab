@@ -359,6 +359,7 @@ def test_remaining_counts_waiting_tasks_and_services():
         const assert = require('node:assert/strict');
         const data = {
             checked: '04:00', running: 1, total: 11,
+            shared_disk: {allocated_bytes:49e9,guard_bytes:48.5e9,quota_bytes:50e9,observed_ms:0},
             coordinator: {tasks: [{state:'идёт'}], backlog: [{state:'в очереди'}],
                 plan_backlog: [{state:'по плану'}]},
             items: [...Array.from({length:9}, (_,i) => ({name:'Служба '+i, work_state:'remaining'})),
@@ -383,6 +384,14 @@ def test_remaining_counts_waiting_tasks_and_services():
                 await page.goto('http://localhost/');
                 await page.waitForSelector('.service-row');
                 assert.equal(await page.locator('#filter-hint').isVisible(), false);
+                await page.locator('#shared-disk-alert a').click();
+                await page.waitForURL('**/?view=remaining');
+                assert.equal(await page.locator('#filter-remaining').isChecked(), true);
+                assert.equal(await page.locator('.task-row').count(), 2);
+                await page.goto('http://localhost/#remaining');
+                await page.waitForSelector('.service-row');
+                assert.equal(await page.locator('#filter-remaining').isChecked(), true);
+                await page.locator('label:has(#filter-all)').click();
                 await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
                 await page.locator('label:has(#filter-remaining)').click();
                 await assertOnScreen(page, '.task-title h3');

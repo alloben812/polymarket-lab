@@ -502,6 +502,7 @@ def test_owner_remaining_first_screen(tmp_path):
         const url = process.argv[1];
         async function firstScreen(page, tab) {
             await page.locator('#view-' + tab).waitFor({state:'visible'});
+            await page.locator('#view-' + tab + ' [data-v="left"][aria-pressed="true"]').waitFor();
             assert.deepEqual(await page.locator('[data-view]:visible').evaluateAll(
                 nodes => nodes.map(n => n.id)), ['view-' + tab]);
             const visible = await page.locator('#view-' + tab).evaluate(view => {
@@ -514,6 +515,13 @@ def test_owner_remaining_first_screen(tmp_path):
             });
             assert.ok(visible, tab + ' results outside the viewport');
         }
+        async function checkShortcut(shortcut, href, count, scope, current) {
+            const label = 'Осталось · ' + count;
+            assert.equal(await shortcut.innerText(), label);
+            assert.equal(await shortcut.getAttribute('href'), href);
+            assert.equal(await shortcut.getAttribute('aria-label'), label + '. ' + scope);
+            assert.equal(await shortcut.getAttribute('aria-current'), current ? 'true' : null);
+        }
         (async () => {
             const browser = await chromium.launch({executablePath:process.env.PMLAB_TEST_CHROMIUM});
             try {
@@ -521,10 +529,19 @@ def test_owner_remaining_first_screen(tmp_path):
                     const page = await browser.newPage({viewport});
                     await page.goto(url + '#main');
                     const shortcut = page.locator('#remaining-shortcut');
+                    const planScope = 'Все ожидающие пункты общего плана';
+                    const newsScope = 'Все ожидающие поручения вкладки «Новое»';
+                    const counts = await page.evaluate(() => ({
+                        plan: D.stages.flatMap(stage => stage.items)
+                            .filter(row => ['wait','you'].includes(row.state)).length,
+                        news: D.fresh.filter(row => row.remaining ?? ['wait','you'].includes(row.state)).length,
+                    }));
+                    await checkShortcut(shortcut, '#remaining', counts.plan, planScope, false);
                     await shortcut.click();
                     await firstScreen(page, 'plan');
-                    const count = await page.locator('#view-plan .item').count();
-                    assert.equal(await shortcut.innerText(), 'Осталось · ' + count);
+                    assert.equal(new URL(page.url()).hash, '#remaining');
+                    assert.equal(await page.locator('#view-plan .item').count(), counts.plan);
+                    await checkShortcut(shortcut, '#remaining', counts.plan, planScope, true);
                     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
                     await shortcut.click();
                     await firstScreen(page, 'plan');
@@ -532,6 +549,40 @@ def test_owner_remaining_first_screen(tmp_path):
                     await firstScreen(page, 'plan');
                     await page.locator('#tabs a[href="#new/remaining"]').click();
                     await firstScreen(page, 'new');
+                    await checkShortcut(shortcut, '#new/remaining', counts.news, newsScope, true);
+                    const rows = page.locator('#view-new .frow');
+                    assert.equal(await rows.count(), counts.news);
+                    const owner = page.locator('#view-new [data-g="nwho"]:not([data-v="all"])').first();
+                    const ownerCount = Number(await owner.locator('.c').innerText());
+                    await owner.click();
+                    assert.equal(await rows.count(), ownerCount);
+                    await checkShortcut(shortcut, '#new/remaining', counts.news, newsScope, false);
+                    await shortcut.click();
+                    await firstScreen(page, 'new');
+                    assert.equal(await rows.count(), counts.news);
+                    assert.equal(await page.locator('#view-new [data-g="nwho"][data-v="all"]')
+                        .getAttribute('aria-pressed'), 'true');
+                    await checkShortcut(shortcut, '#new/remaining', counts.news, newsScope, true);
+                    await page.reload();
+                    await firstScreen(page, 'new');
+                    await checkShortcut(shortcut, '#new/remaining', counts.news, newsScope, true);
+                    await page.goto(url + '#new');
+                    await page.locator('#view-new [data-g="nstate"][data-v="all"][aria-pressed="true"]').waitFor();
+                    await checkShortcut(shortcut, '#new/remaining', counts.news, newsScope, false);
+                    await owner.click();
+                    await shortcut.click();
+                    await firstScreen(page, 'new');
+                    assert.equal(new URL(page.url()).hash, '#new/remaining');
+                    assert.equal(await rows.count(), counts.news);
+                    await page.locator('#tabs a[href="#candidates"]').click();
+                    await page.locator('#view-candidates').waitFor({state:'visible'});
+                    await checkShortcut(shortcut, '#remaining', counts.plan, planScope, false);
+                    await shortcut.click();
+                    await firstScreen(page, 'plan');
+                    assert.equal(new URL(page.url()).hash, '#remaining');
+                    await page.goto(url + '#plan/remaining');
+                    await firstScreen(page, 'plan');
+                    await checkShortcut(shortcut, '#remaining', counts.plan, planScope, true);
                     await page.close();
                 }
             } finally { await browser.close(); }

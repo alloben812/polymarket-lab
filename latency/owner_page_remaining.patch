@@ -35,7 +35,7 @@ index 4ad4662..a83ca81 100644
  FAM = {'elections': 'выборы', 'economics': 'экономика', 'finance-other': 'финансы', 'culture-other': 'культура', 'geopolitics': 'геополитика', 'counters': 'счётчики', 'finance-earnings': 'отчётность', 'weather-temperature': 'погода', 'tech-ai': 'технологии', 'politics': 'политика', 'esports-cs2-other': 'киберспорт', 'esports-lol-other': 'киберспорт', 'esports-dota2-other': 'киберспорт', 'mma-futures': 'бои', 'crypto-level': 'крипто', 'crypto-other': 'крипто', 'sports-other': 'спорт', 'ornn-gpu': 'цены GPU', 'nfl-futures': 'NFL', 'nba-futures': 'NBA', 'cfb-futures': 'студ. футбол', 'soccer-top-futures': 'футбол', 'soccer-other-futures': 'футбол', 'mentions': 'упоминания', 'culture-awards': 'премии', 'tennis-futures': 'теннис', 'finance-prices': 'цены', 'weather-other': 'погода', 'other': 'прочее', 'unknown': '—'}
  alive = [r for r in rows if r['rate_today'] >= 20 and r['net_day'] > 0 and not r['closed']]
 diff --git a/research/status_page/status/template.html b/research/status_page/status/template.html
-index 17422cd..4624eb4 100644
+index 17422cd..c9897d1 100644
 --- a/research/status_page/status/template.html
 +++ b/research/status_page/status/template.html
 @@ -1,4 +1,6 @@
@@ -100,18 +100,19 @@ index 17422cd..4624eb4 100644
  
    // long text collapses behind a tap
    function more(label, text, limit) {
-@@ -232,8 +247,9 @@ const D = /*__DATA__*/;
+@@ -231,9 +246,9 @@ const D = /*__DATA__*/;
+   function renderMain() {
      const cnt = { ok: 0, run: 0, wait: 0, stop: 0, you: 0, left: 0 };
      items.forEach(i => { if (cnt[i.state] != null) cnt[i.state]++; });
-     cnt.left = items.filter(i => LEFT.includes(i.state)).length;
-+    $("#remaining-shortcut").textContent = "Осталось · " + cnt.left;
+-    cnt.left = items.filter(i => LEFT.includes(i.state)).length;
++    cnt.left = planRemaining;
      const tiles = ["left", "ok", "run", "wait", "stop", "you"].map(k =>
 -      `<a class="count ${k}" href="#plan" data-goto="${k}"><span class="n">${cnt[k]}</span><span class="l">${COUNT_L[k]}</span><span class="go">открыть в плане</span></a>`).join("");
 +      `<a class="count ${k}" href="${stateHref("plan", k)}" data-goto="${k}"><span class="n">${cnt[k]}</span><span class="l">${COUNT_L[k]}</span><span class="go">открыть в плане</span></a>`).join("");
      const cards = D.cands.map(c => `<article class="card${c.tag === "weak" ? " weak" : ""}">
          <span class="mark ${esc(c.tag)}">${c.tag === "weak" ? "слабая зацепка" : "плюс на бумаге"}</span>
          <h3>${esc(c.title)}</h3>
-@@ -378,7 +394,11 @@ const D = /*__DATA__*/;
+@@ -378,7 +393,11 @@ const D = /*__DATA__*/;
  
    /* ---------- Новое ---------- */
    const NSTATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сдано, принято"], ["wait", "Взято, ждёт"]];
@@ -124,7 +125,7 @@ index 17422cd..4624eb4 100644
    function renderNew() {
      const f = F.nw, R = D.fresh;
      const whos = []; R.forEach(r => { if (!whos.includes(r.who)) whos.push(r.who); });
-@@ -387,7 +407,7 @@ const D = /*__DATA__*/;
+@@ -387,7 +406,7 @@ const D = /*__DATA__*/;
      const cs = NSTATE.filter(([v]) => v === "all" || v === "left" || R.some(r => r.state === v)).map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
      const rows = R.filter(r => nwMatch(r, f));
      $("#view-new").innerHTML = `
@@ -133,7 +134,7 @@ index 17422cd..4624eb4 100644
        <p class="tz">В строках Astra время по UTC; Белград = UTC + 1 час.</p>
        <div class="filters">
          <div class="chiprow"><span class="k">Кто</span>${cw}</div>
-@@ -414,21 +434,59 @@ const D = /*__DATA__*/;
+@@ -414,21 +433,79 @@ const D = /*__DATA__*/;
      else if (g === "nwho") F.nw.who = v;
      else if (g === "nstate") F.nw.state = v;
      const sel = `button.chip[data-g="${g}"][data-v="${CSS.escape(v)}"]`;
@@ -143,6 +144,7 @@ index 17422cd..4624eb4 100644
 +      if (location.hash !== href) history.pushState(null, "", href);
 +      route();
 +    } else if (g === "comp") renderMarkets(); else if (g === "lmark") renderLive(); else if (g === "nwho") renderNew(); else renderPlan();
++    if (g === "who" || g === "fresh" || g === "nwho") updateShortcut(current);
      const nb = $(sel); if (nb) nb.focus({ preventScroll: true });
    });
  
@@ -150,10 +152,30 @@ index 17422cd..4624eb4 100644
    let current = null;
 +  let remaining = false;
 +  const shortcut = $("#remaining-shortcut");
++  const planRemaining = items.filter(item => LEFT.includes(item.state)).length;
++  const newRemaining = D.fresh.filter(row => nwMatch(row, { who: "all", state: "left" })).length;
++  function updateShortcut(view) {
++    const news = view === "new";
++    const filters = news ? F.nw : F.plan;
++    const count = news ? newRemaining : planRemaining;
++    const scope = news ? "Все ожидающие поручения вкладки «Новое»" : "Все ожидающие пункты общего плана";
++    shortcut.setAttribute("href", news ? "#new/remaining" : "#remaining");
++    shortcut.textContent = "Осталось · " + count;
++    shortcut.title = scope;
++    shortcut.setAttribute("aria-label", shortcut.textContent + ". " + scope);
++    if ((news || view === "plan") && filters.state === "left" && filters.who === "all" && !filters.fresh) {
++      shortcut.setAttribute("aria-current", "true");
++    } else {
++      shortcut.removeAttribute("aria-current");
++    }
++  }
 +  shortcut.addEventListener("click", () => {
-+    F.plan.who = "all";
-+    F.plan.fresh = false;
-+    F.nw.who = "all";
++    if (current === "new") {
++      F.nw.who = "all";
++    } else {
++      F.plan.who = "all";
++      F.plan.fresh = false;
++    }
 +    if (location.hash === shortcut.hash) route();
 +  });
    function route() {
@@ -172,8 +194,7 @@ index 17422cd..4624eb4 100644
 +      if (!remaining && other.state === "left") other.state = "all";
 +      if (v === "plan") renderPlan(); else renderNew();
 +    }
-+    if (v === "plan" && remaining) shortcut.setAttribute("aria-current", "true");
-+    else shortcut.removeAttribute("aria-current");
++    updateShortcut(v);
      VIEWS.forEach(x => { $("#view-" + x).hidden = x !== v; });
      document.querySelectorAll("#tabs a").forEach(a => {
 -      if (a.getAttribute("href") === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

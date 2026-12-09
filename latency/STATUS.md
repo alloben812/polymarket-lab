@@ -1,5 +1,9 @@
 # Проверка макрорелизов на Mac
 
+**9 декабря, 03:48 UTC. В C13 прошло шесть суток без записанных сделок и стаканов.** Каждый источник пропустил 8 640 минут подряд. В шестые сутки все три стратегии вовремя приняли и учли по 1 440 решений в каждом окне. По ленте первое полное чтение закончилось в 03:44:01,190061 UTC, по стаканам — в 03:48:00,414608. На шести бумажных счетах новых заявок и исполнений не было. Исполнимая цена выхода по 26 рынкам с долями и прибыль после комиссий остаются неизвестными. [Отчёт, показания реестров и команды сверки](rewards/reports/20261209-sixth-day-without-market-data.md)
+
+Проверка на Mac `latency/.venv/bin/python -m pytest -q latency/rewards/test_market_data_gap_24h.py` дала `12 passed`. Два независимых запуска для каждого источника дали побайтно одинаковые квитанции. Полные контрольные суммы приведены в отчёте.
+
 **9 декабря, 01:11 UTC. Оставшиеся пункты общего плана открываются с главной панели Mac.** Ссылка «Что осталось по общему плану» видна рядом с переключателем во всех четырёх режимах. В Chrome при 320 × 568 и 1280 × 800 проверены переход и перезагрузка. В общем плане показаны 7 из 47 пунктов (1.5, 6.1, 6.3, 6.4, 7.1, 7.2, 9.3). В локальном фильтре «Осталось» видны 12 ожидающих поручений и 12 процессов. [Общий план](http://localhost:8769/owner-plan#remaining) · [Поручения и процессы](http://localhost:8769/?view=remaining)
 
 Команда `PMLAB_TEST_PLAYWRIGHT="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright" PMLAB_TEST_CHROMIUM="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" latency/.venv/bin/python -m pytest -q latency/test_status.py latency/test_panel_feed.py latency/test_panel_plan.py latency/test_panel_progress.py` дала `85 passed in 10.84s`.

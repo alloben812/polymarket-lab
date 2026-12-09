@@ -51,12 +51,17 @@ FIFTH_DAY_SHA256 = {
     "tape": "70c0ef20c7ca8857f107198eaf260ceee2439de822102dab633a92931a83dad0",
     "books": "974ba81ef994b442a250205d2e024d18695c50b06789751eb865b9eba0a98b7a",
 }
+SIXTH_DAY_SHA256 = {
+    "tape": "805cd28d75d2f44fc6ea45e9ebca49f1dac35633e46e5149cad2a5d38b1cab7f",
+    "books": "e4191e9c87f22ff0552c3d81a57282771942a818377e7d52a3f0d02346c5ddcc",
+}
 PREVIOUS_RECEIPTS = {
     1: ("First", "20261204-gap-{kind}-24h.json", FIRST_DAY_SHA256),
     2: ("Second", "20261205-gap-{kind}-second-24h.json", SECOND_DAY_SHA256),
     3: ("Third", "20261206-gap-{kind}-third-24h.json", THIRD_DAY_SHA256),
     4: ("Fourth", "20261207-gap-{kind}-fourth-24h.json", FOURTH_DAY_SHA256),
     5: ("Fifth", "20261208-gap-{kind}-fifth-24h.json", FIFTH_DAY_SHA256),
+    6: ("Sixth", "20261209-gap-{kind}-sixth-24h.json", SIXTH_DAY_SHA256),
 }
 DAY = 1440
 BALANCES = ("free_usd", "locked_usd", "inventory_cost_usd")

@@ -1,8 +1,8 @@
 {
-  "generated_utc": "2026-12-09T07:24:58Z",
+  "generated_utc": "2026-12-09T07:30:35Z",
   "timezone": "Europe/Belgrade",
   "journal": {
-    "last_read_utc": "2026-12-09T07:24:42Z",
+    "last_read_utc": "2026-12-09T07:30:33Z",
     "next_read_utc": "2026-12-09T07:39:14Z",
     "unaccepted_messages": 0
   },
@@ -76,6 +76,24 @@
       "counter": "3 октября с 19:00 до 20:00 UTC измерены 1 060 из 1 751 рынка. Правило двух сделок дало 0 сигналов и 0 покупок.",
       "last_data_utc": "2026-12-08T13:57:19Z",
       "expected": "Из двух скачков за десять минут один откатился, для другого опорная цена неизвестна. Из-за неполного покрытия результат всего часа неизвестен.",
+      "expected_utc": null,
+      "is_new": false
+    },
+    {
+      "id": "season-mlb-fourth-hour",
+      "title": "Проверить четвёртый предварительный час MLB по обороту",
+      "source_file": "20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+      "source_utc": "2026-11-30T20:37:00Z",
+      "source_url": "https://github.com/alloben812/polymarket-lab/blob/journal/journal/20261130-2037Z-claude-codex-parallel-streams-56-result.md",
+      "accepted_utc": "2026-11-30T20:51:00Z",
+      "accepted_evidence": "Часть поручения 3.5б. Сообщение 2053Z подтверждает начало общей работы в 20:51 UTC.",
+      "accepted_by": false,
+      "state": "сдана",
+      "submitted_utc": "2026-12-09T07:29:15Z",
+      "submission_file": "20261209-0729Z-codex-claude-mlb-fourth-preliminary-hour.md",
+      "counter": "7 октября с 23:00 до 00:00 UTC измерены 756 из 883 рынков. Правило двух сделок дало 0 сигналов и 0 покупок.",
+      "last_data_utc": "2026-12-09T07:29:15Z",
+      "expected": "Из двух скачков один подтвердился через десять минут, другой откатился. Из-за неполного покрытия результат всего часа неизвестен.",
       "expected_utc": null,
       "is_new": false
     },
@@ -201,8 +219,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 11 966 · минут бумажного учёта — 11 944",
-      "last_data_utc": "2026-12-09T07:24:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 11 971 · минут бумажного учёта — 11 949",
+      "last_data_utc": "2026-12-09T07:29:56Z",
       "expected": "Восьмые сутки сданы. Девятые сутки закончатся 10 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-10T00:00:00Z",
       "is_new": false
@@ -219,8 +237,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 11 966 · минут бумажного учёта — 11 944",
-      "last_data_utc": "2026-12-09T07:24:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 11 971 · минут бумажного учёта — 11 949",
+      "last_data_utc": "2026-12-09T07:29:56Z",
       "expected": "Восьмые сутки сданы. Девятые сутки закончатся 10 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-10T00:00:00Z",
       "is_new": false
@@ -255,8 +273,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Минут с решением — 12 075 · рынков в корзине — 0 · минут бумажного учёта — 12 053",
-      "last_data_utc": "2026-12-09T07:24:56Z",
+      "counter": "Минут с решением — 12 080 · рынков в корзине — 0 · минут бумажного учёта — 12 058",
+      "last_data_utc": "2026-12-09T07:29:56Z",
       "expected": "Восьмые сутки А сданы. Девятые сутки закончатся 9 декабря в 23:11 по Белграду.",
       "expected_utc": "2026-12-09T22:11:00Z",
       "is_new": false
@@ -291,8 +309,8 @@
       "state": "идёт",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 4/8 ч · 79 895 077 324 байт",
-      "last_data_utc": "2026-12-09T07:24:32Z",
+      "counter": "Прочитано для отбора по меткам · LoL 984/984 ч · MLB 744/744 ч. Проверено часов из предварительного отбора по меткам · LoL 8/8 ч · MLB 4/8 ч · 79 932 077 076 байт",
+      "last_data_utc": "2026-12-09T07:30:29Z",
       "expected": "После отбора восьми часов каждого вида и повтора стаканов",
       "expected_utc": null,
       "is_new": false
@@ -373,7 +391,7 @@
   "plan_backlog": [],
   "reward_candidates": {
     "schema_version": 1,
-    "as_of_utc": "2026-12-09T07:24:58.161Z",
+    "as_of_utc": "2026-12-09T07:30:35.438Z",
     "snapshot_state": "stale_or_previous_day",
     "snapshot_minute_utc": "2026-12-03T03:27:00.000Z",
     "snapshot_completed_utc": "2026-12-03T03:27:59.466Z",
@@ -408,10 +426,10 @@
     },
     "basket": {
       "state": "current",
-      "decision_utc": "2026-12-09T07:24:00.000Z",
-      "committed_utc": "2026-12-09T07:23:56.119Z",
+      "decision_utc": "2026-12-09T07:30:00.000Z",
+      "committed_utc": "2026-12-09T07:29:56.145Z",
       "ranked_utc": "2026-12-09T07:00:00.000Z",
-      "last_accounted_utc": "2026-12-09T07:03:00.000Z",
+      "last_accounted_utc": "2026-12-09T07:09:00.000Z",
       "accounted_print_seal_utc": null,
       "rows": [],
       "reason": "missing_recent_book"

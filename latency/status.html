@@ -61,6 +61,8 @@
     .work-done .badge.state::before,.work-done .task-tags .badge.state::before{content:"✓";width:auto;height:auto;background:none;font-weight:800}
     #work-filter{position:sticky;top:0;z-index:1;border:0;border-bottom:1px solid var(--border);margin:0 0 16px;padding:6px 0;background:var(--bg);min-width:0}
     html{scroll-padding-top:6rem}
+    .filter-bar{display:flex;align-items:center;gap:5px 16px;flex-wrap:wrap}
+    .plan-queue-link{font-size:.88rem;font-weight:600}
     .filter-options{display:inline-flex;max-width:100%;flex-wrap:wrap;gap:3px;padding:3px;background:var(--panel);border:1px solid var(--border);border-radius:9px}
     .filter-options label{position:relative;cursor:pointer}
     .filter-options span{display:block;padding:5px clamp(7px,2vw,15px);border:2px solid transparent;border-radius:6px;background:var(--status-fill,var(--idle-bg));color:var(--status-color,var(--idle));font-size:.9rem;font-weight:650}
@@ -109,13 +111,16 @@
     </header>
     <p id="file-link" hidden>Данные поступают с сервера на этом Mac. <a href="http://localhost:8769/">Открыть живую панель</a></p>
     <fieldset id="work-filter"><legend class="sr-only">Фильтр задач и процессов по состоянию</legend>
-      <div class="filter-options">
-        <label><input type="radio" name="work-filter" id="filter-all" value="all" checked><span>Все</span></label>
-        <label class="work-waiting"><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось<small id="remaining-count" title="Число строк в разделах поручений и процессов"></small></span></label>
-        <label class="work-active"><input type="radio" name="work-filter" id="filter-active" value="active"><span>В процессе</span></label>
-        <label class="work-done"><input type="radio" name="work-filter" id="filter-done" value="done"><span>Готово</span></label>
+      <div class="filter-bar">
+        <div class="filter-options">
+          <label><input type="radio" name="work-filter" id="filter-all" value="all" checked><span>Все</span></label>
+          <label class="work-waiting"><input type="radio" name="work-filter" id="filter-remaining" value="remaining"><span>Осталось<small id="remaining-count" title="Число строк в разделах поручений и процессов"></small></span></label>
+          <label class="work-active"><input type="radio" name="work-filter" id="filter-active" value="active"><span>В процессе</span></label>
+          <label class="work-done"><input type="radio" name="work-filter" id="filter-done" value="done"><span>Готово</span></label>
+        </div>
+        <a class="plan-queue-link" href="/owner-plan#remaining">Что осталось по общему плану</a>
       </div>
-      <nav id="filter-hint" aria-label="Что осталось" hidden><a href="#coord-title">Поручения<span id="waiting-tasks"></span></a><a href="#services">Процессы<span id="waiting-services"></span></a><a href="/owner-plan#remaining">Общий план</a></nav>
+      <nav id="filter-hint" aria-label="Что осталось" hidden><a href="#coord-title">Поручения<span id="waiting-tasks"></span></a><a href="#services">Процессы<span id="waiting-services"></span></a></nav>
     </fieldset>
     <p id="dated-quota-alert" role="status" hidden></p>
     <p id="shared-disk-alert" role="status" hidden></p>
@@ -334,8 +339,10 @@
     }
     window.addEventListener('popstate',followViewLink);
     window.addEventListener('hashchange',followViewLink);
-    if (location.protocol === 'file:') syncView();
-    else followViewLink();
+    if (location.protocol === 'file:') {
+      document.querySelector('.plan-queue-link').href = 'http://localhost:8769/owner-plan#remaining';
+      syncView();
+    } else followViewLink();
     let received = false;
     async function update() {
       const controller = new AbortController();

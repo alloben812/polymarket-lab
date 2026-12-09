@@ -384,6 +384,12 @@ def test_remaining_counts_waiting_tasks_and_services():
                 await page.goto('http://localhost/');
                 await page.waitForSelector('.service-row');
                 assert.equal(await page.locator('#filter-hint').isVisible(), false);
+                const plan = page.getByRole('link', {name:'Что осталось по общему плану'});
+                for (const view of ['all','active','done','remaining','all']) {
+                    await page.locator('label:has(#filter-' + view + ')').click();
+                    await assertOnScreen(page, '.plan-queue-link');
+                    assert.equal(await plan.getAttribute('href'), '/owner-plan#remaining');
+                }
                 await page.locator('#shared-disk-alert a').click();
                 await page.waitForURL('**/?view=remaining');
                 assert.equal(await page.locator('#filter-remaining').isChecked(), true);

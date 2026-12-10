@@ -1,0 +1,36 @@
+{
+  "target_utc": "2026-12-10T08:41:23.557842000Z",
+  "first_observed_utc": "2026-12-10T09:21:01.527995000Z",
+  "observed_late_ns": 2377970153000,
+  "previous_sample_utc": "2026-12-10T03:29:28.202305000Z",
+  "next_24h_utc": "2026-12-11T09:21:01.527995000Z",
+  "previous_daily_utc": "2026-12-09T08:41:23.557842000Z",
+  "previous_daily_allocated_bytes": 48809803776,
+  "allocated_bytes": 48840617984,
+  "scan_elapsed_ms": 169,
+  "quota_bytes": 50000000000,
+  "quota_headroom_bytes": 1159382016,
+  "guard_bytes": 48500000000,
+  "bytes_above_guard": 340617984,
+  "daily_report_threshold_bytes": 3000000000,
+  "daily_interval": {
+    "elapsed_ns": 88777970153000,
+    "net_change_bytes": 30814208,
+    "normalized_bytes_per_24h": 29988831
+  },
+  "standard_interval": {
+    "from_utc": "2026-12-09T09:09:25.681763000Z",
+    "from_allocated_bytes": 48810041344,
+    "elapsed_ns": 87095846232000,
+    "net_change_bytes": 30576640,
+    "normalized_bytes_per_24h": 30332350
+  },
+  "samples_inclusive": {
+    "total": 61,
+    "at_or_above_guard": 61,
+    "minimum_bytes": 48809803776,
+    "maximum_bytes": 48840617984
+  },
+  "above_daily_threshold": false,
+  "source_receipt_sha256": "3304b04cc4ab07499b55cc93d7c3bd8da6c76dfb7c6badcd586618897b6a6b54"
+}

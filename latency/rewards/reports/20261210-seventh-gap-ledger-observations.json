@@ -1,0 +1,146 @@
+{
+  "tape": {
+    "end_exclusive_utc": "2026-12-10T03:24Z",
+    "first_observation_after_window": {
+      "start_utc": "2026-12-10T03:24:00.005847+00:00",
+      "finish_utc": "2026-12-10T03:24:00.018184+00:00",
+      "decisions": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "accounted": {
+        "A": 1419,
+        "B": 1419,
+        "V": 1419
+      },
+      "last_accounted_minute_utc": {
+        "A": "2026-12-10T03:02Z",
+        "B": "2026-12-10T03:02Z",
+        "V": "2026-12-10T03:02Z"
+      }
+    },
+    "raw_files_at_first_observation": {
+      "checked_utc": "2026-12-10T03:24:00.027361+00:00",
+      "physical_source_files_in_window": 0,
+      "latest_source_file_minute": 29937803,
+      "source_files_total": 3279
+    },
+    "last_incomplete": {
+      "start_utc": "2026-12-10T03:46:50.413732+00:00",
+      "finish_utc": "2026-12-10T03:46:50.420998+00:00",
+      "decisions": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "accounted": {
+        "A": 1437,
+        "B": 1437,
+        "V": 1437
+      },
+      "last_accounted_minute_utc": {
+        "A": "2026-12-10T03:20Z",
+        "B": "2026-12-10T03:20Z",
+        "V": "2026-12-10T03:20Z"
+      }
+    },
+    "first_observed_complete": {
+      "start_utc": "2026-12-10T03:46:50.681488+00:00",
+      "finish_utc": "2026-12-10T03:46:50.688844+00:00",
+      "decisions": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "accounted": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "last_accounted_minute_utc": {
+        "A": "2026-12-10T03:23Z",
+        "B": "2026-12-10T03:23Z",
+        "V": "2026-12-10T03:23Z"
+      }
+    }
+  },
+  "books": {
+    "end_exclusive_utc": "2026-12-10T03:28Z",
+    "first_observation_after_window": {
+      "start_utc": "2026-12-10T03:28:00.005142+00:00",
+      "finish_utc": "2026-12-10T03:28:00.023292+00:00",
+      "decisions": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "accounted": {
+        "A": 1419,
+        "B": 1419,
+        "V": 1419
+      },
+      "last_accounted_minute_utc": {
+        "A": "2026-12-10T03:06Z",
+        "B": "2026-12-10T03:06Z",
+        "V": "2026-12-10T03:06Z"
+      }
+    },
+    "raw_files_at_first_observation": {
+      "checked_utc": "2026-12-10T03:28:00.032025+00:00",
+      "physical_source_files_in_window": 0,
+      "latest_source_file_minute": 29937807,
+      "source_files_total": 3263
+    },
+    "last_incomplete": {
+      "start_utc": "2026-12-10T03:47:35.382125+00:00",
+      "finish_utc": "2026-12-10T03:47:35.393537+00:00",
+      "decisions": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "accounted": {
+        "A": 1439,
+        "B": 1439,
+        "V": 1439
+      },
+      "last_accounted_minute_utc": {
+        "A": "2026-12-10T03:26Z",
+        "B": "2026-12-10T03:26Z",
+        "V": "2026-12-10T03:26Z"
+      }
+    },
+    "observation_ended_incomplete": "2026-12-10T04:04:50.817040+00:00",
+    "first_observed_complete": {
+      "start_utc": "2026-12-10T05:16:27.813489+00:00",
+      "finish_utc": "2026-12-10T05:16:27.819992+00:00",
+      "decisions": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "accounted": {
+        "A": 1440,
+        "B": 1440,
+        "V": 1440
+      },
+      "last_accounted_minute_utc": {
+        "A": "2026-12-10T03:27Z",
+        "B": "2026-12-10T03:27Z",
+        "V": "2026-12-10T03:27Z"
+      }
+    }
+  },
+  "observation_log": {
+    "file": "latency/data/rewards/quoter/reports/20261210-seventh-gap-boundary-observations.jsonl",
+    "sha256": "dc59d2fc40e8cd6994fc5474345f6c663abb77bcaa797c842acb8cef17caa1a4",
+    "started_utc": "2026-12-10T03:22:09.872330+00:00"
+  },
+  "post_deadline_observation_log": {
+    "file": "latency/data/rewards/quoter/reports/20261210-seventh-gap-first-read-after-observer-deadline.json",
+    "sha256": "03857ba2ccdec01715b7b2d85e2c4bea9f773f32391799ac65d871310fbadca3",
+    "observer_deadline_receipt_sha256": "872a969ce56d5f5d94271075c941828f8944af34e55415f88188d33e7534197a",
+    "scope": "First successful direct read after sleep and after the bounded observer deadline. Exact books ledger transition was not observed."
+  }
+}

@@ -1,0 +1,575 @@
+{
+  "start_minute": 29946240,
+  "end_exclusive_minute": 29947680,
+  "ledger_completion": {
+    "day": 9,
+    "window_start_utc": "2026-12-09T00:00:00+00:00",
+    "window_end_exclusive_utc": "2026-12-10T00:00:00+00:00",
+    "sample_context": "first actual post-wake inspection; no observation at the midnight cutoff or ledger transition",
+    "strategies": {
+      "B": {
+        "first_post_wake_observation": {
+          "sample_start_utc": "2026-12-10T01:56:24.355+00:00",
+          "decisions": {
+            "distinct_minutes": 1440,
+            "last_minute_utc": "2026-12-09T23:59:00+00:00"
+          },
+          "accounted": {
+            "distinct_minutes": 1440,
+            "last_minute_utc": "2026-12-09T23:59:00+00:00"
+          },
+          "sample_end_utc": "2026-12-10T01:56:24.358+00:00"
+        }
+      },
+      "V": {
+        "first_post_wake_observation": {
+          "sample_start_utc": "2026-12-10T01:56:24.358+00:00",
+          "decisions": {
+            "distinct_minutes": 1440,
+            "last_minute_utc": "2026-12-09T23:59:00+00:00"
+          },
+          "accounted": {
+            "distinct_minutes": 1440,
+            "last_minute_utc": "2026-12-09T23:59:00+00:00"
+          },
+          "sample_end_utc": "2026-12-10T01:56:24.360+00:00"
+        }
+      }
+    }
+  },
+  "metadata_preparation": {
+    "observed_at": "2026-12-10T02:12:59.090+00:00",
+    "start_minute": 29946240,
+    "end_exclusive_minute": 29947680,
+    "dates": {
+      "quoted_roster_markets": 321,
+      "dates_known": 321
+    },
+    "spreads": {
+      "source_minutes": 0,
+      "added_market_snapshots": 0,
+      "missing_files": 0
+    }
+  },
+  "fixed_pool": {
+    "book_receipt_spans": [
+      {
+        "end_exclusive_utc": "2026-12-09T18:50Z",
+        "first_receipt_mtime_utc": "2026-12-09T00:00:00.374+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T18:49:00.342+00:00",
+        "minutes": 1130,
+        "start_utc": "2026-12-09T00:00Z",
+        "state": "disk_guard"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T19:10Z",
+        "first_receipt_mtime_utc": "2026-12-09T18:50:00.157+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T19:09:00.161+00:00",
+        "minutes": 20,
+        "start_utc": "2026-12-09T18:50Z",
+        "state": "protected_macro_window"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T23:08Z",
+        "first_receipt_mtime_utc": "2026-12-09T19:10:00.387+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T23:07:00.382+00:00",
+        "minutes": 238,
+        "start_utc": "2026-12-09T19:10Z",
+        "state": "disk_guard"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T23:18Z",
+        "first_receipt_mtime_utc": "2026-12-09T23:18:55.251+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T23:18:55.314+00:00",
+        "minutes": 10,
+        "start_utc": "2026-12-09T23:08Z",
+        "state": "unobserved_slot"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T23:20Z",
+        "first_receipt_mtime_utc": "2026-12-09T23:18:55.507+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T23:19:00.370+00:00",
+        "minutes": 2,
+        "start_utc": "2026-12-09T23:18Z",
+        "state": "disk_guard"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T23:35Z",
+        "first_receipt_mtime_utc": "2026-12-09T23:35:07.236+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T23:35:07.283+00:00",
+        "minutes": 15,
+        "start_utc": "2026-12-09T23:20Z",
+        "state": "unobserved_slot"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T23:36Z",
+        "first_receipt_mtime_utc": "2026-12-09T23:35:07.478+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T23:35:07.478+00:00",
+        "minutes": 1,
+        "start_utc": "2026-12-09T23:35Z",
+        "state": "disk_guard"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T23:52Z",
+        "first_receipt_mtime_utc": "2026-12-09T23:52:15.753+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T23:52:15.785+00:00",
+        "minutes": 16,
+        "start_utc": "2026-12-09T23:36Z",
+        "state": "unobserved_slot"
+      },
+      {
+        "end_exclusive_utc": "2026-12-09T23:54Z",
+        "first_receipt_mtime_utc": "2026-12-09T23:52:15.981+00:00",
+        "last_receipt_mtime_utc": "2026-12-09T23:53:00.365+00:00",
+        "minutes": 2,
+        "start_utc": "2026-12-09T23:52Z",
+        "state": "disk_guard"
+      },
+      {
+        "end_exclusive_utc": "2026-12-10T00:00Z",
+        "first_receipt_mtime_utc": "2026-12-10T00:08:56.897+00:00",
+        "last_receipt_mtime_utc": "2026-12-10T00:08:56.923+00:00",
+        "minutes": 6,
+        "start_utc": "2026-12-09T23:54Z",
+        "state": "unobserved_slot"
+      }
+    ],
+    "cohort_distinct_markets": 855,
+    "cohort_ids_sha256": "25e8010cd3e7f70eb10d730820cfd921882ad7fd1ff9414876b3bae6deb1d58d",
+    "day_utc": "2026-12-09",
+    "distinct_market_minutes_across_modes": 1231200,
+    "last_slot_sha256": "99e67f91827944de25f3f81dec05188afe4abff5a76b67420b1ad53c3118dd44",
+    "latest_publisher_receipt": {
+      "commit": "c9719d4e62f50702cc5059b97b0448417249f324",
+      "published_utc": "2026-12-10T02:13:02Z"
+    },
+    "physical_book_and_tape": {
+      "day": {
+        "book_minutes_before_book_gap": [],
+        "complete_tape_minutes": 0,
+        "minutes_with_book_pairs": 0,
+        "missing_book_minutes": 1440,
+        "missing_book_reasons": {
+          "disk_guard": 1373,
+          "protected_macro_window": 20,
+          "unobserved_slot": 47
+        },
+        "missing_tape_minutes": 1440,
+        "raw_book_minutes": 0
+      },
+      "last_hour": {
+        "book_minutes_before_book_gap": [],
+        "complete_tape_minutes": 0,
+        "minutes_with_book_pairs": 0,
+        "missing_book_minutes": 60,
+        "missing_book_reasons": {
+          "disk_guard": 13,
+          "unobserved_slot": 47
+        },
+        "missing_tape_minutes": 60,
+        "raw_book_minutes": 0
+      }
+    },
+    "public_snapshots": {
+      "first_after_midnight": {
+        "as_of_utc": "2026-12-10T01:00Z",
+        "calendar_day_9": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T00:00Z",
+          "last_hour_utc": "2026-12-09T23:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 1231200,
+          "matching_public_fields": 720,
+          "recorded_minutes_per_mode": 0,
+          "rows": 48,
+          "sha256_header_and_selected_rows": "0190ed3e2d05d22f71d5af27e07f748303e06e298feb73eb2bb09c46f4b0441e",
+          "start_utc": "2026-12-09T00:00Z"
+        },
+        "calendar_day_last_hour": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T00:00Z",
+          "last_hour_utc": "2026-12-09T23:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 51300,
+          "matching_public_fields": 30,
+          "recorded_minutes_per_mode": 0,
+          "rows": 2,
+          "sha256_header_and_selected_rows": "1eb208c4f88454f04e3aedbac7079d4eb976cf4428fbe65064816391baed0b0f",
+          "start_utc": "2026-12-09T23:00Z"
+        },
+        "commit": "0f9515c572570f973035438606c43ba76991d7d8",
+        "generated_utc": "2026-12-10T01:23:47Z",
+        "latest_complete_hour": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T01:00Z",
+          "last_hour_utc": "2026-12-10T00:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 51300,
+          "matching_public_fields": 30,
+          "recorded_minutes_per_mode": 0,
+          "rows": 2,
+          "sha256_header_and_selected_rows": "fb03db017de8db02f5e9b4f598692622b608dccf3e16c44a05b983a4835fd0e1",
+          "start_utc": "2026-12-10T00:00Z"
+        },
+        "previous_public_snapshot": {
+          "as_of_utc": "2026-12-09T23:00Z",
+          "commit": "116e0e11414fcce2ddb84e00cb9583ab20c5a746",
+          "generated_utc": "2026-12-09T23:04:37Z"
+        },
+        "rolling_48h": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T01:00Z",
+          "last_hour_utc": "2026-12-10T00:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 2462400,
+          "matching_public_fields": 1440,
+          "recorded_minutes_per_mode": 0,
+          "rows": 96,
+          "sha256_header_and_selected_rows": "8782bb264bbb8093019b4ccbe4c885707877b720665ac425852df4965d0267c6",
+          "start_utc": "2026-12-08T01:00Z"
+        },
+        "sha256": "bb7597e22fb9efb7e2167ac9f0e6c78d36821910f6442ff97cfd5c5dfcc613a5"
+      },
+      "latest_checked": {
+        "as_of_utc": "2026-12-10T01:00Z",
+        "calendar_day_9": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T00:00Z",
+          "last_hour_utc": "2026-12-09T23:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 1231200,
+          "matching_public_fields": 720,
+          "recorded_minutes_per_mode": 0,
+          "rows": 48,
+          "sha256_header_and_selected_rows": "0190ed3e2d05d22f71d5af27e07f748303e06e298feb73eb2bb09c46f4b0441e",
+          "start_utc": "2026-12-09T00:00Z"
+        },
+        "calendar_day_last_hour": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T00:00Z",
+          "last_hour_utc": "2026-12-09T23:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 51300,
+          "matching_public_fields": 30,
+          "recorded_minutes_per_mode": 0,
+          "rows": 2,
+          "sha256_header_and_selected_rows": "1eb208c4f88454f04e3aedbac7079d4eb976cf4428fbe65064816391baed0b0f",
+          "start_utc": "2026-12-09T23:00Z"
+        },
+        "commit": "c9719d4e62f50702cc5059b97b0448417249f324",
+        "generated_utc": "2026-12-10T02:12:59Z",
+        "latest_complete_hour": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T01:00Z",
+          "last_hour_utc": "2026-12-10T00:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 51300,
+          "matching_public_fields": 30,
+          "recorded_minutes_per_mode": 0,
+          "rows": 2,
+          "sha256_header_and_selected_rows": "fb03db017de8db02f5e9b4f598692622b608dccf3e16c44a05b983a4835fd0e1",
+          "start_utc": "2026-12-10T00:00Z"
+        },
+        "previous_public_snapshot": {
+          "as_of_utc": "2026-12-10T01:00Z",
+          "commit": "0f9515c572570f973035438606c43ba76991d7d8",
+          "generated_utc": "2026-12-10T01:23:47Z"
+        },
+        "rolling_48h": {
+          "complete_book_minutes_per_mode": 0,
+          "empty_best_half_denominators_per_mode": [
+            0,
+            0,
+            0
+          ],
+          "empty_best_half_rate_weighted_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "empty_best_half_shares_per_mode": [
+            null,
+            null,
+            null
+          ],
+          "end_exclusive_utc": "2026-12-10T01:00Z",
+          "last_hour_utc": "2026-12-10T00:00Z",
+          "market_minutes_per_mode_and_distinct_across_modes": 2462400,
+          "matching_public_fields": 1440,
+          "recorded_minutes_per_mode": 0,
+          "rows": 96,
+          "sha256_header_and_selected_rows": "8782bb264bbb8093019b4ccbe4c885707877b720665ac425852df4965d0267c6",
+          "start_utc": "2026-12-08T01:00Z"
+        },
+        "sha256": "f077f9efe2821302bc2bc6c68bb289eac7130c33afb41f5c4865f5065593d202"
+      }
+    },
+    "sha256_normalization": "Original CSV header followed by the selected complete rows in source order, including original line terminators."
+  },
+  "strategies": {
+    "B": {
+      "decision_offset_ms_min": -3956,
+      "decision_offset_ms_max": 974528,
+      "late_received_after_midnight": [
+        {
+          "minute": 29947674,
+          "received_utc": "2026-12-10T00:08:57.137+00:00"
+        },
+        {
+          "minute": 29947675,
+          "received_utc": "2026-12-10T00:08:57.185+00:00"
+        },
+        {
+          "minute": 29947676,
+          "received_utc": "2026-12-10T00:08:57.238+00:00"
+        },
+        {
+          "minute": 29947677,
+          "received_utc": "2026-12-10T00:08:57.332+00:00"
+        },
+        {
+          "minute": 29947678,
+          "received_utc": "2026-12-10T00:08:57.393+00:00"
+        },
+        {
+          "minute": 29947679,
+          "received_utc": "2026-12-10T00:08:57.516+00:00"
+        }
+      ],
+      "decision_counts": {
+        "missed_live_deadline": 50,
+        "missing_recent_book": 1390
+      },
+      "input_reasons": {
+        "disk_guard": 1373,
+        "protected_macro_window": 20,
+        "unobserved_slot": 47
+      },
+      "artifacts_sha256": {
+        "paper-b-day-9.json": "7356bce68fd82e122a4f53869f0b61b820b918c9d401ae7fbb83bf4e754be400",
+        "paper-b-day-9-input-coverage.json": "f5bde23f87783bb12716c4b9906d84369bb4a69baf04ab8e932e555727f72adf",
+        "paper-b-day-9.md": "8b337d7c0d26a1cfa34648d59961c65eee726beeb2c57f06df23128f86fca800"
+      },
+      "models": {
+        "P": {
+          "holding_markets": 14,
+          "uncertain_markets": 2,
+          "overlap": 2,
+          "risk_markets": 14,
+          "yes_shares": 160.0,
+          "no_shares": 150.0,
+          "free_usd": 13.46,
+          "locked_usd": 186.54,
+          "inventory_cost_usd": 146.14,
+          "new_quotes": 0,
+          "new_fills": 0,
+          "new_maker_fees_usd": 0,
+          "period_net_usd": null
+        },
+        "O": {
+          "holding_markets": 16,
+          "uncertain_markets": 2,
+          "overlap": 1,
+          "risk_markets": 17,
+          "yes_shares": 180.0,
+          "no_shares": 170.0,
+          "free_usd": 14.06,
+          "locked_usd": 185.94,
+          "inventory_cost_usd": 160.54,
+          "new_quotes": 0,
+          "new_fills": 0,
+          "new_maker_fees_usd": 0,
+          "period_net_usd": null
+        }
+      },
+      "service_original_sha256": {
+        "json": "11bc99bcdaf2595ab77ed4ab429680ca0949c81676fb1be5c5fb841dc4715ca6",
+        "md": "e2ef7da02bab6722934bad93ab00a4333055fa3e1a77c6c72ffafe2b2296a4ea"
+      }
+    },
+    "V": {
+      "decision_offset_ms_min": -3928,
+      "decision_offset_ms_max": 974596,
+      "late_received_after_midnight": [
+        {
+          "minute": 29947674,
+          "received_utc": "2026-12-10T00:08:57.157+00:00"
+        },
+        {
+          "minute": 29947675,
+          "received_utc": "2026-12-10T00:08:57.199+00:00"
+        },
+        {
+          "minute": 29947676,
+          "received_utc": "2026-12-10T00:08:57.255+00:00"
+        },
+        {
+          "minute": 29947677,
+          "received_utc": "2026-12-10T00:08:57.362+00:00"
+        },
+        {
+          "minute": 29947678,
+          "received_utc": "2026-12-10T00:08:57.412+00:00"
+        },
+        {
+          "minute": 29947679,
+          "received_utc": "2026-12-10T00:08:57.593+00:00"
+        }
+      ],
+      "decision_counts": {
+        "missed_live_deadline": 50,
+        "missing_recent_book": 1390
+      },
+      "input_reasons": {
+        "disk_guard": 1373,
+        "protected_macro_window": 20,
+        "unobserved_slot": 47
+      },
+      "artifacts_sha256": {
+        "paper-v-day-9.json": "aad4dcdad5198968d9f29129c2215fa4e5b5142280ed60c77ea7b6707d2f8f2a",
+        "paper-v-day-9-input-coverage.json": "85fce8562912aab521880a5b5a6377c87bebe02592f47896a9e57e54f0c09018",
+        "paper-v-day-9.md": "f0431ad784de79eccf199eef7256d1fe39b35e32d1c13cc48d3beb23c26fa0e6"
+      },
+      "models": {
+        "P": {
+          "holding_markets": 3,
+          "uncertain_markets": 5,
+          "overlap": 1,
+          "risk_markets": 7,
+          "yes_shares": 70.0,
+          "no_shares": 50.0,
+          "free_usd": 6.09,
+          "locked_usd": 193.91,
+          "inventory_cost_usd": 7.51,
+          "new_quotes": 0,
+          "new_fills": 0,
+          "new_maker_fees_usd": 0,
+          "period_net_usd": null
+        },
+        "O": {
+          "holding_markets": 4,
+          "uncertain_markets": 3,
+          "overlap": 1,
+          "risk_markets": 6,
+          "yes_shares": 20.0,
+          "no_shares": 120.0,
+          "free_usd": 15.29,
+          "locked_usd": 184.71,
+          "inventory_cost_usd": 68.31,
+          "new_quotes": 0,
+          "new_fills": 0,
+          "new_maker_fees_usd": 0,
+          "period_net_usd": null
+        }
+      },
+      "service_original_sha256": {
+        "json": "d041203274874786a682a00dc9bc0c05da39641c241277b5d81fc3101df92637",
+        "md": "6373a248127f52bf760dda6b47e166bd1f3653a276ccc80d88ec95649b1e3c2c"
+      }
+    }
+  },
+  "risk_markets": {
+    "positive": 21,
+    "uncertain": 8,
+    "overlap": 3,
+    "union": 26
+  }
+}

@@ -21,7 +21,7 @@ PATCH = Path(__file__).with_name("owner_page_remaining.patch")
 RELEASE_REF = "refs/heads/codex/release-race"
 RENDERER = "2887a88b748555029a471f8e8a04811bbd745026"
 PATCHED_BUILDER_SHA256 = (
-    "0f85a2c9bf6c68201fc8d274f4b317fcd21a4acb3045c044bdfec95c8e0eac69"
+    "eac60b8f67c86679f74ff88ded9f746cb941d08dc6ba28a161ab0d86fadf4df8"
 )
 DATA_FILES = (
     "status/status_data.json",

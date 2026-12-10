@@ -1,8 +1,8 @@
 diff --git a/research/status_page/status/build_status.py b/research/status_page/status/build_status.py
-index 4ad4662..a83ca81 100644
+index 4ad4662..d9b105b 100644
 --- a/research/status_page/status/build_status.py
 +++ b/research/status_page/status/build_status.py
-@@ -14,14 +14,28 @@ PILL = {"идёт": "run", "сдана": "ok", "ждёт данных": "wait",
+@@ -14,14 +14,26 @@ PILL = {"идёт": "run", "сдана": "ok", "ждёт данных": "wait",
  fresh = []
  for c in cloud:
      fresh.append({"who": "облако", "title": c["what"], "src": c["source"], "taken": c["taken"], "state": c["pill"], "label": c["state"], "detail": c["detail"]})
@@ -17,9 +17,7 @@ index 4ad4662..a83ca81 100644
 +            continue
 +        if task_id:
 +            seen_ids.add(task_id)
-+        recent = source == "tasks" and t.get("is_new")
-+        if recent or t.get("state") in waiting:
-+            new.append(t)
++        new.append(t)
  new.sort(key=lambda t: t.get("accepted_utc") or "", reverse=True)
  for t in new:
      st = t.get("state", ""); p = PILL.get(st, "wait")
@@ -35,16 +33,36 @@ index 4ad4662..a83ca81 100644
  FAM = {'elections': 'выборы', 'economics': 'экономика', 'finance-other': 'финансы', 'culture-other': 'культура', 'geopolitics': 'геополитика', 'counters': 'счётчики', 'finance-earnings': 'отчётность', 'weather-temperature': 'погода', 'tech-ai': 'технологии', 'politics': 'политика', 'esports-cs2-other': 'киберспорт', 'esports-lol-other': 'киберспорт', 'esports-dota2-other': 'киберспорт', 'mma-futures': 'бои', 'crypto-level': 'крипто', 'crypto-other': 'крипто', 'sports-other': 'спорт', 'ornn-gpu': 'цены GPU', 'nfl-futures': 'NFL', 'nba-futures': 'NBA', 'cfb-futures': 'студ. футбол', 'soccer-top-futures': 'футбол', 'soccer-other-futures': 'футбол', 'mentions': 'упоминания', 'culture-awards': 'премии', 'tennis-futures': 'теннис', 'finance-prices': 'цены', 'weather-other': 'погода', 'other': 'прочее', 'unknown': '—'}
  alive = [r for r in rows if r['rate_today'] >= 20 and r['net_day'] > 0 and not r['closed']]
 diff --git a/research/status_page/status/template.html b/research/status_page/status/template.html
-index 17422cd..c9897d1 100644
+index 17422cd..eb09bb4 100644
 --- a/research/status_page/status/template.html
 +++ b/research/status_page/status/template.html
-@@ -1,4 +1,6 @@
+@@ -1,21 +1,23 @@
  <title>Поиск стратегии на Polymarket</title>
 +<meta charset="utf-8">
 +<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="claude:viewport-fit-sides" content="cover">
  <style>
  /* Layout: one reading column (max 1100px). Sticky tab bar with stamp; four views by hash; cards stack to one column on a phone. */
+ :root {
+   --bg: #f1f3f6; --surface: #ffffff; --sunk: #f6f8fa; --ink: #16202b; --muted: #556474; --line: #d6dde5; --accent: #1d5bb8; --accent-bg: #e3ecfa;
+-  --ok: #17734a; --ok-bg: #e2f3e9; --run: #8a5200; --run-bg: #fbeed3; --wait: #55626f; --wait-bg: #e7ebef;
++  --ok: #17734a; --ok-bg: #e2f3e9; --run: var(--accent); --run-bg: var(--accent-bg); --wait: #8a5200; --wait-bg: #fbeed3;
+   --stop: #a8342b; --stop-bg: #f8e3e0; --you: #6a3fb5; --you-bg: #eee7fa;
+   --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+ }
+ @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+   --bg: #0f151b; --surface: #171f28; --sunk: #131a22; --ink: #e5ecf2; --muted: #9aa8b6; --line: #2b3641; --accent: #7fb0ff; --accent-bg: #1a2a42;
+-  --ok: #5fcf98; --ok-bg: #12301f; --run: #f0b556; --run-bg: #35270b; --wait: #a7b4c1; --wait-bg: #232d37;
++  --ok: #5fcf98; --ok-bg: #12301f; --run: var(--accent); --run-bg: var(--accent-bg); --wait: #f0b556; --wait-bg: #35270b;
+   --stop: #f3897e; --stop-bg: #391a17; --you: #c0a5f7; --you-bg: #2a2140; color-scheme: dark } }
+ :root[data-theme="dark"] {
+   --bg: #0f151b; --surface: #171f28; --sunk: #131a22; --ink: #e5ecf2; --muted: #9aa8b6; --line: #2b3641; --accent: #7fb0ff; --accent-bg: #1a2a42;
+-  --ok: #5fcf98; --ok-bg: #12301f; --run: #f0b556; --run-bg: #35270b; --wait: #a7b4c1; --wait-bg: #232d37;
++  --ok: #5fcf98; --ok-bg: #12301f; --run: var(--accent); --run-bg: var(--accent-bg); --wait: #f0b556; --wait-bg: #35270b;
+   --stop: #f3897e; --stop-bg: #391a17; --you: #c0a5f7; --you-bg: #2a2140; color-scheme: dark }
+
+ * { box-sizing: border-box; }
 @@ -41,16 +43,20 @@ a { color: var(--accent); }
  .tabs a { display: block; padding: 12px 10px 10px; color: var(--muted); text-decoration: none; font-weight: 600; border-bottom: 3px solid transparent; white-space: nowrap; }
  .tabs a:hover { color: var(--ink); }
@@ -68,6 +86,15 @@ index 17422cd..c9897d1 100644
  section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
  .sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
  .sec-head .muted { font-size: 13.5px; }
+@@ -63,7 +69,7 @@ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+ .count .n { font-family: var(--mono); font-weight: 650; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+ .count .l { font-size: 13.5px; color: var(--muted); }
+ .count .go { font-size: 12.5px; color: var(--accent); }
+-.count.ok .n { color: var(--ok); } .count.run .n { color: var(--run); } .count.wait .n { color: var(--wait); } .count.stop .n { color: var(--stop); } .count.you .n { color: var(--you); } .count.left .n { color: var(--accent); }
++.count.ok .n { color: var(--ok); } .count.run .n { color: var(--run); } .count.wait .n { color: var(--wait); } .count.stop .n { color: var(--stop); } .count.you .n { color: var(--you); } .count.left .n { color: var(--wait); }
+ @media (max-width: 720px) { .counts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .count .go { display: none; } }
+ @media (max-width: 520px) { .chiprow .k { flex-basis: 100%; min-width: 0; } }
+ @media (max-width: 340px) { .counts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @@ -85,6 +91,9 @@ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
  
  /* lists */
@@ -78,7 +105,27 @@ index 17422cd..c9897d1 100644
  .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
  .list li { display: flex; flex-direction: column; gap: 3px; padding: 12px 0; border-top: 1px solid var(--line); }
  .list li:first-child { border-top: 0; padding-top: 0; }
-@@ -190,7 +199,10 @@ td.fam, td.cp { white-space: nowrap; }
+@@ -107,6 +116,19 @@ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+ .chip[aria-pressed="true"] { background: var(--accent-bg); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+ .chip[aria-pressed="true"] .c { color: var(--accent); }
+ .chip.zero { opacity: .55; }
++#state-switcher { width: 100%; display: flex; flex-wrap: wrap; gap: 4px; padding-bottom: 6px; }
++#state-switcher[hidden] { display: none; }
++#state-switcher .chip { opacity: 1; background: var(--chip-bg, var(--sunk)); color: var(--chip-ink, var(--ink)); }
++#state-switcher [data-v="left"] { --chip-bg: var(--wait-bg); --chip-ink: var(--wait); }
++#state-switcher [data-v="run"] { --chip-bg: var(--run-bg); --chip-ink: var(--run); }
++#state-switcher [data-v="ok"] { --chip-bg: var(--ok-bg); --chip-ink: var(--ok); }
++#state-switcher .c { color: inherit; }
++#state-switcher [aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 1px currentColor; }
++.shown .other-remaining { display: inline-block; margin-inline-start: .75em; }
++@media (max-width: 520px) {
++  #state-switcher { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
++  #state-switcher .chip { justify-content: center; }
++}
+ .shown { font-size: 13.5px; color: var(--muted); }
+ .empty { padding: 18px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; }
+
+@@ -190,7 +212,11 @@ td.fam, td.cp { white-space: nowrap; }
    <div class="tabs" id="tabs">
      <a href="#main">Главное</a><a href="#candidates">Кандидаты</a><a href="#plan">План</a><a href="#new">Новое</a>
    </div>
@@ -87,11 +134,18 @@ index 17422cd..c9897d1 100644
 +    <a id="remaining-shortcut" href="#remaining">Осталось</a>
 +    <div class="stamp">Обновлено <b id="stamp"></b></div>
 +  </div>
++  <div id="state-switcher" role="group" aria-label="Состояние" hidden></div>
  </div></nav>
  <main><div class="gut">
    <div class="view" id="view-main" data-view="main"></div>
-@@ -213,6 +225,9 @@ const D = /*__DATA__*/;
-   const STATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сделано"], ["wait", "Ждёт"], ["stop", "Снято"], ["you", "Твои шаги"]];
+@@ -210,9 +236,14 @@ const D = /*__DATA__*/;
+   const items = [];
+   D.stages.forEach((s, si) => s.items.forEach(it => items.push(Object.assign({ si }, it))));
+   const owners = it => String(it.who || "").split(",").map(x => x.trim()).filter(Boolean);
+-  const STATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сделано"], ["wait", "Ждёт"], ["stop", "Снято"], ["you", "Твои шаги"]];
++  const PRIMARY_STATES = [["all", "Все"], ["left", "Осталось"], ["run", "В процессе"], ["ok", "Готово"]];
++  const PLAN_EXTRA = [["wait", "Ждёт"], ["stop", "Снято"], ["you", "Твои шаги"]];
++  const NEWS_EXTRA = [["wait", "Взято, ждёт"]];
    const COUNT_L = { ok: "сделано", run: "идёт", wait: "ждёт", stop: "снято", you: "ждут тебя", left: "осталось" };
    const LEFT = ["wait", "you"];
 +  function stateHref(tab, state) {
@@ -100,7 +154,7 @@ index 17422cd..c9897d1 100644
  
    // long text collapses behind a tap
    function more(label, text, limit) {
-@@ -231,9 +246,9 @@ const D = /*__DATA__*/;
+@@ -231,9 +262,9 @@ const D = /*__DATA__*/;
    function renderMain() {
      const cnt = { ok: 0, run: 0, wait: 0, stop: 0, you: 0, left: 0 };
      items.forEach(i => { if (cnt[i.state] != null) cnt[i.state]++; });
@@ -112,10 +166,34 @@ index 17422cd..c9897d1 100644
      const cards = D.cands.map(c => `<article class="card${c.tag === "weak" ? " weak" : ""}">
          <span class="mark ${esc(c.tag)}">${c.tag === "weak" ? "слабая зацепка" : "плюс на бумаге"}</span>
          <h3>${esc(c.title)}</h3>
-@@ -378,7 +393,11 @@ const D = /*__DATA__*/;
+@@ -279,7 +310,7 @@ const D = /*__DATA__*/;
+   function renderPlan() {
+     const f = F.plan;
+     const n = alt => items.filter(i => planMatch(i, Object.assign({}, f, alt))).length;
+-    const chipsState = STATE.map(([v, l]) => chip("state", v, l, n({ state: v }), f.state === v)).join("");
++    const chipsState = PLAN_EXTRA.map(([v, l]) => chip("state", v, l, n({ state: v }), f.state === v)).join("");
+     const chipsFresh = chip("fresh", "1", "Новое и изменившееся", n({ fresh: true }), f.fresh);
+     const chipsWho = [["all", "Все"]].concat(allOwners.map(o => [o, o])).map(([v, l]) => chip("who", v, l, n({ who: v }), f.who === v)).join("");
+     let shown = 0;
+@@ -298,11 +329,11 @@ const D = /*__DATA__*/;
+     $("#view-plan").innerHTML = `
+       <section><div class="sec-head"><h2>План: ${D.stages.length} этапов, ${items.length} пунктов</h2></div>
+       <div class="filters" id="plan-filters">
+-        <div class="chiprow"><span class="k">Состояние</span>${chipsState}</div>
++        <div class="chiprow"><span class="k">Другие состояния</span>${chipsState}</div>
+         <div class="chiprow"><span class="k">Отбор</span>${chipsFresh}</div>
+         <div class="chiprow"><span class="k">Кто делает</span>${chipsWho}</div>
+       </div>
+-      <p class="shown" id="plan-shown">Показано пунктов: <b>${shown}</b> из ${items.length}</p></section>
++      <p class="shown" id="plan-shown">Показано пунктов: <b>${shown}</b> из ${items.length}${f.state === "left" ? otherRemaining("new") : ""}</p></section>
+       ${stages || `<p class="empty">Под эти фильтры ничего не подходит.</p>`}`;
+   }
+
+@@ -377,23 +408,26 @@ const D = /*__DATA__*/;
+   }
  
    /* ---------- Новое ---------- */
-   const NSTATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сдано, принято"], ["wait", "Взято, ждёт"]];
+-  const NSTATE = [["all", "Все"], ["left", "Осталось"], ["run", "Идёт"], ["ok", "Сдано, принято"], ["wait", "Взято, ждёт"]];
 -  function nwMatch(r, f) { return (f.who === "all" || r.who === f.who) && (f.state === "all" || (f.state === "left" ? (r.state !== "ok" && r.state !== "run") : r.state === f.state)); }
 +  function nwMatch(r, f) {
 +    if (f.who !== "all" && r.who !== f.who) return false;
@@ -125,16 +203,26 @@ index 17422cd..c9897d1 100644
    function renderNew() {
      const f = F.nw, R = D.fresh;
      const whos = []; R.forEach(r => { if (!whos.includes(r.who)) whos.push(r.who); });
-@@ -387,7 +406,7 @@ const D = /*__DATA__*/;
-     const cs = NSTATE.filter(([v]) => v === "all" || v === "left" || R.some(r => r.state === v)).map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
+     const n = alt => R.filter(r => nwMatch(r, Object.assign({}, f, alt))).length;
+     const cw = [["all", "Все"]].concat(whos.map(w => [w, w])).map(([v, l]) => chip("nwho", v, l, n({ who: v }), f.who === v)).join("");
+-    const cs = NSTATE.filter(([v]) => v === "all" || v === "left" || R.some(r => r.state === v)).map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
++    const cs = NEWS_EXTRA.map(([v, l]) => chip("nstate", v, l, n({ state: v }), f.state === v)).join("");
      const rows = R.filter(r => nwMatch(r, f));
      $("#view-new").innerHTML = `
 -      <section><div class="sec-head"><h2>Новое после ускорения</h2><span class="muted">кто взял, по какому сообщению, движется ли${D.astra_journal ? `; журнал Astra прочитан в ${esc(D.astra_journal)}` : ""}</span></div>
-+      <section><div class="sec-head"><h2>Новые и ожидающие задачи</h2><span class="muted">кто взял, по какому сообщению, движется ли${D.astra_journal ? `; журнал Astra прочитан в ${esc(D.astra_journal)}` : ""}</span></div>
++      <section><div class="sec-head"><h2>Поручения</h2><span class="muted">кто взял, по какому сообщению, движется ли${D.astra_journal ? `; журнал Astra прочитан в ${esc(D.astra_journal)}` : ""}</span></div>
        <p class="tz">В строках Astra время по UTC; Белград = UTC + 1 час.</p>
        <div class="filters">
          <div class="chiprow"><span class="k">Кто</span>${cw}</div>
-@@ -414,21 +433,79 @@ const D = /*__DATA__*/;
+-        <div class="chiprow"><span class="k">Состояние</span>${cs}</div>
++        <div class="chiprow"><span class="k">Другие состояния</span>${cs}</div>
+       </div>
+-      <p class="shown" id="nw-shown">Показано задач: <b>${rows.length}</b> из ${R.length}</p></section>
++      <p class="shown" id="nw-shown">Показано задач: <b>${rows.length}</b> из ${R.length}${f.state === "left" ? otherRemaining("plan") : ""}</p></section>
+       ${rows.length ? `<div class="rows">${rows.map(r => `<article class="frow">
+         <div class="line1"><span class="title"><span class="who">${esc(r.who)}</span>${esc(r.title)}</span><span class="pill ${esc(r.state)}">${esc(r.label)}</span></div>
+         <div class="meta"><span>Откуда: ${esc(r.src)}</span>${r.taken ? `<span class="mono">${esc(r.taken)}</span>` : ""}</div>
+@@ -414,21 +448,106 @@ const D = /*__DATA__*/;
      else if (g === "nwho") F.nw.who = v;
      else if (g === "nstate") F.nw.state = v;
      const sel = `button.chip[data-g="${g}"][data-v="${CSS.escape(v)}"]`;
@@ -144,7 +232,10 @@ index 17422cd..c9897d1 100644
 +      if (location.hash !== href) history.pushState(null, "", href);
 +      route();
 +    } else if (g === "comp") renderMarkets(); else if (g === "lmark") renderLive(); else if (g === "nwho") renderNew(); else renderPlan();
-+    if (g === "who" || g === "fresh" || g === "nwho") updateShortcut(current);
++    if (g === "who" || g === "fresh" || g === "nwho") {
++      renderStateSwitcher(current);
++      updateShortcut(current);
++    }
      const nb = $(sel); if (nb) nb.focus({ preventScroll: true });
    });
  
@@ -154,6 +245,24 @@ index 17422cd..c9897d1 100644
 +  const shortcut = $("#remaining-shortcut");
 +  const planRemaining = items.filter(item => LEFT.includes(item.state)).length;
 +  const newRemaining = D.fresh.filter(row => nwMatch(row, { who: "all", state: "left" })).length;
++  function otherRemaining(tab) {
++    const [href, label, count] = tab === "plan" ? ["#remaining", "Осталось по общему плану", planRemaining]
++                                : ["#new/remaining", "Осталось в поручениях", newRemaining];
++    return ` <a class="other-remaining" data-remaining-list="${tab}" href="${href}">${label} · ${count}</a>`;
++  }
++  function renderStateSwitcher(view) {
++    const box = $("#state-switcher");
++    box.hidden = view !== "plan" && view !== "new";
++    if (box.hidden) return;
++    const plan = view === "plan";
++    const f = plan ? F.plan : F.nw;
++    box.innerHTML = PRIMARY_STATES.map(([key, label]) => {
++      const selected = { ...f, state: key };
++      const count = plan ? items.filter(item => planMatch(item, selected)).length
++                         : D.fresh.filter(row => nwMatch(row, selected)).length;
++      return chip(plan ? "state" : "nstate", key, label, count, f.state === key);
++    }).join("");
++  }
 +  function updateShortcut(view) {
 +    const news = view === "new";
 +    const filters = news ? F.nw : F.plan;
@@ -169,14 +278,19 @@ index 17422cd..c9897d1 100644
 +      shortcut.removeAttribute("aria-current");
 +    }
 +  }
-+  shortcut.addEventListener("click", () => {
-+    if (current === "new") {
++  function clearRemainingScope(view) {
++    if (view === "new") {
 +      F.nw.who = "all";
 +    } else {
 +      F.plan.who = "all";
 +      F.plan.fresh = false;
 +    }
-+    if (location.hash === shortcut.hash) route();
++  }
++  document.addEventListener("click", event => {
++    const link = event.target.closest("a[data-remaining-list], #remaining-shortcut");
++    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
++    clearRemainingScope(link.dataset.remainingList || current);
++    if (location.hash === link.hash) route();
 +  });
    function route() {
 -    let v = location.hash.replace(/^#/, "");
@@ -187,13 +301,14 @@ index 17422cd..c9897d1 100644
 +    if (v === "plan" || v === "new") {
 +      const f = v === "plan" ? F.plan : F.nw;
 +      const other = v === "plan" ? F.nw : F.plan;
-+      const states = v === "plan" ? STATE : NSTATE;
++      const states = PRIMARY_STATES.concat(v === "plan" ? PLAN_EXTRA : NEWS_EXTRA);
 +      const state = tab === "remaining" || filter === "remaining" ? "left" : filter;
 +      f.state = states.some(([key]) => key === state) ? state : "all";
 +      remaining = f.state === "left";
 +      if (!remaining && other.state === "left") other.state = "all";
 +      if (v === "plan") renderPlan(); else renderNew();
 +    }
++    renderStateSwitcher(v);
 +    updateShortcut(v);
      VIEWS.forEach(x => { $("#view-" + x).hidden = x !== v; });
      document.querySelectorAll("#tabs a").forEach(a => {

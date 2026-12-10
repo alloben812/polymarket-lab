@@ -489,20 +489,27 @@ def test_completed_studies_follow_their_own_submission_receipts():
     not os.getenv("PMLAB_TEST_PLAYWRIGHT"),
     reason="requires local owner-plan refs and a Node Playwright installation with Chromium",
 )
-def test_owner_remaining_first_screen(tmp_path):
+def test_owner_remaining_first_screen(tmp_path, monkeypatch):
     import subprocess
 
-    from latency.owner_page import render
+    from latency import owner_page
 
+    # Keep cloud rows and replace the Mac feed with known, overlapping inputs.
+    active = dict(id="active", title="Активна со вчера", state="идёт", is_new=False)
+    done = dict(id="done", title="Сдана за сутки", state="сдана", is_new=False)
+    wait = dict(id="wait", title="Ожидает из плана", state="по плану", is_new=False)
+    feed = dict(tasks=[done], backlog=[active], plan_backlog=[active, wait])
+    monkeypatch.setattr(owner_page, "published_feed", lambda *_: (json.dumps(feed).encode(), feed))
+    monkeypatch.setattr(owner_page, "_build", owner_page._build.__wrapped__)
     page_file = tmp_path / "owner.html"
-    page_file.write_bytes(render())
+    page_file.write_bytes(owner_page.render())
     script = """
         const {chromium} = require(process.env.PMLAB_TEST_PLAYWRIGHT);
         const assert = require('node:assert/strict');
         const url = process.argv[1];
         async function firstScreen(page, tab) {
             await page.locator('#view-' + tab).waitFor({state:'visible'});
-            await page.locator('#view-' + tab + ' [data-v="left"][aria-pressed="true"]').waitFor();
+            await page.locator('#state-switcher [data-v="left"][aria-pressed="true"]').waitFor();
             assert.deepEqual(await page.locator('[data-view]:visible').evaluateAll(
                 nodes => nodes.map(n => n.id)), ['view-' + tab]);
             const visible = await page.locator('#view-' + tab).evaluate(view => {
@@ -514,6 +521,15 @@ def test_owner_remaining_first_screen(tmp_path):
                     && summary.getBoundingClientRect().top >= document.querySelector('.bar').getBoundingClientRect().bottom;
             });
             assert.ok(visible, tab + ' results outside the viewport');
+            const controls = await page.locator('#state-switcher button').evaluateAll(buttons =>
+                buttons.map(button => {
+                    const r = button.getBoundingClientRect(), style = getComputedStyle(button);
+                    const point = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                    return [button.firstChild.textContent.trim(), button.contains(point), style.backgroundColor];
+                }));
+            assert.deepEqual(controls.map(c => c[0]), ['Все','Осталось','В процессе','Готово']);
+            assert.ok(controls.every(c => c[1]));
+            assert.equal(new Set(controls.map(c => c[2])).size, 4);
         }
         async function checkShortcut(shortcut, href, count, scope, current) {
             const label = 'Осталось · ' + count;
@@ -526,8 +542,11 @@ def test_owner_remaining_first_screen(tmp_path):
             const browser = await chromium.launch({executablePath:process.env.PMLAB_TEST_CHROMIUM});
             try {
                 for (const viewport of [{width: 320, height: 568}, {width: 1280, height: 800}]) {
-                    const page = await browser.newPage({viewport});
+                    const page = await browser.newPage({viewport, colorScheme: viewport.width === 320 ? 'dark' : 'light'});
                     await page.goto(url + '#main');
+                    const mac = await page.evaluate(() => D.fresh.filter(r => r.who === 'Astra').map(r => [r.title, r.state]));
+                    assert.deepEqual(mac.sort(), [['Активна со вчера','run'],['Сдана за сутки','ok'],['Ожидает из плана','wait']].sort());
+                    assert.ok(await page.evaluate(() => D.fresh.some(row => row.who === 'облако')));
                     const shortcut = page.locator('#remaining-shortcut');
                     const planScope = 'Все ожидающие пункты общего плана';
                     const newsScope = 'Все ожидающие поручения вкладки «Новое»';
@@ -546,6 +565,14 @@ def test_owner_remaining_first_screen(tmp_path):
                     await shortcut.click();
                     await firstScreen(page, 'plan');
                     await page.reload();
+                    await firstScreen(page, 'plan');
+                    const toNews = page.locator('#plan-shown a');
+                    assert.equal(await toNews.innerText(), 'Осталось в поручениях · ' + counts.news);
+                    await toNews.click();
+                    await firstScreen(page, 'new');
+                    const toPlan = page.locator('#nw-shown a');
+                    assert.equal(await toPlan.innerText(), 'Осталось по общему плану · ' + counts.plan);
+                    await toPlan.click();
                     await firstScreen(page, 'plan');
                     await page.locator('#tabs a[href="#new/remaining"]').click();
                     await firstScreen(page, 'new');
@@ -567,7 +594,7 @@ def test_owner_remaining_first_screen(tmp_path):
                     await firstScreen(page, 'new');
                     await checkShortcut(shortcut, '#new/remaining', counts.news, newsScope, true);
                     await page.goto(url + '#new');
-                    await page.locator('#view-new [data-g="nstate"][data-v="all"][aria-pressed="true"]').waitFor();
+                    await page.locator('#state-switcher [data-g="nstate"][data-v="all"][aria-pressed="true"]').waitFor();
                     await checkShortcut(shortcut, '#new/remaining', counts.news, newsScope, false);
                     await owner.click();
                     await shortcut.click();
@@ -583,6 +610,24 @@ def test_owner_remaining_first_screen(tmp_path):
                     await page.goto(url + '#plan/remaining');
                     await firstScreen(page, 'plan');
                     await checkShortcut(shortcut, '#remaining', counts.plan, planScope, true);
+                    await page.goto(url + '#new');
+                    await page.locator('#view-new [data-g="nwho"][data-v="Astra"]').click();
+                    for (const [key, text] of [['run','Активна со вчера'], ['ok','Сдана за сутки'], ['left','Ожидает из плана']]) {
+                        await page.locator('#state-switcher [data-v="' + key + '"]').click();
+                        assert.equal(await rows.count(), 1);
+                        assert.ok((await rows.innerText()).includes(text));
+                    }
+                    await toPlan.click();
+                    await toNews.click();
+                    assert.equal(await rows.count(), counts.news);
+                    // Simulate a feed with no tasks. Zero-count views stay selectable.
+                    await page.evaluate(() => { D.fresh.length = 0; location.hash = 'new/ok'; });
+                    const emptyDone = page.locator('#state-switcher [data-v="ok"][aria-pressed="true"]');
+                    await emptyDone.waitFor();
+                    assert.equal(await emptyDone.locator('.c').innerText(), '0');
+                    assert.equal(await rows.count(), 0);
+                    await page.locator('#state-switcher [data-v="left"]').click();
+                    await firstScreen(page, 'new');
                     await page.close();
                 }
             } finally { await browser.close(); }

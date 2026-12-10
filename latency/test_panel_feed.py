@@ -125,6 +125,62 @@ def test_hourly_refresh_uses_closed_boundary_and_skips_macro_window(
     assert launches[0][-1] == str(int(at("2026-12-01T00:00Z") // 60))
 
 
+@pytest.mark.parametrize(
+    ("phase", "clock_jump", "expected_awake"),
+    [
+        ("startup", 0, 530),
+        ("startup", 3600, 15),
+        ("published", 0, 600),
+        ("published", 3600, 15),
+        ("published", -300, 600),
+        ("retry", 0, 60),
+        ("retry", 3600, 15),
+        ("retry", -300, 60),
+    ],
+)
+def test_periodic_publisher_wakes_on_utc_deadline(
+    tmp_path, monkeypatch, phase, clock_jump, expected_awake
+):
+    from types import SimpleNamespace
+
+    wall = datetime(2026, 12, 10, 11, tzinfo=UTC).timestamp()
+    awake = 0
+    sleeps = []
+    attempts = []
+    state = {}
+    if phase == "startup":
+        state["published_utc"] = datetime.fromtimestamp(wall - 70, UTC).isoformat()
+
+    def sleep(seconds):
+        nonlocal awake, wall
+        assert 0 < seconds <= 15
+        wall += seconds + (clock_jump if not sleeps else 0)
+        awake += seconds
+        sleeps.append(seconds)
+
+    def publish():
+        attempts.append(awake)
+        if phase == "startup" or len(attempts) == (2 if phase == "retry" else 3):
+            raise StopIteration
+        if phase == "retry":
+            raise OSError("temporary failure")
+        state["published_utc"] = datetime.fromtimestamp(wall, UTC).isoformat()
+
+    clock = SimpleNamespace(time=lambda: wall, monotonic=lambda: awake, sleep=sleep)
+    monkeypatch.setattr(panel_publish, "time", clock)
+    monkeypatch.setattr(panel_publish, "DATA", tmp_path)
+    monkeypatch.setattr(panel_feed, "read_json", lambda path, default: state.copy())
+    monkeypatch.setattr(panel_publish, "refresh_closed_hour", lambda previous: None)
+    monkeypatch.setattr(panel_publish, "publish", publish)
+    with pytest.raises(StopIteration):
+        panel_publish.periodic()
+    expected_attempts = [expected_awake] if phase == "startup" else [0, expected_awake]
+    if phase == "published":
+        expected_attempts.append(expected_awake + panel_publish.INTERVAL)
+    assert attempts == expected_attempts
+    assert (tmp_path / "status/publisher-error.json").exists() == (phase == "retry")
+
+
 def test_periodic_export_isolates_staged_changes_and_respects_manual_edits(
     tmp_path, monkeypatch
 ):

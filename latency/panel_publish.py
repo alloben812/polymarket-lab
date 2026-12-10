@@ -190,28 +190,52 @@ def publish(root=ROOT, data=DATA, journal=JOURNAL):
         return "published"
 
 
+def wait_until(utc_deadline, max_awake_seconds):
+    """Notice elapsed UTC time after Mac sleep and bound waits after a backward clock step."""
+    awake_deadline = time.monotonic() + max_awake_seconds
+    while True:
+        remaining = min(utc_deadline - time.time(), awake_deadline - time.monotonic())
+        if remaining <= 0:
+            return
+        time.sleep(min(15, remaining))
+
+
 def periodic():
     # The HTTP server remains responsive during Git and restarts this thread on launch.
     hourly_job = None
+    state_file = DATA / "status/publisher.json"
+    waited_publication = None
     while True:
         try:
-            state = panel_feed.read_json(DATA / "status/publisher.json", {})
+            state = panel_feed.read_json(state_file, {})
             last = state.get("published_utc")
-            if last:
-                elapsed = time.time() - panel_feed.moment(last).timestamp()
+            if last and last != waited_publication:
+                published_at = panel_feed.moment(last).timestamp()
+                elapsed = time.time() - published_at
                 if 0 <= elapsed < INTERVAL:
-                    time.sleep(INTERVAL - elapsed)
+                    wait_until(published_at + INTERVAL, INTERVAL - elapsed)
             hourly_job = refresh_closed_hour(hourly_job)
             publish()
+            # A full interval below covers this receipt even if UTC moves backwards.
+            # A new receipt from a different publisher still gets its own due time.
+            waited_publication = panel_feed.read_json(state_file, {}).get("published_utc")
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
             reason = str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__
-            write_json(
-                DATA / "status/publisher-error.json",
-                dict(at_utc=panel_feed.timestamp(datetime.now(UTC)), reason=reason),
-            )
-            time.sleep(60)
+            try:
+                state_file.parent.mkdir(parents=True, exist_ok=True)
+                write_json(
+                    state_file.with_name("publisher-error.json"),
+                    dict(at_utc=panel_feed.timestamp(datetime.now(UTC)), reason=reason),
+                )
+            except OSError:
+                print(
+                    f"Panel publication failed ({reason}), error receipt unavailable",
+                    file=sys.stderr,
+                )
+            waited_publication = None
+            wait_until(time.time() + 60, 60)
             continue
-        time.sleep(INTERVAL)
+        wait_until(time.time() + INTERVAL, INTERVAL)
 
 
 def refresh_closed_hour(previous, data=DATA, now=None):

@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-25T08:06:23Z",
+  "generated_utc": "2026-12-25T08:16:28Z",
   "timezone": "Europe/Belgrade",
   "journal": {
     "last_read_utc": "2026-12-10T12:29:46Z",
@@ -110,8 +110,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 35 047 · минут бумажного учёта — 35 025",
-      "last_data_utc": "2026-12-25T08:05:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 35 057 · минут бумажного учёта — 35 035",
+      "last_data_utc": "2026-12-25T08:15:56Z",
       "expected": "Девятые сутки сданы. Десятые закроются 11 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-11T00:00:00Z",
       "is_new": false
@@ -128,8 +128,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 0 · минут с решением — 35 047 · минут бумажного учёта — 35 025",
-      "last_data_utc": "2026-12-25T08:05:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 35 057 · минут бумажного учёта — 35 035",
+      "last_data_utc": "2026-12-25T08:15:56Z",
       "expected": "Девятые сутки сданы. Десятые закроются 11 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-11T00:00:00Z",
       "is_new": false
@@ -164,8 +164,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Минут с решением — 35 156 · рынков в корзине — 0 · минут бумажного учёта — 35 134",
-      "last_data_utc": "2026-12-25T08:05:56Z",
+      "counter": "Минут с решением — 35 166 · рынков в корзине — 0 · минут бумажного учёта — 35 144",
+      "last_data_utc": "2026-12-25T08:15:56Z",
       "expected": "Девятые сутки А сданы. Десятые сутки закончатся 10 декабря в 23:11 по Белграду.",
       "expected_utc": "2026-12-10T22:11:00Z",
       "is_new": false
@@ -264,7 +264,7 @@
   "plan_backlog": [],
   "reward_candidates": {
     "schema_version": 1,
-    "as_of_utc": "2026-12-25T08:06:23.562Z",
+    "as_of_utc": "2026-12-25T08:16:29.057Z",
     "snapshot_state": "stale_or_previous_day",
     "snapshot_minute_utc": "2026-12-25T07:37:00.000Z",
     "snapshot_completed_utc": "2026-12-25T07:38:00.140Z",
@@ -299,10 +299,10 @@
     },
     "basket": {
       "state": "current",
-      "decision_utc": "2026-12-25T08:06:00.000Z",
-      "committed_utc": "2026-12-25T08:05:56.152Z",
+      "decision_utc": "2026-12-25T08:16:00.000Z",
+      "committed_utc": "2026-12-25T08:15:56.144Z",
       "ranked_utc": "2026-12-25T08:00:00.000Z",
-      "last_accounted_utc": "2026-12-25T07:45:00.000Z",
+      "last_accounted_utc": "2026-12-25T07:55:00.000Z",
       "accounted_print_seal_utc": null,
       "rows": [],
       "reason": "missing_recent_book"
@@ -322,43 +322,9 @@
     "cohort_count": 855,
     "cohort_sha256": "25e8010cd3e7f70eb10d730820cfd921882ad7fd1ff9414876b3bae6deb1d58d",
     "first_minute_utc": "2026-11-30T20:45Z",
-    "as_of_utc": "2026-12-25T07:00Z",
+    "as_of_utc": "2026-12-25T08:00Z",
     "max_hours_in_feed": 48,
     "rows": [
-      {
-        "hour_utc": "2026-12-23T07:00Z",
-        "mode": "by_30s",
-        "window_state": "full_hour",
-        "elapsed_minutes": 60,
-        "recorded_minutes": 0,
-        "market_minutes": 51300,
-        "empty_n": 0,
-        "empty_share": null,
-        "empty_rate_weighted": null,
-        "best_n": 0,
-        "best_share": null,
-        "best_rate_weighted": null,
-        "half_n": 0,
-        "half_share": null,
-        "half_rate_weighted": null
-      },
-      {
-        "hour_utc": "2026-12-23T07:00Z",
-        "mode": "observed",
-        "window_state": "full_hour",
-        "elapsed_minutes": 60,
-        "recorded_minutes": 0,
-        "market_minutes": 51300,
-        "empty_n": 0,
-        "empty_share": null,
-        "empty_rate_weighted": null,
-        "best_n": 0,
-        "best_share": null,
-        "best_rate_weighted": null,
-        "half_n": 0,
-        "half_share": null,
-        "half_rate_weighted": null
-      },
       {
         "hour_utc": "2026-12-23T08:00Z",
         "mode": "by_30s",
@@ -1956,6 +1922,40 @@
         "half_n": 18416,
         "half_share": 0.0701986563851793,
         "half_rate_weighted": 0.015580294129310309
+      },
+      {
+        "hour_utc": "2026-12-25T07:00Z",
+        "mode": "by_30s",
+        "window_state": "full_hour",
+        "elapsed_minutes": 60,
+        "recorded_minutes": 38,
+        "market_minutes": 51300,
+        "empty_n": 11656,
+        "empty_share": 0.06271448181194235,
+        "empty_rate_weighted": 0.009815493443610894,
+        "best_n": 11047,
+        "best_share": 0.058098045811329754,
+        "best_rate_weighted": 0.019111981901732307,
+        "half_n": 11077,
+        "half_share": 0.06475167088758775,
+        "half_rate_weighted": 0.009633479968937703
+      },
+      {
+        "hour_utc": "2026-12-25T07:00Z",
+        "mode": "observed",
+        "window_state": "full_hour",
+        "elapsed_minutes": 60,
+        "recorded_minutes": 38,
+        "market_minutes": 51300,
+        "empty_n": 12280,
+        "empty_share": 0.06807817589576547,
+        "empty_rate_weighted": 0.010732648287826737,
+        "best_n": 11593,
+        "best_share": 0.061910688372450194,
+        "best_rate_weighted": 0.01967249562494219,
+        "half_n": 11634,
+        "half_share": 0.06929829542509995,
+        "half_rate_weighted": 0.010455225733358081
       }
     ]
   }

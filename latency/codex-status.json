@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-25T07:56:17Z",
+  "generated_utc": "2026-12-25T08:06:23Z",
   "timezone": "Europe/Belgrade",
   "journal": {
     "last_read_utc": "2026-12-10T12:29:46Z",
@@ -110,8 +110,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 7 · минут с решением — 35 037 · минут бумажного учёта — 35 015",
-      "last_data_utc": "2026-12-25T07:55:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 35 047 · минут бумажного учёта — 35 025",
+      "last_data_utc": "2026-12-25T08:05:56Z",
       "expected": "Девятые сутки сданы. Десятые закроются 11 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-11T00:00:00Z",
       "is_new": false
@@ -128,8 +128,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Рынков в корзине — 6 · минут с решением — 35 037 · минут бумажного учёта — 35 015",
-      "last_data_utc": "2026-12-25T07:55:56Z",
+      "counter": "Рынков в корзине — 0 · минут с решением — 35 047 · минут бумажного учёта — 35 025",
+      "last_data_utc": "2026-12-25T08:05:56Z",
       "expected": "Девятые сутки сданы. Десятые закроются 11 декабря в 01:00 по Белграду.",
       "expected_utc": "2026-12-11T00:00:00Z",
       "is_new": false
@@ -164,8 +164,8 @@
       "state": "ждёт данных",
       "submitted_utc": null,
       "submission_file": null,
-      "counter": "Минут с решением — 35 146 · рынков в корзине — 9 · минут бумажного учёта — 35 124",
-      "last_data_utc": "2026-12-25T07:55:56Z",
+      "counter": "Минут с решением — 35 156 · рынков в корзине — 0 · минут бумажного учёта — 35 134",
+      "last_data_utc": "2026-12-25T08:05:56Z",
       "expected": "Девятые сутки А сданы. Десятые сутки закончатся 10 декабря в 23:11 по Белграду.",
       "expected_utc": "2026-12-10T22:11:00Z",
       "is_new": false
@@ -264,7 +264,7 @@
   "plan_backlog": [],
   "reward_candidates": {
     "schema_version": 1,
-    "as_of_utc": "2026-12-25T07:56:17.994Z",
+    "as_of_utc": "2026-12-25T08:06:23.562Z",
     "snapshot_state": "stale_or_previous_day",
     "snapshot_minute_utc": "2026-12-25T07:37:00.000Z",
     "snapshot_completed_utc": "2026-12-25T07:38:00.140Z",
@@ -299,391 +299,12 @@
     },
     "basket": {
       "state": "current",
-      "decision_utc": "2026-12-25T07:56:00.000Z",
-      "committed_utc": "2026-12-25T07:55:56.161Z",
-      "ranked_utc": "2026-12-25T07:00:00.000Z",
-      "last_accounted_utc": "2026-12-25T07:35:00.000Z",
+      "decision_utc": "2026-12-25T08:06:00.000Z",
+      "committed_utc": "2026-12-25T08:05:56.152Z",
+      "ranked_utc": "2026-12-25T08:00:00.000Z",
+      "last_accounted_utc": "2026-12-25T07:45:00.000Z",
       "accounted_print_seal_utc": null,
-      "rows": [
-        {
-          "condition_id": "0x92dd1373e006f5b791263179e6f68382dffa56eb929501546f9514bc138491d1",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T06:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0x0241288e134381b43ae8b9e797f3d0c195008000000000000000000000000300",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T07:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0x02100466cbf48b2f7469377246b8bd3062008000000000000000000000000300",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T06:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0x04e774ed00ac82074b24333bf0a082e310008000000000000000000000803000",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T07:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0x02136986027e472d4ddba3822444f4270c000b00000000000000000000000700",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T06:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0x02100466cbf48b2f7469377246b8bd3062008000000000000000000000000500",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T07:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0x04e774ed00ac82074b24333bf0a082e310008000000000000000000000803400",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T07:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0xcecf6edfd0f3a444d440003cfa8e09e8810fd10a1e89fbdf691e897a17d3b3f2",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T06:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        },
-        {
-          "condition_id": "0x0224dfd038201e0c35bf731979cb52e386000b00000000000000000000000700",
-          "question": null,
-          "market_slug": null,
-          "daily_rate_usd": null,
-          "min_shares": null,
-          "band_cents": null,
-          "book_first_utc": null,
-          "book_utc": null,
-          "book_fresh": false,
-          "observed_competitor": null,
-          "empty_band": null,
-          "quote_competitor": null,
-          "quote_own_score": null,
-          "quote_share": null,
-          "estimated_daily_reward_usd": null,
-          "collateral_usd": null,
-          "reward_per_collateral": null,
-          "yes_bid": null,
-          "no_bid": null,
-          "reported_activity_flags": null,
-          "current_market_active": null,
-          "activity_at_snapshot": "unknown_end",
-          "market_end_utc": null,
-          "meets_basket_filters": null,
-          "selection_exclusion": null,
-          "entered_basket_utc": "2026-12-25T07:00:00.000Z",
-          "eligible_in_committed_decision": false,
-          "open_at_decision": null,
-          "models_last_accounted_minute": {
-            "P": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            },
-            "O": {
-              "placed": false,
-              "quote": null,
-              "sample": null
-            }
-          }
-        }
-      ],
+      "rows": [],
       "reason": "missing_recent_book"
     },
     "method": {
